@@ -652,8 +652,18 @@ $("calLatest").addEventListener("click", () => { closeCal(true); showDay(state.d
 document.addEventListener("click", e => { if (!$("datePicker").contains(e.target)) closeCal(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeCal(true); });
 
+/* 看單一個股（最新一天）：先用個股小檔畫，全市場 300KB 日檔在背景抓完再換上 */
+const P0 = new URLSearchParams(location.search);
+const SLICE = P0.get("s") && !P0.get("date")
+  ? fetch(`data/slice/${encodeURIComponent(P0.get("s").trim().toUpperCase())}.json`, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null)
+  : Promise.resolve(null);
 try {
   state.days = await getJSON("data/broker/days.json");
+  SLICE.then(X => {
+    if (!X || !X.broker || state.d || X.broker.date !== state.days.at(-1)) return;
+    state.idx = state.days.length - 1; state.date = X.broker.date; state.d = prepare(X.broker);
+    render();
+  });
   if (!state.days.length) throw new Error("no days");
   const p = new URLSearchParams(location.search);
   if (p.get("s")) state.view = { t: "stock", k: p.get("s") };

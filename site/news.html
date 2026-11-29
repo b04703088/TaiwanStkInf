@@ -321,17 +321,19 @@ function renderFeed(){
 const EXTRA = {};
 const loadJSON = u => EXTRA[u] ||= fetch(u, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
 let CUR = null;
-async function timeline(code){
+async function timeline(code, S){
   const ev = [];
   const add = (d, tag, cls, html) => d && ev.push({d, tag, cls, html});
-  for (const r of NEWS) if (r.code === code)
+  // S＝個股小檔（data/slice/<代號>.json，全市場大檔還沒到時先用）
+  const src = S ? {news: objs(S.mops.news), meets: objs(S.mops.meets), divs: objs(S.mops.divs)} : {news: NEWS, meets: MEETS, divs: DIVS};
+  for (const r of src.news) if (r.code === code)
     add(r.date, CATN[r.cat] || "重訊", r.cat, `${esc(r.subject)}${evTxt(r)}${r.summary ? `<span class="sum">${esc(r.summary)}</span>` : ""}`);
-  for (const m of MEETS) if (m.code === code)
+  for (const m of src.meets) if (m.code === code)
     add(m.ev_date, m.ev_kind === "法說會" ? "法說會" : "股東" + m.ev_kind, m.ev_kind === "法說會" ? "call" : "shm",
       `${m.ev_kind === "法說會" ? "法說會" : "股東" + m.ev_kind}${m.ev_note ? `<span class="faint">　${esc(m.ev_note)}</span>` : ""}${m.link ? `<a class="lnk" href="${esc(m.link)}" target="_blank" rel="noopener">${m.link.includes("/nas/STR/") ? "簡報" : "影音"}</a>` : ""}<span class="faint">　${m.date} 公告</span>`);
-  for (const v of DIVS) if (v.code === code)
+  for (const v of src.divs) if (v.code === code)
     add(v.ex_date, v.kind, "dv", `${v.kind}交易日${v.cash ? `・現金股利 <span class="mono">${num(v.cash)}</span> 元` : ""}${v.stock ? `・股票股利 <span class="mono">${num(v.stock)}</span> 元` : ""}${v.pay_date ? `<span class="faint">　發放 ${v.pay_date}</span>` : ""}`);
-  const [an, cb, al] = await Promise.all(["data/analyst/analyst.json", "data/cb/cb.json", "data/alert/alert.json"].map(loadJSON));
+  const [an, cb, al] = S ? [S.analyst, S.cb, S.alert] : await Promise.all(["data/analyst/analyst.json", "data/cb/cb.json", "data/alert/alert.json"].map(loadJSON));
   if (an){
     for (const r of objs(an.reps)) if (r.code === code)
       add(r.date, "外資報告", "ana", `${esc(r.broker)} ${r.rating ? `「${esc(r.rating)}」` : ""}${r.target != null ? ` 目標價 <span class="mono">${r.prev_target != null ? num(r.prev_target) + " → " : ""}${num(r.target)}</span>` : ""}`);
@@ -356,11 +358,11 @@ async function timeline(code){
   }
   return ev.sort((a, b) => b.d.localeCompare(a.d));
 }
-async function showStock(code){
+async function showStock(code, S){
   CUR = code;
   const box = document.getElementById("s-panel");
   box.innerHTML = `<div class="panel"><div class="empty">載入中…</div></div>`;
-  const ev = await timeline(code);
+  const ev = await timeline(code, S);
   if (CUR !== code) return;
   const fut = ev.filter(e => e.d > TODAY).reverse(), past = ev.filter(e => e.d <= TODAY);
   const li = e => `<li class="${e.d > TODAY ? "fut" : ""}"><span class="dt">${e.d}</span><span class="tg"><span class="tag ${e.cls}">${esc(e.tag)}</span></span><span class="tx">${e.html}</span></li>`;
@@ -423,6 +425,15 @@ function renderStats(){
   ].map(([k, v, s]) => `<div class="stat"><div class="k">${k}</div><div class="v mono">${v}</div><div class="s">${s}</div></div>`).join("");
 }
 
+/* 看單一個股：先用個股小檔畫時間軸，不等 1.8MB 的全市場重訊檔 */
+{ const s0 = new URLSearchParams(location.hash.slice(1)).get("s");
+  if (s0) fetch(`data/slice/${encodeURIComponent(s0.trim().toUpperCase())}.json`, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null).then(S => {
+    if (!S || !S.mops || D) return;
+    CATN = Object.fromEntries(S.mops.cats || []);
+    for (const t of ["divs", "meets", "news"]) for (const r of objs(S.mops[t])) if (r.name) NAMES[r.code] = r.name;
+    document.getElementById("s-q").value = `${s0} ${name(s0)}`;
+    showStock(s0, S);
+  }); }
 fetch("data/mops/mops.json", {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(d => {
   D = d; NEWS = objs(D.news); MEETS = objs(D.meets); DIVS = objs(D.divs); CATN = Object.fromEntries(D.cats);
   for (const r of [...DIVS, ...MEETS, ...NEWS]) if (r.name) NAMES[r.code] = r.name;  // 新的蓋舊的

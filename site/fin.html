@@ -335,6 +335,8 @@ function bindTip(id, pts){
 }
 
 /* 查個股 */
+const rankTags = rank => (rank?.high_n >= 3 ? `<div class="sub-h" style="margin-top:14px"><span><span class="tag hi">營收創 ${rank.high_n >= 24 ? "24 個月以上" : rank.high_n + " 個月"}新高</span></span></div>` : "")
+  + (rank?.note ? `<div class="reason muted" style="font-size:13px; margin-top:8px">公司說明：${esc(rank.note)}</div>` : "");
 let finSeq = 0;
 async function showStock(code){
   const el = $("stock"), my = ++finSeq;
@@ -379,8 +381,7 @@ async function showStock(code){
       <div class="kpi"><div class="k">毛利率／營益率</div><div class="v mono">${lastQ?.gross_profit != null ? ratio(lastQ.gross_profit, lastQ.revenue).toFixed(1) + "%" : "–"}</div>
         <div class="s">營益率 ${lastQ?.operating_income != null && lastQ.revenue ? ratio(lastQ.operating_income, lastQ.revenue).toFixed(1) + "%" : "–"}・淨值 ${n2(lastQ?.bvps)}</div></div>
     </div>
-    ${rank?.high_n >= 3 ? `<div class="sub-h" style="margin-top:14px"><span><span class="tag hi">營收創 ${rank.high_n >= 24 ? "24 個月以上" : rank.high_n + " 個月"}新高</span></span></div>` : ""}
-    ${rank?.note ? `<div class="reason muted" style="font-size:13px; margin-top:8px">公司說明：${esc(rank.note)}</div>` : ""}
+    <div id="rank-tags">${rankTags(rank)}</div>
     ${rv.length ? `<div class="charts">
       <div><div class="sub-h">月營收（億元）</div>${bars(revPts, {fmt: (v) => (v / 1e5).toLocaleString("zh-TW", {maximumFractionDigits: 1}), color: (v, i) => sign(v, i === revPts.length - 1)})}</div>
       <div><div class="sub-h">月營收年增率（%）</div>${bars(yoyPts, {fmt: v => Math.round(v) + "%", color: v => v < 0 ? "var(--fall)" : "var(--rise)"})}</div>
@@ -469,7 +470,10 @@ TideJSON("data/fin/index.json").then(d => {
   $("rev-more").onclick = () => { R.n += 50; renderRev(); };
   $("q-more").onclick = () => { Q.n += 50; renderQ(); };
   const s = new URLSearchParams(location.hash.slice(1)).get("s");
-  pickStock(s || "2330");
+  const c0 = s || "2330", rk = REV.find(r => r.code === c0);
+  // 個股區已經先畫好了：只補「營收創新高／公司說明」和搜尋框的名稱，不重畫圖表
+  if ($("stock").dataset.code === c0 && $("rank-tags")){ $("q").value = `${c0} ${name(c0)}`; $("rank-tags").innerHTML = rankTags(rk); }
+  else pickStock(c0);
 }).catch(e => { console.error(e); $("sub").textContent = "資料載入失敗"; });
 </script>
 </body>

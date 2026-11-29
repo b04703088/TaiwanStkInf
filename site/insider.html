@@ -608,20 +608,16 @@ function chips(id, obj, key, render, parse = v => v){
   });
 }
 
-Promise.all([
-  fetch("data/insider/insider.json", {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
-  fetch("data/days.json", {cache: "no-cache"}).then(r => r.json()).then(days => {
-    PXDATE = days[days.length - 1];
-    return fetch(`data/daily/${PXDATE}.json`, {cache: "no-cache"}).then(r => r.json());
-  }).catch(() => null),
-  fetch("data/insider/brokers.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
-]).then(([d, px, bk]) => {
+let INITED = false, FULL = false;
+function init([d, px, bk], partial){
+
+  PX = {}; MPX = {}; NAME = {};
   D = d; B = bk; TR = objs(D.trades); PRE = objs(D.transfer); PLG = objs(D.pledge);
   for (const r of TR) if (r.px) MPX[r.code + "|" + r.month] ||= r.px;
   if (px){ const ci = Object.fromEntries(px.columns.map((k, i) => [k, i])); for (const r of px.rows){ const c = +r[ci.close]; if (c) PX[r[ci.code]] = c; NAME[r[ci.code]] = r[ci.name]; } }
   for (const r of [...TR, ...PRE]) NAME[r.code] ||= r.company;
   M.month = D.months[0] || ""; G.month = (D.pmonths || [])[0] || "";
-  NEWDAY = PRE.length ? PRE[0].date : "9";
+  NEWDAY = D.newday || (PRE.length ? PRE[0].date : "9");  // 個股小檔帶全市場最新申報日
   const am = B?.match ? [...new Set(Object.keys(B.match).map(k => k.split("|")[1]))].sort().reverse() : [];
   A.month = am[0] || "";
   document.getElementById("a-month").innerHTML = am.map((m, i) => `<button data-v="${m}" aria-pressed="${i === 0}">${+m.slice(5)} 月</button>`).join("");
@@ -630,9 +626,9 @@ Promise.all([
   document.getElementById("m-month").innerHTML = D.months.map((m, i) => `<button data-v="${m}" aria-pressed="${i === 0}">${+m.slice(5)} 月</button>`).join("");
   document.getElementById("pledge").hidden = !PLG.length;
   const first = PRE.length ? PRE[PRE.length - 1].date : "–";
-  document.getElementById("sub").textContent = `上市櫃公司董監事、經理人、持股 10% 以上大股東的買賣與質押：事前申報（預定賣出、贈與、信託）每天更新，申報日 ${first} 起；` +
+  if (!partial) document.getElementById("sub").textContent = `上市櫃公司董監事、經理人、持股 10% 以上大股東的買賣與質押：事前申報（預定賣出、贈與、信託）每天更新，申報日 ${first} 起；` +
     `實際買賣與設質解質看每月申報，目前有 ${D.months.slice(-1)[0] || "–"}～${D.months[0] || "–"}。張數旁的市值：事前申報用申報日收盤、每月買賣用月均價、設質與持股用 ${PXDATE || "最新"} 收盤。`;
-  renderStats(); renderAll();
+  if (!partial) renderStats(); renderAll();
   chips("p-kind", P, "kind", renderPre); chips("p-days", P, "days", renderPre, Number);
   chips("g-month", G, "month", () => { G.open.clear(); renderPledge(); });
   chips("g-view", G, "view", () => { G.open.clear(); renderPledge(); });
@@ -647,10 +643,26 @@ Promise.all([
   const q = document.getElementById("q");
   q.oninput = () => setQ(q.value);
   document.getElementById("q-clear").onclick = () => setQ("");
-  document.addEventListener("click", e => { const a = e.target.closest("a[data-s]"); if (a){ e.preventDefault(); setQ(a.dataset.s); window.scrollTo({top: 0, behavior: "smooth"}); } });
+  if (!INITED) document.addEventListener("click", e => { const a = e.target.closest("a[data-s]"); if (a){ e.preventDefault(); setQ(a.dataset.s); window.scrollTo({top: 0, behavior: "smooth"}); } });
   const s = new URLSearchParams(location.hash.slice(1)).get("s");
   if (s) setQ(s);
-}).catch(e => { console.error(e); document.getElementById("sub").textContent = "資料載入失敗"; });
+  INITED = true;
+}
+/* 看單一個股：先用個股小檔（幾 KB）畫，全市場 2MB 大檔在背景抓完再換上 */
+{ const s0 = new URLSearchParams(location.hash.slice(1)).get("s");
+  if (s0) fetch(`data/slice/${encodeURIComponent(s0.trim().toUpperCase())}.json`, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null).then(X => {
+    if (!X || !X.insider || FULL) return;
+    if (X.px) PXDATE = X.px.date;
+    try { init([X.insider, X.px || null, X.ibk || null], true); } catch (e) { console.error(e); }
+  }); }
+Promise.all([
+  fetch("data/insider/insider.json", {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
+  fetch("data/days.json", {cache: "no-cache"}).then(r => r.json()).then(days => {
+    PXDATE = days[days.length - 1];
+    return fetch(`data/daily/${PXDATE}.json`, {cache: "no-cache"}).then(r => r.json());
+  }).catch(() => null),
+  fetch("data/insider/brokers.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
+]).then(r => { FULL = true; init(r, false); }).catch(e => { console.error(e); document.getElementById("sub").textContent = "資料載入失敗"; });
 </script>
 </body>
 </html>
