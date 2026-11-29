@@ -49,7 +49,7 @@ def http(url, params=None, body=None, form=None, as_json=True, raw=False,
                 content = resp.read(max_bytes) if max_bytes else resp.read()
             if raw:
                 return content
-            text = content.decode("utf-8", errors="replace")
+            text = content.decode("utf-8-sig", errors="replace")
             if not as_json:
                 return text
             d = json.loads(text)
@@ -113,6 +113,13 @@ def holding(code, name, shares, weight):
     return {"code": code_of(code), "name": re.sub(r"\s+", " ", str(name or "")).strip(),
             "shares": None if shares is None else int(round(shares)),
             "weight": None if weight is None else round(float(weight), 4)}
+
+
+def announce_days(n=10):
+    """PCF「公告日」查詢用的日期（新到舊）。公告日＝持股基準日的下一個工作天，所以週五的持股掛在下週一、
+    連假前最後一天的持股掛在收假那天。從今天往後 4 天開始往回試，週五晚上、週末也能抓到最新一份
+    （以前從明天開始，週五晚上明天是週六被跳過，整個週末都停在週四的持股）。未來日期查不到會直接略過。"""
+    return recent_days(n + 3, datetime.now(TPE).date() + timedelta(days=4))
 
 
 def recent_days(n=10, start=None):

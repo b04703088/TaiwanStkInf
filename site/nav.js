@@ -21,7 +21,7 @@
 
   var GROUPS = [
     ["市場總覽", [
-      ["market.html", "大盤溫度", "恐慌度・散戶多空・誰在推指數", null, "六個指標合成的恐慌度、站上均線比例、散戶台指多空比、今天指數漲跌是誰推的"],
+      ["market.html", "大盤", "誰在推・資金・輪動・寬度", null, "誰在推指數（今天／5／20／60 日／今年）、期貨散戶與外資部位、法人與融資金額、族群輪動、指數均線位階、市場寬度與恐慌度"],
       ["ranking.html", "成交排行", "上市・上櫃・ETF"],
       ["rotation.html", "族群輪動", "輪動圖・資金流向・細產業", ["flow", "industry"], "AI 供應鏈細分族群對加權指數的相對強弱與動能（領先／轉弱／落後／改善），成交值佔比流向熱力圖，細產業今日強弱與個股歸屬查詢"],
       ["screen.html", "選股", "技術・財報・籌碼條件", null, "技術面掃描、營收財報、籌碼條件混搭篩選；除權息與填息紀錄"],
@@ -31,10 +31,11 @@
     ]],
     ["籌碼動向", [
       ["broker.html", "分點籌碼", "前15大・集中度・盤中・重點・地方", ["watch", "local", "conc", "rtbrk"], "全市場前 15 大分點、每檔前 15 大分點集中度（1／5／20 日）、盤中上櫃熱門股券商買超、重點分點、地方主力"],
+      ["chipdiff.html", "籌碼差", "集保・融資借券・大盤量", null, "筆記裡的籌碼差觀察畫成走勢：大盤成交值、外資買賣超、融資與不限用途、借券；個股集保大戶與人數、融資／借券跟自己近一年比的位置、籌碼分數排行"],
       ["chips.html", "法人籌碼", "法人・投信明細・借券・集保", ["trust"], "三大法人買賣超、投信全部個股與佔成交量、借券賣出、集保千張大戶"],
       ["etf.html#active", "主動式ETF買賣超", "佔當日・近5日成交量", null, "主動式 ETF 每天公布持股換算的買賣超，佔當日／近 5 日成交量（扣當沖）"],
       ["daytrade.html", "當沖與隔日沖", "當沖率・當沖客損益・隔日沖", null, "大盤與個股當沖比重、當日／5 日平均當沖率、當沖客扣稅費損益，隔日沖分點今天買了什麼、昨天買的今天倒了幾成"],
-      ["futures.html", "期權籌碼", "台指期・選擇權・結算日套利", ["settle"], "外資台指期與選擇權未平倉、P/C Ratio、大額交易人；股期十大特法對現貨量倍數、正逆價差，找結算日被套利平倉影響的個股"],
+      ["futures.html", "期權籌碼", "台指期・選擇權・Gamma・結算日套利", ["settle", "txo", "gex"], "外資台指期與選擇權未平倉、P/C Ratio、大額交易人；台指選擇權各履約價未平倉、壓力支撐、最大痛點；自營商與散戶的選擇權淨 gamma、翻轉點；股期十大特法對現貨量倍數、正逆價差，找結算日被套利平倉影響的個股"],
       ["margin.html", "融資融券"],
       ["heavy.html", "權值股槓桿", "漲跌・融資・質借", null, "0050 成分股近 5／20／60 日漲跌，融資與不限用途借貸張數變化、合併維持率，依族群彙總"],
       ["cost.html", "持股成本", "主動ETF・融資・質借", null, "推估主動式 ETF、融資、不限用途借貸的平均成本、維持率與追繳價"],
@@ -66,7 +67,7 @@
     [["chips.html", "法人・借券・集保"], ["trust.html", "投信明細"]],
     [["newhigh.html", "創新高"], ["limitup.html", "漲停"]],
     [["rotation.html", "族群輪動"], ["flow.html", "資金流向熱力圖"], ["industry.html", "細產業強弱・查詢"]],
-    [["futures.html", "台指期・選擇權"], ["settle.html", "結算日套利"]],
+    [["futures.html", "台指期・選擇權"], ["txo.html", "台指選擇權未平倉"], ["gex.html", "選擇權 Gamma"], ["settle.html", "結算日套利"]],
     [["events.html", "市場行事曆"], ["calendar.html", "指數調整"]],
   ];
 
@@ -85,7 +86,8 @@
     us: "Yahoo Finance 美股收盤、Nasdaq 財報行事曆；證交所、櫃買中心行情；供應鏈名單為法說、年報與新聞整理",
     screen: "證交所、櫃買中心行情與法人資料；公開資訊觀測站財報", chips: "證交所、櫃買中心三大法人／借券／當沖；集保結算所股權分散表",
     trust: "證交所、櫃買中心三大法人買賣超、當沖與每日收盤行情；產業價值鏈平台",
-    futures: "臺灣期貨交易所", settle: "臺灣期貨交易所、臺灣證券交易所、證券櫃檯買賣中心", broker: "富邦證券券商分點進出", watch: "富邦證券券商分點進出", local: "富邦證券券商分點進出", conc: "富邦證券券商分點進出、證交所與櫃買中心每日收盤行情", rtbrk: "櫃買中心盤中熱門股證券商進出排行",
+    futures: "臺灣期貨交易所", txo: "臺灣期貨交易所", gex: "臺灣期貨交易所（三大法人選擇權買賣權分計、各序列行情；gamma 為本站推估）", settle: "臺灣期貨交易所、臺灣證券交易所、證券櫃檯買賣中心", broker: "富邦證券券商分點進出", watch: "富邦證券券商分點進出", local: "富邦證券券商分點進出", conc: "富邦證券券商分點進出、證交所與櫃買中心每日收盤行情", rtbrk: "櫃買中心盤中熱門股證券商進出排行",
+    chipdiff: "證交所、櫃買中心三大法人／借券／融資融券／借貸款項擔保品與每日行情；集保結算所股權分散表；富邦證券分點進出",
     margin: "證交所、櫃買中心融資融券", heavy: "投信 0050 每日持股；證交所、櫃買中心融資融券、借貸款項擔保品與每日行情", cost: "各投信 ETF 每日持股；證交所、櫃買中心融資融券、借貸款項擔保品與每日行情", insider: "公開資訊觀測站內部人申報", news: "公開資訊觀測站重大訊息與行事曆",
     alert: "證交所、櫃買中心處置及注意股公告", treasury: "公開資訊觀測站庫藏股；富邦證券分點", cb: "公開資訊觀測站、金管會、證交所、櫃買中心", "cb-broker": "公開資訊觀測站、金管會、富邦證券分點",
     digest: "本站各頁資料彙整（證交所、櫃買中心、臺灣期貨交易所、產業價值鏈平台）；判讀參考公開新聞",
@@ -624,9 +626,87 @@
   var isChild = function (tr) {
     return /(^|\s)(sub-row|detail|child)(\s|$)/.test(tr.className) || (tr.cells.length === 1 && tr.cells[0].colSpan > 1);
   };
+  // 有「顯示更多」的表：排序時先把頁面自己的「顯示更多」按到底（全部列都進表格），排完只顯示頁面原本的前 N 列，
+  // 下面換成共用的「顯示更多」接著往下開。這樣排的是全部資料，不是只有畫面上那幾列。
+  var LIMS = {}, TPL = {};
+  // 頁面按「顯示更多」時可能整張表重畫（換成新的 <table>），用 sortKey 找回同一張表
+  var tableByKey = function (key) {
+    var p = key.lastIndexOf(":"), id = key.slice(0, p), i = +key.slice(p + 1);
+    var a = id ? document.getElementById(id) : document.body;
+    return a ? a.querySelectorAll("table")[i] || null : null;
+  };
+  var isMoreBtn = function (b) { return !b.classList.contains("ts-more") && /^\s*顯示更多/.test(b.textContent); };
+  var visible = function (el) { return el.isConnected && !el.hidden && !el.closest("[hidden]") && el.offsetParent !== null; };
+  var after = function (a, b) { return !!(a.compareDocumentPosition(b) & 4); };
+  var findMore = function (tb) {
+    if (!tb.isConnected) return null;
+    for (var el = tb.parentElement; el && el !== document.body; el = el.parentElement) {
+      var bs = Array.prototype.filter.call(el.querySelectorAll("button"), isMoreBtn), ts = el.querySelectorAll("table");
+      for (var i = 0; i < bs.length; i++) {
+        if (!after(tb, bs[i])) continue;
+        var ok = true;  // 表格和按鈕中間不能隔著另一張表
+        for (var j = 0; j < ts.length; j++) if (ts[j] !== tb && !tb.contains(ts[j]) && after(tb, ts[j]) && after(ts[j], bs[i])) { ok = false; break; }
+        if (ok) return bs[i];
+      }
+      if (el.tagName === "MAIN") break;
+    }
+    return null;
+  };
+  var groupCount = function (tb) {
+    var n = 0, body = tb.tBodies[0];
+    if (body) for (var i = 0; i < body.rows.length; i++) { var r = body.rows[i]; if (!isChild(r) && !/(^|\s)(sum|total)(\s|$)/.test(r.className) && r.style.display !== "none") n++; }
+    return n;
+  };
+  var expanding = false;
+  var expand = function (tb, key) {
+    if (expanding) return tb;
+    var b = findMore(tb);
+    if (!b || !visible(b)) return tb;
+    LIMS[key] = groupCount(tb);  // 頁面原本顯示幾列
+    var w = b.parentElement && b.parentElement.classList.contains("more") && b.parentElement.tagName !== "BUTTON" ? b.parentElement : b;
+    TPL[key] = w.cloneNode(true);
+    expanding = true;
+    try {
+      for (var n = 0; n < 300 && b && visible(b); n++) {
+        b.click();
+        if (!tb.isConnected) tb = tableByKey(key) || tb;
+        b = findMore(tb);
+      }
+    } finally { expanding = false; }
+    return tb;
+  };
+  var cut = function (tb, key, groups) {
+    var lim = LIMS[key];
+    if (lim == null) return;
+    var hid = 0;
+    groups.forEach(function (g, i) {
+      var h = i >= lim;
+      if (h) hid++;
+      g.forEach(function (r) { var d = h ? "none" : ""; if (r.style.display !== d) r.style.display = d; });
+    });
+    var m = tb._tsMore;
+    if (!m || !m.wrap.isConnected) {
+      var a = TPL[key];
+      var wrap = a ? a.cloneNode(true) : document.createElement("button");
+      if (!a) { wrap.className = "more"; wrap.type = "button"; }
+      [wrap].concat(Array.prototype.slice.call(wrap.querySelectorAll("*"))).forEach(function (e) { e.removeAttribute("id"); e.hidden = false; });
+      var btn = wrap.tagName === "BUTTON" ? wrap : wrap.querySelector("button") || wrap;
+      btn.classList.add("ts-more");
+      btn.type = "button";
+      btn.addEventListener("click", function () { LIMS[key] += 200; applySort(tb, SORTS[key] || null); });
+      var at = tb.closest(".tbl-wrap, .table-wrap, .ts-wrap") || tb;
+      at.parentNode.insertBefore(wrap, at.nextSibling);
+      m = tb._tsMore = { wrap: wrap, btn: btn };
+    }
+    if (m.wrap.hidden !== !hid) m.wrap.hidden = !hid;
+    if (m.wrap.style.display !== (hid ? "" : "none")) m.wrap.style.display = hid ? "" : "none";
+    var txt = "顯示更多（還有 " + hid + " 列）";
+    if (hid && m.btn.textContent !== txt) m.btn.textContent = txt;  // 只在變了才寫，避免觸發 MutationObserver 無限迴圈
+  };
   var applySort = function (tb, st) {
     var ths = sortHead(tb), body = tb.tBodies[0];
     if (!ths || !body) return;
+    var key = sortKey(tb);
     for (var i = 0; i < ths.length; i++) {
       ths[i].removeAttribute("aria-sort");
       ths[i].classList.toggle("ts-on", st && i === st.col);
@@ -658,6 +738,7 @@
       });
       groups = idx.map(function (i) { return groups[i]; });
     }
+    cut(tb, key, groups);
     var want = [];
     head.concat.apply(head, groups).concat(tail).forEach(function (r) { want.push(r); });
     for (var k = 0; k < want.length; k++) if (want[k] !== body.rows[k]) break;
@@ -676,8 +757,8 @@
         if (!th.title) th.title = "點一下排序";
       }
       var st = SORTS[sortKey(tb)];
-      if (st && ths[st.col] && ths[st.col].textContent.trim() === st.name) applySort(tb, st);
-      else if (tb._ts) { tb._ts = 0; applySort(tb, null); }
+      if (st && ths[st.col] && ths[st.col].textContent.trim() === st.name) { tb = expand(tb, sortKey(tb)); applySort(tb, st); }
+      else if (tb._ts || LIMS[sortKey(tb)] != null) { tb._ts = 0; applySort(tb, null); }
       tb._ts = st ? 1 : 0;
     });
   };
@@ -698,6 +779,8 @@
       var first = vals.length && nums >= vals.length * 0.6 && !/^(#|No\.?|名次|排名)$/i.test(th.textContent.trim()) ? -1 : 1;
       st = SORTS[key] = { col: col, name: th.textContent.trim(), dir: first, first: first };
     }
+    tb._ts = 1;
+    tb = expand(tb, key);
     tb._ts = 1;
     applySort(tb, st);
   };
