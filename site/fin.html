@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101419">
 <title>財報｜潮汐</title>
+<script>
+/* 個股資料預先載入：一進頁面就照網址的代號平行抓，不等 nav.js 和代號清單；同一檔 10 分鐘內再看直接用記憶體裡的 */
+window.TideJSON = (() => {
+  const M = new Map(), TTL = 600e3;
+  return u => {
+    const h = M.get(u);
+    if (h && Date.now() - h.t < TTL) return h.p;
+    const p = fetch(u, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
+    M.set(u, {t: Date.now(), p});
+    p.then(v => { if (v == null) M.delete(u); });
+    return p;
+  };
+})();
+window.TideStockKinds = ["fin"];
+window.TidePrefetch = c => { c = String(c || "").trim().toUpperCase(); if (c) TideStockKinds.forEach(k => TideJSON(`data/${k}/s/${c}.json`)); };
+TideJSON("data/fin/index.json");
+TidePrefetch(new URLSearchParams(location.hash.slice(1)).get("s") || "2330");
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -218,7 +236,7 @@ const ratio = (a, b) => a == null || !b ? null : a / b * 100;
 const yoy = (a, b) => a == null || b == null || b <= 0 ? null : (a - b) / b * 100;
 
 let D, REV = [], QR = [];
-const name = c => D.names[c] || c;
+const name = c => (D && D.names[c]) || c;
 const R = {sort: "yoy", mk: "", min: 100000, n: 50}, Q = {sort: "q_eps", mk: "", n: 50};
 const stockCell = (c, mk) => `<span class="sname">${esc(name(c))}<span class="mono">${esc(c)}</span></span>${mk ? `<span class="tag mk">${esc(mk)}</span>` : ""}`;
 const hiTxt = n => n == null || n < 3 ? `<span class="faint">–</span>` : `<span class="tag hi">${n >= 24 ? "24 個月以上" : `${n} 個月`}</span>`;
@@ -317,12 +335,15 @@ function bindTip(id, pts){
 }
 
 /* 查個股 */
+let finSeq = 0;
 async function showStock(code){
-  const el = $("stock");
-  el.innerHTML = `<div class="empty">載入中…</div>`;
-  let s;
-  try { s = await fetch(`data/fin/s/${encodeURIComponent(code)}.json`, {cache: "no-cache"}).then(r => { if (!r.ok) throw r.status; return r.json(); }); }
-  catch (e){ el.innerHTML = `<div class="empty">${esc(code)} 沒有財報資料</div>`; return; }
+  const el = $("stock"), my = ++finSeq;
+  const p = TideJSON(`data/fin/s/${encodeURIComponent(code)}.json`);
+  if (el.dataset.code !== code) el.innerHTML = `<div class="empty">載入中…</div>`;
+  const s = await p;
+  if (my !== finSeq) return;
+  el.dataset.code = code;
+  if (!s){ el.innerHTML = `<div class="empty">${esc(code)} 沒有財報資料</div>`; return; }
   const rv = objs(s.rev), qs = objs(s.q);
   const rvBy = Object.fromEntries(rv.map(r => [r.ym, r])), qBy = Object.fromEntries(qs.map(r => [r.yq, r]));
   const lastR = rv.at(-1), lastQ = qs.at(-1), rank = REV.find(r => r.code === code);
@@ -408,7 +429,7 @@ function setupSearch(){
   const draw = () => {
     box.hidden = !hits.length;
     box.innerHTML = hits.map((c, k) => `<div data-c="${c}" class="${k === on ? "on" : ""}"><span class="mono">${c}</span>　${esc(name(c))}</div>`).join("");
-    box.querySelectorAll("div").forEach(el => el.onmousedown = () => pick(el.dataset.c));
+    box.querySelectorAll("div").forEach(el => { el.onmousedown = () => pick(el.dataset.c); el.onmouseenter = () => TidePrefetch(el.dataset.c); });
   };
   const pick = c => { hits = []; draw(); pickStock(c); };
   q.oninput = () => {
@@ -433,7 +454,9 @@ function chips(id, obj, key, render, parse = v => v){
   });
 }
 
-fetch("data/fin/index.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
+/* 個股先畫（個股檔小、已在 head 開始抓），排行用的大索引檔到了再補上營收新高標記 */
+{ const s0 = new URLSearchParams(location.hash.slice(1)).get("s") || "2330"; $("q").value = s0; showStock(s0); }
+TideJSON("data/fin/index.json").then(d => {
   D = d; REV = objs(D.rev); QR = objs(D.q);
   $("sub").textContent = `上市櫃公司月營收與季報重點，月營收更新至 ${ymTxt(D.rev.ym)}、季報至 ${yqTxt(D.q.latest)}。查個股看近三年月營收與近三年季報趨勢，或從排行點進個股。`;
   renderStats(); renderRev(); renderQ(); setupSearch();

@@ -12,6 +12,16 @@
   };
   setTheme(theme);
 
+  /* 換頁加速（Chrome／Edge）：滑鼠停在站內連結上（手機是手指按下）就先在背景把那頁載好，點下去幾乎立刻出現 */
+  try {
+    if (HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules")) {
+      var sr = document.createElement("script");
+      sr.type = "speculationrules";
+      sr.textContent = JSON.stringify({ prerender: [{ where: { and: [{ href_matches: "/*" }, { not: { selector_matches: "[target=_blank], [download]" } }] }, eagerness: "moderate" }] });
+      document.head.appendChild(sr);
+    }
+  } catch (e) {}
+
   /* 單獨一個頁簽、不放下拉選單的頁面（接在「首頁」後面） */
   var TOP = [
     ["digest.html", "盤後摘要", "每晚的新聞、盤面現象、資金流向與 CB／ETF／內部人重點"],
@@ -442,7 +452,7 @@
 
   var loadStocks = function () {
     if (STOCKS) return Promise.resolve();
-    return fetch("data/kline/index.json").then(function (r) { return r.json(); }).then(function (d) {
+    return (window.TideJSON ? window.TideJSON("data/kline/index.json") : fetch("data/kline/index.json").then(function (r) { return r.json(); })).then(function (d) {
       STOCKS = d.stocks;
       STOCKS.forEach(function (x) { NAMES[x[0]] = x; });
     }).catch(function () { STOCKS = []; });
