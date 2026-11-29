@@ -32,6 +32,7 @@
   data/rotation.json                 族群輪動：AI 供應鏈族群／產業鏈產業等權指數、成交值佔比、加權指數（見 scripts/rotation_site.py）
   data/liq.json                      全站共用成交值濾網：各代號近 5 日平均成交值（億，見 scripts/liq_site.py、nav.js TideLiq）
   data/margin/market.json, stocks.json, s/<代號>.json  融資融券、估計維持率（見 scripts/margin_site.py）
+  data/fragility.json                籌碼脆弱分數：六項籌碼結構訊號 0～2 分加總、回測（見 scripts/fragility_site.py）
   data/cost.json                     持股成本：主動式 ETF、融資、不限用途借貸的估計成本與維持率（見 scripts/cost_site.py）
   data/chipdiff.json                 籌碼差：大盤量／外資／融資／不限用途／借券走勢，個股籌碼跟自己近一年比（見 scripts/chipdiff_site.py）
   data/heavy.json                    權值股槓桿：0050 成分股漲跌、融資、不限用途張數變化與維持率（見 scripts/heavy_site.py）
@@ -134,6 +135,7 @@ import commod_site  # noqa: E402
 import cost_site  # noqa: E402
 import heavy_site  # noqa: E402
 import chipdiff_site  # noqa: E402
+import fragility_site  # noqa: E402
 import asof_site  # noqa: E402
 import liq_site  # noqa: E402
 
@@ -215,6 +217,7 @@ def build(out: Path, days: int) -> list[str]:
     margin_site.write_margin(ROOT / "data", out / "data" / "margin")
     cost = cost_site.write_cost(ROOT / "data", out / "data" / "cost.json")
     heavy_site.write_heavy(ROOT / "data", out / "data" / "heavy.json", ROOT, cost)
+    fragility_site.write_fragility(ROOT / "data", out / "data" / "fragility.json")
     prices = kline_site.load_prices(ROOT / "data")
     kline_site.write_kline(ROOT / "data", out / "data" / "kline", prices)
     chipdiff_site.write(ROOT / "data", out / "data" / "chipdiff.json", prices,
