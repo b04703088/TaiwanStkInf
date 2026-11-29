@@ -405,7 +405,7 @@ def build_active(data_dir, max_n=20, exclude=(), fund=True):
     vdays, vol, dt = active_volumes(data_dir, names, first, max(days) if days else None)
     return {"etfs": etfs, "names": names, "cols": ACTIVE_COLS, "rows": rows, "latest": max(days) if days else None,
             "days": vdays, "vol": vol, "dt": dt, "dt_days": [d for d, ok in zip(vdays, dt.pop("_ok", [])) if ok],
-            "inkind": sorted(exclude)}
+            "inkind": sorted(exclude), "otc": otc_codes(data_dir, names)}
 
 
 FUND_CODE = "非ETF"
@@ -474,6 +474,15 @@ def _add_fund(data_dir, etfs, rows, names, held, prices, until, max_n):
         x[1] = order[x[1]]
     etfs.append({"code": FUND_CODE, "name": "投信非ETF（封閉型等）", "issuer": "投信", "kind": "fund",
                  "date": out_days[-1], "n": len(out_days), "dates": [prev[out_days[0]]] + out_days})
+
+
+def otc_codes(data_dir, codes):
+    """codes 裡屬於上櫃（TPEx）的代號，取最新一天行情檔的 market 欄。網頁匯出 XQ 自選股時加 .TWO，其餘加 .TW。"""
+    files = sorted(Path(data_dir).glob("[0-9][0-9][0-9][0-9]/[0-9]*.csv"), key=lambda f: f.name)
+    if not files:
+        return []
+    with files[-1].open(encoding="utf-8") as fp:
+        return sorted(r["code"] for r in csv.DictReader(fp) if r["code"] in codes and r.get("market") == "TPEx")
 
 
 def active_volumes(data_dir, codes, after, until):
