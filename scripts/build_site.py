@@ -21,6 +21,7 @@
   data/alert/model.json              注意股規則推算：觸發價、後天名單、對帳（見 scripts/attention_model.py）
   data/treasury.json                 庫藏股買回計畫與進度（見 scripts/treasury_site.py）
   data/insider/insider.json          內部人事前申報、每月持股異動與設質解質（見 scripts/insider_site.py）
+  data/insider/alerts.json           首頁「內部人新動作」：近 30 天申報轉讓＋最新月份異動（含配偶、未成年子女）
   data/insider/brokers.json          內部人分點比對：月報 × 分點進出、申報期間追蹤（見 scripts/insider_broker.py）
   data/mops/mops.json                重大訊息、股東會／法說會行事曆（見 scripts/mops_site.py）
   data/fin/index.json, s/<代號>.json  財報：月營收與季報（見 scripts/fin_site.py）
