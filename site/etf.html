@@ -1129,7 +1129,6 @@ async function loadActive() {
     act.cum[c] = cum; act.cumNet[c] = net;
   }
   act.dtDays = new Set(d.dt_days || []);
-  act.otc = new Set(d.otc || []);
   act.inkind = d.inkind || [];
   // 每檔 ETF 最近 k 次公布涵蓋的交易日區間 (前次, 本次] → days 的索引 [lo, hi)
   const idx = t => { let i = 0; while (i < act.days.length && act.days[i] <= t) i++; return i; };
@@ -1259,11 +1258,11 @@ $("actChips").addEventListener("click", e => {
 sortable("actTable", { key: "amt", dir: -1 }, () => { act.shown = 50; renderActive(); });
 $("actSearch").addEventListener("input", e => { act.q = e.target.value; renderActive(); });
 TideLiq.mount("actLiq", () => { if (act.loaded) renderActive(); });
-// 匯出 XQ 自選股：一行一個代號，上市加 .TW、上櫃加 .TWO（XQ 自選股 →「修改商品」→「匯入」）
+// 匯出 XQ 自選股：一行一個代號，上市上櫃一律加 .TW（XQ 的台股代號格式）（XQ 自選股 →「修改商品」→「匯入」）
 $("actXq").addEventListener("click", () => {
   const codes = (act.list || []).map(s => s.code).filter(c => /^[0-9A-Z]+$/.test(c));
   if (!codes.length) return;
-  const csv = codes.map(c => c + (act.otc.has(c) ? ".TWO" : ".TW")).join("\r\n") + "\r\n";
+  const csv = codes.map(c => c + ".TW").join("\r\n") + "\r\n";
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
   a.download = `潮汐_ETF${act.side === "buy" ? "買超" : "賣超"}_${(act.latest || "").replace(/-/g, "")}.csv`;
