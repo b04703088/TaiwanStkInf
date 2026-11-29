@@ -497,7 +497,8 @@
         <span id="actInkind"></span>只公布權重、沒有股數的 ETF 無法計算。
         「扣除申購贖回」：先把前一次持股依受益單位數變化等比例放大縮小，再算增減，剩下的才是經理人主動調整。只計台股。
         「佔成交量」：每檔 ETF 最新 1 次（當日）／最近 5 次（近 5 日）公布的增減股數，除以同一段期間該股的成交股數，再把各 ETF 加總；不受上方期間按鈕影響。
-        「扣除當沖」：分母改用成交股數減掉現股當沖股數，比較接近真正換手的量。達 5% 粗體、10% 以上加底色。</p>
+        「扣除當沖」：分母改用成交股數減掉現股當沖股數，比較接近真正換手的量。達 5% 粗體、10% 以上加底色。
+        「含非ETF投信」／「只看非ETF」：每天的投信買賣超（證交所三大法人）扣掉當天各 ETF 公布的持股增減，剩下的當成封閉型等非 ETF 基金，算成一檔「非ETF」加進來（實物申贖 ETF 不扣）；ETF 當天還沒公布的話，它的買賣會混在裡面，標 ＊。</p>
       <div class="stats" id="actStats"></div>
       <div class="toolbar">
         <div class="seg-group" style="display:flex;gap:18px;flex-wrap:wrap">
@@ -524,8 +525,15 @@
             <button type="button" data-v="net" aria-pressed="true" title="成交股數減掉現股當沖股數">扣除當沖</button>
             <button type="button" data-v="all" aria-pressed="false">全部成交量</button>
           </div>
+          <div class="seg" id="actFund" role="group" aria-label="投信非ETF">
+            <button type="button" data-v="on" aria-pressed="true" title="投信買賣超扣掉當天各 ETF 持股增減，剩下的當成封閉型等非 ETF 基金">含非ETF投信</button>
+            <button type="button" data-v="only" aria-pressed="false">只看非ETF</button>
+            <button type="button" data-v="off" aria-pressed="false">只看 ETF</button>
+          </div>
         </div>
+        <div id="actLiq"></div>
         <input class="search" id="actSearch" type="search" autocomplete="off" placeholder="搜尋股票" aria-label="搜尋股票">
+        <button class="btn-ghost" id="actXq" type="button" style="padding:7px 16px;font-size:13px" title="把目前表格的股票（依目前篩選與排序，全部列、不只畫面上的 50 檔）存成 CSV，在 XQ 自選股 →「修改商品」→「匯入」選這個檔">匯出 XQ</button>
       </div>
       <div class="chips act-chips" id="actChips" role="group" aria-label="選擇 ETF"></div>
       <div class="table-wrap">
@@ -552,12 +560,15 @@
         先用受益單位數的變化（沒有就用續抱股股數變化的中位數）把前一次持股等比例換算，每檔剩下的偏離才算經理人的加減碼。
         <b>加碼側</b>＝加碼股的「前次權重 × 偏離幅度」加總＋新增股的權重；<b>減碼側</b>＝減碼股同樣加總＋剔除股的權重；
         <b>雙向換手</b>＝兩側取小的那邊（佔基金規模 %）。只有一邊動（申購的錢還沒買完、只賣不買）不會被標出。
+        <b>有買有賣</b>＝扣掉申贖後同時有加碼和減碼（偏離 &gt; 2% 或新增／剔除），不設門檻，列近 3 個月。
+        有些 ETF 會把一次換股分 2～5 天做（如 00982A），連續每天雙向換手 ≥ 2% 會合併成一筆、標「分 N 天」，從開始換股前那份持股比起。
         <span id="shTh"></span>只公布權重、沒有股數的 ETF 無法計算。點一列看新增、剔除與主要加減碼。</p>
       <div class="stats" id="shStats"></div>
       <div class="toolbar">
         <div class="seg" id="shLvl" role="group" aria-label="門檻">
-          <button type="button" data-v="big" aria-pressed="true">大幅</button>
-          <button type="button" data-v="mid" aria-pressed="false">含中幅</button>
+          <button type="button" data-v="two" aria-pressed="true">有買有賣</button>
+          <button type="button" data-v="mid" aria-pressed="false">中幅以上</button>
+          <button type="button" data-v="big" aria-pressed="false">大幅</button>
         </div>
         <div class="seg" id="shWhen" role="group" aria-label="期間">
           <button type="button" data-v="60" aria-pressed="true">近 3 個月</button>
@@ -918,7 +929,7 @@ function renderChange(query = state.query) {
     $("changeMeta").textContent = (e.prev ? `${fmtDate(e.prev)} → ${fmtDate(e.date)} · ${e.issuer}${e.kind === "active" ? " · 主動式" : ""}` : `${fmtDate(e.date)} · 尚無前一份可比較`)
       + (weightOnly ? " · 投信只公布權重，僅列新增／剔除" : "");
     const se = typeof sh !== "undefined" && sh.data && e.kind === "active" ? sh.data.etfs.find(x => x.code === e.code && x.date === e.date) : null;
-    if (se && se.score >= sh.data.mid) $("changeMode").innerHTML = `ETF<a href="#shift" class="sh-tag ${se.score >= sh.data.big ? "big" : "mid"}" style="text-decoration:none" title="扣除申購贖回後的雙向換手 ${se.score}%">${se.score >= sh.data.big ? "大幅" : "中幅"}調倉 ${fmtN(se.score, 1)}%</a>`;
+    if (se && (se.two || se.score >= sh.data.mid)) $("changeMode").innerHTML = `ETF<a href="#shift" class="sh-tag ${se.score >= sh.data.big ? "big" : "mid"}" style="text-decoration:none" title="扣除申購贖回後的雙向換手 ${se.score}%${se.days > 1 ? `，${fmtDate(se.prev)} 起分 ${se.days} 天合計` : ""}">${se.score >= sh.data.big ? "大幅" : se.score >= sh.data.mid ? "中幅" : ""}調倉 ${fmtN(se.score, 1)}%${se.days > 1 ? `（分${se.days}天）` : ""}</a>`;
     const amt = xs.reduce((s, x) => s + (amount(x) || 0), 0);
     $("changeStats").innerHTML = `
       <div class="stat"><span>增加 / 新增</span><b class="mono up">${xs.filter(up).length}</b><small>檔（新增 ${xs.filter(x => x.cls === "new").length}）</small></div>
@@ -1099,7 +1110,7 @@ $("changeTable").querySelector("thead").addEventListener("click", e => {
 
 
 /* ---------- 子頁：主動式 ETF 買賣超 ---------- */
-const act = { etfs: [], rows: [], names: {}, days: [], cum: {}, cumNet: {}, kind: "active", vol: "net", n: 1, mode: "raw", side: "buy", q: "", on: null, shown: 50, loaded: false };
+const act = { etfs: [], rows: [], names: {}, days: [], cum: {}, cumNet: {}, kind: "active", fund: "on", vol: "net", n: 1, mode: "raw", side: "buy", q: "", on: null, shown: 50, loaded: false };
 async function loadActive() {
   const r = await fetch("data/etf/active.json", { cache: "no-cache" });
   if (!r.ok) throw new Error("HTTP " + r.status);
@@ -1118,6 +1129,7 @@ async function loadActive() {
     act.cum[c] = cum; act.cumNet[c] = net;
   }
   act.dtDays = new Set(d.dt_days || []);
+  act.otc = new Set(d.otc || []);
   act.inkind = d.inkind || [];
   // 每檔 ETF 最近 k 次公布涵蓋的交易日區間 (前次, 本次] → days 的索引 [lo, hi)
   const idx = t => { let i = 0; while (i < act.days.length && act.days[i] <= t) i++; return i; };
@@ -1141,11 +1153,13 @@ function volRatio(code, perEtf) {
 }
 const fmtPct = v => v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(Math.abs(v) >= 10 ? 1 : 2) + "%";
 const vrCls = v => v == null ? "" : Math.abs(v) >= 10 ? "hot2" : Math.abs(v) >= 5 ? "hot" : "";
-const actOn = i => act.on.has(i) && (act.kind === "all" || act.etfs[i].kind === act.kind);
+const isFund = i => act.etfs[i].kind === "fund";
+const actOn = i => isFund(i) ? act.fund !== "off" : act.fund !== "only" && act.on.has(i) && (act.kind === "all" || act.etfs[i].kind === act.kind);
 function renderActive() {
   if (!act.loaded) return;
-  $("actChips").innerHTML = `<button type="button" class="all" data-all="1">全選</button>` +
-    act.etfs.map((e, i) => act.kind !== "all" && e.kind !== act.kind ? "" : `<button type="button" data-i="${i}" aria-pressed="${act.on.has(i)}" title="${esc(e.name)}・最新 ${fmtDate(e.date)}">${esc(e.code)} ${esc(e.name.replace(/^主動/, ""))}</button>`).join("");
+  $("actChips").hidden = act.fund === "only";
+  $("actChips").innerHTML = `<button type="button" class="all" data-all="1">全選</button><button type="button" class="all" data-all="0">全不選</button>` +
+    act.etfs.map((e, i) => e.kind === "fund" || act.kind !== "all" && e.kind !== act.kind ? "" : `<button type="button" data-i="${i}" aria-pressed="${act.on.has(i)}" title="${esc(e.name)}・最新 ${fmtDate(e.date)}">${esc(e.code)} ${esc(e.name.replace(/^主動/, ""))}</button>`).join("");
   $("actInkind").textContent = act.inkind.length ? `實物申贖的 ${act.inkind.join("、")} 申購買回直接收付股票，持股增減不是市場買賣，已排除。` : "";
   const by = new Map();
   for (const x of act.rows) {
@@ -1156,6 +1170,7 @@ function renderActive() {
     if (!s) by.set(x.code, s = { code: x.code, name: act.names[x.code] || x.code, sh: 0, amt: 0, px: null, pxd: "", per: new Map() });
     s.sh += d;
     if (x.px) { s.amt += d * x.px; if (x.date >= s.pxd) { s.px = x.px; s.pxd = x.date; } }
+    if (x.u && x.n === 0) s.u = x.u;
     const p = s.per.get(x.e) || { sh: 0, amt: 0 };
     p.sh += d; p.amt += x.px ? d * x.px : 0; s.per.set(x.e, p);
   }
@@ -1176,22 +1191,26 @@ function renderActive() {
     s.r1 = near[1].has(s.code) ? volRatio(s.code, near[1].get(s.code)) : null;
     s.r5 = near[5].has(s.code) ? volRatio(s.code, near[5].get(s.code)) : null;
   }
-  for (const s of all) { s.nb = [...s.per.values()].filter(p => p.sh > 0).length; s.ns = [...s.per.values()].filter(p => p.sh < 0).length; }
+  for (const s of all) {
+    const ps = [...s.per].filter(([e]) => !isFund(e)).map(([, p]) => p);
+    s.nb = ps.filter(p => p.sh > 0).length; s.ns = ps.filter(p => p.sh < 0).length;
+    const f = [...s.per].find(([e]) => isFund(e)); s.fsh = f ? f[1].sh : 0;
+  }
   const buy = all.filter(s => s.amt > 0), sell = all.filter(s => s.amt < 0);
   const tb = buy.reduce((t, s) => t + s.amt, 0), ts = sell.reduce((t, s) => t + s.amt, 0);
-  const crowd = [...all].sort((a, b) => b.nb - a.nb || b.amt - a.amt)[0];
+  const crowd = [...all].filter(s => s.nb > 0).sort((a, b) => b.nb - a.nb || b.amt - a.amt)[0];
   const sg = act.side === "buy" ? 1 : -1;
-  const kindIdx = act.etfs.map((e, i) => i).filter(i => act.kind === "all" || act.etfs[i].kind === act.kind);
+  const kindIdx = act.etfs.map((e, i) => i).filter(i => !isFund(i) && (act.kind === "all" || act.etfs[i].kind === act.kind));
   const nKind = kindIdx.length, nOn = kindIdx.filter(actOn).length;
   const heavy = all.filter(s => s.r1 != null && s.r1 * sg > 0).sort((a, b) => (b.r1 - a.r1) * sg)[0];
   $("actStats").innerHTML = `
-    <div class="stat"><span>${{ active: "主動式", passive: "被動式", all: "" }[act.kind]} ETF</span><b class="mono">${nOn}</b><small>/ ${nKind} 檔 · 最新 ${fmtDate(act.latest)}</small></div>
+    ${act.fund === "only" ? `<div class="stat"><span>只看</span><b>非ETF投信</b><small>投信買賣超 − ETF 增減 · 最新 ${fmtDate(act.latest)}</small></div>` : `<div class="stat"><span>${{ active: "主動式", passive: "被動式", all: "" }[act.kind]} ETF</span><b class="mono">${nOn}</b><small>/ ${nKind} 檔 · 最新 ${fmtDate(act.latest)}</small></div>`}
     <div class="stat"><span>合計買超金額</span><b class="mono up">${fmtYiSigned(tb)}</b><small>億 · ${buy.length} 檔</small></div>
     <div class="stat"><span>合計賣超金額</span><b class="mono down">${fmtYiSigned(ts)}</b><small>億 · ${sell.length} 檔</small></div>
     <div class="stat"><span>最多 ETF 同時買進</span><b>${crowd ? esc(crowd.name) : "—"}</b><small class="mono">${crowd ? crowd.nb + " 檔 ETF" : ""}</small></div>
     <div class="stat"><span>${act.side === "buy" ? "買超" : "賣超"}佔當日量最高</span><b>${heavy ? esc(heavy.name) : "—"}</b><small class="mono">${heavy ? fmtPct(heavy.r1) + " · 近 5 日 " + fmtPct(heavy.r5) : ""}</small></div>`;
   const q = act.q.trim().toLowerCase();
-  const list = all.filter(s => (act.side === "buy" ? s.amt > 0 : s.amt < 0) && (!q || s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)));
+  const list = all.filter(s => (act.side === "buy" ? s.amt > 0 : s.amt < 0) && (q ? s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) : TideLiq.pass(s.code)));
   applySort("actTable", list, { amt: s => s.amt * sg, sh: s => s.sh * sg, r1: s => s.r1 == null ? null : s.r1 * sg,
     r5: s => s.r5 == null ? null : s.r5 * sg, nb: s => act.side === "buy" ? s.nb : s.ns });
   $("actAmtLabel").textContent = act.side === "buy" ? "買超金額（億）" : "賣超金額（億）";
@@ -1204,19 +1223,21 @@ function renderActive() {
       <td class="mono col-hide">${s.px == null ? "—" : fmtN(s.px, 2)}</td>
       <td class="mono ${cls(s.amt)}">${fmtYiSigned(s.amt)}</td>
       <td class="mono ${cls(s.sh)}">${(s.sh > 0 ? "+" : "") + fmtN(s.sh / 1000, 0)}</td>
-      <td class="mono vr ${cls(s.r1)} ${vrCls(s.r1)}"><span>${fmtPct(s.r1)}</span></td>
+      <td class="mono vr ${cls(s.r1)} ${vrCls(s.r1)}"${s.u && act.fund !== "off" ? ` title="當天有 ETF 還沒公布持股（共持有 ${fmtN(s.u / 1000, 0)} 張），它們的買賣混在非ETF推估裡"` : ""}><span>${fmtPct(s.r1)}${s.u && act.fund !== "off" ? "＊" : ""}</span></td>
       <td class="mono vr ${cls(s.r5)} ${vrCls(s.r5)}"><span>${fmtPct(s.r5)}</span></td>
       <td class="mono"><span class="up">${s.nb}</span> / <span class="down">${s.ns}</span></td>
       <td class="l col-hide who">${top.map(([e, p]) => `<span><b>${esc(act.etfs[e].code)}</b>${fmtYiSigned(p.amt)}</span>`).join("")}</td></tr>`;
-  }).join("") || `<tr><td colspan="9" class="empty">沒有符合條件的股票</td></tr>`;
+  }).join("") || `<tr><td colspan="9" class="empty">${nOn === 0 && act.fund !== "only" ? "尚未選擇 ETF，點上方 ETF 或「全選」" : "沒有符合條件的股票"}</td></tr>`;
+  act.list = list;
   $("actMoreWrap").hidden = list.length <= act.shown;
   const miss = [...act.noUnits].filter(actOn).map(i => act.etfs[i].code);
   const noDt = act.days.slice(-5).filter(t => !act.dtDays.has(t));
   $("actFoot").textContent = (act.mode === "adj" && miss.length ? `扣除申購贖回需要受益單位數，${miss.join("、")} 部分日期缺少，這些以原始增減計。` : "") +
     (act.vol === "net" && noDt.length ? `${noDt.map(fmtDate).join("、")} 還沒有當沖資料，這幾天以全部成交量計。` : "") +
+    (act.fund !== "off" ? "「非ETF」＝投信買賣超 − 各 ETF 持股增減（推估，封閉型基金等）；＊表示當天有 ETF 未公布，滑過看張數。" : "") +
     "各 ETF 公布時間不同（部分為隔日公布），「最新一次」是各 ETF 自己最新一次公布與前一次的比較。點股票可看是哪些 ETF 在買賣。";
 }
-for (const [id, key] of [["actN", "n"], ["actMode", "mode"], ["actSide", "side"], ["actKind", "kind"], ["actVol", "vol"]]) {
+for (const [id, key] of [["actN", "n"], ["actMode", "mode"], ["actSide", "side"], ["actKind", "kind"], ["actVol", "vol"], ["actFund", "fund"]]) {
   $(id).addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -1225,15 +1246,30 @@ for (const [id, key] of [["actN", "n"], ["actMode", "mode"], ["actSide", "side"]
 }
 $("actChips").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.all) act.on = new Set(act.etfs.map((_, i) => i));
-  else {
-    const i = +b.dataset.i, n = act.etfs.filter((_, j) => actOn(j)).length;
-    act.on.has(i) && n > 1 ? act.on.delete(i) : act.on.add(i);
+  if (b.dataset.all === "1") act.on = new Set(act.etfs.map((_, i) => i));
+  else if (b.dataset.all === "0") {
+    // 只清掉目前類型（主動／被動／全部）看得到的 ETF，切換類型時其他類型的勾選保留
+    act.etfs.forEach((e, i) => { if (!isFund(i) && (act.kind === "all" || e.kind === act.kind)) act.on.delete(i); });
+  } else {
+    const i = +b.dataset.i;
+    act.on.has(i) ? act.on.delete(i) : act.on.add(i);
   }
   renderActive();
 });
 sortable("actTable", { key: "amt", dir: -1 }, () => { act.shown = 50; renderActive(); });
 $("actSearch").addEventListener("input", e => { act.q = e.target.value; renderActive(); });
+TideLiq.mount("actLiq", () => { if (act.loaded) renderActive(); });
+// 匯出 XQ 自選股：一行一個代號，上市加 .TW、上櫃加 .TWO（XQ 自選股 →「修改商品」→「匯入」）
+$("actXq").addEventListener("click", () => {
+  const codes = (act.list || []).map(s => s.code).filter(c => /^[0-9A-Z]+$/.test(c));
+  if (!codes.length) return;
+  const csv = codes.map(c => c + (act.otc.has(c) ? ".TWO" : ".TW")).join("\r\n") + "\r\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = `潮汐_ETF${act.side === "buy" ? "買超" : "賣超"}_${(act.latest || "").replace(/-/g, "")}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
 $("actMore").addEventListener("click", () => { act.shown += 50; renderActive(); });
 loadActive().then(renderActive).catch(e => {
   console.error(e);
@@ -1371,9 +1407,11 @@ fetch("data/etf/rebalance.json", { cache: "no-cache" }).then(r => r.json()).then
   .catch(e => { console.error(e); $("rbRows").innerHTML = `<tr><td colspan="6" class="empty">讀取調整時長失敗</td></tr>`; });
 
 /* ---------- 主動調倉 ---------- */
-var sh = { data: null, lvl: "big", when: "60", q: "", open: null, etf: null };
+var sh = { data: null, lvl: "two", when: "60", q: "", open: null, etf: null };
 const shMd = d => d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : "—";
 const shTag = (D, v) => v >= D.big ? '<span class="sh-tag big">大幅</span>' : v >= D.mid ? '<span class="sh-tag mid">中幅</span>' : "";
+const shDays = x => x.days > 1 ? `<span class="sh-tag mid" title="${(x.parts || []).map(p => `${shMd(p[0])} ${fmtN(p[1], 1)}%`).join("、")}">分 ${x.days} 天</span>` : "";
+const shPass = (D, x, lvl) => lvl === "big" ? x.score >= D.big : lvl === "mid" ? x.score >= D.mid : (x.two || x.score >= D.mid);
 const SH_GET = {
   date: x => x.date + String(x.score).padStart(6, "0"), etf: x => x.etf, score: x => x.score, buy: x => x.buy,
   moved: x => x.up + x.dn, nd: x => x.adds.length + x.drops.length, ratio: x => x.ratio,
@@ -1385,7 +1423,8 @@ function shDetail(D, x) {
   const list = (xs, f) => xs.length ? `<ul>${xs.map(f).join("")}</ul>` : '<p class="meta">無</p>';
   const ups = x.moves.filter(m => m[2] > 0), dns = x.moves.filter(m => m[2] < 0);
   const mv = m => `<li>${stk(m[0], m[1])}<span class="v mono"><span class="${cls(m[2])}">${m[2] > 0 ? "+" : ""}${fmtN(m[2], 0)}%</span> · ${w(m[3])}→${w(m[4])}</span></li>`;
-  return `<p class="meta">${shMd(x.prev)} → ${shMd(x.date)}・申贖比例 ${x.src === "units" ? "依受益單位數" : "依續抱股中位數"} ${fmtN((x.ratio - 1) * 100, 2)}%・
+  const parts = x.days > 1 ? `分 ${x.days} 天換股（每天：${x.parts.map(p => `${shMd(p[0])} ${fmtN(p[1], 1)}%`).join("、")}），以下是合計・` : "";
+  return `<p class="meta">${parts}${shMd(x.prev)} → ${shMd(x.date)}・申贖比例 ${x.src === "units" ? "依受益單位數" : "依續抱股中位數"} ${fmtN((x.ratio - 1) * 100, 2)}%・
     續抱 ${x.cont} 檔中加碼 ${x.up}、減碼 ${x.dn} 檔（偏離 > ${D.move}%）。加減碼百分比是扣掉申贖後的股數變化，後面是權重變化。</p>
     <div class="sh-grid">
       <div><h4 class="up">新增 ${x.adds.length} 檔</h4>${list(x.adds, a => `<li>${stk(a[0], a[1])}<span class="v mono">${w(a[2])}</span></li>`)}</div>
@@ -1398,24 +1437,24 @@ function renderShift() {
   const q = sh.q.trim().toLowerCase();
   const names = Object.fromEntries(D.etfs.map(e => [e.code, e.name]));
   const cut = sh.when === "all" ? "" : new Date(Date.parse((D.latest || "2000-01-01") + "T00:00:00Z") - 92 * 864e5).toISOString().slice(0, 10);
-  let list = D.events.filter(x => x.score >= (sh.lvl === "big" ? D.big : D.mid) && x.date >= cut
+  let list = D.events.filter(x => shPass(D, x, sh.lvl) && x.date >= cut
     && (!sh.etf || x.etf === sh.etf)
     && (!q || x.etf.toLowerCase().includes(q) || (names[x.etf] || "").toLowerCase().includes(q)));
-  const today = D.events.filter(x => x.date === D.latest);
+  const today = D.events.filter(x => x.date === D.latest && shPass(D, x, "two"));
   const todayBig = today.filter(x => x.score >= D.big);
   const recent = D.events.filter(x => x.score >= D.big && x.date >= cut);
   $("shTh").textContent = `門檻：雙向換手 ≥ ${D.big}% 為「大幅」、${D.mid}～${D.big}% 為「中幅」（回測全部主動式 ETF 歷史持股，≥ ${D.big}% 的幾乎都是同時有新增、剔除並大量加減碼的換股）。`;
   const nm = x => `${esc(x.etf)} ${esc(names[x.etf] || "")}`;
   $("shStats").innerHTML = `
     <div class="stat"><span>最新公布日 ${shMd(D.latest)} 大幅調倉</span><b class="mono">${todayBig.length}</b><small>${todayBig.length ? todayBig.map(nm).join("、") : "檔"}</small></div>
-    <div class="stat"><span>同日中幅</span><b class="mono">${today.length - todayBig.length}</b><small>${today.filter(x => x.score < D.big).map(x => esc(x.etf)).join("、") || "檔"}</small></div>
+    <div class="stat"><span>同日有買有賣（未達大幅）</span><b class="mono">${today.length - todayBig.length}</b><small>${today.filter(x => x.score < D.big).map(x => esc(x.etf) + (x.days > 1 ? `（分${x.days}天）` : "")).join("、") || "檔"}</small></div>
     <div class="stat"><span>近 3 個月大幅調倉</span><b class="mono">${recent.length}</b><small>次・${new Set(recent.map(x => x.etf)).size} 檔 ETF</small></div>
     <div class="stat"><span>追蹤的主動式 ETF</span><b class="mono">${D.etfs.length}</b><small>檔</small></div>`;
   list = applySort("shTable", list, SH_GET);
   $("shRows").innerHTML = list.length ? list.map(x => {
     const key = x.etf + x.date, open = sh.open === key;
     return `<tr class="clickable" data-sh="${esc(key)}">
-      <td class="l mono">${x.date.slice(0, 4) === (D.latest || "").slice(0, 4) ? shMd(x.date) : x.date.replaceAll("-", "/")}</td>
+      <td class="l mono">${x.date.slice(0, 4) === (D.latest || "").slice(0, 4) ? shMd(x.date) : x.date.replaceAll("-", "/")}${shDays(x)}</td>
       <td class="l"><span class="stock-name">${esc(names[x.etf] || x.etf)}</span><span class="stock-code mono">${esc(x.etf)}</span></td>
       <td class="mono"><span class="sh-bar" style="width:${Math.min(60, x.score * 1.6)}px"></span>${fmtN(x.score, 1)}%${shTag(D, x.score)}</td>
       <td class="mono col-hide"><span class="up">${fmtN(x.buy, 1)}</span> / <span class="down">${fmtN(x.sell, 1)}</span></td>
@@ -1423,7 +1462,7 @@ function renderShift() {
       <td class="mono"><span class="up">${x.adds.length}</span> / <span class="down">${x.drops.length}</span></td>
       <td class="mono col-hide ${cls(x.ratio - 1)}">${(x.ratio > 1 ? "+" : "") + fmtN((x.ratio - 1) * 100, 1)}%</td>
     </tr>${open ? `<tr><td colspan="7" class="sh-det"><div class="sh-in">${shDetail(D, x)}</div></td></tr>` : ""}`;
-  }).join("") : `<tr><td colspan="7" class="empty">這段期間沒有${sh.lvl === "big" ? "大幅" : "中幅以上的"}調倉${sh.etf ? `（${esc(sh.etf)}，點下方同一列取消篩選）` : ""}</td></tr>`;
+  }).join("") : `<tr><td colspan="7" class="empty">這段期間沒有${sh.lvl === "big" ? "大幅" : sh.lvl === "mid" ? "中幅以上的" : "有買有賣的"}調倉${sh.etf ? `（${esc(sh.etf)}，點下方同一列取消篩選）` : ""}</td></tr>`;
   document.querySelectorAll("#shRows tr[data-sh]").forEach(tr => tr.onclick = e => {
     if (e.target.closest("a")) return;
     sh.open = sh.open === tr.dataset.sh ? null : tr.dataset.sh; renderShift();
@@ -1431,7 +1470,7 @@ function renderShift() {
   const es = applySort("shEtfTable", [...D.etfs], SH_ETF_GET);
   $("shEtfRows").innerHTML = es.map(e => `<tr class="clickable${sh.etf === e.code ? " sel" : ""}" data-she="${esc(e.code)}"${sh.etf === e.code ? ' style="background:var(--active)"' : ""}>
       <td class="l"><span class="stock-name">${esc(e.name)}</span><span class="stock-code mono">${esc(e.code)}</span></td>
-      <td class="mono">${fmtN(e.score, 1)}%${shTag(D, e.score)}<small class="flat"> ${shMd(e.date)}</small></td>
+      <td class="mono">${fmtN(e.score, 1)}%${shTag(D, e.score)}${shDays(e)}<small class="flat"> ${shMd(e.date)}</small></td>
       <td class="mono">${e.big || '<span class="flat">0</span>'}</td>
       <td class="mono col-hide flat">${e.n}</td>
       <td class="l mono">${e.last_big ? e.last_big.replaceAll("-", "/") : '<span class="flat">—</span>'}</td>

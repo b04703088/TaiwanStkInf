@@ -20,6 +20,7 @@ import csv
 import re
 import json
 from pathlib import Path
+from datetime import date, timedelta
 
 COLS = ["e", "code", "name", "sh", "w", "psh", "pw", "px", "cls", "d"]
 
@@ -324,7 +325,7 @@ def write_tip(data_dir, root, out_path):
 
 
 # ---------------- ETF 買賣超（主動式＋現金申贖的被動式） ----------------
-ACTIVE_COLS = ["e", "n", "date", "code", "d", "da", "px"]
+ACTIVE_COLS = ["e", "n", "date", "code", "d", "da", "px", "u"]  # u：只有「投信非ETF」列有，當天未公布 ETF 對該股的持股
 
 
 def _units_book(data_dir):
@@ -354,7 +355,7 @@ def inkind_etfs(root):
         return {r["etf"].strip() for r in csv.DictReader(fp) if (r.get("etf") or "").strip()}
 
 
-def build_active(data_dir, max_n=20, exclude=()):
+def build_active(data_dir, max_n=20, exclude=(), fund=True):
     """每檔主動式 ETF、以及現金申贖的被動式 ETF（exclude 列的實物申贖除外）最近 max_n 次持股變化（台股）→ 網頁 JSON。
     d：原始股數增減；da：扣除申購贖回後的增減 = 本次股數 − 前次股數 × (本次單位數 ÷ 前次單位數)，單位數缺漏時為 null。
     n：該 ETF 由新到舊第幾次變化（0 = 最新一次），網頁用來取「近 N 次」。"""
@@ -365,13 +366,16 @@ def build_active(data_dir, max_n=20, exclude=()):
     prices, units = PriceBook(data_dir), _units_book(data_dir)
     first = None
     tw = re.compile(r"^\d{4,6}[A-Z]?$")
-    etfs, rows, names, days = [], [], {}, set()
+    etfs, rows, names, days, held = [], [], {}, set(), {}
     for info in actives:
         files = sorted((etf_dir / info["etf"]).glob("[0-9]*.csv"))[-(max_n + 1):]
         if len(files) < 2:
+            if files:  # 新上市只有一份持股：還不能算增減，但「投信非ETF」推估要知道它持有什麼
+                held[("new", info["etf"])] = [(date_of(files[0]), read_holdings(files[0]))]
             continue
         e = len(etfs)
         snaps = [(date_of(f), read_holdings(f)) for f in files]
+        held[len(etfs)] = snaps
         etfs.append({"code": info["etf"], "name": info["name"], "issuer": info["issuer_name"],
                      "kind": info["kind"], "date": date_of(files[-1]), "n": len(files) - 1, "dates": [d for d, _ in snaps]})
         first = min(first or snaps[0][0], snaps[0][0])
@@ -395,10 +399,91 @@ def build_active(data_dir, max_n=20, exclude=()):
                     continue
                 names[c] = (h1.get(c) or h0.get(c))["name"]
                 rows.append([e, n, d1, c, round(d), None if da is None else round(da), px.get(c) or prices.get(d0).get(c)])
+    if days and fund:
+        _add_fund(data_dir, etfs, rows, names, held, prices, max(days), max_n)
+        if etfs[-1]["kind"] == "fund":
+            first = min(first, etfs[-1]["dates"][0])
     vdays, vol, dt = active_volumes(data_dir, names, first, max(days) if days else None)
     return {"etfs": etfs, "names": names, "cols": ACTIVE_COLS, "rows": rows, "latest": max(days) if days else None,
             "days": vdays, "vol": vol, "dt": dt, "dt_days": [d for d, ok in zip(vdays, dt.pop("_ok", [])) if ok],
-            "inkind": sorted(exclude)}
+            "inkind": sorted(exclude), "otc": otc_codes(data_dir, names)}
+
+
+FUND_CODE = "非ETF"
+
+
+def _chips_days(data_dir, until, n):
+    """data/chips 最近 n 個 ≤ until 的交易日（有法人買賣超檔的日子）。"""
+    hi = until.replace("-", "") + ".csv"
+    fs = sorted((f for f in (Path(data_dir) / "chips").glob("[0-9][0-9][0-9][0-9]/[0-9]*.csv") if f.name <= hi),
+                key=lambda f: f.name)
+    return fs[-(n + 1):]
+
+
+def _add_fund(data_dir, etfs, rows, names, held, prices, until, max_n):
+    """投信非 ETF 部分（Leo：封閉型基金等）＝ 投信買賣超 − 當天各 ETF 持股增減，當成一檔虛擬 ETF 加進 rows。
+    只扣「前一交易日 → 當天」一天期的 ETF 增減；ETF 當天沒公布（或跨多天才公布）時，
+    它在那天的買賣會混進推估值，把該 ETF 對這檔股票的持股記在 u（股數），網頁標「部分 ETF 未公布」。
+    實物申贖 ETF 不扣（申購買回不經市場、不在投信買賣超裡）。"""
+    files = _chips_days(data_dir, until, max_n)
+    if len(files) < 2:
+        return
+    tdays = [date_of(f) for f in files]
+    prev = dict(zip(tdays[1:], tdays[:-1]))
+    one_day = {}  # (e, 日期) → 該 ETF 有乾淨的一天期增減
+    for e, snaps in held.items():
+        for (d0, _), (d1, _) in zip(snaps, snaps[1:]):
+            if prev.get(d1) == d0:
+                one_day[(e, d1)] = True
+    etf_sum = {}
+    for x in rows:
+        if one_day.get((x[0], x[2])):
+            etf_sum[(x[2], x[3])] = etf_sum.get((x[2], x[3]), 0) + x[4]
+    tw = re.compile(r"^[1-9]\d{3}$")
+    fe = len(etfs)
+    out_days = []
+    for f in files[1:]:
+        d = date_of(f)
+        with f.open(encoding="utf-8") as fp:
+            tnet = {r["code"]: (_num(r.get("t_net")), r.get("name") or "") for r in csv.DictReader(fp) if tw.match(r["code"])}
+        if not tnet:
+            continue
+        unk = {}
+        for e, snaps in held.items():
+            if one_day.get((e, d)) or snaps[0][0] >= d:
+                continue
+            h = next((h for dd, h in reversed(snaps) if dd <= d), snaps[0][1])
+            for c, v in h.items():
+                if v.get("sh"):
+                    unk[c] = unk.get(c, 0) + v["sh"]
+        out_days.append(d)
+        px = prices.get(d)
+        for c, (t, nm) in tnet.items():
+            if t is None:
+                continue
+            r = t - etf_sum.get((d, c), 0)
+            if abs(r) < 1000:
+                continue
+            names.setdefault(c, nm or c)
+            rows.append([fe, d, d, c, round(r), round(r), px.get(c), round(unk.get(c, 0))])
+    if not out_days:
+        return
+    order = {d: len(out_days) - 1 - i for i, d in enumerate(out_days)}
+    for x in rows[::-1]:
+        if x[0] != fe:
+            break
+        x[1] = order[x[1]]
+    etfs.append({"code": FUND_CODE, "name": "投信非ETF（封閉型等）", "issuer": "投信", "kind": "fund",
+                 "date": out_days[-1], "n": len(out_days), "dates": [prev[out_days[0]]] + out_days})
+
+
+def otc_codes(data_dir, codes):
+    """codes 裡屬於上櫃（TPEx）的代號，取最新一天行情檔的 market 欄。網頁匯出 XQ 自選股時加 .TWO，其餘加 .TW。"""
+    files = sorted(Path(data_dir).glob("[0-9][0-9][0-9][0-9]/[0-9]*.csv"), key=lambda f: f.name)
+    if not files:
+        return []
+    with files[-1].open(encoding="utf-8") as fp:
+        return sorted(r["code"] for r in csv.DictReader(fp) if r["code"] in codes and r.get("market") == "TPEx")
 
 
 def active_volumes(data_dir, codes, after, until):
@@ -448,6 +533,8 @@ def write_active(data_dir, out_path, root=None):
 # 回測（2025/05～2026/11 全部主動式 ETF、約 5,600 次持股公布）：≥ 10% 約 45 次，幾乎都是
 # 00984A 每月初、00993A 雙週的換股，以及 00404A／00980A 的大換股；5～10% 是較小的調整。
 SHIFT_BIG, SHIFT_MID, SHIFT_MOVE = 10.0, 5.0, 0.02
+# 分段換股：連續每次公布雙向換手都 ≥ 2%（最多 5 次）就合起來算；回測 00982A 2025/11/18–20 三天各 < 10%、合計 29%。
+SHIFT_RUN, SHIFT_RUN_MAX, SHIFT_RUN_GAIN = 2.0, 5, 2.0
 
 
 def _median(xs):
@@ -482,12 +569,64 @@ def shift_score(h0, h1, units_ratio=None, tw_only=True):
     score = min(buy, sell)
     return {"score": round(score, 1), "buy": round(buy, 1), "sell": round(sell, 1), "ratio": round(r, 4), "src": src,
             "cont": len(both), "up": sum(1 for m in moves if m[2] > 0), "dn": sum(1 for m in moves if m[2] < 0),
+            "two": bool((adds or any(m[2] > 0 for m in moves)) and (drops or any(m[2] < 0 for m in moves))),
             "adds": sorted(adds, key=lambda a: -(a[2] or 0)), "drops": sorted(drops, key=lambda a: -(a[2] or 0)),
             "moves": sorted(moves, key=lambda m: -abs(m[2] * (m[3] or 0)))}
 
 
-def build_shift(data_dir, min_score=SHIFT_MID, max_moves=16):
-    """每檔主動式 ETF 全部歷史持股逐次比較：雙向換手 ≥ min_score 的列為事件，另附每檔最新一次的分數。"""
+def _shift_runs(dates, steps, pair_score):
+    """把「連續幾天都在調倉」合併成一次事件：有些 ETF（如 00982A、00985A、00993A）會把一次換股分 2～4 天做，
+    每天的雙向換手都不到門檻，合起來才看得出來。
+    dates[i] 是第 i 份持股日期，steps[i] 是第 i−1 → i 份的 shift_score（steps[0] 為 None），
+    pair_score(i, j) 算第 i 份 → 第 j 份的分數。連續每天 ≥ SHIFT_RUN 的公布（最多 SHIFT_RUN_MAX 次）算一段，
+    整段的分數 ≥ SHIFT_MID 且比段內單日最高多 SHIFT_RUN_GAIN 以上才合併。回傳 [(起 i, 迄 j, 分數 dict)]。"""
+    runs, i, n = [], 1, len(steps)
+    while i < n:
+        if not (steps[i] and steps[i]["score"] >= SHIFT_RUN):
+            i += 1
+            continue
+        j = i
+        while j + 1 < n and steps[j + 1] and steps[j + 1]["score"] >= SHIFT_RUN and j + 1 - i < SHIFT_RUN_MAX:
+            j += 1
+        if j > i:
+            m = pair_score(i - 1, j)
+            top = max(steps[k]["score"] for k in range(i, j + 1))
+            if m and m["score"] >= SHIFT_MID and m["score"] >= top + SHIFT_RUN_GAIN:
+                m["days"] = j - i + 1
+                m["parts"] = [[dates[k], steps[k]["score"]] for k in range(i, j + 1)]
+                runs.append((i, j, m))
+        i = j + 1
+    return runs
+
+
+def etf_shift_steps(code, files, units):
+    """一檔 ETF 的持股檔（已排序）→ (日期, 單日分數, 兩份比較函式)。"""
+    hs = [(date_of(f), read_holdings(f)) for f in files]
+
+    def pair(i, j):
+        u0, u1 = units.get((code, hs[i][0])), units.get((code, hs[j][0]))
+        return shift_score(hs[i][1], hs[j][1], (u1 / u0) if u0 and u1 else None)
+    dates = [d for d, _ in hs]
+    return dates, [None] + [pair(k - 1, k) for k in range(1, len(hs))], pair
+
+
+def latest_shift(code, files, units, back=SHIFT_RUN_MAX + 1):
+    """最新一次公布的調倉分數；若最近幾天是分段換股，回傳合併後的分數（帶 days、parts）。"""
+    files = files[-(back + 1):]
+    if len(files) < 2:
+        return None
+    dates, steps, pair = etf_shift_steps(code, files, units)
+    runs = _shift_runs(dates, steps, pair)
+    if runs and runs[-1][1] == len(steps) - 1:
+        return runs[-1][2]
+    return steps[-1]
+
+
+def build_shift(data_dir, min_score=SHIFT_MID, max_moves=16, two_days=92):
+    """每檔主動式 ETF 全部歷史持股逐次比較：雙向換手 ≥ min_score 的列為事件，另附每檔最新一次的分數。
+    Leo 2026-11-20：同一次公布「有加碼也有減碼」（扣除申贖後偏離 > 2% 或新增／剔除，two=True）就要提醒、不設門檻，
+    所以最近 two_days 天內這種都列入事件；更早的只留 ≥ min_score（控制檔案大小）。
+    分幾天做完的換股（見 _shift_runs）合併成一筆事件（days > 1，prev 是開始換股前那份持股），段內的單日事件不另列。"""
     data_dir = Path(data_dir)
     etf_dir = data_dir / "etf"
     with (etf_dir / "etf_list.csv").open(encoding="utf-8") as fp:
@@ -499,27 +638,28 @@ def build_shift(data_dir, min_score=SHIFT_MID, max_moves=16):
         files = sorted((etf_dir / code).glob("[0-9]*.csv"))
         if len(files) < 2:
             continue
-        n_big, last, n_cmp = 0, None, 0
-        prev = (date_of(files[0]), read_holdings(files[0]))
-        for f in files[1:]:
-            cur = (date_of(f), read_holdings(f))
-            u0, u1 = units.get((code, prev[0])), units.get((code, cur[0]))
-            s = shift_score(prev[1], cur[1], (u1 / u0) if u0 and u1 else None)
-            if s is not None:
-                n_cmp += 1
-                last = (prev[0], cur[0], s)
-                if s["score"] >= min_score:
-                    s["moves"] = s["moves"][:max_moves]  # 只留影響最大（權重 × 偏離）的幾檔，控制檔案大小
-                    events.append(dict(etf=code, date=cur[0], prev=prev[0], **s))
-                    n_big += s["score"] >= SHIFT_BIG
-            prev = cur
+        dates, steps, pair = etf_shift_steps(code, files, units)
+        runs = _shift_runs(dates, steps, pair)
+        in_run = {k for i, j, _ in runs for k in range(i, j + 1)}
+        cut = (date.fromisoformat(dates[-1]) - timedelta(days=two_days)).isoformat()
+        keep = lambda k, s: s["score"] >= min_score or (s["two"] and dates[k] >= cut)
+        mine = [(k, k, s) for k, s in enumerate(steps) if s is not None and k not in in_run and keep(k, s)]
+        mine += [r for r in runs if keep(r[1], r[2])]
+        for i, j, s in sorted(mine, key=lambda x: x[1]):
+            s["moves"] = s["moves"][:max_moves]  # 只留影響最大（權重 × 偏離）的幾檔，控制檔案大小
+            events.append(dict(etf=code, date=dates[j], prev=dates[i - 1], **s))
+        n_cmp = sum(1 for s in steps if s is not None)
         if n_cmp:
+            last_k = max(k for k, s in enumerate(steps) if s is not None)
+            last = next((s for i, j, s in runs if j == last_k), steps[last_k])
+            last_i = next((i for i, j, _ in runs if j == last_k), last_k)
             ev_big = [e["date"] for e in events if e["etf"] == code and e["score"] >= SHIFT_BIG]
-            etfs.append({"code": code, "name": info["name"], "issuer": info["issuer_name"], "since": date_of(files[0]),
-                         "n": n_cmp, "big": n_big, "last_big": ev_big[-1] if ev_big else None,
-                         "date": last[1], "prev": last[0], "score": last[2]["score"]})
+            etfs.append({"code": code, "name": info["name"], "issuer": info["issuer_name"], "since": dates[0],
+                         "n": n_cmp, "big": len(ev_big), "last_big": ev_big[-1] if ev_big else None,
+                         "date": dates[last_k], "prev": dates[last_i - 1], "score": last["score"],
+                         "days": last.get("days", 1), "two": last["two"]})
     events.sort(key=lambda e: (e["date"], e["score"]), reverse=True)
-    return {"big": SHIFT_BIG, "mid": SHIFT_MID, "move": SHIFT_MOVE * 100,
+    return {"big": SHIFT_BIG, "mid": SHIFT_MID, "move": SHIFT_MOVE * 100, "run": SHIFT_RUN, "two_from": (date.fromisoformat(max((e["date"] for e in etfs), default="2000-01-01")) - timedelta(days=two_days)).isoformat(),
             "latest": max((e["date"] for e in etfs), default=None), "etfs": etfs, "events": events}
 
 
@@ -528,3 +668,67 @@ def write_shift(data_dir, out_path):
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     Path(out_path).write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return payload
+
+
+# ---------------- 投信買賣超拆三塊：被動式 ETF／主動式 ETF／非 ETF ----------------
+def build_trust_split(data_dir, root=None, days=60):
+    """每天投信買賣超金額（億元，股數 × 當天收盤，只算 4 碼個股）拆成
+    被動式 ETF（現金申贖）＋主動式 ETF＋非 ETF（＝投信合計 − 兩種 ETF，Leo 指定當成封閉型基金等）。
+    ETF 只算「前一交易日 → 當天」一天期的持股增減（同 _add_fund）；當天沒公布或跨多天才公布的 ETF
+    記在 miss（代號），它那天的買賣會混進非 ETF。實物申贖 ETF 不算（申購買回不經市場、不在投信買賣超裡）。
+    回傳 {日期: [合計, 被動, 主動, 非ETF, [未公布 ETF 代號…]]}。"""
+    data_dir = Path(data_dir)
+    files = _chips_days(data_dir, "9999-12-31", days)
+    if len(files) < 2:
+        return {}
+    tdays = [date_of(f) for f in files]
+    prev = dict(zip(tdays[1:], tdays[:-1]))
+    want = set(tdays[1:])
+    exclude = inkind_etfs(root or data_dir.parent)
+    etf_dir = data_dir / "etf"
+    with (etf_dir / "etf_list.csv").open(encoding="utf-8") as fp:
+        etfs = [r for r in csv.DictReader(fp) if r["kind"] in ("active", "passive") and r["etf"] not in exclude]
+    tw = re.compile(r"^[1-9]\d{3}$")
+    prices = PriceBook(data_dir)
+    lo = tdays[0].replace("-", "") + ".csv"
+    amt = {d: {"passive": 0.0, "active": 0.0} for d in want}
+    miss = {d: [] for d in want}
+    for info in etfs:
+        fs = sorted(f for f in (etf_dir / info["etf"]).glob("[0-9]*.csv"))
+        if not fs:
+            continue
+        k0 = max(0, next((i for i, f in enumerate(fs) if f.name >= lo), len(fs)) - 1)
+        fs = fs[k0:]
+        dates = [date_of(f) for f in fs]
+        clean = set()
+        h0 = read_holdings(fs[0])
+        for f, d0, d1 in zip(fs[1:], dates, dates[1:]):
+            h1 = read_holdings(f)
+            if d1 in want and prev.get(d1) == d0:
+                clean.add(d1)
+                px, s = prices.get(d1), 0.0
+                for c in set(h0) | set(h1):
+                    if not tw.match(c):
+                        continue
+                    a, b = (h0.get(c) or {}).get("sh"), (h1.get(c) or {}).get("sh")
+                    if (c in h0 and a is None) or (c in h1 and b is None) or not px.get(c):
+                        continue
+                    s += ((b or 0) - (a or 0)) * px[c]
+                amt[d1][info["kind"]] += s
+            h0 = h1
+        for d in want:
+            if d > dates[0] and d not in clean:
+                miss[d].append(info["etf"])
+    out = {}
+    for f in files[1:]:
+        d = date_of(f)
+        px = prices.get(d)
+        tot = 0.0
+        with f.open(encoding="utf-8") as fp:
+            for r in csv.DictReader(fp):
+                t = _num(r.get("t_net"))
+                if t and tw.match(r["code"]) and px.get(r["code"]):
+                    tot += t * px[r["code"]]
+        p, a = amt[d]["passive"], amt[d]["active"]
+        out[d] = [round(tot / 1e8, 2), round(p / 1e8, 2), round(a / 1e8, 2), round((tot - p - a) / 1e8, 2), sorted(miss[d])]
+    return out

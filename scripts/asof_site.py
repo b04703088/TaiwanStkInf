@@ -119,6 +119,7 @@ def datasets():
     add("margin", "融資券", latest_file_date("margin/[0-9][0-9][0-9][0-9]/[0-9]*.csv"), daily=True)
     add("pledge", "擔保品", latest_file_date("pledge/*/[0-9]*.csv"), daily=True)
     add("futures", "期交所", max_col("futures/tx.csv"), daily=True)
+    add("mktval", "估值／VIX", max_col("market/val.csv"), daily=True)
     add("alert", "處置／注意", max(filter(None, [max_col("alert/attention.csv"),
                                                max_col("alert/disposal.csv", "ann_date")]), default=None), daily=True)
     d, note = etf_date()
@@ -143,18 +144,18 @@ def datasets():
 
 PAGES = {
     "index": ["price", "broker", "chips", "etf", "alert", "insider_t"],
-    "ranking": ["price"], "flow": ["price"], "newhigh": ["price"], "limitup": ["price"],
+    "market": ["price", "margin", "futures", "chips", "mktval"], "daytrade": ["chips", "broker"], "etfcrowd": ["etf", "price"], "capital": ["mops", "price"], "memo": ["mops", "price"], "ranking": ["price"], "flow": ["price"], "rotation": ["price"], "newhigh": ["price"], "limitup": ["price"],
     "industry": ["price", "industry"], "kline": ["price", "chips", "broker"],
     "screen": ["price", "chips", "revenue", "quarterly"],
-    "chips": ["chips", "sbl", "tdcc"], "futures": ["futures"], "settle": ["futures", "price"],
+    "chips": ["chips", "sbl", "tdcc"], "chipdiff": ["chips", "margin", "pledge", "tdcc", "broker"], "trust": ["chips", "price"], "futures": ["futures"], "settle": ["futures", "price"], "txo": ["futures"],
     "broker": ["broker"], "local": ["broker"], "watch": ["watch"],
-    "margin": ["margin", "pledge"], "cost": ["etf", "margin", "pledge", "price"],
+    "margin": ["margin", "pledge"], "cost": ["etf", "margin", "pledge", "price"], "heavy": ["etf", "margin", "pledge", "price"],
     "fragility": ["price", "broker", "chips", "margin"],
     "insider": ["insider_m", "insider_t"], "news": ["mops"], "alert": ["alert"],
     "treasury": ["treasury", "broker"], "cb": ["cb", "price"], "cb-broker": ["cb", "broker"],
     "digest": ["digest", "note", "chips", "margin"], "stock": ["price", "chips", "broker", "mops"],
     "fin": ["revenue", "quarterly"], "analyst": ["analyst"],
-    "etf": ["etf"], "calendar": ["etf"], "commod": ["commod"], "us": ["us", "price"],
+    "etf": ["etf"], "calendar": ["etf"], "events": ["us", "mops", "alert"], "commod": ["commod"], "us": ["us", "price"],
 }
 
 

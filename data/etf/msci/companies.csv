@@ -136,7 +136,6 @@ code,name,abbr,web,mail
 1582,信錦,SYNCMOLD,syncmold,syncmold
 1583,程泰,GOODWAY,goodwaycnc,goodwaycnc
 1587,吉茂,CM,cryomaxcooling,cryomaxcooling
-1589,永冠-KY,YGG,ygget,ygget
 1590,亞德客-KY,AIRTAC,airtac,airtac
 1597,直得,cpc,chieftek,mail2
 1598,岱宇,Dyaco,dyaco,dyaco
@@ -349,7 +348,7 @@ code,name,abbr,web,mail
 2428,興勤,THINKING,thinking,thinking
 2429,銘旺科,PWT,abonmax,abonmax
 2430,燦坤,TKE,tk3c,tk3c
-2431,聯昌,LIEN CHANG,lienchang,lienchang
+2431,聯昌,LIEN CHANG,lce,lce
 2432,倚天酷碁-創,AGT,acergadget,acergadget
 2433,互盛電,HUXEN,eosasc,eosasc
 2434,統懋,MOSPEC,mospec,ms27
@@ -947,7 +946,7 @@ code,name,abbr,web,mail
 6937,天虹,Skytech,skytech,skytech
 6944,兆聯實業,Mega Union,megaunion-tw,megaunion
 6947,台鎔科技,Techzone,tech-zone,tech-zone
-6949,沛爾生醫*-創,PELL BMT,pellbmt,pellbmt
+6949,沛爾*-創,PELL BMT,pellbmt,pellbmt
 6951,青新-創,CHIN HSIN,chin-hsin,mail
 6952,大武山,DWS,dawushan,dawushan
 6955,邦睿生技-創,BONRAYBIO,bonraybio,bonraybio
@@ -1140,7 +1139,7 @@ code,name,abbr,web,mail
 2235,謚源,I YUAN,tiy-motor,tiy-motor
 2249,湧盛,YOUNG SHINE,young-shine,young-shine
 2596,綠意,ReaLy,realycorp,realycorp
-2640,大車隊,55688,taiwantaxi,taiwantaxi
+2640,大車隊,55688,55688develop,taiwantaxi
 2641,正德,Franbo Lines,franbo,franbo
 2643,捷迅,Soonest,soonest,soonest
 2718,全心投控,Allmind,allmindholdings,allmindholdings
@@ -1271,7 +1270,7 @@ code,name,abbr,web,mail
 3483,力致,FCN,forcecon,forcecon
 3484,崧騰,SOLTEAM,solteam,solteam
 3485,敘豐,EF,efm,efm
-3489,森寶,Sun Brothers,sunbrothers,sunbrothers
+3489,長耀地產,Ever Glory,sunbrothers,sunbrothers
 3490,單井,singlewell,singlewell,singlewell
 3491,昇達科,UMT,umt-tw,umt-tw
 3492,長盛,ACT,actt,actt
@@ -1505,7 +1504,7 @@ code,name,abbr,web,mail
 5312,寶島科,FORMOSA,formosa-optical,ms
 5314,世紀*,Myson,myson,yahoo
 5315,光聯,U.R.T.,urt,urt
-5321,美而快,U.R.,unitedrecommend,urtoday
+5321,美而快,V-COLOR CORP.,unitedrecommend,urtoday
 5324,士開,SDC,sldc,sdc
 5328,華容,HJC,hjc,hjc
 5340,建榮,BAOTEK,baotek,baotek
@@ -1692,7 +1691,7 @@ code,name,abbr,web,mail
 6465,威潤,ATrack,atrack,atrack
 6469,大樹,Great Tree,greattree,greattree
 6470,宇智,U-MEDIA,u-media,u-media
-6474,華豫寧,WFE,wfe,wfe
+6474,維夫拉克控股,ABTK,holding,wfe
 6482,弘煜科,FUN YOURS,fy,fy
 6485,點序,ASolid,asolid-tek,asolid-tek
 6486,互動,IDT,idtech,idtech
@@ -1880,7 +1879,9 @@ code,name,abbr,web,mail
 7828,創新服務,INNOSTAR,inno-stars,inno-stars
 7839,達人網,PRO360,pro360,pro360
 7842,天能綠電,GREENET,greenet,greenet
+7848,騏億鑫,CYH,chiyihsin,cyhco
 7856,漢測,HTSI,hermes-testing,hermes-testing
+7869,宏于電機,HYEC,horngyu,horngyu
 8024,佑華,Alpha,ealpha,ealpha
 8027,鈦昇,E&R,enr,enr
 8032,光菱,KORYO,koryo,koryo
@@ -1925,7 +1926,7 @@ code,name,abbr,web,mail
 8111,立碁,LIGITEK,ligitek,mail
 8121,越峰,ACME,acme-ferrite,usig
 8147,正淩,NEXTRON,nextrongroup,nextron
-8155,博智,ACCL,accl,accl
+8155,博智電子,ACCL,accl,accl
 8171,天宇,Formosa,feii,ms4
 8176,智捷,ZCOM,zcom,zcom
 8182,加高,HELE,hele,hele
