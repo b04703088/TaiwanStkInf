@@ -57,7 +57,7 @@ CASE_COLS = ["id", "code", "company", "short", "series", "bond_code", "type", "m
              "issue_date", "list_date", "bb_sn", "au_sn", "nt_sn",
              # 詢圈前：董事會決議（觀測站重訊）、送件／生效（證期局申報案件）
              "board_date", "board_amount", "board_method", "filed_date", "eff_date", "sfb_status", "stop_date",
-             "sfb_amount", "wd_date"]
+             "sfb_amount", "wd_date", "retry_of"]
 
 
 # ---------------- 小工具 ----------------
@@ -531,7 +531,7 @@ def attach_pipeline(cases, sfb, events, today):
         by_code.setdefault(c["code"], []).append(c)
         return c
 
-    # 1. 申報案件 → 既有案件（同代號；承銷開始在生效日前 10 天～後 150 天內）
+    # 1. 申報案件 → 既有案件（同代號；承銷開始在生效日前 10 天～後 200 天內：申報生效後 3 個月內要募集，可再延 3 個月）
     #    先配金額完全相同的，再配剩下的（同一家公司常同時申報兩檔不同金額的 CB）
     closed = ("自行撤回", "退件", "廢止/撤銷")
 
@@ -540,7 +540,7 @@ def attach_pipeline(cases, sfb, events, today):
         if r["status"] in closed or not ref:
             return []
         return [c for c in by_code.get(r["code"], []) if not c.get("filed_date") and _anchor(c)
-                and -10 <= _days(_anchor(c), ref) <= 150]
+                and -10 <= _days(_anchor(c), ref) <= 200]
 
     def link_sfb(c, r):
         c.update(filed_date=r["filed"], eff_date=r["effective"], sfb_status=r["status"],
@@ -569,6 +569,25 @@ def attach_pipeline(cases, sfb, events, today):
                      units=amt // 100000 or "", id=f"f{r['code']}-{r['filed']}-{amt // 1000000}")
         link_sfb(c, r)
 
+    # 1b. 重新詢圈／競拍：第一次沒辦成（沒有訂價、發行），過幾週同一檔重辦，承銷商公告是兩筆。
+    #     申報案件只會接到其中一筆 → 把送件／生效（和之後的董事會）帶到重辦的那筆，第一次那筆記 retry_of
+    retries = []
+
+    def done(c):
+        return bool(c.get("done_date") or c.get("conv_price") or c.get("issue_date") or c.get("list_date"))
+    for c in cases:
+        if c.get("filed_date") or not c.get("code") or not _anchor(c) or not done(c):
+            continue
+        prev = [p for p in by_code.get(c["code"], []) if p is not c and p.get("filed_date") and not done(p)
+                and p.get("bb_start") and str(p.get("units")) == str(c.get("units"))
+                and p.get("method") == c.get("method") and 0 < _days(_anchor(c), p["bb_start"]) <= 120]
+        if prev:
+            p = max(prev, key=lambda x: x["bb_start"])
+            for k in ("filed_date", "eff_date", "sfb_status", "stop_date", "sfb_amount", "wd_date"):
+                c[k] = p.get(k, "")
+            p["retry_of"] = c["id"]
+            retries.append((p, c))
+
     # 2. 董事會決議：同公司、同一組「第幾次」在 120 天內的更正／補充／變更額度併成一筆
     #    （決議日取最早，額度與承銷方式取最新）
     boards = []
@@ -576,7 +595,10 @@ def attach_pipeline(cases, sfb, events, today):
                     key=lambda e: (e["date"], e.get("time", ""))):
         e = dict(e)
         if "," in (e.get("series") or ""):
-            e["method"] = ""  # 一次決議多檔，承銷方式可能各不相同
+            # 一次決議多檔：通常一檔詢圈、一檔競拍（發行價格寫「依票面金額…發行」＋「底標…」）→ 記成兩者都有；
+            # 哪一檔是哪種方式要等詢圈／競拍公告才知道
+            from fetch_cb_pre import BOTH, board_both
+            e["method"] = BOTH if e.get("method") == BOTH or board_both((e.get("issue_price") or "") + (e.get("subject") or "")) else ""
         prev = next((b for b in boards if b["code"] == e["code"] and (b.get("series") or "") == (e.get("series") or "")
                      and 0 <= _days(e["board_date"], b["board_date"]) <= 120), None)
         if prev:
@@ -603,10 +625,18 @@ def attach_pipeline(cases, sfb, events, today):
         b = min(cands, key=score)
         used.add(id(b))
         c.update(board_date=b["board_date"], board_amount=b.get("amount", ""), board_method=b.get("method", ""))
-        if not c.get("method") and b.get("method"):
+        if not c.get("method") and b.get("method") and "+" not in b["method"]:
             c["method"] = b["method"]
         if not c.get("lead") and b.get("lead"):
             c["lead"] = b["lead"]
+
+    for p, c in retries:  # 重辦的那筆跟第一次共用同一個董事會決議
+        for k in ("board_date", "board_amount", "board_method"):
+            if not c.get(k) and p.get(k):
+                c[k] = p[k]
+        for k in ("board_date", "board_amount", "board_method"):
+            if not p.get(k) and c.get(k):
+                p[k] = c[k]
 
     # 3. 還沒送件的董事會決議（一年內）→ 新案件
     wds = [e for e in events if e.get("kind") == "withdraw"]
@@ -620,7 +650,7 @@ def attach_pipeline(cases, sfb, events, today):
         amt = int(b.get("amount") or 0)
         new_case(code=b["code"], company=b["name"], series=b.get("series", "") if "," not in b.get("series", "") else "",
                  type=(b.get("secured") or "") + ("交換公司債" if "交換" in b.get("subject", "") else "轉換公司債"),
-                 method=b.get("method", ""), lead=b.get("lead", ""), units=amt // 100000 or "",
+                 method=b.get("method", "") if "+" not in b.get("method", "") else "", lead=b.get("lead", ""), units=amt // 100000 or "",
                  board_date=b["board_date"], board_amount=amt or "", board_method=b.get("method", ""), wd_date=wd,
                  id=f"b{b['code']}-{b['board_date']}-{(b.get('series') or '').replace(',', '_')}")
     return cases

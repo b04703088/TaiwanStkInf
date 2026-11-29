@@ -93,3 +93,68 @@ class AumTest(unittest.TestCase):
             self.assertEqual((rows["0050"]["daum"], rows["0050"]["flow"], rows["0050"]["flow5"]), (100, -50, 50))
             self.assertIsNone(rows["00999A"]["daum"])
             self.assertIsNone(rows["00999A"]["prem"])
+
+
+class ShiftScoreTest(unittest.TestCase):
+    def h(self, d):
+        return {c: {"name": c, "sh": sh, "w": w} for c, (sh, w) in d.items()}
+
+    def base(self):
+        return self.h({f"{1101 + i}": (1000, 10.0) for i in range(10)})
+
+    def test_creation_scaling_is_zero(self):
+        h0 = self.base()
+        h1 = self.h({c: (1200, 10.0) for c in h0})  # 申購 20%：全部同比例放大
+        s = E.shift_score(h0, h1)
+        self.assertEqual(s["score"], 0)
+        self.assertAlmostEqual(s["ratio"], 1.2)
+
+    def test_one_sided_deploy_is_small(self):
+        # 單位數 +20%，但只先買了一半的股票：只有減碼側（相對比例）有量，加碼側為 0
+        h0 = self.base()
+        h1 = self.h({c: (1200 if i < 5 else 1000, 10.0) for i, c in enumerate(h0)})
+        s = E.shift_score(h0, h1, units_ratio=1.2)
+        self.assertEqual(s["buy"], 0)
+        self.assertEqual(s["score"], 0)
+
+    def test_two_sided_rebalance(self):
+        h0 = self.base()
+        d = {c: (1500 if i < 3 else 500 if i < 6 else 1000, 10.0) for i, c in enumerate(h0)}
+        d.pop("1110")                 # 剔除 10%
+        d["2330"] = (100, 8.0)        # 新增 8%
+        s = E.shift_score(h0, self.h(d), units_ratio=1.0)
+        self.assertAlmostEqual(s["buy"], 3 * 10 * 0.5 + 8)
+        self.assertAlmostEqual(s["sell"], 3 * 10 * 0.5 + 10)
+        self.assertGreaterEqual(s["score"], E.SHIFT_BIG)
+        self.assertEqual((s["up"], s["dn"], len(s["adds"]), len(s["drops"])), (3, 3, 1, 1))
+
+    def test_no_shares(self):
+        h0 = self.h({f"{1101 + i}": (None, 10.0) for i in range(10)})
+        self.assertIsNone(E.shift_score(h0, h0))
+        self.assertFalse(E.shift_score(self.base(), self.base())["two"])
+
+    def test_two_flag_without_threshold(self):
+        h0 = self.base()
+        d = {c: (1000, 10.0) for c in h0}
+        d["1101"], d["1102"] = (1050, 10.0), (950, 10.0)   # 各動 5%，雙向換手只有 0.5%
+        s = E.shift_score(h0, self.h(d), units_ratio=1.0)
+        self.assertLess(s["score"], E.SHIFT_MID)
+        self.assertTrue(s["two"])
+
+    def test_multi_day_run_merged(self):
+        # 00982A 式：換股分兩天，每天只換一半（各 < 門檻），合起來才大
+        h0 = self.base()
+        day1 = {c: (1000, 10.0) for c in h0}
+        day1["1101"], day1["1102"] = (1400, 10.0), (600, 10.0)
+        day2 = dict(day1)
+        day2["1103"], day2["1104"] = (1400, 10.0), (600, 10.0)
+        hs = [h0, self.h(day1), self.h(day2)]
+        pair = lambda i, j: E.shift_score(hs[i], hs[j], units_ratio=1.0)
+        steps = [None, pair(0, 1), pair(1, 2)]
+        self.assertTrue(all(s["score"] < E.SHIFT_BIG for s in steps[1:]))
+        runs = E._shift_runs(["d0", "d1", "d2"], steps, pair)
+        self.assertEqual(len(runs), 1)
+        i, j, m = runs[0]
+        self.assertEqual((i, j, m["days"]), (1, 2, 2))
+        self.assertAlmostEqual(m["score"], 8.0)
+        self.assertEqual([p[0] for p in m["parts"]], ["d1", "d2"])

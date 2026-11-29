@@ -61,7 +61,8 @@ class FuturesTest(unittest.TestCase):
                              "12373", "1", "91927", "1", "-79554", "-774905393"],
                             ["2026/10/01", "電子期貨", "外資及陸資"] + ["0"] * 12])
         self.assertEqual(fut, [{"date": "2026-10-01", "product": "TX", "who": "foreign", "net_vol": "-1389", "net_val": "-13378149",
-                                "oi_long": "12373", "oi_short": "91927", "oi_net": "-79554", "oi_net_val": "-774905393"}])
+                                "oi_long": "12373", "oi_short": "91927", "oi_net": "-79554", "oi_net_val": "-774905393",
+                                "oi_long_val": "1", "oi_short_val": "1"}])
         opt = FF.parse_opt([["2026/10/01", "臺指選擇權", "PUT", "外資及陸資", "52596", "1", "52272", "1", "324", "-6977",
                              "7124", "1", "6130", "1", "994", "19835"]])
         self.assertEqual((opt[0]["product"], opt[0]["oi_net_val"]), ("TXO_P", "19835"))
@@ -87,6 +88,22 @@ class FuturesTest(unittest.TestCase):
             rows = [dict(zip(p["cols"], r)) for r in p["rows"]]
             self.assertEqual((rows[0]["f_oi"], rows[0]["f_net"], rows[0]["f_call"]), (-90, -4, 5.0))
             self.assertEqual(rows[1]["f_oi_d"], 40)
+
+
+class SettleTest(unittest.TestCase):
+    def test_third_wed(self):
+        self.assertEqual(FS.third_wed(2026, 10).isoformat(), "2026-10-21")
+        self.assertEqual(FS.third_wed(2026, 7).isoformat(), "2026-07-15")
+
+    def test_shift_on_closed_day(self):
+        # 2026/2/18 春節休市：資料裡沒有 2/18～2/20，順延到 2/23
+        days = ["2026-02-10", "2026-02-11", "2026-02-23", "2026-02-24"]
+        out, nxt = FS.settle_dates(days, {})
+        self.assertIn("2026-02-23", out)
+        self.assertEqual(nxt["date"], "2026-03-18")
+        # 未來的結算日遇休市也順延
+        out, nxt = FS.settle_dates(["2026-11-17"], {"2026-11-18"})
+        self.assertEqual(nxt, {"date": "2026-11-19", "tdays": 1})
 
 
 class TdccTest(unittest.TestCase):

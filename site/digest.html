@@ -42,6 +42,13 @@
   .md p, .md li{font-size:14.5px; color:var(--text); line-height:1.85;}
   .md ul, .md ol{padding-left:1.3em; margin:6px 0;}
   .md strong{color:var(--text); font-weight:700;}
+  /* 大項目＋小項目：大項目不加圓點、粗體當小標，小項目用圓點 */
+  .md ul.grp{list-style:none; padding-left:0;}
+  .md ul.grp > li{margin:10px 0 2px; font-weight:700;}
+  .md ul.grp > li > strong{font-weight:700;}
+  .md ul.sub{list-style:disc; padding-left:1.3em; margin:2px 0 4px;}
+  .md ul.sub > li{font-weight:400; line-height:1.75; color:var(--text);}
+  .md ul.sub > li::marker{color:var(--text-faint);}
   .md a{color:var(--text-muted);}
   .md .tbl{overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius-m); margin:8px 0 6px;}
   .md table{width:100%; border-collapse:collapse; font-size:13px;}
@@ -49,6 +56,10 @@
   .md th{font-weight:500; color:var(--text-muted); font-size:12.5px; background:var(--panel);}
   .md td:first-child, .md th:first-child, .md td.t, .md th.t{text-align:left;}
   .md tr:last-child td{border-bottom:none;}
+  #pts .md td.t{white-space:normal; min-width:6.5em; line-height:1.55;}
+  #pts .md p{margin:8px 0;}
+  #mkt .md .tbl{max-width:640px;}
+  #mkt .md p{font-size:12.5px; color:var(--text-faint); margin:8px 0 0;}
   .faint{color:var(--text-faint);}
   .up{color:var(--rise);} .dn{color:var(--fall);}
   .sec-t{font-size:13px; color:var(--text-faint); margin:0 0 6px;}
@@ -73,27 +84,30 @@
 <main class="wrap">
   <section class="page-head">
     <h1>盤後摘要</h1>
-    <p class="desc">每個交易日晚上整理大盤位置、法人與期權籌碼、融資、族群強弱，加上一段研究員角度的判讀；隔天早上 8 點再補美股、Fed 與夜盤的早盤更新。資料分析，不是投資建議。</p>
+    <p class="desc">每個交易日晚上蒐集當天新聞、摘要盤面現象，並列出當天的新公告與新事件：ETF 大買大賣、內部人月報與解質轉讓、CB、庫藏股、現增、處置；隔天早上 8 點再補美股與國際新聞。只描述發生了什麼，不猜漲跌。</p>
   </section>
   <div class="bar">
     <button id="prev" aria-label="前一天">‹</button>
     <select id="day" aria-label="日期"></select>
     <button id="next" aria-label="後一天">›</button>
   </div>
-  <div id="amWrap" hidden><p class="sec-t">隔天早盤更新（08:00）</p>
+  <div id="mktWrap" hidden><p class="sec-t">三大法人・融資</p>
+  <div class="card" id="mkt"></div></div>
+  <div id="amWrap" hidden><p class="sec-t">盤前更新（隔天 08:00；週五資料在週日晚上）</p>
   <div class="card" id="am"></div></div>
-  <p class="sec-t">判讀</p>
+  <p class="sec-t">新聞與現象</p>
   <div class="card" id="note"><div class="md"><p class="faint">載入中…</p></div></div>
-  <p class="sec-t">數字</p>
-  <div class="md" id="num"></div>
-  <p class="note">買賣超金額為股數×收盤價估算，含 ETF。族群報酬取成分股中位數；產業鏈分類來自產業價值鏈平台。數字在晚上法人與融資資料進來後自動產生，判讀約 23:50 補上；隔天早上 8 點再依美股、Fed 與夜盤補一段早盤更新。</p>
+  <p class="sec-t">新公告・新事件</p>
+  <div class="card" id="pts"><div class="md"><p class="faint">載入中…</p></div></div>
+  <p class="note">「這次」＝上一個交易日之後（含週末公告）；「近三日」＝近 3 個交易日。ETF 佔當日量＝當天公布持股的 ETF 一天期增減加總 ÷ 當天成交量扣現股當沖（同 <a href="etf.html#active">ETF 買賣超</a>）。解質取自近三日新申報的內部人月報（當月解除質權股數）；轉讓是事前申報。明天可能處置的「歷史命中」是同一類距離過去 120 個交易日隔天真的處置的比例（見 <a href="alert.html#near">處置股</a>）。這些表在晚上資料進來後自動產生，新聞與現象約 22:15 補上；隔天早上 8 點再補美股與國際新聞。</p>
 </main>
 <footer class="site"><div class="wrap"><p class="note" style="margin:0">本頁於每次網站重建時產生。</p></div></footer>
 <script>
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const inl = s => esc(s)
   .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-  .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+  .replace(/\[([^\]]+)\]\(([a-z0-9-]+\.html(?:[#?][^)\s]*)?)\)/g, '<a href="$2">$1</a>');
 const cell = s => {
   const t = s.trim(), h = inl(t);
   if (/^[+-][\d,.]+%?$/.test(t) && !/^[+-]0(\.0)?%?$/.test(t)) return `<td class="${t[0] === "+" ? "up" : "dn"}">${h}</td>`;
@@ -109,13 +123,29 @@ function md(src){
       const rows = []; while (i < L.length && /^\|/.test(L[i])) rows.push(L[i++]);
       const sp = r => r.replace(/^\||\|$/g, "").split("|");
       const body = rows.slice(2).map(r => "<tr>" + sp(r).map(cell).join("") + "</tr>").join("");
-      out.push(`<div class="tbl"><table><thead><tr>${sp(rows[0]).map((c, k) => `<th${k ? "" : ' class="t"'}>${inl(c.trim())}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`);
+      // 標題對齊跟著該欄第一列：文字靠左、數字靠右
+      const first = rows[2] ? sp(rows[2]).map(c => cell(c).includes('class="t"')) : [];
+      out.push(`<div class="tbl"><table><thead><tr>${sp(rows[0]).map((c, k) => `<th${!k || first[k] ? ' class="t"' : ""}>${inl(c.trim())}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`);
       continue;
     }
     if (/^\s*([-*]|\d+\.) /.test(l)){
-      const ol = /^\s*\d+\./.test(l), it = [];
-      while (i < L.length && /^\s*([-*]|\d+\.) /.test(L[i])) it.push(L[i++].replace(/^\s*([-*]|\d+\.) /, ""));
-      out.push(`<${ol ? "ol" : "ul"}>${it.map(x => `<li>${inl(x)}</li>`).join("")}</${ol ? "ol" : "ul"}>`);
+      // 條列：縮排 2 格以上＝小項目，掛在上一個大項目底下
+      const it = [];
+      while (i < L.length && /^\s*([-*]|\d+\.) /.test(L[i])){
+        const m = L[i++].match(/^(\s*)([-*]|\d+\.) (.*)$/);
+        it.push({d: m[1].replace(/\t/g, "  ").length, ol: /\d/.test(m[2]), t: m[3]});
+      }
+      const build = (a, d) => {
+        let h = "", k = 0;
+        while (k < a.length){
+          const x = a[k++], kids = [];
+          while (k < a.length && a[k].d > x.d + 1) kids.push(a[k++]);
+          h += `<li>${inl(x.t)}${kids.length ? build(kids, d + 1) : ""}</li>`;
+        }
+        const ol = a[0].ol, cls = d ? ' class="sub"' : (a.some((x, j) => j + 1 < a.length && a[j + 1].d > x.d + 1) ? ' class="grp"' : "");
+        return `<${ol ? "ol" : "ul"}${cls}>${h}</${ol ? "ol" : "ul"}>`;
+      };
+      out.push(build(it, 0));
       continue;
     }
     if (!l.trim()){ i++; continue; }
@@ -134,14 +164,19 @@ async function show(d){
   document.getElementById("next").disabled = k <= 0;
   try { history.replaceState(null, "", "#" + d); } catch (e) {}
   const get = u => fetch(u, {cache:"no-cache"}).then(r => r.ok ? r.text() : null).catch(() => null);
-  const [num, note, am] = await Promise.all([get(`data/digest/${d}.md`), days[k].note ? get(`data/digest/notes/${d}.md`) : null,
-    days[k].am ? get(`data/digest/notes/${d}-am.md`) : null]);
+  const [pts, note, am, mkt] = await Promise.all([days[k].pts ? get(`data/digest/points/${d}.md`) : null,
+    days[k].note ? get(`data/digest/notes/${d}.md`) : null, days[k].am ? get(`data/digest/notes/${d}-am.md`) : null,
+    days[k].mkt ? get(`data/digest/mkt/${d}.md`) : null]);
+  document.getElementById("mktWrap").hidden = !mkt;
+  document.getElementById("mkt").innerHTML = mkt ? `<div class="md">${md(mkt)}</div>` : "";
   document.getElementById("amWrap").hidden = !am;
   document.getElementById("am").innerHTML = am ? `<div class="md">${md(am)}</div>` : "";
-  document.getElementById("num").innerHTML = num ? md(num) : '<p class="faint">數字摘要載入失敗</p>';
+  const p = document.getElementById("pts");
+  p.className = pts ? "card" : "card empty";
+  p.innerHTML = pts ? `<div class="md">${md(pts)}</div>` : "這天沒有資料。";
   const n = document.getElementById("note");
   n.className = note ? "card" : "card empty";
-  n.innerHTML = note ? `<div class="md">${md(note)}</div>` : "這天還沒有判讀。";
+  n.innerHTML = note ? `<div class="md">${md(note)}</div>` : "這天的新聞與現象還沒寫好。";
 }
 sel.onchange = () => show(sel.value);
 document.getElementById("prev").onclick = () => { const k = days.findIndex(x => x.date === sel.value); if (k < days.length - 1) show(days[k+1].date); };
@@ -149,7 +184,7 @@ document.getElementById("next").onclick = () => { const k = days.findIndex(x => 
 fetch("data/digest/index.json", {cache:"no-cache"}).then(r => r.json()).then(j => {
   days = j.dates;
   if (!days.length){ document.getElementById("note").innerHTML = "還沒有摘要。"; return; }
-  sel.innerHTML = days.map(x => `<option value="${x.date}">${fmt(x.date)}${x.note ? "" : "（只有數字）"}</option>`).join("");
+  sel.innerHTML = days.map(x => `<option value="${x.date}">${fmt(x.date)}${x.note ? "" : "（只有重點）"}</option>`).join("");
   const h = location.hash.slice(1);
   show(days.some(x => x.date === h) ? h : days[0].date);
 }).catch(() => { document.getElementById("note").innerHTML = "摘要載入失敗"; });

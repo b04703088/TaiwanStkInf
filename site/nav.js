@@ -14,55 +14,87 @@
 
   /* 單獨一個頁簽、不放下拉選單的頁面（接在「首頁」後面） */
   var TOP = [
-    ["digest.html", "盤後摘要", "每晚的大盤、籌碼、族群強弱數字與判讀"],
+    ["digest.html", "盤後摘要", "每晚的新聞、盤面現象、資金流向與 CB／ETF／內部人重點"],
+    ["events.html", "行事曆", "CPI、非農、FOMC、台灣央行、輝達財報、法說會、台指期結算、指數審核、處置出關排成一條時間軸；指數調整明細在「指數調整」分頁", ["calendar"]],
     ["stock.html", "個股查詢", "輸入一檔股票，把重訊、處置、內部人、庫藏股、CB、ETF 換股、外資報告、分點大單集中成一條時間軸"],
   ];
 
   var GROUPS = [
     ["市場總覽", [
-      ["ranking.html", "成交排行", "含族群資金流向", ["flow"]],
-      ["industry.html", "產業分類"],
+      ["market.html", "大盤", "誰在推・資金・輪動・寬度", null, "誰在推指數（今天／5／20／60 日／今年）、期貨散戶與外資部位、法人與融資金額、族群輪動、指數均線位階、市場寬度與恐慌度"],
+      ["ranking.html", "成交排行", "上市・上櫃・ETF"],
+      ["rotation.html", "族群輪動", "輪動圖・資金流向・細產業", ["flow", "industry"], "AI 供應鏈細分族群對加權指數的相對強弱與動能（領先／轉弱／落後／改善），成交值佔比流向熱力圖，細產業今日強弱與個股歸屬查詢"],
       ["screen.html", "選股", "技術・財報・籌碼條件", null, "技術面掃描、營收財報、籌碼條件混搭篩選；除權息與填息紀錄"],
-      ["chips.html#dt", "當沖比率"],
+      ["newhigh.html", "強勢股", "創新高・漲停", ["limitup"], "最近哪些股票、族群在創新高；每天收漲停、觸及漲停打開的股票，連板天數與隔日表現"],
+      ["us.html", "美股連動", "供應鏈・隔日反應", null, "美股大廠的台灣供應鏈、昨夜美股大漲大跌後台股怎麼走、誰跟得最緊"],
+      ["commod.html", "原物料", "運價・記憶體", null, "原油、銅、鋼、農產品、BDI／SCFI 運價、DRAM 現貨的漲跌與一年位置，對照受惠或吃成本的台股族群"],
     ]],
     ["籌碼動向", [
-      ["broker.html", "分點籌碼", "前15大・重點・地方", ["watch", "local"], "全市場前 15 大分點、重點分點、地方主力"],
-      ["chips.html", "法人籌碼", "法人・借券・集保", null, "三大法人買賣超、借券賣出、集保千張大戶"],
-      ["futures.html", "期權籌碼", "台指期・選擇權", null, "外資台指期與選擇權未平倉、P/C Ratio、大額交易人"],
+      ["broker.html", "分點籌碼", "前15大・集中度・盤中・重點・地方", ["watch", "local", "conc", "rtbrk"], "全市場前 15 大分點、每檔前 15 大分點集中度（1／5／20 日）、盤中上櫃熱門股券商買超、重點分點、地方主力"],
+      ["chipdiff.html", "籌碼差", "集保・融資借券・大盤量", null, "筆記裡的籌碼差觀察畫成走勢：大盤成交值、外資買賣超、融資與不限用途、借券；個股集保大戶與人數、融資／借券跟自己近一年比的位置、籌碼分數排行"],
+      ["chips.html", "法人籌碼", "法人・投信明細・借券・集保", ["trust"], "三大法人買賣超、投信全部個股與佔成交量、借券賣出、集保千張大戶"],
+      ["etf.html#active", "主動式ETF買賣超", "佔當日・近5日成交量", null, "主動式 ETF 每天公布持股換算的買賣超，佔當日／近 5 日成交量（扣當沖）"],
+      ["daytrade.html", "當沖與隔日沖", "當沖率・當沖客損益・隔日沖", null, "大盤與個股當沖比重、當日／5 日平均當沖率、當沖客扣稅費損益，隔日沖分點今天買了什麼、昨天買的今天倒了幾成"],
+      ["futures.html", "期權籌碼", "台指期・選擇權・Gamma・結算日套利", ["settle", "txo", "gex"], "外資台指期與選擇權未平倉、P/C Ratio、大額交易人；台指選擇權各履約價未平倉、壓力支撐、最大痛點；自營商與散戶的選擇權淨 gamma、翻轉點；股期十大特法對現貨量倍數、正逆價差，找結算日被套利平倉影響的個股"],
       ["margin.html", "融資融券"],
+      ["heavy.html", "權值股槓桿", "漲跌・融資・質借", null, "0050 成分股近 5／20／60 日漲跌，融資與不限用途借貸張數變化、合併維持率，依族群彙總"],
+      ["cost.html", "持股成本", "主動ETF・融資・質借", null, "推估主動式 ETF、融資、不限用途借貸的平均成本、維持率與追繳價"],
+      ["fragility.html", "籌碼脆弱", "散戶接手・融資・當沖", null, "六項籌碼結構訊號加總成脆弱分數：大戶賣散戶接、融資過熱、當沖、短線分點、借券、投信成本，附回測"],
       ["insider.html", "內部人"],
     ]],
     ["公司事件", [
       ["news.html", "重大訊息"],
       ["alert.html", "處置注意"],
       ["treasury.html", "庫藏股"],
-      ["cb.html", "CB詢圈", "含行事曆", [/^cb-/]],
+      ["memo.html", "法說memo", "語氣・反應", null, "法說會簡報整理成 memo：一句話重點、數字、展望、要追的點，標語氣並對照法說後超額報酬"],
+      ["capital.html", "現增・GDR", "進度・稀釋", null, "現金增資與海外存託憑證：董事會決議、認股基準日、訂價、收足股款，新股占股本與相當幾天成交量"],
+      ["cb.html", "CB詢圈", "行事曆・常客分點", [/^cb-/]],
     ]],
     ["個股研究", [
       ["kline.html", "K線"],
       ["fin.html", "財報"],
       ["analyst.html", "外資報告"],
-      ["index.html#quant", "量化策略"],
     ]],
     ["ETF", [
-      ["etf.html", "ETF持股"],
-      ["etf.html#aum", "ETF規模", "折溢價・受益人數", null, "全體 ETF 規模排行、資金流入、5 日均折溢價、受益人數"],
-      ["calendar.html", "指數行事曆"],
+      ["etf.html", "ETF持股", "持股變化・買賣超・規模", null, "個股被哪些 ETF 持有、每日持股變化、主動式／被動式買賣超、主動調倉、全體 ETF 規模與折溢價"],
+      ["etfcrowd.html", "ETF擁擠度", "占股本・申贖帶動・重疊", null, "個股被 ETF 合計持有多少股本、幾天量才消化得完，近 5 日申購贖回帶動的被動買賣，大型 ETF 持股重疊度"],
     ]],
+  ];
+
+  /* 同一個導覽項目底下的分頁（2026-11-11 精簡頁面：合併成一個入口、頁面上方用分頁切換）。
+     頁面放 <nav class="ptabs"></nav>，本檔自動填入；第一個是主頁，其餘要在 GROUPS／TOP 的 also 裡。 */
+  var PTABS = [
+    [["broker.html", "全市場前 15 大"], ["conc.html", "集中度"], ["rtbrk.html", "盤中上櫃券商買超"], ["watch.html", "重點分點"], ["local.html", "地方主力"]],
+    [["chips.html", "法人・借券・集保"], ["trust.html", "投信明細"]],
+    [["newhigh.html", "創新高"], ["limitup.html", "漲停"]],
+    [["rotation.html", "族群輪動"], ["flow.html", "資金流向熱力圖"], ["industry.html", "細產業強弱・查詢"]],
+    [["futures.html", "台指期・選擇權"], ["txo.html", "台指選擇權未平倉"], ["gex.html", "選擇權 Gamma"], ["settle.html", "結算日套利"]],
+    [["events.html", "市場行事曆"], ["calendar.html", "指數調整"]],
   ];
 
   /* 各頁資料來源（附在頁尾） */
   var SRC = {
     index: "證交所、櫃買中心、富邦證券分點、臺灣指數公司、公開資訊觀測站",
-    ranking: "證交所、櫃買中心每日收盤行情", flow: "證交所、櫃買中心每日收盤行情", industry: "證交所、櫃買中心產業分類與產業價值鏈平台",
+    memo: "公開資訊觀測站法說會一覽與簡報、重大訊息；證交所、櫃買中心每日收盤行情；memo 由 AI 摘要",
+    capital: "公開資訊觀測站重大訊息；證交所、櫃買中心每日收盤行情；集保結算所",
+    etfcrowd: "各投信申購買回清單、證交所 ETF 淨值揭露、證交所與櫃買中心每日收盤行情、集保結算所",
+    daytrade: "證交所、櫃買中心現股當沖統計與每日收盤行情；富邦證券分點進出",
+    market: "證交所、櫃買中心每日收盤行情與融資融券、臺灣期貨交易所、集保結算所",
+    ranking: "證交所、櫃買中心每日收盤行情", flow: "證交所、櫃買中心每日收盤行情", rotation: "證交所、櫃買中心每日收盤行情、櫃買中心產業價值鏈平台", industry: "證交所、櫃買中心產業分類與產業價值鏈平台",
+    newhigh: "證交所、櫃買中心每日收盤行情；產業分類與產業價值鏈平台",
+    limitup: "證交所、櫃買中心每日收盤行情；產業價值鏈平台",
+    commod: "Yahoo Finance 國外期貨、新浪財經 中國期貨與 LME、鉅亨網 波羅的海指數、上海航運交易所 SCFI／CCFI、DRAMeXchange 記憶體現貨；台股為證交所、櫃買中心行情",
+    us: "Yahoo Finance 美股收盤、Nasdaq 財報行事曆；證交所、櫃買中心行情；供應鏈名單為法說、年報與新聞整理",
     screen: "證交所、櫃買中心行情與法人資料；公開資訊觀測站財報", chips: "證交所、櫃買中心三大法人／借券／當沖；集保結算所股權分散表",
-    futures: "臺灣期貨交易所", broker: "富邦證券券商分點進出", watch: "富邦證券券商分點進出", local: "富邦證券券商分點進出",
-    margin: "證交所、櫃買中心融資融券", insider: "公開資訊觀測站內部人申報", news: "公開資訊觀測站重大訊息與行事曆",
-    alert: "證交所、櫃買中心處置及注意股公告", treasury: "公開資訊觀測站庫藏股；富邦證券分點", cb: "公開資訊觀測站、金管會、證交所、櫃買中心",
+    trust: "證交所、櫃買中心三大法人買賣超、當沖與每日收盤行情；產業價值鏈平台",
+    futures: "臺灣期貨交易所", txo: "臺灣期貨交易所", gex: "臺灣期貨交易所（三大法人選擇權買賣權分計、各序列行情；gamma 為本站推估）", settle: "臺灣期貨交易所、臺灣證券交易所、證券櫃檯買賣中心", broker: "富邦證券券商分點進出", watch: "富邦證券券商分點進出", local: "富邦證券券商分點進出", conc: "富邦證券券商分點進出、證交所與櫃買中心每日收盤行情", rtbrk: "櫃買中心盤中熱門股證券商進出排行",
+    chipdiff: "證交所、櫃買中心三大法人／借券／融資融券／借貸款項擔保品與每日行情；集保結算所股權分散表；富邦證券分點進出",
+    margin: "證交所、櫃買中心融資融券", fragility: "證交所、櫃買中心行情、三大法人、借券、當沖、融資融券；富邦證券分點", heavy: "投信 0050 每日持股；證交所、櫃買中心融資融券、借貸款項擔保品與每日行情", cost: "各投信 ETF 每日持股；證交所、櫃買中心融資融券、借貸款項擔保品與每日行情", insider: "公開資訊觀測站內部人申報", news: "公開資訊觀測站重大訊息與行事曆",
+    alert: "證交所、櫃買中心處置及注意股公告", treasury: "公開資訊觀測站庫藏股；富邦證券分點", cb: "公開資訊觀測站、金管會、證交所、櫃買中心", "cb-broker": "公開資訊觀測站、金管會、富邦證券分點",
     digest: "本站各頁資料彙整（證交所、櫃買中心、臺灣期貨交易所、產業價值鏈平台）；判讀參考公開新聞",
     stock: "本站各頁資料彙整（公開資訊觀測站、證交所、櫃買中心、集保、各投信、富邦證券分點、鉅亨網）",
     kline: "證交所、櫃買中心每日收盤行情（還原權息自算）", fin: "公開資訊觀測站月營收與季報", analyst: "鉅亨網（FactSet 共識、外資報告）",
-    etf: "各投信官網每日持股、證交所 ETF 淨值揭露、集保結算所", calendar: "臺灣指數公司、MSCI、富時", health: "本站各項資料抓取紀錄",
+    etf: "各投信官網每日持股、證交所 ETF 淨值揭露、集保結算所", calendar: "臺灣指數公司、MSCI、富時", events: "美國勞工統計局、經濟分析局、普查局、聯準會、中央銀行、財政部、經濟部、主計總處、國發會年度發布時程；Nasdaq 財報行事曆；公開資訊觀測站法說會與除權息；本站指數、處置、期貨資料", health: "本站各項資料抓取紀錄",
   };
 
   var CSS = `
@@ -86,6 +118,11 @@
   .gnav .side{margin-left:auto; font-size:12.5px; color:var(--text-faint);}
   .gnav .side:hover, .gnav .side[aria-current]{color:var(--text);}
   .gnav-btn{display:none;}
+  .ds-asof{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; margin:6px 0 10px; font-size:12.5px; color:var(--text-faint);}
+  .ds-asof > span:first-child{color:var(--text-muted);}
+  .ds-asof b{font-weight:600; color:var(--text-muted); font-variant-numeric:tabular-nums; margin-left:4px;}
+  .ds-asof .old b, .ds-asof .old em{color:#E0A84E;}
+  .ds-asof em{font-style:normal; font-size:11.5px; margin-left:4px;}
   /* 外觀（2026-10 改版）：低彩度深海藍底、單一黑體、強調色只用在資料上；各頁 :root 的同名變數由這裡蓋過 */
   html[data-theme="dark"]{
     --ink:#101419; --panel:#171C22; --panel-2:#1E242B; --active:#262D35;
@@ -156,6 +193,14 @@
   .tx-hint{display:none; font-size:12px; color:var(--text-faint); margin:6px 0 4px; text-align:right;}
   .tx-hint.show{display:block;}
   .tx-hint::before{content:"← "; color:var(--brass);} .tx-hint::after{content:" →"; color:var(--brass);}
+  /* 表格排序（共用）：點欄位標題切換 大→小／小→大／原順序 */
+  th.ts{cursor:pointer; user-select:none; -webkit-user-select:none;}
+  th.ts:hover, th.ts.ts-on{color:var(--text);}
+  th.ts:focus-visible{outline:1px solid var(--brass); outline-offset:-2px;}
+  th.ts::after{content:"⇅"; margin-left:3px; font-size:.85em; opacity:.28;}
+  th.ts[aria-sort="descending"]::after{content:"▼"; opacity:1; color:var(--brass);}
+  th.ts[aria-sort="ascending"]::after{content:"▲"; opacity:1; color:var(--brass);}
+  tr.ts-hide{display:none;}
   /* 載入中骨架 */
   .skel-box{display:block; padding:6px 0;}
   .skel{display:block; height:12px; margin:9px 0; border-radius:3px; background:var(--panel-2);}
@@ -208,7 +253,7 @@
   var mobileNow = window.matchMedia("(max-width:860px)").matches;
   var html = '<a class="home" href="index.html"' + cur(path === "index") + ">首頁</a>";
   TOP.forEach(function (t) {
-    html += '<a class="home" href="' + t[0] + '" title="' + t[2] + '"' + cur(hit(t[0])) + ">" + t[1] + "</a>";
+    html += '<a class="home" href="' + t[0] + '" title="' + t[2] + '"' + cur(hit(t[0], t[3])) + ">" + t[1] + "</a>";
   });
   GROUPS.forEach(function (g) {
     var on = false, items = g[1].map(function (it) {
@@ -223,6 +268,75 @@
   var style = document.createElement("style");
   style.textContent = CSS;
   document.head.appendChild(style);
+
+  /* ---------- 成交值濾網（全站共用，選擇存在這台裝置） ----------
+     2026-11-04 Leo：所有拿全市場或超過 200 檔個股排名的表都要有。資料 data/liq.json＝近 5 日平均成交值（億）。
+     頁面用法：TideLiq.mount(容器元素, 重畫函式)；篩選時 rows.filter(r => TideLiq.pass(r.code))，搜尋代號時可略過。 */
+  window.TideLiq = (function () {
+    var OPTS = [[0, "不限"], [0.5, "≥ 0.5 億"], [1, "≥ 1 億"], [5, "≥ 5 億"], [20, "≥ 20 億"]];
+    var KEY = "tide.liq", th = 1, V = null, subs = [], boxes = [];
+    try { var sv = localStorage.getItem(KEY); if (sv != null && sv !== "" && !isNaN(+sv)) th = +sv; } catch (e) {}
+    var fire = function () { subs.forEach(function (f) { try { f(th); } catch (e) { console.error(e); } }); };
+    var paint = function () {
+      boxes.forEach(function (b) {
+        b.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", +x.dataset.v === th); });
+      });
+    };
+    var ready = fetch("data/liq.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { V = d && d.v ? d.v : {}; api.date = d && d.date; api.n = d && d.n; fire(); })
+      .catch(function () { V = {}; });
+    var api = {
+      ready: ready,
+      get: function () { return th; },
+      val: function (code) { return V ? V[code] : undefined; },
+      /* 沒載入完或「不限」時全部通過；沒有成交值資料的代號當成 0 */
+      pass: function (code) { return !th || !V || (V[code] || 0) >= th; },
+      set: function (v) { th = +v || 0; try { localStorage.setItem(KEY, th); } catch (e) {} paint(); fire(); },
+      mount: function (el, onChange) {
+        if (typeof el === "string") el = document.getElementById(el);
+        if (onChange) subs.push(onChange);
+        if (!el) return;
+        el.classList.add("liq");
+        el.title = "近 5 個交易日平均成交值；選擇會套用到全站的排名表";
+        el.innerHTML = '<span class="liq-k">日均成交值</span>' + OPTS.map(function (o) {
+          return '<button type="button" data-v="' + o[0] + '" aria-pressed="' + (o[0] === th) + '">' + o[1] + "</button>";
+        }).join("");
+        el.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) api.set(b.dataset.v); });
+        boxes.push(el);
+      },
+    };
+    var st = document.createElement("style");
+    st.textContent = ".liq{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}.liq[hidden]{display:none}" +
+      ".liq .liq-k{font-size:12px;color:var(--text-faint);margin-right:2px}" +
+      ".liq button{background:none;border:1px solid var(--line-strong);color:var(--text-muted);padding:5px 11px;border-radius:3px;cursor:pointer;font:inherit;font-size:13px}" +
+      ".liq button[aria-pressed=true]{border-color:var(--text-faint);color:var(--text)}";
+    document.head.appendChild(st);
+    return api;
+  })();
+
+  window.TideNav = { TOP: TOP, GROUPS: GROUPS, PTABS: PTABS };
+
+  /* 頁面分頁列 */
+  (function () {
+    var set = PTABS.filter(function (g) { return g.some(function (t) { return t[0].replace(/\.html$/, "") === path; }); })[0];
+    var fill = function () {
+      document.querySelectorAll("nav.ptabs").forEach(function (el) {
+        if (!set) { el.remove(); return; }
+        el.setAttribute("aria-label", "分頁");
+        el.innerHTML = set.map(function (t) {
+          return '<a href="' + t[0] + '"' + cur(t[0].replace(/\.html$/, "") === path) + ">" + t[1] + "</a>";
+        }).join("");
+      });
+    };
+    var st = document.createElement("style");
+    st.textContent = "nav.ptabs{display:flex;gap:6px;margin-top:24px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}" +
+      "nav.ptabs::-webkit-scrollbar{display:none}" +
+      "nav.ptabs a{padding:10px 16px;font-size:14px;color:var(--text-muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}" +
+      "nav.ptabs a:hover{color:var(--text)}nav.ptabs a[aria-current=page]{color:var(--text);border-bottom-color:var(--text);font-weight:500}" +
+      "@media (max-width:860px){nav.ptabs a{padding:10px 12px}}";
+    document.head.appendChild(st);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fill); else fill();
+  })();
 
   var nav = document.querySelector("nav.gnav");
   if (!nav) return;
@@ -433,11 +547,243 @@
         '<br>按 <kbd>/</kbd> 搜尋個股，☆ 加入自選。';
       foot.appendChild(p);
     }
+    showAsof();
     scanTables();
+    sortScan();
+    document.addEventListener("click", sortClick);
+    document.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("th.ts")) { e.preventDefault(); sortClick(e); } });
+    // 頁面重畫表格後馬上（畫面更新前）套回原本的排序
+    new MutationObserver(sortScan).observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
     var t = 0;
     new MutationObserver(function () { clearTimeout(t); t = setTimeout(scanTables, 150); })
       .observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
     addEventListener("resize", function () { clearTimeout(t); t = setTimeout(scanTables, 150); });
+  };
+
+
+  // ── 各頁資料日期 ──
+  // data/asof.json 由 scripts/asof_site.py 在部署時算好；每天都該更新的資料落後最新收盤日就標黃色「未更新」
+  var WD = "日一二三四五六";
+  var fmtAsof = function (d) {
+    var v = d.date;
+    if (d.kind === "month") return v.slice(0, 4) + "/" + v.slice(4, 6);
+    if (d.kind === "quarter") return v;
+    var m = /^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}:\d{2}))?/.exec(v);
+    if (!m) return v;
+    var s = +m[2] + "/" + +m[3];
+    if (m[4]) return s + " " + m[4];
+    return s + "（" + WD[new Date(+m[1], +m[2] - 1, +m[3]).getDay()] + "）";
+  };
+  var showAsof = function () {
+    var h1 = document.querySelector("main h1") || document.querySelector("h1");
+    if (!h1 || document.querySelector(".ds-asof")) return;
+    fetch("data/asof.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      var keys = j && (j.pages[path] || j.pages[path.replace(/-.*/, "")]);
+      if (!keys || !keys.length || document.querySelector(".ds-asof")) return;
+      var el = document.createElement("div");
+      el.className = "ds-asof";
+      el.innerHTML = '<span title="來源還沒公布時，頁面上是前一次的資料">資料日期</span>' + keys.map(function (k) {
+        var d = j.datasets[k];
+        var old = d.daily && j.ref && d.date < j.ref;
+        return "<span" + (old ? ' class="old" title="最新收盤是 ' + j.ref + '，這份資料來源還沒更新"' : "") + ">" + d.label +
+          "<b>" + fmtAsof(d) + "</b>" + (old ? "<em>未更新</em>" : d.note ? "<em>" + d.note + "</em>" : "") + "</span>";
+      }).join("");
+      (h1.closest(".title-row") || h1).insertAdjacentElement("afterend", el);
+    }).catch(function () {});
+  };
+
+  // ── 表格排序 ──
+  // 所有 <main> 裡有 <thead> 的表格都能點欄位標題排序：數字欄先大→小，文字欄先小→大，第三下回原順序。
+  // 頁面自己做排序的表格（標題有 data-k／data-sort）或 <table data-nosort> 不套用；
+  // 欄位可用 <td data-v="數值"> 指定排序值；明細列（colspan、.sub-row、.detail）會跟著上一列走。
+  var SORTS = {};
+  var sortHead = function (tb) {
+    var h = tb.tHead;
+    if (!h || h.rows.length !== 1 || tb.hasAttribute("data-nosort")) return null;
+    var ths = h.rows[0].cells;
+    for (var i = 0; i < ths.length; i++)
+      if (ths[i].colSpan > 1 || ths[i].rowSpan > 1 || ths[i].hasAttribute("data-k") || ths[i].hasAttribute("data-sort") || ths[i].classList.contains("sortable")) return null;
+    return ths;
+  };
+  var sortKey = function (tb) {
+    var a = tb.id ? tb : tb.closest("[id]") || document.body;
+    return (a.id || "") + ":" + Array.prototype.indexOf.call(a.querySelectorAll("table"), tb);
+  };
+  var UNIT = { "萬": 1e4, "億": 1e8, "兆": 1e12, "k": 1e3, "K": 1e3, "M": 1e6, "B": 1e9 };
+  var cellVal = function (td) {
+    if (!td) return null;
+    var v = td.getAttribute("data-v");
+    if (v != null) return v === "" ? null : isNaN(+v) ? { s: v } : { n: +v, lead: 1 };
+    var t = td.textContent.replace(/\s+/g, " ").trim();
+    if (!t || /^[–—\-－]+$|^N\/?A$/i.test(t)) return null;
+    var d = t.match(/^(\d{2,4})[\/.\-](\d{1,2})(?:[\/.\-](\d{1,2}))?(?!\d)/);
+    if (d && !/^\d+\.\d+$/.test(t)) return { n: d[3] ? (+d[1] < 1000 ? +d[1] + 1911 : +d[1]) * 1e4 + +d[2] * 100 + +d[3] : +d[1] * 100 + +d[2], lead: 1 };
+    var m = t.match(/([▲▼△▽+＋\-−－]?)\s*(\d[\d,]*(?:\.\d+)?|\.\d+)\s*([萬億兆kKMB])?/);
+    if (!m) return { s: t };
+    var n = +m[2].replace(/,/g, "") * (UNIT[m[3]] || 1);
+    if (/[▼▽\-−－]/.test(m[1]) || /^連?[賣跌]/.test(t)) n = -n;
+    return { n: n, s: t, lead: t.indexOf(m[0]) <= 1 || /^連[買賣漲跌]/.test(t) };
+  };
+  var isChild = function (tr) {
+    return /(^|\s)(sub-row|detail|child)(\s|$)/.test(tr.className) || (tr.cells.length === 1 && tr.cells[0].colSpan > 1);
+  };
+  // 有「顯示更多」的表：排序時先把頁面自己的「顯示更多」按到底（全部列都進表格），排完只顯示頁面原本的前 N 列，
+  // 下面換成共用的「顯示更多」接著往下開。這樣排的是全部資料，不是只有畫面上那幾列。
+  var LIMS = {}, TPL = {};
+  // 頁面按「顯示更多」時可能整張表重畫（換成新的 <table>），用 sortKey 找回同一張表
+  var tableByKey = function (key) {
+    var p = key.lastIndexOf(":"), id = key.slice(0, p), i = +key.slice(p + 1);
+    var a = id ? document.getElementById(id) : document.body;
+    return a ? a.querySelectorAll("table")[i] || null : null;
+  };
+  var isMoreBtn = function (b) { return !b.classList.contains("ts-more") && /^\s*顯示更多/.test(b.textContent); };
+  var visible = function (el) { return el.isConnected && !el.hidden && !el.closest("[hidden]") && el.offsetParent !== null; };
+  var after = function (a, b) { return !!(a.compareDocumentPosition(b) & 4); };
+  var findMore = function (tb) {
+    if (!tb.isConnected) return null;
+    for (var el = tb.parentElement; el && el !== document.body; el = el.parentElement) {
+      var bs = Array.prototype.filter.call(el.querySelectorAll("button"), isMoreBtn), ts = el.querySelectorAll("table");
+      for (var i = 0; i < bs.length; i++) {
+        if (!after(tb, bs[i])) continue;
+        var ok = true;  // 表格和按鈕中間不能隔著另一張表
+        for (var j = 0; j < ts.length; j++) if (ts[j] !== tb && !tb.contains(ts[j]) && after(tb, ts[j]) && after(ts[j], bs[i])) { ok = false; break; }
+        if (ok) return bs[i];
+      }
+      if (el.tagName === "MAIN") break;
+    }
+    return null;
+  };
+  var groupCount = function (tb) {
+    var n = 0, body = tb.tBodies[0];
+    if (body) for (var i = 0; i < body.rows.length; i++) { var r = body.rows[i]; if (!isChild(r) && !/(^|\s)(sum|total)(\s|$)/.test(r.className) && r.style.display !== "none") n++; }
+    return n;
+  };
+  var expanding = false;
+  var expand = function (tb, key) {
+    if (expanding) return tb;
+    var b = findMore(tb);
+    if (!b || !visible(b)) return tb;
+    LIMS[key] = groupCount(tb);  // 頁面原本顯示幾列
+    var w = b.parentElement && b.parentElement.classList.contains("more") && b.parentElement.tagName !== "BUTTON" ? b.parentElement : b;
+    TPL[key] = w.cloneNode(true);
+    expanding = true;
+    try {
+      for (var n = 0; n < 300 && b && visible(b); n++) {
+        b.click();
+        if (!tb.isConnected) tb = tableByKey(key) || tb;
+        b = findMore(tb);
+      }
+    } finally { expanding = false; }
+    return tb;
+  };
+  var cut = function (tb, key, groups) {
+    var lim = LIMS[key];
+    if (lim == null) return;
+    var hid = 0;
+    groups.forEach(function (g, i) {
+      var h = i >= lim;
+      if (h) hid++;
+      g.forEach(function (r) { var d = h ? "none" : ""; if (r.style.display !== d) r.style.display = d; });
+    });
+    var m = tb._tsMore;
+    if (!m || !m.wrap.isConnected) {
+      var a = TPL[key];
+      var wrap = a ? a.cloneNode(true) : document.createElement("button");
+      if (!a) { wrap.className = "more"; wrap.type = "button"; }
+      [wrap].concat(Array.prototype.slice.call(wrap.querySelectorAll("*"))).forEach(function (e) { e.removeAttribute("id"); e.hidden = false; });
+      var btn = wrap.tagName === "BUTTON" ? wrap : wrap.querySelector("button") || wrap;
+      btn.classList.add("ts-more");
+      btn.type = "button";
+      btn.addEventListener("click", function () { LIMS[key] += 200; applySort(tb, SORTS[key] || null); });
+      var at = tb.closest(".tbl-wrap, .table-wrap, .ts-wrap") || tb;
+      at.parentNode.insertBefore(wrap, at.nextSibling);
+      m = tb._tsMore = { wrap: wrap, btn: btn };
+    }
+    if (m.wrap.hidden !== !hid) m.wrap.hidden = !hid;
+    if (m.wrap.style.display !== (hid ? "" : "none")) m.wrap.style.display = hid ? "" : "none";
+    var txt = "顯示更多（還有 " + hid + " 列）";
+    if (hid && m.btn.textContent !== txt) m.btn.textContent = txt;  // 只在變了才寫，避免觸發 MutationObserver 無限迴圈
+  };
+  var applySort = function (tb, st) {
+    var ths = sortHead(tb), body = tb.tBodies[0];
+    if (!ths || !body) return;
+    var key = sortKey(tb);
+    for (var i = 0; i < ths.length; i++) {
+      ths[i].removeAttribute("aria-sort");
+      ths[i].classList.toggle("ts-on", st && i === st.col);
+    }
+    var rows = Array.prototype.slice.call(body.rows), seq = 0;
+    rows.forEach(function (r) { if (r._tsi != null) seq = Math.max(seq, r._tsi + 1); });
+    rows.forEach(function (r) { if (r._tsi == null) r._tsi = seq++; });
+    // 依原順序分組：一般列 + 其後的明細列
+    var orig = rows.slice().sort(function (a, b) { return a._tsi - b._tsi; }), head = [], groups = [], tail = [];
+    orig.forEach(function (r) {
+      if (/(^|\s)(sum|total)(\s|$)/.test(r.className)) (groups.length ? tail : head).push(r);
+      else if (isChild(r) && groups.length) groups[groups.length - 1].push(r);
+      else if (isChild(r)) head.push(r);
+      else groups.push([r]);
+    });
+    if (st && st.col < ths.length && groups.length > 1) {
+      ths[st.col].setAttribute("aria-sort", st.dir > 0 ? "ascending" : "descending");
+      var vals = groups.map(function (g) { return cellVal(g[0].cells[st.col]); });
+      var nums = vals.filter(function (v) { return v && v.n != null && v.lead; }).length, all = vals.filter(Boolean).length;
+      var numeric = all && nums >= all * 0.6;
+      var idx = groups.map(function (g, i) { return i; });
+      idx.sort(function (a, b) {
+        var x = vals[a], y = vals[b];
+        if (numeric) { x = x && x.n != null ? x.n : null; y = y && y.n != null ? y.n : null; }
+        else { x = x && (x.s != null ? x.s : String(x.n)); y = y && (y.s != null ? y.s : String(y.n)); }
+        if (x == null || y == null) return x == null && y == null ? a - b : x == null ? 1 : -1;
+        var c = numeric ? x - y || ((vals[a].s || "").localeCompare(vals[b].s || "", "zh-Hant", { numeric: true })) : x.localeCompare(y, "zh-Hant", { numeric: true });
+        return c * st.dir || a - b;
+      });
+      groups = idx.map(function (i) { return groups[i]; });
+    }
+    cut(tb, key, groups);
+    var want = [];
+    head.concat.apply(head, groups).concat(tail).forEach(function (r) { want.push(r); });
+    for (var k = 0; k < want.length; k++) if (want[k] !== body.rows[k]) break;
+    if (k === want.length) return;
+    want.forEach(function (r) { body.appendChild(r); });
+  };
+  var sortScan = function () {
+    document.querySelectorAll("main table").forEach(function (tb) {
+      var ths = sortHead(tb);
+      if (!ths) return;
+      for (var i = 0; i < ths.length; i++) {
+        var th = ths[i];
+        if (th.classList.contains("ts") || !th.textContent.trim()) continue;
+        th.classList.add("ts");
+        th.tabIndex = 0;
+        if (!th.title) th.title = "點一下排序";
+      }
+      var st = SORTS[sortKey(tb)];
+      if (st && ths[st.col] && ths[st.col].textContent.trim() === st.name) { tb = expand(tb, sortKey(tb)); applySort(tb, st); }
+      else if (tb._ts || LIMS[sortKey(tb)] != null) { tb._ts = 0; applySort(tb, null); }
+      tb._ts = st ? 1 : 0;
+    });
+  };
+  var sortClick = function (e) {
+    var th = e.target.closest && e.target.closest("th.ts");
+    if (!th || (e.target !== th && e.target.closest("a,button,input,select,label"))) return;
+    var tb = th.closest("table"), ths = sortHead(tb);
+    if (!ths) return;
+    var key = sortKey(tb), col = Array.prototype.indexOf.call(ths, th), st = SORTS[key];
+    if (st && st.col === col) {
+      // 第二下反向，第三下回原順序
+      if (st.dir === st.first) st.dir = -st.dir; else { delete SORTS[key]; tb._ts = 0; applySort(tb, null); return; }
+    } else {
+      var body = tb.tBodies[0], rows = body ? Array.prototype.slice.call(body.rows).filter(function (r) { return !isChild(r); }) : [];
+      var vals = rows.map(function (r) { return cellVal(r.cells[col]); }).filter(Boolean);
+      var nums = vals.filter(function (v) { return v.n != null && v.lead; }).length;
+      // 數字欄先大→小；名次欄與文字欄先小→大
+      var first = vals.length && nums >= vals.length * 0.6 && !/^(#|No\.?|名次|排名)$/i.test(th.textContent.trim()) ? -1 : 1;
+      st = SORTS[key] = { col: col, name: th.textContent.trim(), dir: first, first: first };
+    }
+    tb._ts = 1;
+    tb = expand(tb, key);
+    tb._ts = 1;
+    applySort(tb, st);
   };
 
   // 表格比容器寬：包一層可橫向捲動的框，右緣加陰影，上方加「左右滑動」提示

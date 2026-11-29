@@ -119,6 +119,41 @@ class AttachTest(unittest.TestCase):
         self.assertEqual((t["board_date"], t["filed_date"], t["board_amount"], t["method"]), ("2026-09-01", "", 300_000_000, "詢價圈購"))
         self.assertNotIn("9999", out)  # 超過一年未送件不列
 
+    def test_two_series_board_marks_both_methods(self):
+        today = date(2026, 10, 5)
+        sfb = [{"code": "6944", "status": "生效", "name": "兆聯實業", "lead": "富邦證券", "kind": "轉換公司債(無擔保)",
+                "amount": amt, "filed": "2026-09-04", "effective": "2026-09-22", "stop": "", "unstop": "",
+                "withdrawn": "", "returned": "", "revoked": ""} for amt in ("1300000000", "1200000000")]
+        events = [{"kind": "board", "code": "6944", "name": "兆聯實業", "date": "2026-08-06", "time": "18:08",
+                   "board_date": "2026-08-06", "series": "1,2", "amount": "1300000000", "method": "競價拍賣", "lead": "富邦",
+                   "secured": "無擔保", "subject": "本公司董事會決議發行國內第一次無擔保轉換公司債暨國內第二次無擔保轉換公司債",
+                   "issue_price": "(1)國內第一次無擔保轉換公司債:暫定依票面金額之100%~105%發行。(2)國內第二次無擔保轉換公司債:暫定底標以不"}]
+        out = [c for c in F.attach_pipeline([], sfb, events, today) if c["code"] == "6944"]
+        self.assertEqual(len(out), 2)
+        for c in out:  # 兩檔都標「詢圈＋競拍」，哪檔是哪種要等承銷公告
+            self.assertEqual((c["board_date"], c["board_method"], c["method"]), ("2026-08-06", P.BOTH, ""))
+
+    def test_retry_bookbuilding_gets_pipeline_dates(self):
+        today = date(2026, 8, 1)
+        cases = [self.case(id="bb1", code="6693", units=5000, bb_start="2026-06-24", method="詢價圈購"),  # 第一次沒辦成
+                 self.case(id="66931", code="6693", units=5000, bb_start="2026-07-08", method="詢價圈購",
+                           done_date="2026-07-09", conv_price="228.1")]
+        sfb = [{"code": "6693", "status": "生效", "name": "廣閎科", "lead": "", "kind": "轉換公司債(無擔保)",
+                "amount": "500000000", "filed": "2026-05-28", "effective": "2026-06-15", "stop": "", "unstop": "",
+                "withdrawn": "", "returned": "", "revoked": ""}]
+        events = [{"kind": "board", "code": "6693", "name": "廣閎科", "date": "2026-05-06", "time": "17:00",
+                   "board_date": "2026-05-06", "series": "1", "amount": "500000000", "method": "詢價圈購", "lead": "",
+                   "secured": "無擔保", "subject": ""}]
+        out = {c["id"]: c for c in F.attach_pipeline(cases, sfb, events, today)}
+        self.assertEqual((out["66931"]["filed_date"], out["66931"]["eff_date"], out["66931"]["board_date"]),
+                         ("2026-05-28", "2026-06-15", "2026-05-06"))
+        self.assertEqual(out["bb1"]["retry_of"], "66931")
+
+    def test_classify_bare_bond_name_is_board(self):
+        self.assertEqual(P.classify("崇越科技股份有限公司國內第三次無擔保轉換公司債"), "board")
+        self.assertIsNone(P.classify("國內第三次無擔保轉換公司債轉換價格調整"))
+        self.assertIsNone(P.classify("董事會決議發行海外第一次無擔保轉換公司債"))
+
 
 if __name__ == "__main__":
     unittest.main()
