@@ -89327,13 +89327,13 @@ date,key,close,source
 2026-11-27,ccfi_eu,1835.88,sse
 2026-11-27,ccfi_usw,1744.83,sse
 2026-11-27,cn_hrc,3174.0,sina
-2026-11-27,cocoa,5499.0,yahoo
-2026-11-27,coffee,275.55,yahoo
+2026-11-27,cocoa,5385.0,yahoo
+2026-11-27,coffee,280.85,yahoo
 2026-11-27,coking_coal,1512.0,sina
 2026-11-27,container_fut,3276.0,sina
 2026-11-27,copper,12259.0,sinag
 2026-11-27,corn,463.0,yahoo
-2026-11-27,cotton,84.69,yahoo
+2026-11-27,cotton,81.07,yahoo
 2026-11-27,ddr4_16,76.625,dramx
 2026-11-27,ddr4_8,42.714,dramx
 2026-11-27,ddr5,60.333,dramx
@@ -89363,7 +89363,7 @@ date,key,close,source
 2026-11-27,soybean,1266.25,yahoo
 2026-11-27,soymeal,362.3,yahoo
 2026-11-27,stainless,13835.0,sina
-2026-11-27,sugar,18.77,yahoo
+2026-11-27,sugar,18.81,yahoo
 2026-11-27,tin,41055.0,sinag
 2026-11-27,wheat,591.0,yahoo
 2026-11-27,wti,83.08,yahoo
