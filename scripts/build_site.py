@@ -24,7 +24,7 @@
   data/insider/brokers.json          內部人分點比對：月報 × 分點進出、申報期間追蹤（見 scripts/insider_broker.py）
   data/mops/mops.json                重大訊息、股東會／法說會行事曆（見 scripts/mops_site.py）
   data/fin/index.json, s/<代號>.json  財報：月營收與季報（見 scripts/fin_site.py）
-  data/market.json                   大盤溫度：恐慌度、市場寬度、散戶台指多空比、誰在推指數（見 scripts/market_site.py）
+  data/market.json                   大盤：KPI、誰在推指數（多期間）、期貨籌碼、資金、技術位階、市場寬度、恐慌度（見 scripts/market_site.py）
   data/daytrade.json                 當沖與隔日沖：大盤當沖比重與損益、個股當沖、隔日沖分點買賣（見 scripts/daytrade_site.py）
   data/etf/crowd.json                ETF 擁擠度：個股被 ETF 合計持有比例、申贖帶動被動買賣、ETF 重疊度（見 scripts/etfcrowd_site.py）
   data/memo.json                     法說 memo：每晚排程寫的 data/conf/memo＋法說後超額（見 scripts/memo_site.py）
@@ -39,6 +39,7 @@
   data/chips/chips.json, s/<代號>.json 三大法人、借券賣出、當沖、集保大戶（見 scripts/chips_site.py）
   data/trust/index.json, <日期>.json 投信每日全部買賣超與佔成交量比（見 scripts/trust_site.py）
   data/futures.json                  期貨選擇權籌碼：法人未平倉、P/C ratio、大額交易人（見 scripts/futures_site.py）
+  data/gex.json                      選擇權 Gamma：三大法人推估各身分淨 gamma、翻轉點、各履約價分佈（見 scripts/gex_site.py）
   data/txo.json                      台指選擇權：各履約價未平倉、壓力支撐、最大痛點、三大法人選擇權部位（見 scripts/txo_site.py）
   data/settle.json                   結算日套利：股期十大特法 ÷ 近 5 日量、價差、自營商週期累積（見 scripts/settle_site.py）
   data/digest/index.json, points/<日期>.md, notes/  盤後摘要：重點、新聞與現象（見 scripts/digest_site.py）
@@ -123,6 +124,7 @@ import trust_site  # noqa: E402
 import futures_site  # noqa: E402
 import settle_site  # noqa: E402
 import txo_site  # noqa: E402
+import gex_site  # noqa: E402
 import stock_site  # noqa: E402
 import digest_site  # noqa: E402
 import newhigh_site  # noqa: E402
@@ -194,7 +196,7 @@ def build(out: Path, days: int) -> list[str]:
     industry_site.write_industry(ROOT / "data", out / "data" / "industry" / "industry.json")
     flow_site.write_flow(ROOT / "data", out / "data" / "flow.json")
     rotation_site.write(ROOT / "data", out / "data" / "rotation.json")  # 族群輪動頁
-    market_site.write(ROOT / "data", out / "data" / "market.json")  # 大盤溫度頁
+    market_site.write(ROOT / "data", out / "data" / "market.json")  # 大盤頁
     daytrade_site.write(ROOT / "data", out / "data" / "daytrade.json")  # 當沖與隔日沖頁
     etfcrowd_site.write(ROOT / "data", out / "data" / "etf" / "crowd.json")  # ETF 擁擠度頁
     capital_site.write(ROOT / "data", out / "data" / "capital.json")  # 現增／GDR 頁
@@ -219,6 +221,7 @@ def build(out: Path, days: int) -> list[str]:
                         out / "data" / "broker" / "conc.json")  # 籌碼差頁（要在 conc 之後）
     futures_site.write_futures(ROOT / "data", out / "data" / "futures.json")
     txo_site.write_txo(ROOT / "data", out / "data" / "txo.json")
+    gex_site.write_gex(ROOT / "data", out / "data" / "gex.json")  # 選擇權 Gamma 頁
     settle_site.write_settle(ROOT / "data", out / "data" / "settle.json")
     digest_site.write_digest(ROOT / "data", out / "data" / "digest")
     newhigh_site.write_newhigh(ROOT / "data", out / "data" / "newhigh.json", prices=prices)

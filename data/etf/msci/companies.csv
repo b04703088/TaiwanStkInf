@@ -136,7 +136,6 @@ code,name,abbr,web,mail
 1582,信錦,SYNCMOLD,syncmold,syncmold
 1583,程泰,GOODWAY,goodwaycnc,goodwaycnc
 1587,吉茂,CM,cryomaxcooling,cryomaxcooling
-1589,永冠-KY,YGG,ygget,ygget
 1590,亞德客-KY,AIRTAC,airtac,airtac
 1597,直得,cpc,chieftek,mail2
 1598,岱宇,Dyaco,dyaco,dyaco
@@ -947,7 +946,7 @@ code,name,abbr,web,mail
 6937,天虹,Skytech,skytech,skytech
 6944,兆聯實業,Mega Union,megaunion-tw,megaunion
 6947,台鎔科技,Techzone,tech-zone,tech-zone
-6949,沛爾生醫*-創,PELL BMT,pellbmt,pellbmt
+6949,沛爾*-創,PELL BMT,pellbmt,pellbmt
 6951,青新-創,CHIN HSIN,chin-hsin,mail
 6952,大武山,DWS,dawushan,dawushan
 6955,邦睿生技-創,BONRAYBIO,bonraybio,bonraybio
@@ -1882,6 +1881,7 @@ code,name,abbr,web,mail
 7842,天能綠電,GREENET,greenet,greenet
 7848,騏億鑫,CYH,chiyihsin,cyhco
 7856,漢測,HTSI,hermes-testing,hermes-testing
+7869,宏于電機,HYEC,horngyu,horngyu
 8024,佑華,Alpha,ealpha,ealpha
 8027,鈦昇,E&R,enr,enr
 8032,光菱,KORYO,koryo,koryo
@@ -1926,7 +1926,7 @@ code,name,abbr,web,mail
 8111,立碁,LIGITEK,ligitek,mail
 8121,越峰,ACME,acme-ferrite,usig
 8147,正淩,NEXTRON,nextrongroup,nextron
-8155,博智,ACCL,accl,accl
+8155,博智電子,ACCL,accl,accl
 8171,天宇,Formosa,feii,ms4
 8176,智捷,ZCOM,zcom,zcom
 8182,加高,HELE,hele,hele

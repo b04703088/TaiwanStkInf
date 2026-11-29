@@ -157,7 +157,7 @@ DELL,2025-11-25,,nasdaq
 DELL,2026-02-26,,nasdaq
 DELL,2026-05-28,,nasdaq
 DELL,2026-09-01,,nasdaq
-DELL,2026-11-24,amc,nasdaq
+DELL,2026-11-24,,nasdaq
 FORM,2022-02-02,,nasdaq
 FORM,2022-04-27,,nasdaq
 FORM,2022-07-27,,nasdaq
@@ -237,7 +237,7 @@ HPQ,2025-11-25,,nasdaq
 HPQ,2026-02-24,,nasdaq
 HPQ,2026-05-27,,nasdaq
 HPQ,2026-08-26,,nasdaq
-HPQ,2026-11-24,amc,nasdaq
+HPQ,2026-11-24,,nasdaq
 JBL,2022-03-16,,nasdaq
 JBL,2022-06-16,,nasdaq
 JBL,2022-09-27,,nasdaq
@@ -357,7 +357,7 @@ MU,2025-12-17,,nasdaq
 MU,2026-03-18,,nasdaq
 MU,2026-06-24,,nasdaq
 MU,2026-09-30,,nasdaq
-MU,2026-12-16,,nasdaq
+MU,2026-12-17,amc,nasdaq
 NVDA,2022-02-16,,nasdaq
 NVDA,2022-05-25,,nasdaq
 NVDA,2022-08-24,,nasdaq
@@ -377,7 +377,7 @@ NVDA,2025-11-19,,nasdaq
 NVDA,2026-02-25,,nasdaq
 NVDA,2026-05-20,,nasdaq
 NVDA,2026-08-26,,nasdaq
-NVDA,2026-11-17,amc,nasdaq
+NVDA,2026-11-17,,nasdaq
 QCOM,2022-02-02,,nasdaq
 QCOM,2022-04-27,,nasdaq
 QCOM,2022-07-27,,nasdaq
