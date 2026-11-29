@@ -1153,7 +1153,7 @@ const actOn = i => isFund(i) ? act.fund !== "off" : act.fund !== "only" && act.o
 function renderActive() {
   if (!act.loaded) return;
   $("actChips").hidden = act.fund === "only";
-  $("actChips").innerHTML = `<button type="button" class="all" data-all="1">全選</button>` +
+  $("actChips").innerHTML = `<button type="button" class="all" data-all="1">全選</button><button type="button" class="all" data-all="0">全不選</button>` +
     act.etfs.map((e, i) => e.kind === "fund" || act.kind !== "all" && e.kind !== act.kind ? "" : `<button type="button" data-i="${i}" aria-pressed="${act.on.has(i)}" title="${esc(e.name)}・最新 ${fmtDate(e.date)}">${esc(e.code)} ${esc(e.name.replace(/^主動/, ""))}</button>`).join("");
   $("actInkind").textContent = act.inkind.length ? `實物申贖的 ${act.inkind.join("、")} 申購買回直接收付股票，持股增減不是市場買賣，已排除。` : "";
   const by = new Map();
@@ -1222,7 +1222,7 @@ function renderActive() {
       <td class="mono vr ${cls(s.r5)} ${vrCls(s.r5)}"><span>${fmtPct(s.r5)}</span></td>
       <td class="mono"><span class="up">${s.nb}</span> / <span class="down">${s.ns}</span></td>
       <td class="l col-hide who">${top.map(([e, p]) => `<span><b>${esc(act.etfs[e].code)}</b>${fmtYiSigned(p.amt)}</span>`).join("")}</td></tr>`;
-  }).join("") || `<tr><td colspan="9" class="empty">沒有符合條件的股票</td></tr>`;
+  }).join("") || `<tr><td colspan="9" class="empty">${nOn === 0 && act.fund !== "only" ? "尚未選擇 ETF，點上方 ETF 或「全選」" : "沒有符合條件的股票"}</td></tr>`;
   $("actMoreWrap").hidden = list.length <= act.shown;
   const miss = [...act.noUnits].filter(actOn).map(i => act.etfs[i].code);
   const noDt = act.days.slice(-5).filter(t => !act.dtDays.has(t));
@@ -1240,10 +1240,13 @@ for (const [id, key] of [["actN", "n"], ["actMode", "mode"], ["actSide", "side"]
 }
 $("actChips").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.all) act.on = new Set(act.etfs.map((_, i) => i));
-  else {
-    const i = +b.dataset.i, n = act.etfs.filter((_, j) => actOn(j)).length;
-    act.on.has(i) && n > 1 ? act.on.delete(i) : act.on.add(i);
+  if (b.dataset.all === "1") act.on = new Set(act.etfs.map((_, i) => i));
+  else if (b.dataset.all === "0") {
+    // 只清掉目前類型（主動／被動／全部）看得到的 ETF，切換類型時其他類型的勾選保留
+    act.etfs.forEach((e, i) => { if (!isFund(i) && (act.kind === "all" || e.kind === act.kind)) act.on.delete(i); });
+  } else {
+    const i = +b.dataset.i;
+    act.on.has(i) ? act.on.delete(i) : act.on.add(i);
   }
   renderActive();
 });
