@@ -146,11 +146,12 @@ def load_shares(root, cutoff, quarters, last_q):
                 if v and common(r["code"]):
                     sh[r["code"]] = (v, "集保")
     ym = f"{cutoff:%Y%m}"
-    files = sorted(p for p in (root / "data" / "insider" / "irb110").glob("*.csv") if p.stem[:6] <= ym)
-    months = sorted({p.stem[:6] for p in files})[-2:]
-    for p in sorted(files, key=lambda p: p.stem):
-        if p.stem[:6] not in months:
-            continue
+    files = sorted((root / "data" / "insider" / "irb110").glob("*.csv"), key=lambda p: p.stem)
+    before = [p for p in files if p.stem[:6] <= ym]
+    after = [p for p in files if p.stem[:6] > ym]
+    # 截止日前最近兩個月；回測時沒有更早的月報，就用之後最早的（面額不是 10 元的只能靠這個）
+    order = list(reversed(after[:2])) + before[-4:] if after and not before else before[-4:]
+    for p in order:
         with p.open(encoding="utf-8") as fp:
             for r in csv.DictReader(fp):
                 v = _f(r["issued"])
@@ -160,13 +161,22 @@ def load_shares(root, cutoff, quarters, last_q):
 
 
 def load_div_events(root):
-    ev = {}
+    ev, par = {}, {}
     p = root / "data" / "adjust" / "events.csv"
     with p.open(encoding="utf-8") as fp:
-        for r in csv.DictReader(fp):
-            cash = _f(r["cash"])
-            if r["kind"] in DIV_KINDS and cash and cash > 0:
-                ev.setdefault(r["code"], []).append((_d(r["date"]), cash))
+        rows = list(csv.DictReader(fp))
+    for r in rows:  # 面額變更：之前的每股股利要換算成新面額
+        f = _f(r["factor"])
+        if r["kind"] == "面額變更" and f:
+            par.setdefault(r["code"], []).append((_d(r["date"]), f))
+    for r in rows:
+        cash = _f(r["cash"])
+        if r["kind"] in DIV_KINDS and cash and cash > 0:
+            d = _d(r["date"])
+            for pd, f in par.get(r["code"], []):
+                if pd > d:
+                    cash *= f
+            ev.setdefault(r["code"], []).append((d, cash))
     mx = root / "data" / "mops" / "exright.csv"
     if mx.exists():  # 除權息預告表（還沒進 events.csv 的）
         with mx.open(encoding="utf-8") as fp:
@@ -177,7 +187,7 @@ def load_div_events(root):
                     lst = ev.setdefault(r["code"], [])
                     if not any(abs((d - e[0]).days) <= 3 for e in lst):
                         lst.append((d, cash))
-    return ev
+    return ev, par
 
 
 DECL_RE = re.compile(r"(\d{2,3})年\s*(第[1-4一二三四]季|上半年|下半年|年度)?[^・]*・現金\s*([\d.]+)\s*元")
@@ -201,6 +211,44 @@ def load_declarations(root, cutoff):
                     continue
                 out.setdefault(r["code"], []).append((d, f"{m.group(1)}{m.group(2) or ''}", float(m.group(3))))
     return out
+
+
+def load_declared(root):
+    """data/dividend/declared.csv（fetch_dividend.py）：{code: [(期間起, 期間迄, 決議日, 現金, 其中資本公積, 期別)]}"""
+    p = root / "data" / "dividend" / "declared.csv"
+    out = {}
+    if not p.exists():
+        return out
+    with p.open(encoding="utf-8") as fp:
+        for r in csv.DictReader(fp):
+            if not (r["end"] and r["board"]):
+                continue
+            cash = sum(_f(r[k]) or 0 for k in ("cash_earn", "cash_legal", "cash_capres"))
+            out.setdefault(r["code"], []).append((_d(r["start"]) if r["start"] else None, _d(r["end"]), _d(r["board"]),
+                                                  cash, _f(r["cash_capres"]) or 0, r["period"]))
+    return out
+
+
+def dividend_declared(code, cutoff, declared):
+    """用股利分派情形：最近一期（截止日前已決議）往回一年內各期的現金股利加總。回傳 (合計, 明細, 期數, 資本公積, 最近一期) 或 None"""
+    rows = [r for r in declared.get(code, []) if r[2] <= cutoff]
+    if not rows:
+        return None
+    last = max(r[1] for r in rows)
+    if last < cutoff - timedelta(550):
+        return None
+    per = {}
+    for r in rows:
+        if r[1] > last - timedelta(360):
+            k = (r[1], r[5])
+            a = per.setdefault(k, [0.0, 0.0])
+            a[0] += r[3]
+            a[1] += r[4]
+    use = sorted(per.items())
+    tot = sum(v[0] for _, v in use)
+    cap = sum(v[1] for _, v in use)
+    note = "＋".join(f"{e.year - 1911}{p if p != '年度' else '年'} {v[0]:g}" for (e, p), v in use)
+    return tot, note, len(use), cap, last
 
 
 def dividend_4q(code, cutoff, events, decls):
@@ -249,8 +297,9 @@ def compute(root, today=None, cutoff=None):
     quarters = load_quarters(root)
     last_q = (cutoff.year, 3) if kind == "12月" else (cutoff.year - 1, 4)
     shares = load_shares(root, cutoff, quarters, last_q)
-    events = load_div_events(root)
+    events, par = load_div_events(root)
     decls = load_declarations(root, cutoff)
+    declared = load_declared(root)
     hold, hold_day = holdings(root, cutoff)
 
     m1 = (cutoff.replace(day=1) - timedelta(1)).replace(day=min(cutoff.day, 28)) if False else None
@@ -302,12 +351,32 @@ def compute(root, today=None, cutoff=None):
         e1 = _f(quarters.get(cur_q, {}).get(c, {}).get("eps"))
         e0 = _f(quarters.get(prv_q, {}).get(c, {}).get("eps"))
         r["eps"], r["eps0"] = e1, e0
-        r["g"] = (e1 - e0) / abs(e0) if e1 is not None and e0 else None
-        div, det, freq = dividend_4q(c, cutoff, events, decls)
+        if e0 is not None:  # 面額變更：去年同期 EPS 換成新面額（例：材料-KY 2025 年 10 元改 1 元）
+            for pd, f in par.get(c, []):
+                if date(last_q[0] - 1, 10, 1) < pd <= date(last_q[0], 11, 14):
+                    e0 *= f
+        r["g"] = growth(e1, e0)
+        dd = dividend_declared(c, cutoff, declared)
+        r["capres"], r["div_src"] = 0.0, "除息紀錄"
+        if dd:
+            div, det, freq, r["capres"], lastp = dd
+            r["div_src"] = "股利分派"
+        else:
+            div, det, freq = dividend_4q(c, cutoff, events, decls)
+            lastp = None
+        r["may_x"] = ""
+        if kind == "5月" and freq == 1:  # 年配息：截止日前董事會沒決議、或生效日前已除息 → 排除
+            if dd and lastp < date(cutoff.year - 1, 12, 31):
+                r["may_x"] = "未決議"
+            elif any(cutoff - timedelta(60) < e[0] <= eff for e in events.get(c, [])):
+                r["may_x"] = "生效前除息"
+        if c in os.environ.get("XCL", "").split(","):
+            div = 0
         r["div"], r["div_note"], r["freq"] = div, det, freq
         r["y"] = div / r["close"] * 100 if r["close"] else 0
         r["py"] = r["y"] * (1 + r["g"]) if kind == "12月" and r["g"] is not None else r["y"]
-        r["ok"] = r["liq_ok"] and r["roe_ok"] and div > 0
+        r["eps_ok"] = not (kind == "12月" and NEG == "exclude" and (e0 is None or e0 <= 0))
+        r["ok"] = r["liq_ok"] and r["roe_ok"] and div > 0 and r["eps_ok"] and not r["may_x"]
 
     ok = sorted((r for r in universe if r["ok"]), key=lambda r: -r["py"])
     for i, r in enumerate(ok, 1):
@@ -328,6 +397,26 @@ def compute(root, today=None, cutoff=None):
         "fin_q": cur_q, "universe": universe, "sel": sel, "hold": hold, "out": out_old, "names": names,
         "rows_all": {r["code"]: r for r in rows},
     }
+
+
+import os
+GCAP = float(os.environ.get("GCAP", "9e9"))
+NEG = os.environ.get("NEG", "abs")
+
+
+def growth(e1, e0):
+    """前三季累計 EPS 年成長率（規則沒寫去年是負數或很小時怎麼處理）"""
+    if e1 is None or e0 is None:
+        return None
+    if e0 <= 0:
+        if NEG == "zero":
+            return 0.0
+        if NEG == "none":
+            return None
+        if e0 == 0:
+            return None
+    g = (e1 - e0) / abs(e0)
+    return min(g, GCAP)
 
 
 def select(ok, kind):
@@ -358,7 +447,7 @@ def fix_size(sel, ok, by, keep_new):
             pool = [r for r in ok if r["code"] not in sel and r["mrank"] <= lim]
             if keep_new is not None:  # 維持替換檔數：既有換既有、新換新
                 pass
-            drop = [c for c in sorted(sel, key=lambda c: -by[c]["rank"]) if by[c]["mrank"] > lim and by[c]["rank"] > 20]
+            drop = [c for c in sorted(sel, key=lambda c: -by[c]["rank"]) if by[c]["mrank"] > lim and (keep_new is not None or by[c]["rank"] > 20)]
             if not pool or not drop:
                 break
             if keep_new is not None:
