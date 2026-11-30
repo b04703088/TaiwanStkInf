@@ -6,13 +6,12 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
       - run: |
-          for u in "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap45_O" "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_dividend" ; do
-            echo "=== $u"; curl -sL -m 60 -A "Mozilla/5.0" -D hdr.txt "$u" -o out.json; cat hdr.txt | head -20; wc -c out.json; python3 -c "
-          import json;d=json.load(open('out.json'))
-          print(len(d)); print(json.dumps(d[:2],ensure_ascii=False)[:2500]); print(json.dumps([x for x in d if any(v in ('8299','6488','5274') for v in x.values())][:6],ensure_ascii=False)[:3000])
-          import collections; print(collections.Counter((x.get('股利年度'),x.get('股利所屬年(季)度')) for x in d).most_common(20))
-          " || head -c 300 out.json; done
-          curl -s -m 60 -A "Mozilla/5.0" https://openapi.twse.com.tw/v1/opendata/t187ap45_L | python3 -c "
-          import json,sys,collections;d=json.load(sys.stdin); print(collections.Counter((x['股利年度'],x['股利所屬年(季)度'],x['決議（擬議）進度']) for x in d).most_common(30))
-          print(json.dumps([x for x in d if x['公司代號'] in ('2330','2881','2882')],ensure_ascii=False)[:3000])"
+          python -u fetch_dividend.py
+          cat data/dividend/sources.json
+          echo "B64START"; gzip -9c data/dividend/declared.csv | base64 -w0; echo; echo "B64END"
+          curl -s -m 60 -X POST -d "encodeURIComponent=1&step=1&firstin=1&off=1&TYPEK=otc&year=115&type=1&isQuery=Y" https://mopsov.twse.com.tw/mops/web/ajax_t108sb27 | head -c 1500; echo
+          curl -s -m 60 -H "Content-Type: application/json" -d '{"companyId":"6488","year":"115","firstYear":"114","lastYear":"115","queryName":"co_id"}' https://mops.twse.com.tw/mops/api/t05st09_2 | head -c 1500
