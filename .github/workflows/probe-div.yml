@@ -1,0 +1,15 @@
+name: probe-div
+on:
+  push:
+    branches: [claude/project-thread-61j34q]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in "https://openapi.twse.com.tw/v1/opendata/t187ap45_L" "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap45_O" "https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=20250711&endDate=20250711&response=json"; do
+            echo "=== $u"; curl -s -m 60 -A "Mozilla/5.0" "$u" -o out.json; wc -c out.json; python3 -c "
+          import json;d=json.load(open('out.json'))
+          if isinstance(d,list): print(len(d)); print(json.dumps(d[:3],ensure_ascii=False)); print(json.dumps([x for x in d if any(v in ('2027','3481','2880','5880') for v in x.values())][:6],ensure_ascii=False))
+          else: print(json.dumps(d,ensure_ascii=False)[:3000])
+          " || head -c 500 out.json; done
