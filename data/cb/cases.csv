@@ -1,4 +1,5 @@
 id,code,company,short,series,bond_code,type,method,lead,units,bb_units,bb_start,bb_end,premium_lo,premium_hi,min_price,done_date,price_base_date,conv_price,premium,issue_pct,pay_date,list_expected,issue_date,list_date,bb_sn,au_sn,nt_sn,board_date,board_amount,board_method,filed_date,eff_date,sfb_status,stop_date,sfb_amount,wd_date,retry_of
+b6870-2026-11-30-3,6870,騰雲,,3,,無擔保轉換公司債,詢價圈購,台新綜合證券股份有限公司,10000,,,,,,,,,,,,,,,,,,,2026-11-30,1000000000,詢價圈購,,,,,,,
 f6166-2026-11-25-2500,6166,凌華科技,,,,無擔保轉換公司債,競價拍賣,元大證券,25000,,,,,,,,,,,,,,,,,,,2026-11-05,2500000000,競價拍賣,2026-11-25,2026-12-11,審查中,,2500000000,,
 f7744-2026-11-20-500,7744,崴寶精密,,,,無擔保轉換公司債,詢價圈購,中國信託證券,5000,,,,,,,,,,,,,,,,,,,2026-11-12,500000000,詢價圈購,2026-11-20,2026-12-08,審查中,,500000000,,
 f7740-2026-11-20-650,7740,熙特爾-創,,,,無擔保轉換公司債,詢價圈購,永豐金證券,6500,,,,,,,,,,,,,,,,,,,2026-08-10,1200000000,詢價圈購,2026-11-20,2026-12-08,審查中,,650000000,,
