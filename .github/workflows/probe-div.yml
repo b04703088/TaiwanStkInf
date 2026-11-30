@@ -7,9 +7,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for u in "https://openapi.twse.com.tw/v1/opendata/t187ap45_L" "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap45_O" "https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=20250711&endDate=20250711&response=json"; do
-            echo "=== $u"; curl -s -m 60 -A "Mozilla/5.0" "$u" -o out.json; wc -c out.json; python3 -c "
+          for u in "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap45_O" "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_dividend" ; do
+            echo "=== $u"; curl -sL -m 60 -A "Mozilla/5.0" -D hdr.txt "$u" -o out.json; cat hdr.txt | head -20; wc -c out.json; python3 -c "
           import json;d=json.load(open('out.json'))
-          if isinstance(d,list): print(len(d)); print(json.dumps(d[:3],ensure_ascii=False)); print(json.dumps([x for x in d if any(v in ('2027','3481','2880','5880') for v in x.values())][:6],ensure_ascii=False))
-          else: print(json.dumps(d,ensure_ascii=False)[:3000])
-          " || head -c 500 out.json; done
+          print(len(d)); print(json.dumps(d[:2],ensure_ascii=False)[:2500]); print(json.dumps([x for x in d if any(v in ('8299','6488','5274') for v in x.values())][:6],ensure_ascii=False)[:3000])
+          import collections; print(collections.Counter((x.get('股利年度'),x.get('股利所屬年(季)度')) for x in d).most_common(20))
+          " || head -c 300 out.json; done
+          curl -s -m 60 -A "Mozilla/5.0" https://openapi.twse.com.tw/v1/opendata/t187ap45_L | python3 -c "
+          import json,sys,collections;d=json.load(sys.stdin); print(collections.Counter((x['股利年度'],x['股利所屬年(季)度'],x['決議（擬議）進度']) for x in d).most_common(30))
+          print(json.dumps([x for x in d if x['公司代號'] in ('2330','2881','2882')],ensure_ascii=False)[:3000])"
