@@ -1,24 +1,30 @@
 {
- "generated": "2026-11-29 15:46",
+ "generated": "2026-11-30 16:56",
  "fetched_days": 2,
  "left_days": 0,
- "news": 53,
+ "news": 135,
  "cats": {
+  "clarify": 3,
   "other": 19,
-  "legal": 3,
-  "ma": 4,
-  "div": 1,
-  "fin": 3,
-  "call": 4,
-  "hr": 11,
-  "shm": 2,
+  "div": 5,
+  "call": 33,
+  "hr": 17,
   "board": 4,
-  "capital": 1,
-  "buyback": 1
+  "shm": 3,
+  "capital": 21,
+  "buyback": 12,
+  "fin": 7,
+  "ma": 7,
+  "attn": 1,
+  "legal": 3
  },
  "exright": 292,
  "calls": 1167,
- "events": 3,
+ "events": 22,
  "unparsed": [],
- "errors": []
+ "errors": [
+  "法說會一覽表 sii 2026-11：https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1: URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))",
+  "法說會一覽表 sii 2026-12：https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1: URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))",
+  "法說會一覽表 otc 2026-12：https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1: URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))"
+ ]
 }

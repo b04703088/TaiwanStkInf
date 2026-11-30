@@ -1,6 +1,25 @@
 {
- "generated": "2026-11-28 03:56",
+ "generated": "2026-11-30 17:10",
  "since": "2024-01-01",
- "programs": 636,
- "errors": []
+ "programs": 640,
+ "errors": [
+  "ajax_t35sc09 sii : URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))",
+  "ajax_t35sb01 otc 8932: URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))",
+  "ajax_t35sb01 otc 3490: URLError(ConnectionRefusedError(111, 'Connection refused'))",
+  "ajax_t35sb01 otc 6248: URLError(ConnectionRefusedError(111, 'Connection refused'))",
+  "ajax_t35sb01 otc 4749: URLError(ConnectionRefusedError(111, 'Connection refused'))",
+  "ajax_t35sb01 otc 3162: URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))",
+  "ajax_t35sb01 sii 2461: URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))",
+  "ajax_t35sb01 sii 2030: URLError(ConnectionRefusedError(111, 'Connection refused'))",
+  "ajax_t35sb01 sii 1760: URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))",
+  "ajax_t35sb01 otc 1586: URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))",
+  "ajax_t35sb01 sii 6902: URLError(ConnectionRefusedError(111, 'Connection refused'))",
+  "ajax_t35sb01 otc 6577: URLError(ConnectionRefusedError(111, 'Connection refused'))",
+  "ajax_t35sb01 otc 6279: URLError(TimeoutError('_ssl.c:994: The handshake operation timed out'))",
+  "ajax_t35sb01 otc 5274: URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))",
+  "ajax_t35sb01 sii 6796: URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))",
+  "ajax_t35sb01 otc 5464: URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))",
+  "ajax_t35sb01 otc 5464: URLError(TimeoutError('_ssl.c:994: The handshake operation timed out'))",
+  "達標申報：超過時間上限，剩下的下次再抓"
+ ]
 }
