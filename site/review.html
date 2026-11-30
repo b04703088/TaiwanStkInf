@@ -142,9 +142,9 @@
 
   <section class="block">
     <div class="block-head"><h2>預估新增・剔除</h2><span class="hint" id="c-hint"></span></div>
-    <p class="why">張數＝估計目標權重 × 00919 目前規模 ÷ 收盤價，減掉現在持有的股數（剔除的就是全部賣掉，這個數字是準的）。相當幾天量＝張數 ÷ 近 5 日平均成交量。新增檔的權重是粗估（規則裡「依流動量調整權重」的公式沒公開）。</p>
+    <p class="why">張數＝估計目標權重 × 00919 目前規模 ÷ 收盤價，減掉現在持有的股數（剔除的就是全部賣掉，這個數字是準的）。買賣金額＝張數 × 收盤價；倍數＝買賣張數 ÷ 近 5／20 日平均每日成交量（例如 3 倍＝要吃掉 3 天的換手量）。新增檔的權重是粗估（規則裡「依流動量調整權重」的公式沒公開）。</p>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>股票</th><th>結果</th><th class="n">排名</th><th class="n">預估股利率</th><th class="n">股利率</th><th class="n">前三季EPS成長</th><th class="n">市值排名</th><th class="n">估計權重</th><th class="n">目前權重</th><th class="n">買賣張數</th><th class="n">相當幾天量</th><th class="hide-s">說明</th></tr></thead>
+      <thead><tr><th>股票</th><th>結果</th><th class="n">排名</th><th class="n">預估股利率</th><th class="n">股利率</th><th class="n">前三季EPS成長</th><th class="n">市值排名</th><th class="n">估計權重</th><th class="n">目前權重</th><th class="n">買賣張數</th><th class="n">買賣金額（億）</th><th class="n">近5日均量倍數</th><th class="n">近20日均量倍數</th><th class="hide-s">說明</th></tr></thead>
       <tbody id="c-body"></tbody>
     </table></div>
   </section>
@@ -194,7 +194,7 @@ fetch("data/review.json").then(r => r.ok ? r.json() : null).catch(() => null).th
 function change() {
   const rows = R.filter(r => r.status === "新增" || r.status === "剔除").sort((a, b) => (a.status > b.status ? -1 : a.status < b.status ? 1 : 0) || ((a.rank ?? 999) - (b.rank ?? 999)));
   $("c-hint").textContent = `新增 ${J.n_add}・剔除 ${J.n_del}`;
-  $("c-body").innerHTML = rows.map(r => `<tr><td>${sname(r)}</td><td>${st(r)}</td>${td(r.rank, r.rank ?? "–")}${td(r.py, r.py == null ? "–" : fx(r.py, 2) + "%")}${td(r.y, r.y == null ? "–" : fx(r.y, 2) + "%")}${td(r.g, r.g == null ? "–" : `<span class="${cls(r.g)}">${sg(r.g, 0)}%</span>${big(r) ? '<span class="flag">達上限</span>' : ""}`)}${td(r.mrank, r.mrank ?? "–")}${td(r.w, r.w == null ? "–" : fx(r.w, 2) + "%")}${td(r.hold_w, r.hold_w == null ? "–" : fx(r.hold_w, 2) + "%")}${td(r.lots, r.lots == null ? "–" : `<span class="${cls(r.lots)}">${sg(r.lots, 0)}</span>`)}${td(r.days, r.days == null ? "–" : fx(r.days, 1) + " 天")}<td class="hide-s muted" style="font-size:12px">${esc(r.why || (r.status === "新增" ? (r.rank <= 20 ? "前 20 名" : "21～60 名遞補") : (r.rank ? `排第 ${r.rank} 名` : "")))}</td></tr>`).join("") || `<tr><td colspan="12" class="empty">沒有異動</td></tr>`;
+  $("c-body").innerHTML = rows.map(r => `<tr><td>${sname(r)}</td><td>${st(r)}</td>${td(r.rank, r.rank ?? "–")}${td(r.py, r.py == null ? "–" : fx(r.py, 2) + "%")}${td(r.y, r.y == null ? "–" : fx(r.y, 2) + "%")}${td(r.g, r.g == null ? "–" : `<span class="${cls(r.g)}">${sg(r.g, 0)}%</span>${big(r) ? '<span class="flag">達上限</span>' : ""}`)}${td(r.mrank, r.mrank ?? "–")}${td(r.w, r.w == null ? "–" : fx(r.w, 2) + "%")}${td(r.hold_w, r.hold_w == null ? "–" : fx(r.hold_w, 2) + "%")}${td(r.lots, r.lots == null ? "–" : `<span class="${cls(r.lots)}">${sg(r.lots, 0)}</span>`)}${td(r.amt, r.amt == null ? "–" : `<span class="${cls(r.amt)}">${sg(r.amt, 1)}</span>`)}${td(r.days, r.days == null ? "–" : fx(Math.abs(r.days), 1) + " 倍")}${td(r.x20, r.x20 == null ? "–" : fx(Math.abs(r.x20), 1) + " 倍")}<td class="hide-s muted" style="font-size:12px">${esc(r.why || (r.status === "新增" ? (r.rank <= 20 ? "前 20 名" : "21～60 名遞補") : (r.rank ? `排第 ${r.rank} 名` : "")))}</td></tr>`).join("") || `<tr><td colspan="14" class="empty">沒有異動</td></tr>`;
 }
 document.getElementById("f").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
   document.querySelectorAll("#f button").forEach(x => x.setAttribute("aria-pressed", x === b)); F = b.dataset.v; N = 120; list(); });
