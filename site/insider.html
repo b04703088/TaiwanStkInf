@@ -122,6 +122,7 @@
   .tag.buy{border-color:var(--rise); color:var(--rise);}
   .search-row{display:flex; gap:10px; align-items:center; margin-top:22px; flex-wrap:wrap;}
   .search-row .filter{width:16em;}
+  .nodechip{display:inline-flex; gap:6px; align-items:center; font-size:12.5px; border:1px solid var(--brass); color:var(--brass); border-radius:var(--radius-s); padding:3px 9px; cursor:pointer; background:none; font-family:inherit;}
   .clear{background:none; border:none; color:var(--text-faint); cursor:pointer; font:inherit; font-size:13px;}
   .clear:hover{color:var(--text);}
   .clear[hidden]{display:none;}
@@ -156,6 +157,7 @@
     <div class="search-row">
       <input class="filter" id="q" type="search" placeholder="查個股：代號、名稱或申報人" autocomplete="off" aria-label="查個股">
       <button class="clear" id="q-clear" hidden>清除</button>
+      <span id="q-node"></span>
       <span class="hint" id="q-hint"></span>
     </div>
     <div class="stats" id="stats"></div>
@@ -299,13 +301,14 @@ const addDays = (d, n) => { const t = new Date(d + "T00:00:00"); t.setDate(t.get
 const per = p => (p || "").split("~").map(md).join("～");
 const md = d => d ? (d.slice(0, 4) === TODAY.slice(0, 4) ? d.slice(5) : d) : "–";
 
-let D, PX = {}, MPX = {}, NAME = {}, PXDATE = "", TR = [], PRE = [], PLG = [], B = null, NEWDAY = "9";
+let D, PX = {}, MPX = {}, NAME = {}, PXDATE = "", TR = [], PRE = [], PLG = [], B = null, NEWDAY = "9", IND = null, NODE = null;
 const S = {q: ""}, P = {kind: "mkt", days: 30, n: 50}, G = {month: "", view: "add", n: 50, open: new Set()}, M = {month: "", view: "buy", n: 50, open: new Set()};
 
 function objs(t){ return (t?.rows || []).map(r => Object.fromEntries(t.cols.map((k, i) => [k, r[i]]))); }
-const stockCell = r => `<a href="#s=${esc(r.code)}" class="sname" data-s="${esc(r.code)}" style="text-decoration:none">${esc(r.company)}<span class="mono">${esc(r.code)}</span></a>${r.market === "otc" ? '<span class="faint" style="font-size:11px;margin-left:4px">櫃</span>' : ""}`;
+const stockCell = r => `<a href="#s=${esc(r.code)}" class="sname" data-s="${esc(r.code)}" style="text-decoration:none">${esc(r.company)}<span class="mono">${esc(r.code)}</span></a>${r.market === "otc" ? '<span class="faint" style="font-size:11px;margin-left:4px">櫃</span>' : ""}${IND ? IND.indTag(r.code, {filter: true}) : ""}`;
 const short = s => (s || "").replace(/本人/g, "").replace(/之法人代表人/g, "代表人").replace(/股份有限公司|有限公司/g, "");
-const qmatch = r => !S.q || r.code === S.q || r.code.startsWith(S.q) || (r.company || "").toLowerCase().includes(S.q) || (r.name || "").toLowerCase().includes(S.q);
+const nodeOk = c => NODE == null || !IND || IND.nodeMembers(NODE).has(c);
+const qmatch = r => nodeOk(r.code) && (!S.q || r.code === S.q || r.code.startsWith(S.q) || (r.company || "").toLowerCase().includes(S.q) || (r.name || "").toLowerCase().includes(S.q));
 const money = (code, sh) => PX[code] && sh ? sh * PX[code] : null;          // 最新收盤
 const mval = (sh, px, code) => sh ? (px ? sh * px : money(code, sh)) : null;    // 指定價（申報日／月均），沒有就用最新收盤
 const yiTag = v => v ? `<span class="faint">（${yi(Math.abs(v))}）</span>` : "";
@@ -584,7 +587,12 @@ function renderAns(){
   document.getElementById("a-more").hidden = rows.length <= A.n;
   document.getElementById("a-month").style.display = document.getElementById("a-view").style.display = document.getElementById("a-liq").style.display = S.q ? "none" : "";
 }
-function renderAll(){ renderLive(); renderPre(); renderAns(); renderPledge(); renderMonth(); renderChart(); }
+function nodeChip(){
+  const box = document.getElementById("q-node");
+  box.innerHTML = NODE != null && IND ? `<button class="nodechip" id="node-x" title="${esc(IND.nodePath(NODE))}">細產業：${esc(IND.nodeLabel(NODE))} ✕</button>` : "";
+  const x = document.getElementById("node-x"); if (x) x.onclick = () => { NODE = null; renderAll(); };
+}
+function renderAll(){ nodeChip(); renderLive(); renderPre(); renderAns(); renderPledge(); renderMonth(); renderChart(); }
 function setQ(v){
   S.q = (v || "").trim().toLowerCase(); P.n = G.n = M.n = A.n = 50; M.open.clear(); G.open.clear();
   document.getElementById("q").value = v || "";
@@ -648,6 +656,12 @@ Promise.all([
   q.oninput = () => setQ(q.value);
   document.getElementById("q-clear").onclick = () => setQ("");
   document.addEventListener("click", e => { const a = e.target.closest("a[data-s]"); if (a){ e.preventDefault(); setQ(a.dataset.s); window.scrollTo({top: 0, behavior: "smooth"}); } });
+  document.addEventListener("click", e => {
+    const t = e.target.closest(".ind-tag[data-node]"); if (!t || !t.closest("main")) return;
+    e.stopPropagation(); e.preventDefault(); NODE = +t.dataset.node; P.n = G.n = M.n = A.n = 50; renderAll();
+    document.getElementById("q-node").scrollIntoView({block: "nearest", behavior: "smooth"});
+  }, true);
+  import("./industry-tags.js").then(async mod => { await mod.loadIndustry(); IND = mod; renderAll(); }).catch(() => {});
   const s = new URLSearchParams(location.hash.slice(1)).get("s");
   if (s) setQ(s);
 }).catch(e => { console.error(e); document.getElementById("sub").textContent = "資料載入失敗"; });
