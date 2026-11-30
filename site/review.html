@@ -119,8 +119,6 @@
   .st{display:inline-block; font-size:11.5px; padding:1px 7px; border-radius:var(--radius-s); border:1px solid var(--line-strong); color:var(--text-muted);}
   .st.add{border-color:var(--rise); color:var(--rise);} .st.del{border-color:var(--fall); color:var(--fall);} .st.keep{border-color:var(--brass); color:var(--brass);}
   .flag{font-size:11px; color:var(--brass); margin-left:4px;}
-  .alt{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-m); padding:14px 18px; font-size:13.5px; line-height:1.9;}
-  .alt b{font-weight:500; color:var(--text-muted); margin-right:6px;}
   .banner{margin-top:18px; padding:10px 14px; border:1px solid var(--brass); border-radius:var(--radius-m); color:var(--brass); font-size:13.5px;}
 </style>
 </head>
@@ -149,7 +147,6 @@
       <thead><tr><th>股票</th><th>結果</th><th class="n">排名</th><th class="n">預估股利率</th><th class="n">股利率</th><th class="n">前三季EPS成長</th><th class="n">市值排名</th><th class="n">估計權重</th><th class="n">目前權重</th><th class="n">買賣張數</th><th class="n">相當幾天量</th><th class="hide-s">說明</th></tr></thead>
       <tbody id="c-body"></tbody>
     </table></div>
-    <div style="margin-top:16px" id="alt"></div>
   </section>
 
   <section class="block">
@@ -164,7 +161,7 @@
     <button class="more" id="more" hidden>顯示更多</button>
     <div class="note">
       <p><b>規則（臺灣指數公司 特選臺灣上市上櫃精選高息指數 編製規則 V1.2.0）</b>：上市櫃普通股發行市值前 300 大 → 流動性（近 1 個月與近 6 個月日均成交值取低者 &gt; 8,000 萬元，既有成分股 &gt; 6,000 萬元）→ 近四季 ROE 為正 → 12 月依「預估股利率＝股利率 ×（1＋前三季累計 EPS 年成長率）」排序，5 月依股利率排序。前 20 名直接納入，既有成分股排 61 名以後刪除，21～60 名既有優先；發行市值前 50 大至少 7 檔、前 150 大至少 20 檔；12 月至多換 8 檔（超過時取既有前 32 檔＋新的補滿 40 檔）。12 月審核資料截至 11 月最後一個交易日，基準日是 12 月第 7 個交易日，再隔 5 個交易日生效，之後 8 個交易日分批調整。</p>
-      <p><b>本站怎麼算</b>：發行股數用內部人持股月報的已發行股數；近四季現金股利上市用證交所「股利分派情形」（盈餘＋公積發放的現金，依股利所屬期間，最近一期往回一年），上櫃用除息紀錄＋重訊的董事會決議；EPS、淨利用公開資訊觀測站季報（金控 Q3 還沒進來的先用 Q2）。規則沒寫的地方：去年同期 EPS ≤ 0 的不列入（2024、2025 年 12 月回測這樣最接近實際，例如 2025 年群創、友達）；成長率不設上限，另附「成長率上限 100%」的對照結果。自由流通量係數 &lt; 10% 排除、管理股票排除本站沒有資料，沒做。</p>
+      <p><b>本站怎麼算</b>：發行股數用內部人持股月報的已發行股數；近四季現金股利上市用證交所「股利分派情形」（盈餘＋公積發放的現金，依股利所屬期間，最近一期往回一年），上櫃用除息紀錄＋重訊的董事會決議；EPS、淨利用公開資訊觀測站季報（金控 Q3 還沒進來的先用 Q2）。規則沒寫的地方：前三季 EPS 成長率上限 100%；去年同期前三季累計 EPS ≤ 0 的不計算成長率、直接不通過。自由流通量係數 &lt; 10% 排除、管理股票排除本站沒有資料，沒做。</p>
       <p><b>回測</b>：2025 年 12 月定審（實際 8 進 8 出）新增中 5 檔、剔除中 7 檔；當時上市「除權息」的現金股利缺資料，今年起有股利分派情形，應該會更準。11/30 收盤前用最新收盤價暫算，當晚收盤進來後就是定案資料。</p>
       <p>資料來源：臺灣指數公司編製規則；證交所股利分派情形、除權除息計算結果表；櫃買中心除權除息；公開資訊觀測站季報、重大訊息、內部人持股；群益投信 00919 每日持股；證交所、櫃買中心每日收盤行情。</p>
     </div>
@@ -183,7 +180,7 @@ const sname = r => `<a href="stock.html#s=${esc(r.code)}" class="sname" style="t
 const ST = {"新增": "add", "剔除": "del", "續留": "keep"};
 const st = r => r.status ? `<span class="st ${ST[r.status]}">${r.status}</span>` : "";
 let J = null, R = [], F = "edge", N = 120;
-const big = r => r.g != null && r.g >= 300;
+const big = r => r.g != null && r.g >= 100;
 fetch("data/review.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
   if (!j) { $("sub").textContent = "還沒有資料。"; return; }
   J = j; R = j.rows.map(a => Object.fromEntries(j.cols.map((c, i) => [c, a[i]])));
@@ -192,18 +189,12 @@ fetch("data/review.json").then(r => r.ok ? r.json() : null).catch(() => null).th
   const s = [["預估新增", `${j.n_add}<small>檔</small>`, "12 月至多換 8 檔"], ["預估剔除", `${j.n_del}<small>檔</small>`, ""],
     ["通過篩選", `${j.n_pass}<small>檔</small>`, "市值前 300・流動性・ROE・有配息"], ["00919 規模", `${fx(j.aum)}<small>億</small>`, `預擬規模 ${fx(j.planned)} 億（算 6% 上限用）`]];
   $("stats").innerHTML = s.map(([k, v, x]) => `<div class="stat"><div class="k">${k}</div><div class="v mono">${v}</div><div class="s">${x}</div></div>`).join("");
-  change(); alt(); list();
+  change(); list();
 });
 function change() {
   const rows = R.filter(r => r.status === "新增" || r.status === "剔除").sort((a, b) => (a.status > b.status ? -1 : a.status < b.status ? 1 : 0) || ((a.rank ?? 999) - (b.rank ?? 999)));
   $("c-hint").textContent = `新增 ${J.n_add}・剔除 ${J.n_del}`;
-  $("c-body").innerHTML = rows.map(r => `<tr><td>${sname(r)}</td><td>${st(r)}</td>${td(r.rank, r.rank ?? "–")}${td(r.py, r.py == null ? "–" : fx(r.py, 2) + "%")}${td(r.y, r.y == null ? "–" : fx(r.y, 2) + "%")}${td(r.g, r.g == null ? "–" : `<span class="${cls(r.g)}">${sg(r.g, 0)}%</span>${big(r) ? '<span class="flag">基期低</span>' : ""}`)}${td(r.mrank, r.mrank ?? "–")}${td(r.w, r.w == null ? "–" : fx(r.w, 2) + "%")}${td(r.hold_w, r.hold_w == null ? "–" : fx(r.hold_w, 2) + "%")}${td(r.lots, r.lots == null ? "–" : `<span class="${cls(r.lots)}">${sg(r.lots, 0)}</span>`)}${td(r.days, r.days == null ? "–" : fx(r.days, 1) + " 天")}<td class="hide-s muted" style="font-size:12px">${esc(r.why || (r.status === "新增" ? (r.rank <= 20 ? "前 20 名" : "21～60 名遞補") : (r.rank ? `排第 ${r.rank} 名` : "")))}</td></tr>`).join("") || `<tr><td colspan="12" class="empty">沒有異動</td></tr>`;
-}
-function alt() {
-  const a = J.alt; if (!a) return;
-  const mine = new Set(R.filter(r => r.status === "新增" || r.status === "剔除").map(r => r.code));
-  const f = l => l.map(([c, n]) => `<span class="${mine.has(c) ? "" : "flat"}" style="${mine.has(c) ? "" : "color:var(--brass)"}">${esc(n)} ${c}</span>`).join("、") || "無";
-  $("alt").innerHTML = `<div class="alt"><div class="muted" style="font-size:12.5px">對照：如果官方把 EPS 成長率上限設在 ${a.cap * 100}%（規則沒寫；2025 年南電成長 27 倍卻沒被納入），結果會變成（金色＝跟上表不同）</div><div><b>新增</b>${f(a.add)}</div><div><b>剔除</b>${f(a.del)}</div></div>`;
+  $("c-body").innerHTML = rows.map(r => `<tr><td>${sname(r)}</td><td>${st(r)}</td>${td(r.rank, r.rank ?? "–")}${td(r.py, r.py == null ? "–" : fx(r.py, 2) + "%")}${td(r.y, r.y == null ? "–" : fx(r.y, 2) + "%")}${td(r.g, r.g == null ? "–" : `<span class="${cls(r.g)}">${sg(r.g, 0)}%</span>${big(r) ? '<span class="flag">達上限</span>' : ""}`)}${td(r.mrank, r.mrank ?? "–")}${td(r.w, r.w == null ? "–" : fx(r.w, 2) + "%")}${td(r.hold_w, r.hold_w == null ? "–" : fx(r.hold_w, 2) + "%")}${td(r.lots, r.lots == null ? "–" : `<span class="${cls(r.lots)}">${sg(r.lots, 0)}</span>`)}${td(r.days, r.days == null ? "–" : fx(r.days, 1) + " 天")}<td class="hide-s muted" style="font-size:12px">${esc(r.why || (r.status === "新增" ? (r.rank <= 20 ? "前 20 名" : "21～60 名遞補") : (r.rank ? `排第 ${r.rank} 名` : "")))}</td></tr>`).join("") || `<tr><td colspan="12" class="empty">沒有異動</td></tr>`;
 }
 document.getElementById("f").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
   document.querySelectorAll("#f button").forEach(x => x.setAttribute("aria-pressed", x === b)); F = b.dataset.v; N = 120; list(); });
