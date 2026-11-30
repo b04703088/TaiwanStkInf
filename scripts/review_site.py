@@ -339,10 +339,14 @@ def compute(root, today=None, cutoff=None):
             r["liq_ok"] = True
 
     # 獲利、股利
-    qs = [qkey(*prev_q(*last_q, k)) for k in range(4)]
-    cur_q, prv_q = qkey(*last_q), qkey(last_q[0] - 1, last_q[1])
     for r in universe:
         c = r["code"]
+        lq = last_q  # 這季財報還沒進來（例如金控晚交）就往前用一季，並標註
+        if c not in quarters.get(qkey(*lq), {}) and c in quarters.get(qkey(*prev_q(*lq)), {}):
+            lq = prev_q(*lq)
+        qs = [qkey(*prev_q(*lq, k)) for k in range(4)]
+        cur_q, prv_q = qkey(*lq), qkey(lq[0] - 1, lq[1])
+        r["fin_q"] = cur_q
         ni = [_f(quarters.get(q, {}).get(c, {}).get("q_net_income_parent")) for q in qs]
         eq = _f(quarters.get(cur_q, {}).get(c, {}).get("equity_parent"))
         r["ni4"] = sum(ni) if all(x is not None for x in ni) else None
@@ -370,8 +374,6 @@ def compute(root, today=None, cutoff=None):
                 r["may_x"] = "未決議"
             elif any(cutoff - timedelta(60) < e[0] <= eff for e in events.get(c, [])):
                 r["may_x"] = "生效前除息"
-        if c in os.environ.get("XCL", "").split(","):
-            div = 0
         r["div"], r["div_note"], r["freq"] = div, det, freq
         r["y"] = div / r["close"] * 100 if r["close"] else 0
         r["py"] = r["y"] * (1 + r["g"]) if kind == "12月" and r["g"] is not None else r["y"]
@@ -384,7 +386,7 @@ def compute(root, today=None, cutoff=None):
     sel = select(ok, kind)
     for r in universe:
         r["sel"] = r["code"] in sel
-    weights(universe, sel, hold, px, root, cutoff)
+    aum, planned = weights(universe, sel, hold, px, root, cutoff)
 
     # 結果
     out_old = [c for c in hold if c not in sel]
@@ -394,14 +396,14 @@ def compute(root, today=None, cutoff=None):
     return {
         "kind": kind, "cutoff": cutoff.isoformat(), "base": base.isoformat(), "eff": eff.isoformat(),
         "price_day": data_day.isoformat(), "hold_day": hold_day.isoformat() if hold_day else None,
-        "fin_q": cur_q, "universe": universe, "sel": sel, "hold": hold, "out": out_old, "names": names,
+        "aum": aum, "planned": planned, "fin_q": qkey(*last_q), "universe": universe, "sel": sel, "hold": hold, "out": out_old, "names": names,
         "rows_all": {r["code"]: r for r in rows},
     }
 
 
 import os
 GCAP = float(os.environ.get("GCAP", "9e9"))
-NEG = os.environ.get("NEG", "abs")
+NEG = os.environ.get("NEG", "exclude")  # 去年同期 EPS ≤ 0：回測（2024、2025 年 12 月）排除最接近實際
 
 
 def growth(e1, e0):
@@ -515,12 +517,25 @@ def weights(universe, sel, hold, px, root, cutoff):
     return aum, planned
 
 
+def scenario(root, today, cutoff, cap):
+    """對照情境：EPS 成長率設上限（規則沒寫，2025 年南電成長 27 倍卻沒被納入，可能有上限或另外處理）"""
+    global GCAP
+    old, GCAP = GCAP, cap
+    try:
+        j = compute(root, today, cutoff)
+    finally:
+        GCAP = old
+    return {"cap": cap, "add": [[c, j["names"].get(c, c)] for c in j["sel"] if c not in j["hold"]],
+            "del": [[c, j["names"].get(c, c)] for c in j["out"]]}
+
+
 def build(root, today=None, cutoff=None):
     j = compute(root, today, cutoff)
+    alt = scenario(root, today, cutoff, 1.0)
     U = j["universe"]
     rnd = lambda v, n=2: None if v is None else round(v, n)
     cols = ["code", "name", "mkt", "rank", "mrank", "py", "y", "g", "div", "div_note", "close", "liq", "roe", "old", "sel",
-            "status", "w", "hold_w", "lots", "days", "ok", "why"]
+            "status", "w", "hold_w", "lots", "days", "ok", "why", "capres", "src", "fq", "eps0", "eps1", "mcap"]
     out = []
     for r in U:
         why = []
@@ -530,6 +545,10 @@ def build(root, today=None, cutoff=None):
             why.append("ROE")
         if r["div"] <= 0:
             why.append("無股利")
+        if not r.get("eps_ok", True):
+            why.append("去年同期EPS≤0")
+        if r.get("may_x"):
+            why.append(r["may_x"])
         st = "續留" if r["old"] and r["sel"] else "新增" if r["sel"] else "剔除" if r["old"] else ""
         chg = r.get("chg_sh")
         lots = round(chg / 1000) if chg is not None else None
@@ -537,7 +556,8 @@ def build(root, today=None, cutoff=None):
         out.append([r["code"], r["name"], r["mkt"], r.get("rank"), r["mrank"], rnd(r["py"]), rnd(r["y"]),
                     rnd(r["g"] * 100, 1) if r["g"] is not None else None, rnd(r["div"], 3), r["div_note"], r["close"],
                     rnd(r["liq"] / 1e8), rnd(r["roe"]), r["old"], r["sel"], st, rnd(r["w"] * 100 if r["w"] else None),
-                    rnd(r["hold_w"]) if r["old"] else None, lots, days, r["ok"], "、".join(why)])
+                    rnd(r["hold_w"]) if r["old"] else None, lots, days, r["ok"], "、".join(why), rnd(r["capres"], 3),
+                    r["div_src"], r["fin_q"], r["eps0"], r["eps"], rnd(r["mcap"] / 1e8, 0)])
     # 已不在母體前 300 的既有成分股
     inu = {r["code"] for r in U}
     for c, (sh, w) in j["hold"].items():
@@ -547,13 +567,15 @@ def build(root, today=None, cutoff=None):
         days = round(-sh / a["vol5"], 2) if a and a["vol5"] else None
         out.append([c, j["names"].get(c, c), a["mkt"] if a else "", None, a["mrank"] if a else None, None, None, None, None,
                     "", a["close"] if a else None, rnd(a["liq"] / 1e8) if a else None, None, True, False, "剔除", None,
-                    rnd(w), round(-sh / 1000), days, False, "市值不在前 300"])
+                    rnd(w), round(-sh / 1000), days, False, "市值不在前 300", None, "", "", None, None,
+                    rnd(a["mcap"] / 1e8, 0) if a else None])
     out.sort(key=lambda r: (r[3] is None, r[3] or 0, r[4] or 9999))
     return {"etf": ETF, "index": INDEX, "kind": j["kind"], "cutoff": j["cutoff"], "base": j["base"], "eff": j["eff"],
             "price_day": j["price_day"], "hold_day": j["hold_day"], "fin_q": j["fin_q"],
-            "final": j["price_day"] >= j["cutoff"],
+            "final": j["price_day"] >= j["cutoff"], "aum": round(j["aum"] / 1e8), "planned": round(j["planned"] / 1e8),
+            "n_pass": sum(1 for r in U if r["ok"]), "updated": datetime.now(TZ).strftime("%Y-%m-%d %H:%M"),
             "n_add": sum(1 for r in out if r[15] == "新增"), "n_del": sum(1 for r in out if r[15] == "剔除"),
-            "cols": cols, "rows": out}
+            "alt": alt, "cols": cols, "rows": out}
 
 
 def write(root, out_path, today=None):

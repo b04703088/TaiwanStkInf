@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101419">
+<title>00919定審預估｜潮汐</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#101419; --panel:#171C22; --panel-2:#1E242B;
+    --line:rgba(232,237,242,0.09); --line-strong:rgba(232,237,242,0.16);
+    --text:#E8EDF2; --text-muted:#A9B2BC; --text-faint:#8B95A0;
+    --brass:#C6A15B; --brass-soft:rgba(198,161,91,0.14); --rise:#E1594F; --fall:#3FAE72;
+    --radius-s:3px; --radius-m:6px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--ink); color:var(--text);
+    font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased;}
+  h1,h2{font-family:'Noto Sans TC',sans-serif; margin:0; font-weight:700;}
+  h2{font-size:20px;}
+  .mono{font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums;}
+  a{color:inherit;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 28px;}
+  header.site{position:sticky; top:0; z-index:40; background:#101419; border-bottom:1px solid var(--line);}
+  .nav-row{display:flex; align-items:center; justify-content:space-between; padding:16px 28px;}
+  .brand{display:flex; align-items:baseline; gap:10px; text-decoration:none;}
+  .brand-mark{font-family:'Noto Sans TC',sans-serif; font-size:22px; font-weight:700;}
+  .brand-sub{font-size:12px; color:var(--text-faint);}
+  .page-head{padding:56px 0 8px;}
+  .eyebrow{font-size:13px; color:var(--brass); margin-bottom:10px;}
+  h1{font-size:32px;}
+  .desc{color:var(--text-muted); font-size:14.5px; margin:12px 0 0; max-width:52em;}
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius-m); overflow:hidden; margin-top:28px;}
+  .stat{background:var(--panel); padding:16px 20px;}
+  .stat .k{font-size:12.5px; color:var(--text-muted);}
+  .stat .v{font-size:26px; margin-top:2px;}
+  .stat .s{font-size:12px; color:var(--text-faint);}
+  section.block{margin-top:48px;}
+  .block-head{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:14px; flex-wrap:wrap;}
+  .hint{font-size:12.5px; color:var(--text-faint);}
+  .up{color:var(--rise);} .down{color:var(--fall);} .flat{color:var(--text-muted);}
+  .faint{color:var(--text-faint);}
+  .muted{color:var(--text-muted);}
+
+  /* 查個股 */
+  .search{position:relative; max-width:460px;}
+  .search input{width:100%; background:var(--panel); border:1px solid var(--line-strong); color:var(--text); padding:11px 14px; border-radius:var(--radius-m); font:inherit; font-size:15px;}
+  .search input:focus{outline:none; border-color:var(--text-faint);}
+  .sugg{position:absolute; left:0; right:0; top:calc(100% + 4px); background:var(--panel-2); border:1px solid var(--line-strong); border-radius:var(--radius-m); z-index:10; overflow:hidden;}
+  .sugg div{padding:8px 14px; cursor:pointer; font-size:14px;}
+  .sugg div:hover, .sugg div.on{background:var(--brass-soft);}
+  .stock{margin-top:16px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-m); padding:18px 20px;}
+  .stock .top{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap;}
+  .stock .nm{font-size:20px; font-weight:700;}
+  .stock .nm .mono{font-size:14px; color:var(--text-muted); margin-left:8px; font-weight:500;}
+  .stock .px{font-size:15px;}
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:16px; padding-top:14px; border-top:1px solid var(--line);}
+  .kpi .k{font-size:12px; color:var(--text-muted);}
+  .kpi .v{font-size:20px; margin-top:2px;}
+  .kpi .s{font-size:12px; color:var(--text-faint); margin-top:2px;}
+  .views{display:flex; height:8px; border-radius:2px; overflow:hidden; margin-top:8px; background:var(--line);}
+  .views i{display:block; height:100%;}
+  .views .b{background:var(--rise);} .views .n{background:var(--text-faint);} .views .r{background:var(--fall);}
+
+  /* 表格 */
+  .tbl-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius-m);}
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  th, td{padding:9px 12px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap;}
+  th{font-size:12px; color:var(--text-muted); font-weight:500; background:var(--panel); position:sticky; top:0;}
+  td.n, th.n{text-align:right;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr.click{cursor:pointer;}
+  tbody tr.click:hover td{background:var(--panel);}
+  td.wrap-cell{white-space:normal; min-width:18em;}
+  .sname{font-weight:500;}
+  .sname .mono{font-size:11.5px; color:var(--text-faint); margin-left:6px; font-weight:500;}
+  .toolbar{display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:12px;}
+  .chips{display:flex; flex-wrap:wrap; gap:6px;}
+  .chips button{background:none; border:1px solid var(--line-strong); color:var(--text-muted); padding:5px 11px; border-radius:var(--radius-s); cursor:pointer; font:inherit; font-size:13px;}
+  .chips button[aria-pressed="true"]{border-color:var(--text-faint); color:var(--text);}
+  .more{display:block; margin:14px auto 0; background:none; border:1px solid var(--line-strong); color:var(--text-muted); padding:7px 18px; border-radius:var(--radius-s); cursor:pointer; font:inherit; font-size:13px;}
+  .more:hover{color:var(--text); border-color:var(--text-faint);}
+  .empty{padding:20px 0; color:var(--text-faint); font-size:13.5px;}
+  .note{font-size:12.5px; color:var(--text-faint); margin-top:18px; line-height:1.8;}
+  footer.site{padding:48px 0; margin-top:64px; border-top:1px solid var(--line);}
+  @media (max-width:860px){
+    .nav-row{padding:14px 16px; flex-wrap:wrap; row-gap:10px;}
+    .wrap{padding:0 16px;}
+    .stats, .kpis{grid-template-columns:repeat(2,1fr);} h1{font-size:26px;}
+    .hide-s{display:none;}
+    td.wrap-cell{min-width:14em;}
+  }
+  .chart{border:1px solid var(--line); border-radius:var(--radius-m); background:var(--panel); padding:10px 8px 4px; position:relative;}
+  .chart svg{display:block; width:100%; height:auto; overflow:visible;}
+  .chart text{fill:var(--text-faint); font-size:11px; font-family:'IBM Plex Mono',monospace;}
+  .legend{display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--text-muted); margin:0 0 8px 8px;}
+  .legend i{display:inline-block; width:14px; height:3px; vertical-align:middle; margin-right:6px; border-radius:1px;}
+  .tip{position:absolute; pointer-events:none; background:var(--ink); border:1px solid var(--line-strong); border-radius:var(--radius-s); padding:7px 10px; font-size:12px; line-height:1.7; white-space:nowrap; display:none; z-index:5;}
+  .why{font-size:13px; color:var(--text-muted); margin:-4px 0 14px; max-width:60em;}
+  .gauge{position:relative; height:10px; border-radius:5px; overflow:hidden; display:flex; margin-top:10px;}
+  .gauge i{flex:1; display:block;}
+  .gauge-wrap{position:relative; margin-top:6px;}
+  .gauge-pin{position:absolute; top:-4px; width:3px; height:18px; background:var(--text); border-radius:1px; transform:translateX(-1px);}
+  .gauge-lab{display:flex; justify-content:space-between; font-size:11px; color:var(--text-faint); margin-top:4px;}
+  .pbar{display:inline-block; width:64px; height:6px; border-radius:2px; background:var(--line); vertical-align:middle; margin-right:6px; overflow:hidden;}
+  .pbar i{display:block; height:100%;}
+  .split{display:flex; height:22px; border-radius:var(--radius-s); overflow:hidden; margin:6px 0 4px; font-size:11.5px;}
+  .split div{display:flex; align-items:center; justify-content:center; color:#fff; white-space:nowrap; overflow:hidden;}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+  .two h3{font-size:14px; margin:0 0 8px; font-weight:500; color:var(--text-muted);}
+  @media (max-width:860px){ .two{grid-template-columns:1fr;} }
+  .wrap{max-width:1360px;}
+  .stg{display:inline-block; font-size:11.5px; padding:1px 7px; border-radius:var(--radius-s); border:1px solid var(--line-strong); color:var(--text-muted);}
+  .stg.board{border-color:#7FA8D6; color:#7FA8D6;} .stg.record{border-color:var(--brass); color:var(--brass);} .stg.priced{border-color:var(--rise); color:var(--rise);}
+  .kind{font-size:11px; color:var(--text-faint); margin-left:6px;}
+  .st{display:inline-block; font-size:11.5px; padding:1px 7px; border-radius:var(--radius-s); border:1px solid var(--line-strong); color:var(--text-muted);}
+  .st.add{border-color:var(--rise); color:var(--rise);} .st.del{border-color:var(--fall); color:var(--fall);} .st.keep{border-color:var(--brass); color:var(--brass);}
+  .flag{font-size:11px; color:var(--brass); margin-left:4px;}
+  .alt{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-m); padding:14px 18px; font-size:13.5px; line-height:1.9;}
+  .alt b{font-weight:500; color:var(--text-muted); margin-right:6px;}
+  .banner{margin-top:18px; padding:10px 14px; border:1px solid var(--brass); border-radius:var(--radius-m); color:var(--brass); font-size:13.5px;}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="nav-row">
+    <a href="index.html" class="brand"><span class="brand-mark">潮汐</span><span class="brand-sub">籌碼觀測站</span></a>
+    <nav class="gnav"></nav>
+  </div>
+</header>
+<script src="nav.js"></script>
+<main class="wrap">
+  <nav class="ptabs"></nav>
+  <section class="page-head">
+    <div class="eyebrow">指數調整</div>
+    <h1>00919 定審預估：照編製規則自己算</h1>
+    <p class="desc" id="sub">載入中…</p>
+    <div id="banner"></div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="block">
+    <div class="block-head"><h2>預估新增・剔除</h2><span class="hint" id="c-hint"></span></div>
+    <p class="why">張數＝估計目標權重 × 00919 目前規模 ÷ 收盤價，減掉現在持有的股數（剔除的就是全部賣掉，這個數字是準的）。相當幾天量＝張數 ÷ 近 5 日平均成交量。新增檔的權重是粗估（規則裡「依流動量調整權重」的公式沒公開）。</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>股票</th><th>結果</th><th class="n">排名</th><th class="n">預估股利率</th><th class="n">股利率</th><th class="n">前三季EPS成長</th><th class="n">市值排名</th><th class="n">估計權重</th><th class="n">目前權重</th><th class="n">買賣張數</th><th class="n">相當幾天量</th><th class="hide-s">說明</th></tr></thead>
+      <tbody id="c-body"></tbody>
+    </table></div>
+    <div style="margin-top:16px" id="alt"></div>
+  </section>
+
+  <section class="block">
+    <div class="block-head"><h2>全部排名</h2><span class="hint" id="r-hint"></span></div>
+    <div class="toolbar"><div class="chips" id="f">
+      <button data-v="edge" aria-pressed="true">排名 1～70＋既有成分股</button><button data-v="old" aria-pressed="false">只看既有成分股</button><button data-v="all" aria-pressed="false">採樣母體全部</button><button data-v="fail" aria-pressed="false">沒通過篩選</button>
+    </div><div id="liq"></div></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>股票</th><th>結果</th><th class="n">排名</th><th class="n">預估股利率</th><th class="n">股利率</th><th class="n">近四季現金股利</th><th class="hide-s">股利明細</th><th class="n">前三季EPS（去年→今年）</th><th class="n">成長</th><th class="n">ROE</th><th class="n">流動性指標（億）</th><th class="n">市值（億）</th><th class="n">市值排名</th><th class="hide-s">沒通過</th></tr></thead>
+      <tbody id="r-body"></tbody>
+    </table></div>
+    <button class="more" id="more" hidden>顯示更多</button>
+    <div class="note">
+      <p><b>規則（臺灣指數公司 特選臺灣上市上櫃精選高息指數 編製規則 V1.2.0）</b>：上市櫃普通股發行市值前 300 大 → 流動性（近 1 個月與近 6 個月日均成交值取低者 &gt; 8,000 萬元，既有成分股 &gt; 6,000 萬元）→ 近四季 ROE 為正 → 12 月依「預估股利率＝股利率 ×（1＋前三季累計 EPS 年成長率）」排序，5 月依股利率排序。前 20 名直接納入，既有成分股排 61 名以後刪除，21～60 名既有優先；發行市值前 50 大至少 7 檔、前 150 大至少 20 檔；12 月至多換 8 檔（超過時取既有前 32 檔＋新的補滿 40 檔）。12 月審核資料截至 11 月最後一個交易日，基準日是 12 月第 7 個交易日，再隔 5 個交易日生效，之後 8 個交易日分批調整。</p>
+      <p><b>本站怎麼算</b>：發行股數用內部人持股月報的已發行股數；近四季現金股利上市用證交所「股利分派情形」（盈餘＋公積發放的現金，依股利所屬期間，最近一期往回一年），上櫃用除息紀錄＋重訊的董事會決議；EPS、淨利用公開資訊觀測站季報（金控 Q3 還沒進來的先用 Q2）。規則沒寫的地方：去年同期 EPS ≤ 0 的不列入（2024、2025 年 12 月回測這樣最接近實際，例如 2025 年群創、友達）；成長率不設上限，另附「成長率上限 100%」的對照結果。自由流通量係數 &lt; 10% 排除、管理股票排除本站沒有資料，沒做。</p>
+      <p><b>回測</b>：2025 年 12 月定審（實際 8 進 8 出）新增中 5 檔、剔除中 7 檔；當時上市「除權息」的現金股利缺資料，今年起有股利分派情形，應該會更準。11/30 收盤前用最新收盤價暫算，當晚收盤進來後就是定案資料。</p>
+      <p>資料來源：臺灣指數公司編製規則；證交所股利分派情形、除權除息計算結果表；櫃買中心除權除息；公開資訊觀測站季報、重大訊息、內部人持股；群益投信 00919 每日持股；證交所、櫃買中心每日收盤行情。</p>
+    </div>
+  </section>
+</main>
+<footer class="site"><div class="wrap"><p class="note" style="margin:0">資料僅供參考，不構成投資建議。</p></div></footer>
+<script type="module">
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fx = (v, d = 0) => v == null || !isFinite(v) ? "–" : (+v).toLocaleString("zh-TW", {minimumFractionDigits: d, maximumFractionDigits: d});
+const cls = v => v == null ? "faint" : v > 0 ? "up" : v < 0 ? "down" : "flat";
+const sg = (v, d = 1) => v == null ? "–" : (v > 0 ? "+" : "") + fx(v, d);
+const md = d => d ? d.slice(5).replace("-", "/") : "–";
+const td = (v, html, x = "") => `<td class="n mono${x}" data-v="${v ?? ""}">${html}</td>`;
+const sname = r => `<a href="stock.html#s=${esc(r.code)}" class="sname" style="text-decoration:none">${esc(r.name)}<span class="mono">${esc(r.code)}</span></a>`;
+const ST = {"新增": "add", "剔除": "del", "續留": "keep"};
+const st = r => r.status ? `<span class="st ${ST[r.status]}">${r.status}</span>` : "";
+let J = null, R = [], F = "edge", N = 120;
+const big = r => r.g != null && r.g >= 300;
+fetch("data/review.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+  if (!j) { $("sub").textContent = "還沒有資料。"; return; }
+  J = j; R = j.rows.map(a => Object.fromEntries(j.cols.map((c, i) => [c, a[i]])));
+  $("sub").textContent = `${j.kind}定審：審核資料截止日 ${j.cutoff}，審核基準日（公告）${j.base}，生效 ${j.eff}。股價用 ${j.price_day} 收盤，00919 持股 ${j.hold_day}，財報到 ${j.fin_q}。每天重算（${j.updated}）。`;
+  $("banner").innerHTML = j.final ? "" : `<div class="banner">還沒到審核資料截止日的收盤，先用 ${j.price_day} 的收盤價暫算；${j.cutoff} 收盤資料進來後才是定案。</div>`;
+  const s = [["預估新增", `${j.n_add}<small>檔</small>`, "12 月至多換 8 檔"], ["預估剔除", `${j.n_del}<small>檔</small>`, ""],
+    ["通過篩選", `${j.n_pass}<small>檔</small>`, "市值前 300・流動性・ROE・有配息"], ["00919 規模", `${fx(j.aum)}<small>億</small>`, `預擬規模 ${fx(j.planned)} 億（算 6% 上限用）`]];
+  $("stats").innerHTML = s.map(([k, v, x]) => `<div class="stat"><div class="k">${k}</div><div class="v mono">${v}</div><div class="s">${x}</div></div>`).join("");
+  change(); alt(); list();
+});
+function change() {
+  const rows = R.filter(r => r.status === "新增" || r.status === "剔除").sort((a, b) => (a.status > b.status ? -1 : a.status < b.status ? 1 : 0) || ((a.rank ?? 999) - (b.rank ?? 999)));
+  $("c-hint").textContent = `新增 ${J.n_add}・剔除 ${J.n_del}`;
+  $("c-body").innerHTML = rows.map(r => `<tr><td>${sname(r)}</td><td>${st(r)}</td>${td(r.rank, r.rank ?? "–")}${td(r.py, r.py == null ? "–" : fx(r.py, 2) + "%")}${td(r.y, r.y == null ? "–" : fx(r.y, 2) + "%")}${td(r.g, r.g == null ? "–" : `<span class="${cls(r.g)}">${sg(r.g, 0)}%</span>${big(r) ? '<span class="flag">基期低</span>' : ""}`)}${td(r.mrank, r.mrank ?? "–")}${td(r.w, r.w == null ? "–" : fx(r.w, 2) + "%")}${td(r.hold_w, r.hold_w == null ? "–" : fx(r.hold_w, 2) + "%")}${td(r.lots, r.lots == null ? "–" : `<span class="${cls(r.lots)}">${sg(r.lots, 0)}</span>`)}${td(r.days, r.days == null ? "–" : fx(r.days, 1) + " 天")}<td class="hide-s muted" style="font-size:12px">${esc(r.why || (r.status === "新增" ? (r.rank <= 20 ? "前 20 名" : "21～60 名遞補") : (r.rank ? `排第 ${r.rank} 名` : "")))}</td></tr>`).join("") || `<tr><td colspan="12" class="empty">沒有異動</td></tr>`;
+}
+function alt() {
+  const a = J.alt; if (!a) return;
+  const mine = new Set(R.filter(r => r.status === "新增" || r.status === "剔除").map(r => r.code));
+  const f = l => l.map(([c, n]) => `<span class="${mine.has(c) ? "" : "flat"}" style="${mine.has(c) ? "" : "color:var(--brass)"}">${esc(n)} ${c}</span>`).join("、") || "無";
+  $("alt").innerHTML = `<div class="alt"><div class="muted" style="font-size:12.5px">對照：如果官方把 EPS 成長率上限設在 ${a.cap * 100}%（規則沒寫；2025 年南電成長 27 倍卻沒被納入），結果會變成（金色＝跟上表不同）</div><div><b>新增</b>${f(a.add)}</div><div><b>剔除</b>${f(a.del)}</div></div>`;
+}
+document.getElementById("f").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#f button").forEach(x => x.setAttribute("aria-pressed", x === b)); F = b.dataset.v; N = 120; list(); });
+$("more").addEventListener("click", () => { N += 200; list(); });
+TideLiq.mount("liq", () => { if (J) list(); });
+function list() {
+  let rows = R.filter(r => F === "all" ? true : F === "old" ? r.old : F === "fail" ? !r.ok : (r.rank != null && r.rank <= 70) || r.old);
+  rows = rows.filter(r => r.old || TideLiq.pass(r.code));
+  $("r-hint").textContent = `${rows.length} 檔・既有成分股不套成交值濾網`;
+  $("more").hidden = rows.length <= N;
+  $("r-body").innerHTML = rows.slice(0, N).map(r => `<tr><td>${sname(r)}${r.old ? '<span class="kind" style="font-size:11px;color:var(--text-faint);margin-left:6px">既有</span>' : ""}</td><td>${st(r)}</td>${td(r.rank, r.rank ?? "–")}${td(r.py, r.py == null ? "–" : fx(r.py, 2) + "%")}${td(r.y, r.y == null ? "–" : fx(r.y, 2) + "%")}${td(r.div, r.div == null ? "–" : fx(r.div, 2) + (r.capres ? `<span class="flag" title="其中資本公積 ${r.capres} 元">含公積</span>` : ""))}<td class="hide-s muted" style="font-size:12px">${esc(r.div_note)}${r.src === "除息紀錄" ? ' <span class="faint">（除息紀錄）</span>' : ""}</td>${td(r.eps1, r.eps0 == null && r.eps1 == null ? "–" : `${fx(r.eps0, 2)} → ${fx(r.eps1, 2)}${r.fq && r.fq !== J.fin_q ? ` <span class="faint">(${r.fq})</span>` : ""}`)}${td(r.g, r.g == null ? "–" : `<span class="${cls(r.g)}">${sg(r.g, 0)}%</span>`)}${td(r.roe, r.roe == null ? "–" : fx(r.roe, 1) + "%")}${td(r.liq, fx(r.liq, 2))}${td(r.mcap, fx(r.mcap))}${td(r.mrank, r.mrank ?? "–")}<td class="hide-s muted" style="font-size:12px">${esc(r.why)}</td></tr>`).join("") || `<tr><td colspan="14" class="empty">沒有</td></tr>`;
+}
+</script>
+</body>
+</html>
