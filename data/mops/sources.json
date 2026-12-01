@@ -1,29 +1,29 @@
 {
- "generated": "2026-12-01 18:47",
+ "generated": "2026-12-01 21:23",
  "fetched_days": 2,
  "left_days": 0,
- "news": 472,
+ "news": 483,
  "cats": {
-  "call": 104,
-  "ma": 41,
-  "other": 95,
+  "call": 106,
+  "ma": 44,
+  "other": 98,
   "hr": 71,
   "legal": 5,
-  "capital": 49,
+  "capital": 50,
   "board": 26,
-  "buyback": 25,
-  "shm": 17,
+  "buyback": 26,
+  "shm": 18,
   "clarify": 4,
   "fin": 22,
   "div": 10,
   "attn": 3
  },
  "exright": 301,
- "calls": 1258,
- "events": 70,
+ "calls": 1260,
+ "events": 73,
  "unparsed": [],
  "errors": [
-  "法說會一覽表 sii 2026-12：https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1: URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))",
-  "法說會一覽表 sii 2027-01：https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1: URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))"
+  "法說會一覽表 sii 2027-01：https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1: URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))",
+  "法說會一覽表 otc 2026-12：https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1: URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))"
  ]
 }
