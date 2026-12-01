@@ -152,6 +152,11 @@ jobs:
         continue-on-error: true
         run: python -u fetch_adjust.py
 
+      - name: 股利分派情形（00919 定審自算用）
+        if: always() && steps.s.outputs.adjust == '1'
+        continue-on-error: true
+        run: python -u fetch_dividend.py
+
       - name: MOPS 公告
         if: always() && steps.s.outputs.mops == '1'
         continue-on-error: true

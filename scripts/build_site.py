@@ -10,6 +10,7 @@
   data/etf/shift.json                主動式 ETF 主動調倉偵測（扣除申贖後的雙向換手，見 scripts/etf_site.py build_shift）
   data/etf/active.json               主動式＋現金申贖被動式 ETF 每次持股變化（台股，含扣除申贖的增減、成交量與當沖量）
   data/calendar.json                 指數調整行事曆：審核日、預估審核、ETF 換股期間（見 scripts/calendar_site.py）
+  data/review.json                   00919 定審預估：照臺灣指數公司編製規則自算新增／剔除、預估股利率排名（見 scripts/review_site.py）
   data/events.json                   市場行事曆：美台經濟數據、央行、財報法說、結算、指數、出關、除權息（見 scripts/events_site.py）
   data/health.json                   資料健檢結果（見 scripts/health.py）
   data/broker/days.json, <日期>.json  券商分點前 15 大（見 scripts/broker_site.py）
@@ -21,6 +22,7 @@
   data/alert/model.json              注意股規則推算：觸發價、後天名單、對帳（見 scripts/attention_model.py）
   data/treasury.json                 庫藏股買回計畫與進度（見 scripts/treasury_site.py）
   data/insider/insider.json          內部人事前申報、每月持股異動與設質解質（見 scripts/insider_site.py）
+  data/insider/alerts.json           首頁「內部人新動作」：近 30 天申報轉讓＋最新月份異動（含配偶、未成年子女）
   data/insider/brokers.json          內部人分點比對：月報 × 分點進出、申報期間追蹤（見 scripts/insider_broker.py）
   data/mops/mops.json                重大訊息、股東會／法說會行事曆（見 scripts/mops_site.py）
   data/fin/index.json, s/<代號>.json  財報：月營收與季報（見 scripts/fin_site.py）
@@ -32,6 +34,7 @@
   data/rotation.json                 族群輪動：AI 供應鏈族群／產業鏈產業等權指數、成交值佔比、加權指數（見 scripts/rotation_site.py）
   data/liq.json                      全站共用成交值濾網：各代號近 5 日平均成交值（億，見 scripts/liq_site.py、nav.js TideLiq）
   data/margin/market.json, stocks.json, s/<代號>.json  融資融券、估計維持率（見 scripts/margin_site.py）
+  data/fragility.json                籌碼脆弱分數：六項籌碼結構訊號 0～2 分加總、回測（見 scripts/fragility_site.py）
   data/cost.json                     持股成本：主動式 ETF、融資、不限用途借貸的估計成本與維持率（見 scripts/cost_site.py）
   data/chipdiff.json                 籌碼差：大盤量／外資／融資／不限用途／借券走勢，個股籌碼跟自己近一年比（見 scripts/chipdiff_site.py）
   data/heavy.json                    權值股槓桿：0050 成分股漲跌、融資、不限用途張數變化與維持率（見 scripts/heavy_site.py）
@@ -109,6 +112,7 @@ import etfcrowd_site  # noqa: E402
 import capital_site  # noqa: E402
 import memo_site  # noqa: E402
 import rebalance_site  # noqa: E402
+import review_site  # noqa: E402
 import calendar_site  # noqa: E402
 import events_site  # noqa: E402
 import analyst_site  # noqa: E402
@@ -136,6 +140,7 @@ import commod_site  # noqa: E402
 import cost_site  # noqa: E402
 import heavy_site  # noqa: E402
 import chipdiff_site  # noqa: E402
+import fragility_site  # noqa: E402
 import asof_site  # noqa: E402
 import liq_site  # noqa: E402
 import preload_site  # noqa: E402
@@ -205,6 +210,7 @@ def build(out: Path, days: int) -> list[str]:
     capital_site.write(ROOT / "data", out / "data" / "capital.json")  # 現增／GDR 頁
     memo_site.write(ROOT / "data", out / "data" / "memo.json")  # 法說 memo 頁
     rebalance_site.write_rebalance(ROOT, out / "data" / "etf" / "rebalance.json")
+    review_site.write(ROOT, out / "data" / "review.json")  # 00919 定審自算
     calendar_site.write_calendar(ROOT / "data", ROOT, out / "data" / "calendar.json")
     events_site.write_events(ROOT / "data", ROOT, out / "data" / "events.json")
     analyst_site.write_analyst(ROOT / "data", out / "data" / "analyst" / "analyst.json")
@@ -218,6 +224,7 @@ def build(out: Path, days: int) -> list[str]:
     margin_site.write_margin(ROOT / "data", out / "data" / "margin")
     cost = cost_site.write_cost(ROOT / "data", out / "data" / "cost.json")
     heavy_site.write_heavy(ROOT / "data", out / "data" / "heavy.json", ROOT, cost)
+    fragility_site.write_fragility(ROOT / "data", out / "data" / "fragility.json")
     prices = kline_site.load_prices(ROOT / "data")
     kline_site.write_kline(ROOT / "data", out / "data" / "kline", prices)
     chipdiff_site.write(ROOT / "data", out / "data" / "chipdiff.json", prices,

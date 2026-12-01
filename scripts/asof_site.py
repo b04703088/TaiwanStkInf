@@ -150,11 +150,12 @@ PAGES = {
     "chips": ["chips", "sbl", "tdcc"], "chipdiff": ["chips", "margin", "pledge", "tdcc", "broker"], "trust": ["chips", "price"], "futures": ["futures"], "settle": ["futures", "price"], "txo": ["futures"],
     "broker": ["broker"], "local": ["broker"], "watch": ["watch"],
     "margin": ["margin", "pledge"], "cost": ["etf", "margin", "pledge", "price"], "heavy": ["etf", "margin", "pledge", "price"],
+    "fragility": ["price", "broker", "chips", "margin"],
     "insider": ["insider_m", "insider_t"], "news": ["mops"], "alert": ["alert"],
     "treasury": ["treasury", "broker"], "cb": ["cb", "price"], "cb-broker": ["cb", "broker"],
     "digest": ["digest", "note", "chips", "margin"], "stock": ["price", "chips", "broker", "mops"],
     "fin": ["revenue", "quarterly"], "analyst": ["analyst"],
-    "etf": ["etf"], "calendar": ["etf"], "events": ["us", "mops", "alert"], "commod": ["commod"], "us": ["us", "price"],
+    "etf": ["etf"], "calendar": ["etf"], "review": ["price", "etf", "quarterly"], "events": ["us", "mops", "alert"], "commod": ["commod"], "us": ["us", "price"],
 }
 
 
