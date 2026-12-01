@@ -323,9 +323,10 @@ def compute(root, today=None, cutoff=None):
         s6 = sorted(v6)
         med6 = (s6[len(s6) // 2] + s6[(len(s6) - 1) // 2]) / 2 if s6 else 0
         vol5 = sum(r[3] for r in p["rows"][-5:]) / max(1, len(p["rows"][-5:]))
+        vol20 = sum(r[3] for r in p["rows"][-20:]) / max(1, len(p["rows"][-20:]))
         rows.append({"code": c, "name": p["name"], "mkt": "上市" if p["mkt"] == "TWSE" else "上櫃", "close": close,
                      "shares": sh[0], "mcap": sh[0] * close, "liq": min(a1, a6), "a1": a1, "a6": a6, "med6": med6,
-                     "vol5": vol5, "old": c in hold})
+                     "vol5": vol5, "vol20": vol20, "old": c in hold})
     rows.sort(key=lambda r: -r["mcap"])
     for i, r in enumerate(rows, 1):
         r["mrank"] = i
@@ -376,7 +377,7 @@ def compute(root, today=None, cutoff=None):
                 r["may_x"] = "生效前除息"
         r["div"], r["div_note"], r["freq"] = div, det, freq
         r["y"] = div / r["close"] * 100 if r["close"] else 0
-        r["py"] = r["y"] * (1 + r["g"]) if kind == "12月" and r["g"] is not None else r["y"]
+        r["py"] = r["y"] * (1 + min(r["g"], GCAP)) if kind == "12月" and r["g"] is not None else r["y"]
         r["eps_ok"] = not (kind == "12月" and NEG == "exclude" and (e0 is None or e0 <= 0))
         r["ok"] = r["liq_ok"] and r["roe_ok"] and div > 0 and r["eps_ok"] and not r["may_x"]
 
@@ -402,8 +403,8 @@ def compute(root, today=None, cutoff=None):
 
 
 import os
-GCAP = float(os.environ.get("GCAP", "9e9"))
-NEG = os.environ.get("NEG", "exclude")  # 去年同期 EPS ≤ 0：回測（2024、2025 年 12 月）排除最接近實際
+GCAP = float(os.environ.get("GCAP", "1.0"))  # Leo 2026-11-30：成長率上限 100%
+NEG = os.environ.get("NEG", "exclude")  # Leo 2026-11-30：去年同期 EPS ≤ 0 不計算、直接不通過
 
 
 def growth(e1, e0):
@@ -418,7 +419,7 @@ def growth(e1, e0):
         if e0 == 0:
             return None
     g = (e1 - e0) / abs(e0)
-    return min(g, GCAP)
+    return g
 
 
 def select(ok, kind):
@@ -517,25 +518,12 @@ def weights(universe, sel, hold, px, root, cutoff):
     return aum, planned
 
 
-def scenario(root, today, cutoff, cap):
-    """對照情境：EPS 成長率設上限（規則沒寫，2025 年南電成長 27 倍卻沒被納入，可能有上限或另外處理）"""
-    global GCAP
-    old, GCAP = GCAP, cap
-    try:
-        j = compute(root, today, cutoff)
-    finally:
-        GCAP = old
-    return {"cap": cap, "add": [[c, j["names"].get(c, c)] for c in j["sel"] if c not in j["hold"]],
-            "del": [[c, j["names"].get(c, c)] for c in j["out"]]}
-
-
 def build(root, today=None, cutoff=None):
     j = compute(root, today, cutoff)
-    alt = scenario(root, today, cutoff, 1.0)
     U = j["universe"]
     rnd = lambda v, n=2: None if v is None else round(v, n)
     cols = ["code", "name", "mkt", "rank", "mrank", "py", "y", "g", "div", "div_note", "close", "liq", "roe", "old", "sel",
-            "status", "w", "hold_w", "lots", "days", "ok", "why", "capres", "src", "fq", "eps0", "eps1", "mcap"]
+            "status", "w", "hold_w", "lots", "days", "ok", "why", "capres", "src", "fq", "eps0", "eps1", "mcap", "amt", "x20"]
     out = []
     for r in U:
         why = []
@@ -553,11 +541,13 @@ def build(root, today=None, cutoff=None):
         chg = r.get("chg_sh")
         lots = round(chg / 1000) if chg is not None else None
         days = round(chg / r["vol5"], 2) if chg is not None and r["vol5"] else None
+        amt = rnd(chg * r["close"] / 1e8) if chg is not None else None
+        x20 = round(chg / r["vol20"], 2) if chg is not None and r["vol20"] else None
         out.append([r["code"], r["name"], r["mkt"], r.get("rank"), r["mrank"], rnd(r["py"]), rnd(r["y"]),
                     rnd(r["g"] * 100, 1) if r["g"] is not None else None, rnd(r["div"], 3), r["div_note"], r["close"],
                     rnd(r["liq"] / 1e8), rnd(r["roe"]), r["old"], r["sel"], st, rnd(r["w"] * 100 if r["w"] else None),
                     rnd(r["hold_w"]) if r["old"] else None, lots, days, r["ok"], "、".join(why), rnd(r["capres"], 3),
-                    r["div_src"], r["fin_q"], r["eps0"], r["eps"], rnd(r["mcap"] / 1e8, 0)])
+                    r["div_src"], r["fin_q"], r["eps0"], r["eps"], rnd(r["mcap"] / 1e8, 0), amt, x20])
     # 已不在母體前 300 的既有成分股
     inu = {r["code"] for r in U}
     for c, (sh, w) in j["hold"].items():
@@ -565,17 +555,19 @@ def build(root, today=None, cutoff=None):
             continue
         a = j["rows_all"].get(c)
         days = round(-sh / a["vol5"], 2) if a and a["vol5"] else None
+        x20 = round(-sh / a["vol20"], 2) if a and a["vol20"] else None
+        amt = rnd(-sh * a["close"] / 1e8) if a and a["close"] else None
         out.append([c, j["names"].get(c, c), a["mkt"] if a else "", None, a["mrank"] if a else None, None, None, None, None,
                     "", a["close"] if a else None, rnd(a["liq"] / 1e8) if a else None, None, True, False, "剔除", None,
                     rnd(w), round(-sh / 1000), days, False, "市值不在前 300", None, "", "", None, None,
-                    rnd(a["mcap"] / 1e8, 0) if a else None])
+                    rnd(a["mcap"] / 1e8, 0) if a else None, amt, x20])
     out.sort(key=lambda r: (r[3] is None, r[3] or 0, r[4] or 9999))
     return {"etf": ETF, "index": INDEX, "kind": j["kind"], "cutoff": j["cutoff"], "base": j["base"], "eff": j["eff"],
             "price_day": j["price_day"], "hold_day": j["hold_day"], "fin_q": j["fin_q"],
             "final": j["price_day"] >= j["cutoff"], "aum": round(j["aum"] / 1e8), "planned": round(j["planned"] / 1e8),
             "n_pass": sum(1 for r in U if r["ok"]), "updated": datetime.now(TZ).strftime("%Y-%m-%d %H:%M"),
             "n_add": sum(1 for r in out if r[15] == "新增"), "n_del": sum(1 for r in out if r[15] == "剔除"),
-            "alt": alt, "cols": cols, "rows": out}
+            "gcap": GCAP, "cols": cols, "rows": out}
 
 
 def write(root, out_path, today=None):
