@@ -5,6 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101419">
 <title>個股綜合查詢｜潮汐</title>
+<script>
+/* 個股資料預先載入：一進頁面就照網址的代號平行抓，不等 nav.js 和代號清單；同一檔 10 分鐘內再看直接用記憶體裡的 */
+window.TideJSON = (() => {
+  const M = new Map(), TTL = 600e3;
+  return u => {
+    const h = M.get(u);
+    if (h && Date.now() - h.t < TTL) return h.p;
+    const p = fetch(u, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
+    M.set(u, {t: Date.now(), p});
+    p.then(v => { if (v == null) M.delete(u); });
+    return p;
+  };
+})();
+window.TideStockKinds = ["stock","kline","chips","margin","fin"];
+window.TidePrefetch = c => { c = String(c || "").trim().toUpperCase(); if (c) TideStockKinds.forEach(k => TideJSON(`data/${k}/s/${c}.json`)); };
+TideJSON("data/kline/index.json");
+TidePrefetch(new URLSearchParams(location.hash.slice(1)).get("s"));
+if (location.hash.includes("s=")) TideJSON("data/broker/conc.json");
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -198,7 +217,7 @@ const TODAY = (() => { const d = new Date(Date.now() + 8 * 3600e3); return `${d.
 const addDays = (s, n) => { const d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const WD = "日一二三四五六";
 const wd = s => WD[new Date(s + "T00:00:00Z").getUTCDay()];
-const getJSON = u => fetch(u, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
+const getJSON = TideJSON;
 
 const KINDS = [
   ["news", "重訊"], ["alert", "處置注意"], ["insider", "內部人"], ["treasury", "庫藏股"], ["cb", "可轉債"],
@@ -263,7 +282,6 @@ const sum = a => a.reduce((s, x) => s + (x || 0), 0);
 const streak = a => { let n = 0, s = 0; for (let i = a.length - 1; i >= 0; i--){ const v = Math.sign(a[i] || 0); if (!v || (s && v !== s)) break; s = v; n++; } return [s, n]; };
 const kpi = (href, k, v, s, sp) => `<a class="kpi" href="${href}"><div class="k">${k}</div><div class="v mono">${v}</div><div class="s">${s}</div>${sp || ""}</a>`;
 
-let CONC = null;
 const renderKpis = (code, K, C, M, Fn, CC) => {
   const out = [];
   if (K && K.c.length){
@@ -387,7 +405,7 @@ async function pick(code, keepScroll){
   $("sub").textContent = "載入中…";
   const [S, K, C, M, Fn, CC] = await Promise.all([
     getJSON(`data/stock/s/${code}.json`), getJSON(`data/kline/s/${code}.json`), getJSON(`data/chips/s/${code}.json`),
-    getJSON(`data/margin/s/${code}.json`), getJSON(`data/fin/s/${code}.json`), CONC || (CONC = getJSON("data/broker/conc.json")),
+    getJSON(`data/margin/s/${code}.json`), getJSON(`data/fin/s/${code}.json`), getJSON("data/broker/conc.json"),
   ]);
   if (my !== seq) return;
   EV = S ? S.ev : [];
@@ -415,6 +433,10 @@ async function pick(code, keepScroll){
 
 const fromHash = () => { const s = new URLSearchParams(location.hash.slice(1)).get("s"); if (s && s.toUpperCase() !== CUR) pick(s, true); };
 addEventListener("hashchange", fromHash);
+/* 滑到（或手指按到）個股連結就先抓資料，點下去幾乎不用等 */
+const pre = e => { const a = e.target.closest && e.target.closest('a[href^="#s="]'); if (a) TidePrefetch(a.getAttribute("href").slice(3)); };
+document.addEventListener("mouseover", pre, {passive: true});
+document.addEventListener("touchstart", pre, {passive: true});
 document.addEventListener("tide:watch", renderQuick);
 
 getJSON("data/kline/index.json").then(d => {

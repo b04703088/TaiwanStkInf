@@ -51,6 +51,8 @@
   data/commod.json                   原物料：能源、金屬、農產品、化工、運價、記憶體報價走勢與對應台股族群（見 scripts/commod_site.py）
   data/limitup.json                  漲停：近 20 日每天收漲停、觸及漲停的個股，連板與隔日表現（見 scripts/limitup_site.py）
   data/screen/screen.json, div.json   選股：技術面、營收財報、籌碼條件；除權息與填息（見 scripts/screen_site.py）
+  data/slice/<代號>.json             個股小檔：重訊、內部人、分點、外資報告、CB、處置注意裡這檔的列（見 scripts/preload_site.py）
+  每頁 <head> 插入預先抓資料的小程式（換頁加速，見 scripts/preload_site.py inject）
   data/stock/s/<代號>.json           個股綜合查詢：各頁資料裡跟這檔有關的動作（見 scripts/stock_site.py，要最後跑）
   每頁標題旁標示建置時間（＝網站上次更新時間，台北時間），見 stamp_built()
 
@@ -141,6 +143,7 @@ import chipdiff_site  # noqa: E402
 import fragility_site  # noqa: E402
 import asof_site  # noqa: E402
 import liq_site  # noqa: E402
+import preload_site  # noqa: E402
 
 TPE = timezone(timedelta(hours=8))
 BRAND_SUB = '<span class="brand-sub">籌碼觀測站</span>'
@@ -246,6 +249,8 @@ def build(out: Path, days: int) -> list[str]:
     stamp_built(out, datetime.now(timezone.utc))
     (out / "data" / "health.json").write_text(
         json.dumps(health.check(ROOT / "data"), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    preload_site.write_slices(out)  # 個股小檔：讀上面各頁寫好的 JSON
+    preload_site.inject(out)        # 每頁 <head> 先抓資料（換頁加速）
     return dates
 
 

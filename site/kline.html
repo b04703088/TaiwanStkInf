@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101419">
 <title>K線｜潮汐</title>
+<script>
+/* 個股資料預先載入：一進頁面就照網址的代號平行抓，不等 nav.js 和代號清單；同一檔 10 分鐘內再看直接用記憶體裡的 */
+window.TideJSON = (() => {
+  const M = new Map(), TTL = 600e3;
+  return u => {
+    const h = M.get(u);
+    if (h && Date.now() - h.t < TTL) return h.p;
+    const p = fetch(u, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
+    M.set(u, {t: Date.now(), p});
+    p.then(v => { if (v == null) M.delete(u); });
+    return p;
+  };
+})();
+window.TideStockKinds = ["kline","chips","margin","stock"];
+window.TidePrefetch = c => { c = String(c || "").trim().toUpperCase(); if (c) TideStockKinds.forEach(k => TideJSON(`data/${k}/s/${c}.json`)); };
+TideJSON("data/kline/index.json");
+TidePrefetch(new URLSearchParams(location.hash.slice(1)).get("s") || "2330");
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -194,7 +212,7 @@ const evLetter = e => {
 const SUMK = ["f", "t", "dl"], LASTK = ["sbl", "fin", "sht", "ul", "ul_lim", "big"];
 const load = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : def; } catch (e){ return def; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const getJSON = u => fetch(u, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
+const getJSON = TideJSON;
 const di = s => +String(s).replaceAll("-", "");
 const lTxt = v => v == null ? "–" : Math.abs(v) >= 1e5 ? (v / 1e4).toFixed(Math.abs(v) >= 1e6 ? 0 : 1) + "萬" : Math.round(v).toLocaleString("zh-TW");
 const sl = v => v == null ? "–" : (v > 0 ? "+" : "") + lTxt(v);
@@ -703,7 +721,7 @@ function setupSearch(){
   const show = () => {
     box.hidden = !hits.length;
     box.innerHTML = hits.map((c, k) => `<div data-c="${c}" class="${k === on ? "on" : ""}"><span class="mono">${c}</span>　${esc(NAMES[c])}</div>`).join("");
-    box.querySelectorAll("div").forEach(el => el.onmousedown = () => pick(el.dataset.c));
+    box.querySelectorAll("div").forEach(el => { el.onmousedown = () => pick(el.dataset.c); el.onmouseenter = () => TidePrefetch(el.dataset.c); });
   };
   const pick = c => { hits = []; show(); q.blur(); pickStock(c); };
   q.oninput = () => {
@@ -724,7 +742,7 @@ function setupSearch(){
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 100); });
 document.addEventListener("tide:theme", () => draw());
 addEventListener("hashchange", () => { const s = new URLSearchParams(location.hash.slice(1)).get("s"); if (s && (!S || s !== S.code)) pickStock(s); });
-fetch("data/kline/index.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
+TideJSON("data/kline/index.json").then(d => {
   IDX = d; IDX.stocks.forEach(([c, nm]) => NAMES[c] = nm);
   $("sub").textContent = `上市櫃 ${IDX.stocks.length} 檔股票與 ETF 的日、週、月 K 線，可切換還原價與原始價，下方疊法人、融資券、借券、千張大戶副圖，K 棒上標註內部人、庫藏股、處置、法說會等事件。資料自 2022 年起，更新至 ${dTxt(IDX.last)}。`;
   setupSearch();
