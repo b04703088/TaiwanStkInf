@@ -1,15 +1,12 @@
 {
  "revenue": [
-  "202611:14",
+  "202611:47",
   "202610:1990"
  ],
  "quarterly": [
   "2026Q3:1988"
  ],
  "quarterly_left": 0,
- "generated": "2026-12-02 16:27",
- "errors": [
-  "月營收 202611 上市：https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11_0.html: URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))",
-  "月營收 202611 上市外國：https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11_1.html: URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)'))"
- ]
+ "generated": "2026-12-02 18:41",
+ "errors": []
 }
