@@ -2,7 +2,9 @@ name: Probe t05sb12
 on:
   push:
     branches: [claude/project-thread-60krgz]
-    paths: [.github/workflows/probe-t05sb12.yml, scratch_probe/**]
+    paths: [.github/workflows/probe-t05sb12.yml]
+permissions:
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -11,5 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -q requests || true
-      - run: python -u scratch_probe/probe.py
+      - run: python -u -c "import fetch_dividend as F; F.OUT.mkdir(parents=True, exist_ok=True); F.update_freq('2026-12-02')"
+      - run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add data/dividend/freq.csv && git commit -m "data: 股利分派頻率 t05sb12" && git push
