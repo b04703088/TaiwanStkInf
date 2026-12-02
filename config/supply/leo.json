@@ -1,0 +1,170 @@
+{
+  "id": "leo",
+  "title": "低軌衛星／太空算力",
+  "updated": "2026-12-02",
+  "note": "樣板第一版：節點與台股名單來自櫃買產業價值鏈、本站族群、法說 memo 與公開新聞；券商報告（B 級）待補。",
+  "keywords": ["衛星", "低軌", "太空", "Starlink", "星鏈", "LEO", "Kuiper"],
+  "layers": [
+    {"id": "gate", "title": "部署閘門"},
+    {"id": "product", "title": "終端客戶 × 產品"},
+    {"id": "sub", "title": "子系統／零組件（台股）"},
+    {"id": "up", "title": "上游瓶頸"}
+  ],
+  "sources": {
+    "bnext0612": {"grade": "C", "label": "數位時代 6/12：SpaceX 上市，台廠供應鏈分類", "date": "2026-06-12", "url": "https://www.bnext.com.tw/article/91220/spacex-taiwan-leo-satellite-supply-chain"},
+    "yam0609": {"grade": "C", "label": "理財周刊 6/9：SpaceX 太空 AI 資料中心與台灣供應鏈", "date": "2026-06-09", "url": "https://n.yam.com/Article/20260609506632"},
+    "udn0729": {"grade": "C", "label": "經濟日報 7/29：亞馬遜擴大發射衛星", "date": "2026-07-29", "url": "https://udn.com/news/story/7240/9656863"},
+    "tn0519": {"grade": "C", "label": "科技新報 5/19：遠傳成為 Amazon Leo 經銷商", "date": "2026-05-19", "url": "https://technews.tw/2026/05/19/fetnet-amazon-leo/"},
+    "tn1002": {"grade": "C", "label": "科技新報 10/2：Suncatcher 原型衛星入軌", "date": "2026-10-02", "url": "https://technews.tw/2026/10/02/project-suncatcher-prototype-satellite-reaches-orbit/"},
+    "ua1003": {"grade": "C", "label": "優分析 10/3：Starship 未來 10 年得發射 1,800 次", "date": "2026-10-03", "url": "https://uanalyze.com.tw/articles/2127756419"},
+    "memo2313": {"grade": "A", "label": "華通法說 11/27", "date": "2026-11-27", "memo": "231320261127M001"},
+    "memo7717": {"grade": "A", "label": "萊德光電-KY 法說 11/16", "date": "2026-11-16", "memo": "771720261116M001"},
+    "memo3105": {"grade": "A", "label": "穩懋法說 11/5", "date": "2026-11-05", "memo": "310520261102M001"},
+    "memo8039": {"grade": "A", "label": "台虹法說 11/27", "date": "2026-11-27", "memo": "803920261127M001"},
+    "tpex": {"grade": "C", "label": "櫃買中心產業價值鏈：太空衛星科技", "date": "", "url": "https://ic.tpex.org.tw/"}
+  },
+  "nodes": [
+    {"id": "g_ship", "layer": "gate", "title": "Starship 常態發射", "sub": "V3 衛星、算力衛星都要靠它",
+      "spec": [
+        {"text": "Google 估算：太空資料中心要成形，未來 10 年 Starship 要送約 37 萬噸上軌道，以每次 200 噸算約 1,800 次（每年約 180 次）；目前一年不到 5 次。", "src": "ua1003"},
+        {"text": "Google 認為發射成本要在 2035 年前降到每公斤約 200 美元才划算。", "src": "tn1002"}
+      ],
+      "timeline": [], "view": ""},
+    {"id": "g_d2d", "layer": "gate", "title": "Amazon Leo D2D 追加 5,105 顆", "sub": "已向 FCC 申請，2028 年開始發射",
+      "spec": [{"text": "原有 Kuiper 寬頻 3,232 顆；另申請 5,105 顆手機直連（D2D）衛星，搭配收購 Globalstar 取得的 L／S 頻段。", "src": "udn0729"}],
+      "timeline": [{"date": "2028", "text": "D2D 衛星開始發射", "src": "udn0729"}], "view": ""},
+    {"id": "g_orbit", "layer": "gate", "title": "太空算力在軌驗證", "sub": "Google 2027 再射 2 顆、SpaceX AI1 2027 底量產",
+      "spec": [
+        {"text": "Google Suncatcher 原型 10/1 搭 Transporter-18 入軌，4 顆 TPU、持續電力約 1 kW；2027 年再射 2 顆測雷射連結。", "src": "tn1002"},
+        {"text": "SpaceX AI1 衛星單顆平均算力負載約 120 kW、峰值 150 kW；德州 Bastrop 廠目標 2027 年底具規模產能。", "src": "yam0609"}
+      ],
+      "timeline": [{"date": "2027", "text": "Google 2 顆運算衛星發射", "src": "tn1002"}, {"date": "2027 年底", "text": "SpaceX AI1 規模產能", "src": "yam0609"}], "view": ""},
+
+    {"id": "p_starlink", "layer": "product", "title": "SpaceX Starlink 衛星", "sub": "V2 mini → V3", "spec": [], "timeline": [], "view": ""},
+    {"id": "p_term", "layer": "product", "title": "Starlink 用戶終端", "sub": "碟型天線、路由器", "spec": [], "timeline": [], "view": ""},
+    {"id": "p_ai1", "layer": "product", "title": "SpaceX AI1 算力衛星", "sub": "搭配 NVIDIA",
+      "spec": [{"text": "單顆平均算力負載約 120 kW、峰值 150 kW。", "src": "yam0609"}], "timeline": [], "view": ""},
+    {"id": "p_amzn", "layer": "product", "title": "Amazon Leo（原 Kuiper）", "sub": "寬頻 3,232 顆＋D2D 5,105 顆",
+      "spec": [{"text": "遠傳成為 Amazon Leo 台灣授權經銷商。", "src": "tn0519"}], "timeline": [], "view": ""},
+    {"id": "p_google", "layer": "product", "title": "Google Suncatcher", "sub": "Planet 打造，TPU 上太空",
+      "spec": [{"text": "長期架構約 81 顆衛星近距離編隊，以自由空間光學連結；實驗室展示 800 Gbps 光學收發。", "src": "tn1002"}], "timeline": [], "view": ""},
+
+    {"id": "s_pcb", "layer": "sub", "title": "衛星／終端 PCB", "sub": "HDI、高頻板",
+      "codes": ["2313", "2355", "2367"],
+      "spec": [{"text": "華通：2030 年低軌衛星單年部署破萬顆（引用預估）；泰國廠 2025Q1 量產、月產能 50 萬平方呎。", "src": "memo2313"}],
+      "stocks": {
+        "2313": [{"text": "經濟日報報導與 SpaceX 合作超過十年，少數有長期供貨紀錄的台廠。", "src": "bnext0612"}, {"text": "法說把低軌衛星列為成長題材，期待 2027 年衛星部署放量。", "src": "memo2313"}],
+        "2355": [{"text": "路透點名，曾表示供應零組件給 SpaceX；新訂單移往泰國生產。", "src": "bnext0612"}],
+        "2367": [{"text": "法人看好亞馬遜衛星訂單，未說明產品。", "src": "udn0729"}]
+      }},
+    {"id": "s_ccl", "layer": "sub", "title": "高頻 CCL／軟板材料", "sub": "低損耗、PTFE、FCCL",
+      "codes": ["2383", "6274", "6213", "8039"],
+      "spec": [],
+      "stocks": {
+        "2383": [{"text": "法人看好亞馬遜衛星擴大帶動 CCL 需求。", "src": "udn0729"}],
+        "6274": [{"text": "高頻 CCL，技術相關，需追蹤實際太空訂單占比。", "src": "yam0609"}],
+        "6213": [{"text": "被歸在 PCB 與高頻材料題材，未公開供應。", "src": "bnext0612"}],
+        "8039": [{"text": "FCCL 延伸到人形機器人與衛星。", "src": "memo8039"}]
+      }},
+    {"id": "s_rf", "layer": "sub", "title": "微波被動元件", "sub": "波導、濾波器、OMT",
+      "codes": ["3491"],
+      "spec": [],
+      "stocks": {"3491": [{"text": "曾表示供應零組件給 SpaceX（波導組件、濾波器、正交模轉換器）。", "src": "bnext0612"}, {"text": "法人看好亞馬遜衛星訂單。", "src": "udn0729"}]}},
+    {"id": "s_rfic", "layer": "sub", "title": "射頻 IC／化合物代工", "sub": "GaAs、毫米波",
+      "codes": ["3105", "8086", "2455", "5222", "3152"],
+      "spec": [{"text": "穩懋 Q3 產能利用率 75%（Q2 65%），成長動能含低軌衛星新頻段。", "src": "memo3105"}],
+      "stocks": {
+        "3105": [{"text": "法說：成長動能放在 1.6T 光通訊與低軌衛星新頻段。", "src": "memo3105"}],
+        "8086": [{"text": "射頻半導體，技術相關，未見太空訂單揭露。", "src": "yam0609"}],
+        "2455": [{"text": "射頻半導體，技術相關，未見太空訂單揭露。", "src": "yam0609"}],
+        "5222": [{"text": "射頻、毫米波題材。", "src": "bnext0612"}],
+        "3152": [{"text": "射頻元件題材。", "src": "yam0609"}]
+      }},
+    {"id": "s_ant", "layer": "sub", "title": "相控陣天線／射頻模組", "sub": "天線、射頻基頻",
+      "codes": ["3138", "6980", "2314"],
+      "spec": [],
+      "stocks": {
+        "3138": [{"text": "射頻、毫米波與天線題材。", "src": "bnext0612"}],
+        "6980": [{"text": "櫃買價值鏈列在天線／射頻基頻、次系統酬載與通訊。", "src": "tpex"}],
+        "2314": [{"text": "櫃買價值鏈列在天線／射頻基頻；通訊模組題材。", "src": "tpex"}]
+      }},
+    {"id": "s_net", "layer": "sub", "title": "終端網通設備", "sub": "路由器、CPE",
+      "codes": ["6285", "3380", "2419"],
+      "spec": [],
+      "stocks": {
+        "6285": [{"text": "路透報導在越南生產 Starlink 用路由器與網通設備。", "src": "bnext0612"}],
+        "3380": [{"text": "通訊模組與網通題材，未公開供應。", "src": "bnext0612"}],
+        "2419": [{"text": "通訊模組與網通題材，未公開供應。", "src": "bnext0612"}]
+      }},
+    {"id": "s_lct", "layer": "sub", "title": "星間雷射通訊 LCT", "sub": "光放大器、光纖元件",
+      "codes": ["7717", "6442", "3450", "4979"],
+      "spec": [{"text": "萊德 Q3 衛星雷射通訊營收 1.91 億（YoY +94%），占營收 57%，與 Q2 持平。", "src": "memo7717"}],
+      "stocks": {
+        "7717": [{"text": "法說：低軌衛星與太空 AI 資料中心衛星帶動未來數年成長，預期 2027 優於 2026；未點名客戶。", "src": "memo7717"}],
+        "6442": [{"text": "光通訊與雷射鏈結，技術相關。", "src": "yam0609"}],
+        "3450": [{"text": "光通訊與雷射鏈結，技術相關。", "src": "yam0609"}],
+        "4979": [{"text": "光通訊與雷射鏈結，技術相關。", "src": "yam0609"}]
+      }},
+    {"id": "s_pwr", "layer": "sub", "title": "電源與線材", "sub": "",
+      "codes": ["6282", "6412", "5309"],
+      "spec": [],
+      "stocks": {"6282": [{"text": "電源零組件題材。", "src": "bnext0612"}], "6412": [{"text": "電源零組件題材。", "src": "bnext0612"}], "5309": [{"text": "線材零組件題材。", "src": "bnext0612"}]}},
+    {"id": "s_freq", "layer": "sub", "title": "石英頻率元件", "sub": "",
+      "codes": ["3042", "8289", "3221"],
+      "spec": [],
+      "stocks": {"3042": [{"text": "頻率控制元件題材。", "src": "bnext0612"}], "8289": [{"text": "頻率控制元件題材。", "src": "bnext0612"}], "3221": [{"text": "頻率控制元件題材。", "src": "bnext0612"}]}},
+    {"id": "s_proxy", "layer": "sub", "title": "市場代理標的", "sub": "被當成 SpaceX 曝險交易",
+      "codes": ["6271", "2312", "3305"],
+      "spec": [],
+      "stocks": {
+        "6271": [{"text": "香港基金董事說法：被亞洲市場當成 SpaceX 曝險代理標的。", "src": "bnext0612"}],
+        "2312": [{"text": "同上，代理標的，非確認供應。", "src": "bnext0612"}],
+        "3305": [{"text": "高階焊接材料，曾供應 SpaceX 相關 PCB 零組件。", "src": "yam0609"}]
+      }},
+    {"id": "s_ai", "layer": "sub", "title": "算力晶片與伺服器", "sub": "地面 AI 基建延伸",
+      "codes": ["2330", "2317", "2382"],
+      "spec": [],
+      "stocks": {"2330": [{"text": "AI 基建受惠，未必有太空專屬訂單。", "src": "yam0609"}], "2317": [{"text": "同上。", "src": "yam0609"}], "2382": [{"text": "同上。", "src": "yam0609"}]}},
+
+    {"id": "u_launch", "layer": "up", "title": "發射運能", "sub": "Starship 年發射次數", "spec": [{"text": "見部署閘門「Starship 常態發射」。", "src": "ua1003"}]},
+    {"id": "u_compound", "layer": "up", "title": "化合物半導體產能", "sub": "GaAs／GaN", "codes": ["3707"],
+      "spec": [{"text": "穩懋產能利用率 Q3 75%，同時要分給 AI 光通訊。", "src": "memo3105"}]},
+    {"id": "u_glass", "layer": "up", "title": "低介電玻纖布／銅箔", "sub": "Low DK、HVLP", "codes": ["1815", "1802", "8358", "5340"], "spec": []},
+    {"id": "u_optic", "layer": "up", "title": "光學原料與雷射晶片", "sub": "",
+      "spec": [{"text": "萊德列出風險：上游原物料短缺、交期拉長、地緣政治；Q3 存貨年增 144%。", "src": "memo7717"}]}
+  ],
+  "edges": [
+    {"from": "g_ship", "to": "p_starlink", "type": "gate", "grade": "C", "src": "ua1003"},
+    {"from": "g_ship", "to": "p_ai1", "type": "gate", "grade": "C", "src": "ua1003"},
+    {"from": "g_ship", "to": "p_google", "type": "gate", "grade": "C", "src": "ua1003"},
+    {"from": "g_d2d", "to": "p_amzn", "type": "gate", "grade": "C", "src": "udn0729"},
+    {"from": "g_orbit", "to": "p_ai1", "type": "gate", "grade": "C", "src": "yam0609"},
+    {"from": "g_orbit", "to": "p_google", "type": "gate", "grade": "C", "src": "tn1002"},
+
+    {"from": "s_pcb", "to": "p_starlink", "type": "supply", "grade": "C", "src": "bnext0612", "note": "華通、敬鵬"},
+    {"from": "s_pcb", "to": "p_amzn", "type": "supply", "grade": "C", "src": "udn0729", "note": "華通、燿華（法人預期）"},
+    {"from": "s_ccl", "to": "p_amzn", "type": "supply", "grade": "C", "src": "udn0729", "note": "台光電（法人預期）"},
+    {"from": "s_ccl", "to": "s_pcb", "type": "supply", "grade": "C", "src": "yam0609"},
+    {"from": "s_rf", "to": "p_starlink", "type": "supply", "grade": "C", "src": "bnext0612", "note": "昇達科"},
+    {"from": "s_rf", "to": "p_amzn", "type": "supply", "grade": "C", "src": "udn0729", "note": "昇達科（法人預期）"},
+    {"from": "s_rfic", "to": "s_ant", "type": "supply", "grade": "C", "src": "yam0609"},
+    {"from": "s_ant", "to": "p_term", "type": "supply", "grade": "C", "src": "bnext0612"},
+    {"from": "s_net", "to": "p_term", "type": "supply", "grade": "C", "src": "bnext0612", "note": "啟碁越南廠"},
+    {"from": "s_net", "to": "p_amzn", "type": "supply", "grade": "C", "src": "udn0729", "note": "啟碁（法人預期）"},
+    {"from": "s_lct", "to": "p_starlink", "type": "supply", "grade": "C", "src": "yam0609"},
+    {"from": "s_lct", "to": "p_ai1", "type": "supply", "grade": "A", "src": "memo7717", "note": "萊德稱太空 AI 資料中心衛星帶動成長，未點名客戶"},
+    {"from": "s_lct", "to": "p_google", "type": "supply", "grade": "C", "src": "tn1002", "note": "Suncatcher 以自由空間光學互連"},
+    {"from": "s_pwr", "to": "p_term", "type": "supply", "grade": "C", "src": "bnext0612"},
+    {"from": "s_freq", "to": "p_term", "type": "supply", "grade": "C", "src": "bnext0612"},
+    {"from": "s_proxy", "to": "p_starlink", "type": "supply", "grade": "C", "src": "bnext0612", "note": "代理標的，非確認供應"},
+    {"from": "s_ai", "to": "p_ai1", "type": "supply", "grade": "C", "src": "yam0609"},
+
+    {"from": "u_launch", "to": "p_starlink", "type": "up", "grade": "C", "src": "ua1003"},
+    {"from": "u_compound", "to": "s_rfic", "type": "up", "grade": "A", "src": "memo3105"},
+    {"from": "u_glass", "to": "s_ccl", "type": "up", "grade": "C", "src": ""},
+    {"from": "u_optic", "to": "s_lct", "type": "up", "grade": "A", "src": "memo7717"}
+  ],
+  "updates": [
+    {"date": "2026-12-02", "text": "建立樣板：4 層、23 個節點、40 檔台股；A 級證據來自華通、萊德、穩懋、台虹法說。券商報告待補。"}
+  ]
+}

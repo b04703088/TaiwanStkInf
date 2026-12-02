@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101419">
+<title>供應鏈圖｜潮汐</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#101419; --panel:#171C22; --panel-2:#1E242B;
+    --line:rgba(232,237,242,0.09); --line-strong:rgba(232,237,242,0.16);
+    --text:#E8EDF2; --text-muted:#A9B2BC; --text-faint:#8B95A0;
+    --brass:#C6A15B; --brass-soft:rgba(198,161,91,0.14); --rise:#E1594F; --fall:#3FAE72;
+    --radius-s:3px; --radius-m:6px;
+    --ga:#3DB474; --gb:#5B8DEF; --gc:#8B95A0; --gate:#E0645A;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--ink); color:var(--text);
+    font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased;}
+  h1,h2{margin:0; font-weight:700;}
+  h2{font-size:20px;}
+  .mono{font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums;}
+  a{color:inherit;}
+  .wrap{max-width:1440px; margin:0 auto; padding:0 28px;}
+  header.site{position:sticky; top:0; z-index:40; background:#101419; border-bottom:1px solid var(--line);}
+  .nav-row{display:flex; align-items:center; justify-content:space-between; padding:16px 28px;}
+  .brand{display:flex; align-items:baseline; gap:10px; text-decoration:none;}
+  .brand-mark{font-size:22px; font-weight:700;}
+  .brand-sub{font-size:12px; color:var(--text-faint);}
+  .page-head{padding:56px 0 8px;}
+  .eyebrow{font-size:13px; color:var(--brass); margin-bottom:10px;}
+  h1{font-size:32px;}
+  .desc{color:var(--text-muted); font-size:14.5px; margin:12px 0 0; max-width:60em;}
+  .up{color:var(--rise);} .down{color:var(--fall);} .flat{color:var(--text-muted);}
+  .faint{color:var(--text-faint);} .muted{color:var(--text-muted);}
+  .hint{font-size:12.5px; color:var(--text-faint);}
+  .note{font-size:12.5px; color:var(--text-faint); margin-top:18px; line-height:1.8;}
+  footer.site{padding:48px 0; margin-top:64px; border-top:1px solid var(--line);}
+
+  .toolbar{display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin:22px 0 10px;}
+  .chips{display:flex; flex-wrap:wrap; gap:6px;}
+  .chips button{background:none; border:1px solid var(--line-strong); color:var(--text-muted); padding:5px 11px; border-radius:var(--radius-s); cursor:pointer; font:inherit; font-size:13px;}
+  .chips button[aria-pressed="true"]{border-color:var(--text-faint); color:var(--text);}
+  select{background:var(--panel); color:var(--text); border:1px solid var(--line-strong); border-radius:var(--radius-s); padding:5px 8px; font:inherit; font-size:13px;}
+  .legend{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; color:var(--text-muted); margin:4px 0 12px;}
+  .legend svg{vertical-align:middle; margin-right:5px;}
+  .gr{font-style:normal; display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:3px; font-size:10.5px; font-weight:700; color:#fff; font-family:'IBM Plex Mono',monospace; flex:none;}
+  .gr.A{background:var(--ga);} .gr.B{background:var(--gb);} .gr.C{background:var(--gc);}
+
+  /* 圖＋右側面板 */
+  .layout{display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:16px; align-items:start;}
+  .gwrap{overflow:auto; border:1px solid var(--line); border-radius:var(--radius-m); background:var(--panel); max-height:calc(100vh - 120px);}
+  .graph{position:relative;}
+  .graph svg{position:absolute; left:0; top:0; overflow:visible;}
+  .lane{position:absolute; left:10px; font-size:12px; color:var(--text-faint); font-weight:500; white-space:nowrap;}
+  .lane-bg{position:absolute; left:0; right:0; border-top:1px dashed var(--line);}
+  .node{position:absolute; background:var(--panel-2); border:1px solid var(--line-strong); border-radius:var(--radius-m); padding:7px 9px 7px; cursor:pointer; transition:opacity .15s, border-color .15s; font-size:12px; line-height:1.45;}
+  .node:hover{border-color:var(--text-faint);}
+  .node .t{font-weight:600; font-size:12.5px; padding-right:18px;}
+  .node .s{color:var(--text-faint); font-size:11px;}
+  .node .gr{position:absolute; right:6px; top:6px;}
+  .node .stk{margin-top:4px; padding-top:4px; border-top:1px solid var(--line); display:grid; grid-template-columns:auto 1fr auto; gap:0 6px; font-size:11.5px;}
+  .node .stk .mono{font-size:11px;}
+  .node .stk .c{color:var(--text-faint);}
+  .node .ft{margin-top:3px; font-size:11px; color:var(--text-faint); display:flex; justify-content:space-between;}
+  .node.L-gate{border-color:rgba(224,100,90,.45);}
+  .node.sel{border-color:var(--brass); box-shadow:0 0 0 1px var(--brass);}
+  .graph.focus .node:not(.on){opacity:.22;}
+  .graph.focus path.e:not(.on){opacity:.08;}
+  path.e{fill:none; transition:opacity .15s;}
+
+  .panel{position:sticky; top:84px; max-height:calc(100vh - 100px); overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-m); padding:18px 18px 22px; font-size:13.5px;}
+  .panel .tag{display:inline-block; font-size:11.5px; padding:1px 8px; border-radius:10px; background:var(--brass-soft); color:var(--brass);}
+  .panel h3{font-size:18px; margin:8px 0 2px;}
+  .panel h4{font-size:12.5px; color:var(--text-muted); font-weight:500; margin:18px 0 6px;}
+  .panel ul{margin:0; padding-left:18px;} .panel li{margin:3px 0;}
+  .src{font-size:11px; color:var(--text-faint); white-space:nowrap; text-decoration:none; border-bottom:1px dotted var(--text-faint);}
+  .view{border-left:3px solid var(--brass); background:var(--brass-soft); padding:8px 12px; border-radius:0 var(--radius-s) var(--radius-s) 0; margin-top:12px;}
+  .view.empty{border-left-color:var(--line-strong); background:none; color:var(--text-faint); font-size:12.5px;}
+  .gatebox{border-left:3px solid var(--gate); background:rgba(224,100,90,.08); padding:8px 12px; border-radius:0 var(--radius-s) var(--radius-s) 0; margin-top:8px; font-size:13px;}
+  .sc{border:1px solid var(--line); border-radius:var(--radius-m); padding:10px 12px; margin-top:8px;}
+  .sc .hd{display:flex; justify-content:space-between; gap:8px; align-items:baseline;}
+  .sc .hd a{font-weight:600; text-decoration:none;} .sc .hd a:hover{text-decoration:underline;}
+  .sc .ev{display:flex; gap:6px; margin-top:6px; font-size:12.5px; align-items:flex-start;}
+  .sc .ev .gr{margin-top:2px;}
+  .sc .tp{font-size:11.5px; color:var(--text-faint); margin-top:4px;}
+  .auto{font-size:10.5px; color:var(--brass); border:1px solid var(--brass); border-radius:3px; padding:0 4px; margin-left:4px; white-space:nowrap;}
+  .grp{font-size:12px; color:var(--text-muted); margin-top:12px; padding-left:8px; border-left:2px solid var(--line-strong);}
+
+  .tbl-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius-m);}
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  th, td{padding:9px 12px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap;}
+  th{font-size:12px; color:var(--text-muted); font-weight:500; background:var(--panel); position:sticky; top:0;}
+  td.n, th.n{text-align:right;}
+  td.w{white-space:normal; min-width:16em;}
+  tbody tr:last-child td{border-bottom:none;}
+  .sname .mono{font-size:11.5px; color:var(--text-faint); margin-left:6px;}
+  .upd{border-left:2px solid var(--line-strong); padding:4px 0 4px 14px; margin:10px 0;}
+  [hidden]{display:none !important;}
+  @media (max-width:1100px){
+    .layout{grid-template-columns:1fr;}
+    .panel{position:static; max-height:none;}
+    .gwrap{max-height:70vh;}
+  }
+  @media (max-width:860px){
+    .nav-row{padding:14px 16px; flex-wrap:wrap; row-gap:10px;}
+    .wrap{padding:0 16px;} h1{font-size:26px;}
+    .hide-s{display:none;}
+  }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="nav-row">
+    <a href="index.html" class="brand"><span class="brand-mark">潮汐</span><span class="brand-sub">籌碼觀測站</span></a>
+    <nav class="gnav"></nav>
+  </div>
+</header>
+<script src="nav.js"></script>
+<main class="wrap">
+  <nav class="ptabs"></nav>
+  <section class="page-head">
+    <div class="eyebrow">產業</div>
+    <h1 id="ttl">供應鏈圖</h1>
+    <p class="desc" id="sub">載入中…</p>
+  </section>
+
+  <div class="toolbar">
+    <select id="chain" hidden aria-label="供應鏈"></select>
+    <div class="chips" id="tabs">
+      <button data-v="graph" aria-pressed="true">神經圖</button><button data-v="upd" aria-pressed="false">本版更新</button><button data-v="mx" aria-pressed="false">個股 × 節點</button><button data-v="src" aria-pressed="false">資料來源與口徑</button>
+    </div>
+  </div>
+
+  <section id="v-graph">
+    <div class="legend">
+      <span><svg width="26" height="6"><line x1="0" y1="3" x2="26" y2="3" stroke="var(--gb)" stroke-width="2"/></svg>供貨關係（A／B 級）</span>
+      <span><svg width="26" height="6"><line x1="0" y1="3" x2="26" y2="3" stroke="var(--gb)" stroke-width="1.4" stroke-dasharray="2 4"/></svg>只有 C 級或潛在</span>
+      <span><svg width="26" height="6"><line x1="0" y1="3" x2="26" y2="3" stroke="var(--gate)" stroke-width="1.6" stroke-dasharray="6 4"/></svg>部署閘門（發射／頻譜／驗證）</span>
+      <span><svg width="26" height="6"><line x1="0" y1="3" x2="26" y2="3" stroke="var(--brass)" stroke-width="1.6" stroke-dasharray="1 4" stroke-linecap="round"/></svg>上游瓶頸</span>
+      <span><i class="gr A">A</i>公司法說／重訊／call memo／自有研究</span>
+      <span><i class="gr B">B</i>賣方研究</span>
+      <span><i class="gr C">C</i>新聞／群組／單一點名</span>
+    </div>
+    <div class="layout">
+      <div class="gwrap"><div class="graph" id="graph"></div></div>
+      <aside class="panel" id="panel"></aside>
+    </div>
+    <p class="note">點節點看右側說明；再點一次或點空白處取消。節點右上角是這個節點最強的證據等級；節點底部「5 日」是成分股近 5 日還原漲跌的平均。個股名稱連到個股綜合查詢。</p>
+  </section>
+
+  <section id="v-upd" hidden></section>
+
+  <section id="v-mx" hidden>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>股票</th><th>節點</th><th>最強證據</th><th class="n">證據數</th><th class="n">收盤</th><th class="n">今日</th><th class="n">5 日</th><th class="hide-s">最近外資報告</th></tr></thead>
+      <tbody id="mx-body"></tbody>
+    </table></div>
+  </section>
+
+  <section id="v-src" hidden></section>
+</main>
+<footer class="site"><div class="wrap"><p class="note" style="margin:0">資料僅供參考，不構成投資建議。</p></div></footer>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const sg = (v, d = 1) => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(d);
+const cls = v => v == null ? "flat" : v > 0 ? "up" : v < 0 ? "down" : "flat";
+const GR = {A: 3, B: 2, C: 1};
+const best = gs => gs.filter(Boolean).sort((a, b) => GR[b] - GR[a])[0] || null;
+const PAL = ["#5B8DEF", "#3DB474", "#C9A45E", "#B07CE0", "#4FB6C9", "#E08A4F"];
+const NW = 150, GAP = 18, LANE_GAP = 96, PADX = 24, TOP = 30;
+
+let J = null, CH = null, SEL = null, N = {}, EDGES = [];
+
+const srcLink = id => {
+  const s = CH.sources[id]; if (!s) return "";
+  const href = s.url || (s.memo ? `memo.html#s=${s.memo.slice(0, 4)}` : "");
+  return href ? `<a class="src" href="${esc(href)}" target="_blank" rel="noopener">${esc(s.label)}</a>` : `<span class="src">${esc(s.label)}</span>`;
+};
+const gradeOf = id => (CH.sources[id] || {}).grade || null;
+const stk = c => { const p = J.px[c]; return p ? p[0] : (J.names || {})[c] || c; };
+
+function nodeGrade(n) {
+  const gs = (n.spec || []).map(x => gradeOf(x.src));
+  Object.values(n.stocks || {}).forEach(a => a.forEach(x => gs.push(gradeOf(x.src))));
+  (n.codes || []).forEach(c => { if (J.auto[c]) gs.push("A"); });
+  EDGES.forEach(e => { if (e.from === n.id || e.to === n.id) gs.push(e.grade); });
+  return best(gs);
+}
+function avg5(n) {
+  const v = (n.codes || []).map(c => (J.px[c] || [])[3]).filter(x => x != null);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
+
+fetch("data/supply.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+  if (!j || !j.chains.length) { $("sub").textContent = "還沒有資料。"; return; }
+  J = j;
+  const sel = $("chain");
+  if (j.chains.length > 1) { sel.hidden = false; sel.innerHTML = j.chains.map((c, i) => `<option value="${i}">${esc(c.title)}</option>`).join(""); }
+  sel.addEventListener("change", () => load(+sel.value));
+  const h = new URLSearchParams(location.hash.slice(1)).get("c");
+  const i = Math.max(0, j.chains.findIndex(c => c.id === h));
+  sel.value = i; load(i);
+});
+
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  ["graph", "upd", "mx", "src"].forEach(v => $("v-" + v).hidden = v !== b.dataset.v);
+});
+
+function load(i) {
+  CH = J.chains[i]; EDGES = CH.edges; N = {}; CH.nodes.forEach(n => N[n.id] = n);
+  const codes = new Set(); CH.nodes.forEach(n => (n.codes || []).forEach(c => codes.add(c)));
+  $("ttl").textContent = `供應鏈圖：${CH.title}`;
+  $("sub").textContent = `${CH.nodes.length} 個節點、${codes.size} 檔台股、${CH.edges.length} 條連線。資料版本 ${CH.updated}，股價 ${J.date}。${CH.note || ""}`;
+  $("tabs").querySelector('[data-v="upd"]').textContent = `本版更新（${CH.updated.slice(5).replace("-", "/")}）`;
+  draw(); SEL = null;
+  const first = CH.nodes.filter(n => n.layer === "sub").sort((a, b) => (GR[nodeGrade(b)] || 0) - (GR[nodeGrade(a)] || 0))[0];
+  select(first ? first.id : null);
+  const el = first && $("graph").querySelector(`.node[data-id="${first.id}"]`), gw = document.querySelector(".gwrap");
+  if (el) gw.scrollLeft = Math.max(0, el.offsetLeft + el.offsetWidth / 2 - gw.clientWidth / 2);
+  updates(); matrix(codes); sources();
+}
+
+/* 版面：產品層平均分布，其他層依相連節點的平均位置排序，再推開避免重疊 */
+function layout() {
+  const byL = {}; CH.layers.forEach(l => byL[l.id] = CH.nodes.filter(n => n.layer === l.id));
+  const maxN = Math.max(...Object.values(byL).map(a => a.length));
+  const W = PADX * 2 + maxN * NW + (maxN - 1) * GAP;
+  const X = {};
+  const spread = arr => { const step = (W - PADX * 2 - NW) / Math.max(1, arr.length - 1); arr.forEach((n, i) => X[n.id] = arr.length === 1 ? (W - NW) / 2 : PADX + i * step); };
+  const nb = id => EDGES.filter(e => e.from === id || e.to === id).map(e => e.from === id ? e.to : e.from);
+  const place = (arr, ref) => {
+    arr.forEach(n => { const xs = nb(n.id).filter(k => ref.has(k) && X[k] != null).map(k => X[k]); n._want = xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : W / 2; });
+    arr.sort((a, b) => a._want - b._want);
+    let x = PADX;
+    arr.forEach(n => { X[n.id] = Math.max(x, Math.min(n._want, W - PADX - NW)); x = X[n.id] + NW + GAP; });
+    let over = x - GAP - (W - PADX);
+    for (let k = arr.length - 1; k >= 0 && over > 0; k--) { const n = arr[k]; const lim = k ? X[arr[k - 1].id] + NW + GAP : PADX; const mv = Math.min(over, X[n.id] - lim); X[n.id] -= mv; if (k < arr.length - 1) X[n.id] = Math.min(X[n.id], X[arr[k + 1].id] - NW - GAP); }
+    arr.forEach((n, k) => { if (k < arr.length - 1) X[n.id] = Math.min(X[n.id], X[arr[k + 1].id] - NW - GAP); });
+  };
+  const ids = l => new Set(byL[l].map(n => n.id));
+  const prods = byL.product || [], PI = Object.fromEntries(prods.map((n, i) => [n.id, i]));
+  const key = id => { const t = EDGES.filter(e => e.from === id).map(e => PI[e.to] ?? (EDGES.filter(x => x.from === e.to).map(x => PI[x.to]).filter(v => v != null)[0])).filter(v => v != null);
+    return t.length ? Math.min(...t) + t.reduce((a, b) => a + b, 0) / t.length / 100 : 99; };
+  const subs = (byL.sub || []).slice().sort((a, b) => key(a.id) - key(b.id));
+  byL.sub = subs;
+  if (subs.length >= prods.length) { subs.forEach((n, i) => X[n.id] = PADX + i * (NW + GAP)); place(prods, ids("sub")); }
+  else { spread(prods); place(subs, ids("product")); }
+  place(byL.gate || [], ids("product"));
+  place(byL.up || [], new Set([...ids("sub"), ...ids("product")]));
+  return {W, X, byL};
+}
+
+function nodeHTML(n, i) {
+  const g = nodeGrade(n), a5 = avg5(n);
+  const cs = (n.codes || []);
+  const rows = cs.slice(0, 5).map(c => { const p = J.px[c]; return `<span class="mono c">${c}</span><span>${esc(stk(c))}</span><span class="mono ${cls(p && p[2])}">${p && p[2] != null ? sg(p[2]) + "%" : ""}</span>`; }).join("");
+  return `<div class="node L-${n.layer}" data-id="${n.id}" style="width:${NW}px">${g ? `<i class="gr ${g}">${g}</i>` : ""}<div class="t">${esc(n.title)}</div>${n.sub ? `<div class="s">${esc(n.sub)}</div>` : ""}` +
+    (rows ? `<div class="stk">${rows}</div>` : "") +
+    (cs.length > 5 || a5 != null ? `<div class="ft"><span>${cs.length > 5 ? `+${cs.length - 5} 檔` : ""}</span>${a5 != null ? `<span>5 日 <b class="mono ${cls(a5)}">${sg(a5)}%</b></span>` : ""}</div>` : "") + `</div>`;
+}
+
+function draw() {
+  const {W, X, byL} = layout();
+  const g = $("graph");
+  g.innerHTML = "";
+  let y = TOP, html = "";
+  const Y = {};
+  CH.layers.forEach(l => {
+    html += `<div class="lane-bg" style="top:${y - 20}px"></div><div class="lane" style="top:${y - 18}px">${esc(l.title)}</div>`;
+    (byL[l.id] || []).forEach(n => html += nodeHTML(n).replace('style="', `style="left:${X[n.id]}px;top:${y}px;`));
+    Y[l.id] = y;
+    y += 1; // 高度要等節點畫出來才知道
+  });
+  g.innerHTML = html;
+  // 依實際高度重排各層的 y
+  let cur = TOP + 8; const H = {};
+  CH.layers.forEach(l => {
+    const els = (byL[l.id] || []).map(n => g.querySelector(`.node[data-id="${n.id}"]`));
+    const h = Math.max(40, ...els.map(e => e.offsetHeight));
+    els.forEach(e => e.style.top = cur + "px");
+    g.querySelectorAll(".lane-bg, .lane").forEach(() => {});
+    H[l.id] = [cur, h]; cur += h + LANE_GAP;
+  });
+  const lanes = g.querySelectorAll(".lane"), bgs = g.querySelectorAll(".lane-bg");
+  CH.layers.forEach((l, i) => { lanes[i].style.top = (H[l.id][0] - 22) + "px"; bgs[i].style.top = (H[l.id][0] - 26) + "px"; });
+  const total = cur - LANE_GAP + 40;
+  g.style.width = W + "px"; g.style.height = total + "px";
+  // 連線
+  const box = id => { const e = g.querySelector(`.node[data-id="${id}"]`); return {x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight}; };
+  const LI = Object.fromEntries(CH.layers.map((l, i) => [l.id, i]));
+  const prodColor = {}; (byL.product || []).forEach((n, i) => prodColor[n.id] = PAL[i % PAL.length]);
+  const fan = {}; // 同一節點多條線時錯開出入點
+  const slot = (id, side, k) => { const key = id + side; fan[key] = (fan[key] || 0) + 1; return fan[key]; };
+  const cnt = {}; EDGES.forEach(e => { [e.from, e.to].forEach(id => cnt[id] = (cnt[id] || 0) + 1); });
+  let paths = "";
+  EDGES.forEach((e, i) => {
+    const a = N[e.from], b = N[e.to]; if (!a || !b) return;
+    const A = box(e.from), B = box(e.to);
+    const la = LI[a.layer], lb = LI[b.layer];
+    let x1, y1, x2, y2, d;
+    const off = (id, bx) => { const n = cnt[id], k = slot(id, "", 0); return bx.x + bx.w * (k / (n + 1)); };
+    if (la === lb) {
+      x1 = off(e.from, A); y1 = A.y + A.h; x2 = off(e.to, B); y2 = B.y + B.h;
+      const dy = 34; d = `M${x1},${y1} C${x1},${y1 + dy} ${x2},${y2 + dy} ${x2},${y2}`;
+    } else {
+      const down = la < lb; // a 在上面
+      x1 = off(e.from, A); y1 = down ? A.y + A.h : A.y;
+      x2 = off(e.to, B); y2 = down ? B.y : B.y + B.h;
+      const m = (y1 + y2) / 2; d = `M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}`;
+    }
+    let st;
+    if (e.type === "gate") st = `stroke="var(--gate)" stroke-width="1.5" stroke-dasharray="6 4"`;
+    else if (e.type === "up") st = `stroke="var(--brass)" stroke-width="1.6" stroke-dasharray="1 4" stroke-linecap="round"`;
+    else {
+      const col = prodColor[e.to] || prodColor[e.from] || PAL[0];
+      st = e.grade === "C" ? `stroke="${col}" stroke-width="1.3" stroke-dasharray="2 4" stroke-linecap="round"` : `stroke="${col}" stroke-width="2"`;
+    }
+    paths += `<path class="e" data-i="${i}" d="${d}" ${st}><title>${esc(a.title)} → ${esc(b.title)}（${e.grade} 級${e.note ? "：" + esc(e.note) : ""}）</title></path>`;
+  });
+  g.insertAdjacentHTML("afterbegin", `<svg width="${W}" height="${total}">${paths}</svg>`);
+  g.onclick = ev => { const n = ev.target.closest(".node"); select(n && n.dataset.id !== SEL ? n.dataset.id : null); };
+}
+
+function related(id) {
+  const on = new Set([id]), es = new Set();
+  EDGES.forEach((e, i) => { if (e.from === id || e.to === id) { on.add(e.from); on.add(e.to); es.add(i); } });
+  // 產品連到的閘門、子系統連到的產品的閘門
+  const n = N[id];
+  if (n && n.layer === "sub") EDGES.forEach((e, i) => { if (e.type === "gate" && on.has(e.to) && N[e.to].layer === "product") { on.add(e.from); es.add(i); } });
+  return {on, es};
+}
+
+function select(id) {
+  SEL = id;
+  const g = $("graph");
+  g.classList.toggle("focus", !!id);
+  const {on, es} = id ? related(id) : {on: new Set(), es: new Set()};
+  g.querySelectorAll(".node").forEach(e => { e.classList.toggle("on", on.has(e.dataset.id)); e.classList.toggle("sel", e.dataset.id === id); });
+  g.querySelectorAll("path.e").forEach(p => p.classList.toggle("on", es.has(+p.dataset.i)));
+  panel(id);
+}
+
+function evLine(x) {
+  const gr = gradeOf(x.src);
+  return `<div class="ev">${gr ? `<i class="gr ${gr}">${gr}</i>` : ""}<div>${esc(x.text)} ${x.src ? srcLink(x.src) : ""}</div></div>`;
+}
+function stockCard(c, n) {
+  const p = J.px[c], tp = J.tp[c];
+  const evs = ((n.stocks || {})[c] || []).map(evLine).join("");
+  const auto = (J.auto[c] || []).map(a => `<div class="ev"><i class="gr A">A</i><div>${esc(a.text)} <a class="src" href="memo.html#s=${c}" target="_blank" rel="noopener">法說 ${a.date.slice(5).replace("-", "/")}</a><span class="auto">自動擷取</span></div></div>`).join("");
+  return `<div class="sc"><div class="hd"><a href="stock.html#s=${c}">${c} ${esc(stk(c))}</a>` +
+    (p ? `<span class="mono">${p[1]} <span class="${cls(p[2])}">${sg(p[2])}%</span> <span class="faint">5日</span> <span class="${cls(p[3])}">${sg(p[3])}%</span></span>` : `<span class="faint">無行情</span>`) + `</div>` +
+    evs + auto + (tp ? `<div class="tp">外資最新：${esc(tp[0].slice(5).replace("-", "/"))} ${esc(tp[1])}${tp[2] ? " " + esc(tp[2]) : ""}${tp[3] ? `，目標價 ${tp[3]}` : ""}</div>` : "") + `</div>`;
+}
+
+function panel(id) {
+  const el = $("panel");
+  if (!id) { el.innerHTML = `<p class="muted" style="margin:0">點圖上任一個節點，這裡會顯示規格與量化、部署閘門、台股供應鏈和出處。</p>`; return; }
+  const n = N[id], L = CH.layers.find(l => l.id === n.layer);
+  let h = `<span class="tag">${esc(L.title)}</span><h3>${esc(n.title)}</h3>${n.sub ? `<div class="faint">${esc(n.sub)}</div>` : ""}`;
+  h += n.view ? `<div class="view"><b>你的判斷：</b>${esc(n.view)}</div>` : (n.layer === "gate" ? `<div class="view empty">你的判斷：還沒寫。丟一句話給我就會放在這裡。</div>` : "");
+  if ((n.spec || []).length) h += `<h4>規格與量化</h4><ul>${n.spec.map(x => `<li>${esc(x.text)} ${x.src ? srcLink(x.src) : ""}</li>`).join("")}</ul>`;
+  if ((n.timeline || []).length) h += `<h4>時程</h4><ul>${n.timeline.map(x => `<li><b class="mono">${esc(x.date)}</b> ${esc(x.text)} ${x.src ? srcLink(x.src) : ""}</li>`).join("")}</ul>`;
+  // 相關閘門
+  const prods = n.layer === "product" ? [id] : n.layer === "sub" ? EDGES.filter(e => e.from === id && N[e.to].layer === "product").map(e => e.to) : [];
+  const gates = [...new Set(EDGES.filter(e => e.type === "gate" && prods.includes(e.to)).map(e => e.from))];
+  if (gates.length) h += `<h4>部署閘門</h4>` + gates.map(gid => { const gn = N[gid]; return `<div class="gatebox"><b>${esc(gn.title)}</b>${gn.sub ? `：${esc(gn.sub)}` : ""}${gn.view ? `<br>你的判斷：${esc(gn.view)}` : ""}</div>`; }).join("");
+  // 連線
+  const es = EDGES.filter(e => e.from === id || e.to === id);
+  if (es.length) h += `<h4>連線</h4><ul>${es.map(e => { const o = N[e.from === id ? e.to : e.from]; return `<li><i class="gr ${e.grade}" style="vertical-align:-3px">${e.grade}</i> ${e.from === id ? "→" : "←"} ${esc(o.title)}${e.note ? `：${esc(e.note)}` : ""} ${e.src ? srcLink(e.src) : ""}</li>`; }).join("")}</ul>`;
+  // 台股
+  let groups = [];
+  if ((n.codes || []).length) groups.push([null, n]);
+  const subs = n.layer === "product" ? EDGES.filter(e => e.to === id && N[e.from].layer === "sub").map(e => N[e.from])
+    : n.layer === "gate" ? [...new Set(EDGES.filter(e => e.from === id).flatMap(e => EDGES.filter(x => x.to === e.to && N[x.from].layer === "sub").map(x => x.from)))].map(k => N[k])
+    : n.layer === "up" ? EDGES.filter(e => e.from === id && N[e.to].layer === "sub").map(e => N[e.to]) : [];
+  subs.forEach(s => { if ((s.codes || []).length) groups.push([s.title, s]); });
+  if (groups.length) h += `<h4>台股供應鏈${groups.length > 1 || groups[0][0] ? "（依環節）" : ""}</h4>` + groups.map(([t, s]) => (t ? `<div class="grp">${esc(t)}</div>` : "") + s.codes.map(c => stockCard(c, s)).join("")).join("");
+  // 出處
+  const used = new Set(); (n.spec || []).concat(n.timeline || []).forEach(x => x.src && used.add(x.src));
+  Object.values(n.stocks || {}).forEach(a => a.forEach(x => x.src && used.add(x.src))); es.forEach(e => e.src && used.add(e.src));
+  if (used.size) h += `<h4>出處</h4><div style="font-size:12px;line-height:2">${[...used].map(srcLink).join("；")}</div>`;
+  el.innerHTML = h;
+}
+
+function updates() {
+  $("v-upd").innerHTML = `<h2 style="margin-bottom:8px">本版更新</h2>` + (CH.updates || []).map(u => `<div class="upd"><div class="mono faint">${esc(u.date)}</div>${esc(u.text)}</div>`).join("") +
+    (Object.keys(J.auto).length ? `<h2 style="margin:28px 0 8px">法說自動擷取（還沒整理進鏈）</h2><p class="hint">法說 memo 提到 ${esc((CH.keywords || []).join("、"))} 的句子。確認後會改成正式的 A 級證據。</p>` +
+      Object.entries(J.auto).map(([c, a]) => a.map(x => `<div class="upd"><div class="mono faint">${esc(x.date)}・<a href="stock.html#s=${c}">${c} ${esc(stk(c))}</a></div>${esc(x.text)}</div>`).join("")).join("") : "");
+}
+
+function matrix(codes) {
+  const rows = [...codes].map(c => {
+    const ns = CH.nodes.filter(n => (n.codes || []).includes(c));
+    const evs = ns.flatMap(n => (n.stocks || {})[c] || []);
+    const gs = evs.map(x => gradeOf(x.src)); if (J.auto[c]) gs.push("A");
+    return {c, ns, g: best(gs), k: evs.length + (J.auto[c] || []).length, p: J.px[c], tp: J.tp[c]};
+  }).sort((a, b) => (GR[b.g] || 0) - (GR[a.g] || 0) || b.k - a.k || a.c.localeCompare(b.c));
+  $("mx-body").innerHTML = rows.map(r => `<tr><td class="sname"><a href="stock.html#s=${r.c}">${esc(r.p ? r.p[0] : stk(r.c))}</a><span class="mono">${r.c}</span></td><td>${r.ns.map(n => esc(n.title)).join("、")}</td><td>${r.g ? `<i class="gr ${r.g}">${r.g}</i>` : ""}</td><td class="n mono">${r.k}</td><td class="n mono">${r.p ? r.p[1] : "–"}</td><td class="n mono ${cls(r.p && r.p[2])}">${r.p ? sg(r.p[2]) + "%" : "–"}</td><td class="n mono ${cls(r.p && r.p[3])}">${r.p ? sg(r.p[3]) + "%" : "–"}</td><td class="hide-s muted">${r.tp ? `${esc(r.tp[0])} ${esc(r.tp[1])} ${esc(r.tp[2] || "")}${r.tp[3] ? " 目標價 " + r.tp[3] : ""}` : ""}</td></tr>`).join("");
+}
+
+function sources() {
+  const ss = Object.entries(CH.sources).sort((a, b) => (GR[b[1].grade] - GR[a[1].grade]) || (b[1].date || "").localeCompare(a[1].date || ""));
+  $("v-src").innerHTML = `<h2 style="margin-bottom:8px">資料來源與口徑</h2>
+  <div class="note" style="margin-top:0"><p><b>證據等級</b>：A＝公司自己說的（法說會簡報、重大訊息、call memo、你的自有研究）；B＝賣方研究報告；C＝新聞、群組、單一點名。連線只要有 A 或 B 就畫實線，只有 C 畫虛線。</p>
+  <p><b>節點與個股</b>：從櫃買中心產業價值鏈、本站 AI 供應鏈族群、法說 memo 與新聞整理，手動維護在 config/supply/${esc(CH.id)}.json。法說 memo 提到鏈關鍵字的句子每天自動抓出來放在「本版更新」，確認後轉成正式證據。</p>
+  <p><b>漲跌</b>：證交所、櫃買中心每日收盤行情，還原權息；節點「5 日」是成分股平均。外資報告是鉅亨網新聞整理的最近 90 天最新一筆。</p></div>
+  <div class="tbl-wrap" style="margin-top:14px"><table><thead><tr><th>等級</th><th>來源</th><th>日期</th></tr></thead><tbody>${ss.map(([k, s]) => `<tr><td><i class="gr ${s.grade}">${s.grade}</i></td><td class="w">${srcLink(k)}</td><td class="mono">${esc(s.date)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+</script>
+</body>
+</html>
