@@ -1,0 +1,185 @@
+[p.1]
+ CPO 如何驅動下一波 AI 浪潮
+ Calvin Cheung
+2026年12月
+
+[p.2]
+議程
+◼ Advanced Packaging in the AI Era
+◼ Silicon Photonics: Packaging Trends and Challenges
+◼ CPO Manufacturing Flow
+◼ Summary
+ 2
+
+[p.3]
+AI 時代：史上最仰賴半導體的時代
+  Semiconductor sales as a
+  share of GDP have risen
+  through the PC, Internet,
+  Smartphone, and AI eras.
+  Generative AI could
+  contribute an additional $6–
+  13 trillion to global GDP by
+  2030.
+ 3
+  Sources: Mckinsey & Co., ASML analysis, International Monetary Fund (IMF),
+
+[p.4]
+一年前的預估：半導體產業將於 2028 年突破 1兆美元
+  Each computing era has historically more than doubled the size
+  of the semiconductor market
+4
+  Sources: SIA, Applied Materials 2026
+
+[p.5]
+AI 驅動的規模擴展
+5
+
+[p.6]
+ AI 的指數級需求：重塑先進封裝
+◼ Compute, memory, power, and interconnect are all scaling faster than Moore’s Law
+  — pushing optics into the package.
+  3.6
+  EFLOPS  2 TB/s  <3 pJ/bit  ~130 kW
+  HBM4 bandwidth per stack  Co-packaged optics energy  Power per AI rack
+  AI compute per rack
+  The memory interface  CPO optical I/O target versus  Power delivery and thermal
+  NVFP4 inference in next-gen
+  Vera Rubin NVL72 racks, up  doubles to a 2,048-bit bus to  >10 pJ/bit for today’s  dissipation are now the
+  from 1.1 EFLOPS a  keep AI accelerators fed.  pluggable transceivers.  gating constraints for scaling.
+  generation earlier.
+◼ Co-Packaged Optics is the inflection point.
+  ⚫ The CPO market projected to grow from $1.45B in 2025 to $4.12B by 2034, as packages
+  scale to 120 × 120 mm+ with more than 9× reticles of silicon — moving optics inside the
+  package.
+  6
+
+[p.7]
+走進 AI 資料中心
+  7
+  7
+
+[p.8]
+運用VIPack
+  Co-Packaged Optics
+◼  VIPack is an advanced packaging
+  platform designed to enable vertically  FOCoS – Bridge
+  integrated package solutions, featuring
+  six technology pillars and underpinned
+  with an Integrated Design Ecosystem
+  (IDE):
+  ⚫  It represents a next generation of 3D
+  heterogeneous integration architecture that  FOSiP
+  extends design rules and achieves ultra-high
+  density and performance.  2.5D/3D IC
+  ⚫  It leverages advanced redistribution layer (RDL)
+  processes, embedded integration, and 2.5D and
+  3D technologies to help customers achieve
+  unprecedented innovation when integrating
+  multiple chips within a single package.
+  FOPoP  FOCoS
+  8
+
+[p.9]
+功耗與頻寬驅動光學架構
+
+[p.10]
+光引擎封裝挑戰
+• New system architectures  3D package integration
+• OE 3D package integration
+• Assembly yield
+  EIC
+  PIC
+• Fiber connectivity  CoW / CtW / WtW hybrid bond
+• KGOE test
+• Thermal-mechanical interaction  Fiber connectivity
+  FAU
+  EIC
+  PIC  FAU
+  Detachable FAU / uOptics / CH counts
+  KGOE test
+  E-test
+  EIC
+  O-test  PIC
+  Double-sided test
+
+[p.11]
+CPO 光纖連接方案
+• Detachable FAU preferred for CPO OSAT assembly handling
+• Optics assembly solution, targeting optimum bandwidth
+  Preferred for CPO
+  EC (Edge Coupler)  optics
+  Detachable
+  GC (Grating  • EC  • GC  • EC
+  Coupler)  • AA  • AA  • PA
+FAU type & alignment
+  AA (Active  EIC
+  Alignment)  EIC
+  PA (Passive  EIC
+  Alignment)
+  KGOE and CPO Optimization
+  Non-detachable
+  • EC  • GC  • EC
+  • AA  • AA  • PA (V-groove)  •  Optical coupling assembly→ AA & PA
+  PIC  FAU  EIC
+  •  Detachable FAU→ Wafer level + PKG level
+  EIC  EIC
+  •  EC vs GC → Fab & Assembly options
+  Unit level assembly & test  Wafer level assembly & test
+  Wafer/Unit process & Test compatibility
+
+[p.12]
+CPO 測試解決方案
+• Multiple test stages are inserted in overall CPO manufacturing flow
+• Final goal: Known good OE before CPO assembly
+  Insertion#1  Insertion#2  Insertion#3  Insertion#4
+  EIC/PIC wafer test  CoW wafer test  OE unit test  CPO PKG test
+  Optic  Electrical  Electrical
+  al  Probe  Probe
+  Probe
+  EIC  uOptics
+  Optic
+  al
+  Probe
+  - Electrical  - O/E DC test  - O/E DC test  - CPO system function
+  DC/Functional test  - High speed functional  - High speed functional  validation
+  - Optical parametric/IL  test  test  - OE + ASIC FT/SLT/Burn-
+  test  - Modulation/BER  - Modulation/BER  in
+  Challenges
+  - O/E probe card for active  - Double sided wafer prober  - Temperature Control
+  fiber alignment  with active alignment  - Fiber connector automation  - Test tools
+  - Vibration  - Vibration  handling and alignment  - Fiber connector automation
+  - Multi-sites test  - Multi-sites test  handling and alignment
+
+[p.13]
+製造流程
+•  Optics assembly is the final process for OSAT CPO turnkey solution enablement
+•  Assembly turnkey model to support next generation CPO & Optical I/O development
+  EIC  EIC Die  ASE Portfolio
+  Foundry  Preparation
+  PIC  CoW ASSY  CoW Test
+  PIC TSV MEOL
+  Foundry  (EIC+uOptics)  (Optical LB IL+DS OE test)
+  uOptics
+  supplier  ASIC & OE  Lid/socket
+  OE functional
+  Singulation  attach on  attach & CPO
+  test
+  substrate  FT/SLT
+
+[p.14]
+系統最佳化：完整封裝架構
+14
+
+[p.15]
+ 總結
+◼ Cooper to Light conversion at it inflection
+◼ Advanced packaging is key to meeting CPO signal integrity, thermal, and yield requirements.
+◼ Fine-pitch PIC/EIC integration enables high-performance optical and electrical connectivity.
+◼ Thermal co-design and heterogeneous integration require advanced package architectures.
+◼ High yield and reliability depend on robust process integration and control.
+◼ Known Good Optical Engine (KGOE) testing is essential for high-volume CPO manufacturing.
+◼ Wafer- and package-level optical testing enable high-yield KGOE delivery.
+
+[p.16]
+謝謝

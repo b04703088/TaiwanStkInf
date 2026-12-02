@@ -1,0 +1,308 @@
+[p.1]
+Powering the AI Infrastructure Revolution
+良維科技（6290）｜2026 法人說明會
+  從傳統電源線產品，邁向 AI Data Center 高功率電力解決方案
+ 2026 年 11 月｜投資人簡報
+  1
+
+[p.2]
+2026 Q3 Financial Highlights | 第三季財務績效
+2026 年第 3 季單季損益｜單位：新台幣
+ 營業收入  毛利率
+ 29.35 億  34.23%
+ 營業利益  稅後淨利  單季 稅後EPS
+ 9.07 億  6.74 億  3.97 元
+ 營收及獲利皆創單季歷史新高
+  2
+
+[p.3]
+2026 YTD Financial Highlights | 2026 年累計財務績效 (Q1-Q3)
+2026 年 1–9 月累計財務實績｜10 月營收另列（NT$ 億元 / EPS 元）
+  累計營業收入  累計毛利率
+  82.42 億  31.96%
+  2026 年 Q1-Q3 (1–9 月)  Q1–Q3 毛利合計 ÷ 營收合計
+  1–10 月累計營收  ( 10 月單月 9.36 億元)  累計稅後淨利  累計稅後EPS
+  91.78 億  14.43 億  8.48 元
+  YoY +8.71%  2026 年 Q1–Q3 合計  Q1: 2.68 + Q2: 1.83 + Q3: 3.97
+ 註：1–9 月獲利與 EPS 為累計值；10 月僅納入營收，不包含獲利。  3
+
+[p.4]
+Quarterly Revenue Performance | 最近八季營收
+2024 Q4–2026 Q3 | 單季合併營收（新台幣億元）
+  單季營收 Revenue (NT$100M)
+  35
+  30
+  29.36
+  26.13  26.74  26.10  26.96
+  25.30
+  25  23.41
+  22.29
+  20
+  15
+  10
+  5
+  0
+  24Q4  25Q1  25Q2  25Q3  25Q4  26Q1  26Q2  26Q3
+  4
+
+[p.5]
+Quarterly EPS Performance & Gross Margin Trend | 最近八季 EPS 與毛利率
+2024 Q4–2026 Q3 | 單季基本 EPS（新台幣元）及毛利率（%）
+  每季稅後盈餘 EPS（元）  毛利率（%）
+  5.50
+  34.8%  34.2%
+  4.50  31.0%  31.2%
+  29.5%  30.1%  30.2%  3.97
+  27.6%
+  3.50
+  2.56  2.57  2.68
+  2.53
+  2.50  2.11
+  1.83
+  1.50
+  1.06
+  0.50
+  2024Q4  2025Q1  2025Q2  2025Q3  2025Q4  2026Q1  2026Q2  2026Q3
+  (0.50)
+  EPS  毛利率
+  5
+
+[p.6]
+Longwell Data Center Revenue & Revenue Mix | 良維(資料中心)營收及占比
+2021–2026 Oct. | NT$ Million | HAC / Data Center revenue mix (%); 2026 is Jan–Oct only
+Data Center Revenue Growth & Mix Trend
+  12,000
+  10,159
+  10,000  9,178
+  8,038  8,040
+  7,788
+  8,000  7,360
+  6,000  43%
+  36%
+  4,000  24%
+  12%
+  2,000  8%
+  5%
+  0
+  2021  2022  2023  2024  2025  2026 Jan–Oct
+  Other Revenue  HAC / Data Center Revenue  HAC Revenue Mix (% of Total)
+  6
+
+[p.7]
+Financial Performance | 財務績效比較
+2021–2025 全年實績 | 2026 Q1–Q3（1–9 月）累計
+  毛利率與營益率（%）
+  35.0
+  31.4  32.0
+  30.0
+  23.9  24.9
+  25.0  22.5
+  20.0  18.5  17.9
+  15.5
+  15.0
+  11.9
+  10.0  8.8  8.2
+  5.9
+  5.0
+  0.0
+  2021  2022  2023  2024  2025  2026 Q1-Q3
+  毛利率  營益率
+註：2026 年為 1–9 月累計；2021–2025 年為全年數據。  7
+
+[p.8]
+Financial Performance | 財務績效比較
+2021–2025 全年 EPS | 2026 Q1–Q3（1–9 月）累計 EPS
+  每股稅後盈餘 EPS（元）
+  10
+  9  8.73  8.48
+  8
+  7  6.41
+  6  5.50
+  5  4.17
+  4
+  3.05
+  3
+  2
+  1
+  0
+  2021  2022  2023  2024  2025  2026 Q1-Q3
+註：2026 年 EPS 為 1–9 月累計，與歷年全年 EPS 期間不同。  8
+
+[p.9]
+AI Data Center Market Opportunity | AI 資料中心趨勢
+高功率密度與供電可靠度，推動電力連接方案升級
+  三項結構性驅動因素
+  01 AI 算力投資
+  訓練與推論擴張資料中心基礎建設
+  02 機櫃功率密度提升
+  電力配電、線組及連接器需求升級
+  03 可靠性與效率
+  安規、品質穩定度與全球交付能力更重要
+ AI 成長不只帶動伺服器，也提升電力供應及基礎設施的技術要求。
+  9
+
+[p.10]
+Global Data Center CAPEX | 全球資料中心資本支出
+2022–2028 全球投資規模（US$ Billion）｜歷史基準、研究預測與插值示意
+Global Data Center Investment Outlook
+  2,400
+  2,100
+  2,000
+  1,550
+  1,600
+  1,200  1,000
+  725
+  800
+  526
+  380
+  400  275
+  0
+  2022  2023*  2024*  2025*  2026E  2027*  2028E
+* 2023–2025 與 2027 為趨勢插值示意，非歷史實際值或研究機構逐年預測。
+資料來源：BofA Global Research（Reuters, 2026/10/23）；2022 約 $275B、2026 約 $1,000B、2028 約 $2,100B。
+  10
+
+[p.11]
+Longwell Product Application & Opportunity | 良維產品應用商機
+  AC / PDU  Power Shelf / Rack  800V DC Sidecar  AI Rack
+  AC Power Delivery (PDU / AC Whip / AC-input Power Shelf)  800V DC Power Delivery (Sidecar to AI Rack)
+  AC Power Whip  Power Shelf Connector  DC Cable Assembly 11  High-Current DC Connector
+
+[p.12]
+Customer & Market Engagement | 客戶市場布局
+目標應用市場與客戶需求類型
+ Hyperscale CSP
+ 大型雲端服務商  資料中心配電與高電流連接
+ AI Server / Rack OEM & ODM
+ AI 伺服器及機櫃整合商  Rack Jumper 與客製化線組
+ Enterprise & Networking
+ 企業運算及網通設備  全球交付、品質及安規支援
+  12
+
+[p.13]
+High-Power Roadmap | 高功率產品路線圖
+從 AC Power Whip / Power Shelf 互連，延伸至 800V DC 高電流連接器
+  Power Whip/ Connector / Inlet (Power Shelf)
+  現有產品組合
+  UL / IEC 25A–70A；NV 100A 480V AC系列
+  2027 年產品開發規劃  NV or Others 125A / 157A 800V DC系列
+  未來後續產品開發規劃  200A / 250A 800V DC系列
+
+[p.14]
+NVIDIA AI 平台演進｜良維電源互連產品商機
+NVIDIA AI Platform Evolution | Longwell Power Interconnect Opportunities
+  BLACKWELL  BLACKWELL ULTRA  VERA RUBIN  RUBIN ULTRA
+  2024–2025  2025–2026  2026–2027  2027+ (Planned)
+  GB200 NVL72  GB300 NVL72  Rubin NVL72  Rubin Ultra / Kyber
+  Longwell Product  Longwell Product  Longwell Product  Longwell Product
+  Opportunities  Opportunities  Opportunities  Opportunities
+  Hi-Amp Power Cord (25–35A)  Hi-Amp Power Cord (30–60A)  AC Power Whip (100A)  800V DC High-Current Cable
+  AC Power Whip (60A)  AC Power Whip (60A)  800V DC Power Cable  125A / 157A / 200A / 250A*
+  (Emerging)
+  AC Jumper Cord (Peripheral)  AC Jumper Cord (Peripheral)  AC Jumper Cord (Peripheral)  AC Jumper Cord (Peripheral)
+* 125A / 157A / 200A / 250A are potential development specifications, not confirmed NVIDIA platform requirements. Product placement represents potential market opportunities. Other
+current ratings are carried over from the source slide and have not been independently verified.
+
+[p.15]
+High-Power Product Portfolio | 高功率產品組合
+AI Data Center 高功率電力傳輸解決方案｜涵蓋 AC Power Whip、800V DC 與機櫃級電力互連
+  High-Power AC Power Whip  Rack-Level Power Interconnect  800V DC Power Distribution
+  高功率 AC 電源線組  機櫃級電力互連  800V 直流電力配電
+ • 30A / 50A / 60A / 100A 應用  • AI 伺服器與機櫃內部配電  • 下一代高壓直流供電架構
+ • IEC 60309 工業級連接器  • Power Shelf / PDU 電力連接  • 高電流／低損耗電力傳輸
+ • AI Rack 與資料中心電力輸入  • 客製化線組與系統整合  • 高壓線組與安全互連設計
+  高電流／高功率  •  安規認證與可靠度  •  AC / DC 配電架構  •  客製化高功率線組
+  15
+
+[p.16]
+AC High-Power Cable Assemblies | 高功率 AC 線組
+產品型號涵蓋 UL / IEC 25A、32A、40A、45A、50A、60A 與 70A
+ 25A / 32A  50A / 60A  70A
+UL 25A / IEC 32A Plug + Connector  UL / IEC 50A IEC 60A Plug  IEC 70A Plug 高電流配置
+  16
+
+[p.17]
+30A Power Whip | 北美應用
+30A / 480V • W Junction • 7-Pin Connector
+ Complete Assembly  IEC Plug  7-Pin Connector
+ 完整線組，含 W Junction  5-pin 插頭  七針端子介面
+  17
+
+[p.18]
+60A / 63A Power Whip | 高電流線組
+North American & European Product Configurations
+ US Cable 60A  EU Cable 63A  Rack Whip
+ 60A / 250V • 3-pin plug • 7-pin connector  63A / 250V • IEC 60309 • IP67  IEC 60/63A 機櫃線組
+  18
+
+[p.19]
+Product Evolution | 產品升級
+High-Amp • Power Whip Options
+ 63A Whip  Connector Detail  70A Whip
+ 63A • W joint • 5-pin to 7-pin  7-pin terminal interface  Dual-rating • multiple wire connection
+  19
+
+[p.20]
+100A AC Power Whip | 高功率產品
+Target application: next-generation hyperscale AI power distribution (qualification subject to customer approval)
+ 100A Assembly  IEC 60309 Plug  Plug Alternative
+ IEC 60309 plug • Type W cable • 100A  Plug; 4-pin / 5-pin options  不同插頭設計；規格依專案選型
+ connector
+  20
+
+[p.21]
+NV 100A Connector Platform | 100A 高電流連接器
+系列化設計｜不同角度與機構配置，對應機櫃電力互連需求
+ 100A Connector Series  100A Board Interface  Angle Variants (End Connectors)
+ 系列產品概覽  Board / Connector 配套  180° / 90° / 60° 尾部連接器依機構需求配置
+  21
+
+[p.22]
+ 800V DC Connector Development | 800V DC 開發產品
+ 下一代 AI Rack 高壓直流互連｜產品開發規劃
+ 125A / 800V  157A / 800V  200A / 800V
+  22
+開發中產品；規格、認證與量產時間依正式核准資料為準。
+
+[p.23]
+Global Manufacturing Footprint
+以全球製造布局支援供應鏈韌性
+  台灣：總部、管理與研發協作
+  中國／泰國／印度：全球製造布局
+  核心方向：OOC、全球多地生產，品質一致性，產能擴充及交貨彈性
+  23
+
+[p.24]
+2027–2029 Growth Drivers | 良維未來的成長引擎
+  Hyperscale CSP CAPEX  100A Power Whip（AI Rack 應用機會）
+  營收組合 / 客戶需求  認證 / 量產進度
+  海外產能擴充  下一代配電 ( 800 VDC )
+  產能利用率 / 交付  技術驗證 / 開發
+  24
+
+[p.25]
+Longwell's Core Competitive Advantages | 良維的核心競爭優勢
+AI Data Center 高功率電力連接轉型
+  • 高功率 AC 線組產品的長期經驗與客製化能力
+  • 包括線材，連接器，產品組裝的垂直整合能力
+  • 涵蓋 30A–100A Power Whip 等多樣產品組合
+  • 800V DC 產品設計能力以及開發速度
+  • 長期且穩定的客戶關系及快速的成長（AI Data Center)
+  • 全球多地生產(OOC)，品質一致性，產能擴充彈性
+  • 全球多地倉庫(Hubs)的交貨彈性及機動性
+  25
+
+[p.26]
+Enabling the Next Generation of AI Power Infrastructure
+| 驅動新世代 AI 電力基礎建設
+  GROWTH｜成長
+   資料中心營收占比 2021 年 5% → 2026 年 1–10 月 43%
+  VALUE｜價值
+   由 AC 高功率線組延伸至下一代 DC 互連開發機會
+  RESILIENCE｜韌性
+   全球製造布局、品質管理以及全球跨區交付能力
+  26
+
+[p.27]
+  Thank You｜Q&A
+  27
