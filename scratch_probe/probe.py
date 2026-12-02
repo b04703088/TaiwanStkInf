@@ -1,31 +1,27 @@
-import re, json, sys, urllib.request
-sys.path.insert(0, '.')
-import etf_common as C
-H = {"Referer": "https://mops.twse.com.tw/mops/", "User-Agent": "Mozilla/5.0"}
-def get(u):
-    return urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=30).read().decode("utf-8", "replace")
-idx = get("https://mops.twse.com.tw/mops/")
-js = set(re.findall(r'(?:src|href)="([^"]+\.js)"', idx))
-print("JS", js)
-seen = set()
-todo = ["https://mops.twse.com.tw" + (j if j.startswith("/") else "/mops/" + j) for j in js]
-while todo:
-    u = todo.pop()
-    if u in seen or len(seen) > 400: continue
-    seen.add(u)
-    try: t = get(u)
-    except Exception as e: print("ERR", u, e); continue
-    for m in re.finditer(r'["\'](\.{0,2}/?[\w./-]+\.js)["\']', t):
-        p = m.group(1)
-        base = u.rsplit("/", 1)[0]
-        nu = base + "/" + p.lstrip("./") if not p.startswith("/") else "https://mops.twse.com.tw" + p
-        if "mops.twse.com.tw" in nu and nu not in seen: todo.append(nu)
-    for m in re.finditer(r't05sb12', t):
-        print("== HIT", u, m.start()); print(t[max(0, m.start()-1500):m.start()+3000]); print()
-for body in [{"companyId": "3680"}, {"companyId": "3680", "year": "115"}, {"co_id": "3680"},
-             {"companyId": "3680", "queryType": "1"}, {"marketKind": "otc"}, {}]:
-    try:
-        d = C.http("https://mops.twse.com.tw/mops/api/t05sb12", body=body, headers=H, retries=1)
-        print("POST", body, json.dumps(d, ensure_ascii=False)[:3000])
-    except Exception as e:
-        print("POST", body, "ERR", e)
+import re, json, sys, urllib.request, urllib.parse
+H = {"Referer": "https://mopsov.twse.com.tw/mops/web/t05sb12", "User-Agent": "Mozilla/5.0", "Content-Type": "application/x-www-form-urlencoded"}
+def post(u, data):
+    req = urllib.request.Request(u, data=data.encode(), headers=H)
+    return urllib.request.urlopen(req, timeout=120).read().decode("utf-8", "replace")
+base = "encodeURIComponent=1&step=1&firstin=1&off=1"
+tries = [
+  ("f1-otc-123", f"{base}&FILITER=1&TYPEK=otc&DIV_TIME=1&DIV_TIME=2&DIV_TIME=3"),
+  ("f1-otc-2", f"{base}&FILITER=1&TYPEK=otc&DIV_TIME=2"),
+  ("f1-otc-amp", f"{base}&FILITER=1&TYPEK=otc&DIV_TIME=" + urllib.parse.quote("1&2&3")),
+  ("f2-otc", f"{base}&FILITER=2&TYPEK=otc&DIV_LEVEL=1"),
+]
+for name, data in tries:
+    for host in ["https://mopsov.twse.com.tw/mops/web/ajax_t05sb12"]:
+        try:
+            t = post(host, data)
+            txt = re.sub(r"<[^>]+>", "|", t); txt = re.sub(r"\s+", " ", txt); txt = re.sub(r"(\| ?)+", "|", txt)
+            print("==", name, len(t), "3680" in t)
+            print(txt[:2500])
+            i = txt.find("3680")
+            if i >= 0: print("…3680:", txt[i-200:i+400])
+        except Exception as e:
+            print("==", name, "ERR", e)
+try:
+    t = urllib.request.urlopen(urllib.request.Request("https://mopsov.twse.com.tw/mops/web/t05sb12", headers=H), timeout=60).read().decode("utf-8","replace")
+    print("== page", len(t)); print(re.sub(r"\s+"," ",t)[:6000])
+except Exception as e: print("page ERR", e)

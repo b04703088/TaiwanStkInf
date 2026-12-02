@@ -12,4 +12,4 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q requests || true
-      - run: python scratch_probe/probe.py
+      - run: python -u scratch_probe/probe.py
