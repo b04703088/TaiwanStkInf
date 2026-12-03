@@ -1,0 +1,404 @@
+[p.1]
+南茂科技股份有限公司
+  2026年11月
+
+[p.3]
+營運概覽
+  概況  營運據點
+ 成立  :  1997
+ 總部  :  新竹科學園區 台灣
+  新竹: 記憶體/混合訊號測試與
+ 股票代碼  :  TWSE : 8150.TW  晶圓凸塊
+  NASDAQ : IMOS (ADS)
+ 市值1  :  79,891.2 佰萬新台幣
+  (2,508.4 佰萬美元2)  台南: 封裝與DDIC封測
+ 員工人數1  :  6,081
+  主要里程碑
+  2000  2014  2016  2019  2022  2023  2024  2025
+• 開始DDIC的  • 榮獲台灣百  • 榮獲114年國
+  • 臺灣證券交易  • 臺灣南茂與  • 榮獲第1屆國  • 榮獲111年國 • 連續二年榮獲
+  TCP封裝測  所掛牌上市  公司治理評鑑  大永續典範  家永續發展獎
+  百慕達南茂  家企業環保金  家永續發展
+  試生產線和  • 投資易華電子  級獎暨榮譽環  獎  上市公司前5%  企業獎
+  完成合併及  • 累計出貨超過
+  12”晶圓的封  及日本Ryowa  保企業
+  發行ADS  10 億顆車用面
+  測代工業務  • 出售所持有宏
+  ( IMOS)  板驅動IC
+  茂微電子之全
+  數股權
+(1) 截至2026年9月30日
+(2) 匯率為新台幣 : 美金 = 31.85 : 1  3
+
+[p.4]
+南茂科技據點
+  湖口廠
+  總部 竹科廠
+  記憶體/混合訊號
+  測試
+  竹北二廠
+  記憶體
+  測試
+  台南廠  竹北一廠
+  封裝與
+  TB  TA  記憶體測試  晶圓凸塊
+  San Jose
+  ChipMOS U.S.A., Inc.
+  Shanghai (Sale office)
+台南二廠  台南三廠  台南五廠  ChipMOS Semiconductors (Shanghai) LTD.
+  4
+
+[p.5]
+定位於專業OSAT市場
+ 為利基OSAT市場提供turnkey解決方案
+ 擁有專業的團隊與工程資源來協助客戶
+ 伴隨著客戶和供應商的策略合作一同在營運績效上成長
+  邏輯與混合訊號IC (1~3Q26: 9.5%)
+   業務策略上開發
+   #1 e-compass 客戶的合作
+  顯示器驅動IC & 金凸塊 (1~3Q26: 39.7%)  記憶體IC (1~3Q26: 50.8%)
+ 獨特的後段封測市場  Business   良好的客戶群基礎
+ 高進入門檻  Growth   提供多樣性的產品解決方案與測試平臺
+ 憑藉傳統後段封測資源與優勢   持續的主流產品開發
+  策略合作供應商 /夥伴
+   JMC (COF tape) /Ryowa (IC substrate)
+   長期的投資夥伴 /優先的產能搭配
+   Yoshikawakogyo (JP) /Globetronics (MY)
+   海外產能協同與合作
+  5
+
+[p.6]
+業務與營運的解決方案
+  封測解決方案
+ 產品類別  晶圓測試  凸塊  封裝  成品測試  主要客戶
+  o Advantest  o Cu Pillar  o TSOP  o Advantest  o  美系DRAM廠商
+  Bumping
+  o FBGA  o  華邦電子
+  o Solder Plating  o  南亞科技
+ 記憶體IC  o DFN/QFN
+  o  旺宏電子
+  o RDL
+  o WLCSP  o  晶豪科技
+  o Ball Drop  o  群聯電子
+  o Single Chip/MCP
+  o  兆易創新
+  o Advantest  o  聯詠科技
+  o Au Bumping  o COG  o Advantest
+  o  奇景光電
+  o Yokogawa  o MCB Bumping  o COF, handled by  o Yokogawa  o  Synaptics/CLS
+顯示器驅動IC  o Teradyne  reel-to-reel  o  瑞鼎科技
+  o Silver Alloy
+ & 金凸塊  Bumping
+  o  奕力科技
+  o Xcerra  o  集創北方
+  o AKM
+  o Advantest  o Cu Pillar  o DFN/QFN  o Advantest
+  o 聯詠科技
+  Bumping
+  o Xcerra  o WLCSP  o Xcerra  o 聯發科 (晨星半導體)
+邏輯與混合訊號  o Solder Plating
+  o Flip-chip
+  IC  o RDL
+  o Ball Drop
+  6
+
+[p.7]
+多元的產品運用領域
+  3Q26 終端產品運用領域分佈
+智慧行動裝置  電視  運算裝置  車規/工規  其他消費產品
+  31.2%  11.1%  8.6%  27.7%  21.4%
+(QoQ +18.2%)  (QoQ +0.4% )  (QoQ +52.1%)  (QoQ +8.1%)  (QoQ +9.2%)
+ 智慧型手機   UHD/4K/8K TV   電腦/Server   車用資訊娛樂系統   遊戲機, DSC,STB
+ 穿戴式裝置   OLED TV   固態硬碟   先進駕駛輔助系統   智慧音箱
+ 手錶,TWS   筆電/平板   E-paper, 網通產品
+  DDIC & Gold bump  記憶體與混合訊號產品  備註: 自1Q24調整TWS與手錶至智慧行動裝置類
+  7
+
+[p.8]
+產能利用率
+ 3Q26: 74%  3Q26: 76%  3Q26: 77%  3Q26: 70%  3Q26: 74%
+ 2Q26: 74%  2Q26: 78%  2Q26: 69%  2Q26: 65%  2Q26: 72%
+ 3Q25: 70%  3Q25: 68%  3Q25: 67%  3Q25: 57%  3Q25: 66%
+  8
+
+[p.9]
+營收與毛利率
+ 3Q26
+   營收: NT$8,400.8M (QoQ: +13.8%, YoY: +36.7%)
+   毛利率: 21.7% (QoQ: +3.7個百分點, YoY: +9.3個百分點)
+  9
+
+[p.10]
+營運與研發費用
+ 費用率: 自 2016年的 9.4% 持續降低至 3Q26的 6.4%
+ 研發費用比例: 維持在 4.2~5.1%
+  10
+
+[p.11]
+資本支出與折舊
+ 3Q26
+   資本支出: NT$1,455.4M
+   折舊費用: NT$1,228.4M
+  11
+
+[p.12]
+適當的負債與現金 水位
+ 截至 Sep/30 2026 尚有約 203億新台幣的現金與約當現金及貸款餘額
+ Note: Total debt to Equity = (ST loan + LT loan)/ Equity
+  12
+
+[p.13]
+EPS & 殖利率
+ EPS: 新台幣 1.89元 (3Q26), 3.89元 (1~3Q26)
+ 股利發放率 (Payout ratio): 平均 >60% (2014~2024)
+   2026 年由資本公積配發現金: 新台幣 1.23元
+ 殖利率: 平均: ~5.3% (2014~2025)
+ 截至Sep/30 2026尚有約105億新台幣的未分配盈餘
+Note: 2019 股利發放率= 2019 股利 /2018 EPS
+  13
+
+[p.14]
+營運績效－ 記憶體產品
+Memory IC  重點提示
+3Q26 : 50.6%   QoQ +12.2%, YoY +42.0%
+   DRAM: 22.6% (QoQ +23.9%)
+   利基型 DRAM QoQ +10.1%
+   Flash: 27.4% (QoQ +5.0%)
+   NAND 約佔3Q Flash的 29.3%
+  (QoQ -11.1%)
+   NOR QoQ +10.5%
+   客戶備貨積極 需求穩健 動能優於 DDIC 產品
+   DRAM 動能增長明顯
+   Flash 動能亦漸回溫
+  14
+
+[p.15]
+營運績效 (續) － 驅動IC產品
+DDIC & Gold bump  重點提示
+3Q26: 40.9%   QoQ +18.2%, YoY +35.7%
+   35.6% 3Q DDIC營收來自車用面板 (QoQ
+  +5.8%)
+   OLED: 約佔 3Q DDIC營收的 27.4% (QoQ
+  +46.0%)
+   終端消費需求受記憶體價格影響
+   季節性備貨需求 動能趨穩健
+   OLED 產品受惠於客戶季節性備貨挹注
+  15
+
+[p.16]
+  受惠於高單價產品數量增加的DDIC成長
+   數量增加  DDIC OSAT Flow
+   TV: 8K TV的興起帶動更多的DDIC 數量需求  Driver IC Fab
+   較長的測試時間
+  Au bumping
+   TDDI: ~3倍的測試時間
+   OLED: 更高階的測試平台需求與更長的測試時間  Wafer test
+   車用面板: 新增負溫的測試工序
+   COF: X2 測試工序 (wafer sort + Final test)  Grinding / Dicing
+  更多功能的整合性解決方案
+  Customer consigned
+  FHD Panel Penetration
+Growth rate
+  12” COP  COG/COP
+  COF
+  OLED  Reel to reel
+  assembly
+  4K/8K TV  Integrating Solution Pick/Place
+  & AOI
+  X1 test  Bare chip @ waffle tray
+  12” COF  Final test
+  Reel type
+  8” COF  OLED
+  X2 tests
+  UHD TV  12” COG  12” COF  IC
+  Glass substrate (rigid)
+  12” COG  4K/8K TV  TDDI  TDDI  PCB
+  Substrate
+Mobile phone  PCB  IC
+  DDIC
+  OSAT price index  PI substrate (flex)
+  PCB  IC
+  1x
+  16
+
+[p.17]
+ 平面顯示器模組與驅動IC的比較
+  裸晶  捲帶式封裝
+  (COG/COP)  (COF)
+  IC  Narrow bezel
+  Glass substrate (rigid)  Glass substrate (rigid)
+  PCB  PCB  IC
+Small panel  12” COG (DDIC/TDDI)  12” COF (TDDI)
+(Smart Phone)
+  PI substrate (flex)  PI substrate (flex)
+  PCB  IC
+  PCB  IC
+  12” COP (OLED)  12” COF (OLED)
+  Slim border
+Middle panel  Glass substrate (rigid)
+  IC
+  Glass substrate (rigid)
+  (Tablet/NB)  PCB
+  PCB  IC
+  COG  COF
+Large panel  Substrate
+ (4K/8K TV)  PCB  IC
+  Display area  Bezel  COF (DDIC/OLED)
+  17
+
+[p.18]
+積極耕耘車用電子領域
+ 已通過前15大Tier 1汽車電子元件供應商中10家的認證
+ 自2019 起封測超過 1,270 Mea 車用面板 DDIC
+  Infotainment  Steering Module
+  Multimedia Module  (DRAM, NOR Flash)
+  (DRAM, NOR Flash, DDIC, Audio)
+  ECU
+  (NOR Flash)
+  Radar system
+  In-car sensor
+  (DRAM, NOR Flash)
+  Communication
+  (DRAM, NOR Flash)
+  Qualified 10 of Top 15 Tier 1
+ Other qualified automotive electronic component suppliers
+  18
+
+[p.19]
+ChipMOS ESG 成果
+ Environmental 環境面   Social 社會面   Governance 治理面
+  國家企業環保獎金級獎  人才發展品質管理系統  114年二度榮獲國家永續發展獎
+  暨 榮譽環保企業獎座  銀牌(TTQS)  2025 National Sustainable Development
+  Awards for the second time
+  Gold grade of National Enterprise  Silver grade of Talent Quality-
+  Environmental Protection Award  Management System (TTQS)  第八、九屆公司治理評鑑 上市公
+  & Honorary Environmental
+  Protection Enterprise Award
+  司前5%
+  Ranked top 5% of TWSE-listed
+  Renewable energy   Excellent Gender Equality  companies for two consecutive years
+  (Solar energy generation)  in Employment
+  59,591戶家庭每月用電量   100% 遵循RBA人權規範   Board of Directors
+  114年再生能源(太陽能)累計發電數  100% follow RBA  Independent Director 56%
+  Water resource recycle  Hsinchu & Chupei I award “Platinum”  Female Director 2 seats
+  (Process recycling water)  Grade of RBA VAP audit result  獨立董事過半；女性董事 2席
+  6,136座國際標準泳池    社區參與 Social Engagement   Sustainable Value Creation
+  18年來製程回收水成果
+  22,630人次 2025年投入志工  連續  8年 榮獲TCSA台灣永續獎
+  CDP  22,630 attendees for Volunteer Works
+  Awarded TCSA Corporate Sustainability
+  Climate Change: B  for 8 consecutive years
+  Water Resource: A
+Please visit ChipMOS web site to get more ESG results information, https://https://www.chipmos.com/english/csr/report.aspx
+  19
+
+[p.20]
+Sustainability (SDGs ) Approach
+  綠色營運，邁向低碳轉型
+  Green Manufacturing
+  多元共融，共創永續未來
+  環境面  社會面  Diversity & Inclusive Workplace
+ • 致力推動綠色生產
+  Green manufacturing  E  nvironment  Social  • 落實RBA準則管理
+  Conform RBA’s conducts standard
+ • 持續投入與評估綠色能源
+  Green energy  • 重視人才發展培育
+  Talent Development and Cultivation
+ • 攜手供應鏈同行
+  • 持續社會參與
+  Sustainable supply chain  治理面  Continuously social engagement
+  Governance
+  穩健治理，提升組織韌性
+  Robust Governance
+  • 持續提升公司治理  Continuously enhance governance
+  • 與客戶⾧期合作夥伴關係
+  Long term partner ship & cooperation with customer
+Please visit ChipMOS web site to get more ESG results information,
+https://https://www.chipmos.com/english/csr/report.aspx
+  20
+
+[p.21]
+3Q26 財務報告
+ 21
+
+[p.22]
+3Q26 營收分類
+  產品別  生產部門別
+  22
+
+[p.23]
+合併營業成果彙總
+(新台幣百萬元)  3Q26  2Q26  3Q25
+營業收入  8,400.8  7,383.1  6,143.7
+歸屬於母公司之本期淨利  1,323.3  891.7  352.2
+歸屬於母公司之基本每股盈餘(新台幣元)  1.89  1.28  0.50
+歸屬於母公司之基本每單位存託憑證盈餘(美元)(1)  1.19  0.80  0.31
+折舊及攤銷費用  1,228.4  1,218.1  1,266.5
+資本支出  1,455.4  2,380.2  796.7
+股東權益報酬率(%)(2)  20.8%  14.4%  6.0%
+註：
+(1) 匯率為新台幣 : 美金 = 31.85 : 1
+(2) 各季經年化之歸屬於母公司業主之權益報酬率
+  23
+
+[p.24]
+合併綜合損益表
+(新台幣百萬元)  3Q26  2Q26  QoQ  3Q25  YoY
+營業收入  8,400.8  7,383.1  13.8%  6,143.7  36.7%
+營業毛利  1,820.5  1,325.6  37.3%  759.7  139.6%
+營業毛利率  21.7%  18.0%  3.7ppts  12.4%  9.3ppts
+營業費用  (536.6)  (486.5)  10.3%  (410.2)  30.8%
+營業利益  1,657.3  948.0  74.8%  369.9  348.0%
+營業利益率  19.7%  12.8%  6.9ppts  6.0%  13.7ppts
+營業外收入(支出)(1)  (29.7)  78.9  -137.6%  68.5  -143.4%
+歸屬於母公司之本期淨利  1,323.3  891.7  48.4%  352.2  275.7%
+歸屬於母公司之基本每股盈餘(新台幣元)  1.89  1.28  47.7%  0.50  278.0%
+加權平均流通在外股數(千股) - 基本  699,983  699,983  706,736
+歸屬於母公司之稀釋每股盈餘(新台幣元)  1.89  1.27  48.8%  0.50  278.0%
+加權平均流通在外股數(千股) - 稀釋  701,566  701,131  706,736
+註(1)：
+QoQ差異：主係本季透過損益按公允價值衡量之金融資產淨損失約新台幣1千1百萬元，上㇐季為透過損益按公允價值衡量之
+  金融資產淨利益約新台幣7千8百萬元，差異約新台幣8千9百萬元；另上㇐季處分採用權益法之投資利益約新台幣1
+  千4百萬元，而本期無此情形
+YoY差異：主係本季淨外幣兌換損失約新台幣1千8百萬元，去年同期為淨外幣兌換利益約新台幣8千4百萬元，差異約新台幣1
+  億零2萬元
+  24
+
+[p.25]
+合併資產負債表及主要財務指標
+  3Q26  2Q26  3Q25
+(新台幣百萬元)  金額  %  金額  %  金額  %
+流動資產  24,277.4  53.2%  25,573.0  54.5%  23,067.2  53.7%
+非流動資產  21,352.7  46.8%  21,391.2  45.5%  19,878.4  46.3%
+  資產總計  45,630.1  100.0%  46,964.2  100.0%  42,945.6  100.0%
+流動負債  8,747.3  19.2%  10,716.5  22.8%  9,324.2  21.7%
+非流動負債  10,765.6  23.6%  11,397.6  24.3%  10,250.2  23.9%
+  負債總計  19,512.9  42.8%  22,114.1  47.1%  19,574.4  45.6%
+  權益  26,117.2  57.2%  24,850.1  52.9%  23,371.2  54.4%
+  負債及權益總計  45,630.1  100.0%  46,964.2  100.0%  42,945.6  100.0%
+主要財務指標
+ 應收帳款週轉天數  81  85  88
+ 存貨週轉天數  69  70  55
+  25
+
+[p.26]
+合併現金流量表
+  (新台幣百萬元)  1Q-3Q26  1Q-3Q25
+  期初現金  14,858.9  15,219.0
+  營業活動之淨現金流入(流出)  2,718.3  2,105.7
+  投資活動之淨現金流入(流出)  (4,139.2)  (2,961.7)
+  籌資活動之淨現金流入(流出)  (3,516.4)  (1,368.5)
+  外幣財務報表匯率影響數  4.1  (17.5)
+  期末現金  9,925.7  12,977.0
+  自由現金流量(1)(2)  975.6  1,520.5
+註:
+(1)自由現金流量係營業利益、折舊及攤銷費用與利息收入加總後扣除資本支出、利息費用、所得稅費用及現金股利發放數
+(2)差異：主係資本支出增加約新台幣24億1千5百萬元、本期所得稅費用約新台幣5億3千3百萬元較去年同期為所得稅利益
+  約新台幣2千萬元，差異約新台幣5億5千3百萬元、折舊費用減少約新台幣1億6千3百萬元及營業利益增加約新台幣26億
+  1千8百萬元
+  26
+
+[p.27]
+公司網址
+   https://www.chipmos.com
+  27
