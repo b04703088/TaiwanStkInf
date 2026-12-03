@@ -10,6 +10,8 @@
   trades    當月平均收盤（月報只有張數沒有成交價，用月均價估實際買賣金額）
   pledge    當月最後一個交易日收盤
 設質累計、持股等「現在值多少」的數字，網頁用最新收盤。
+seen 欄 = 我們第一次抓到的日期（data/insider/seen/，見 fetch_insider.update_seen）：transfer 每筆、trades 每家公司每月、
+pledge 每份彙總表（上市／上櫃）；沒有記錄（2026-09 以前回補的月份）是 None。
 
 另產生 data/insider/alerts.json（首頁「內部人新動作」用，見 build_alerts）。
 """
@@ -22,11 +24,11 @@ MONTHS = 6
 TRANSFER_DAYS = 180
 PLEDGE_PCT = 20
 TRADES = ["month", "market", "code", "company", "role", "name", "held_prev", "buy_mkt", "buy_other",
-          "sell_mkt", "sell_other", "held_now", "pledged", "pledge_add", "pledge_sub", "note", "dup", "px"]
+          "sell_mkt", "sell_other", "held_now", "pledged", "pledge_add", "pledge_sub", "note", "dup", "px", "seen"]
 TRANSFER = ["date", "market", "code", "company", "role", "name", "method", "shares", "held", "after",
-            "daily_max", "transferee", "period", "px"]
+            "daily_max", "transferee", "period", "px", "seen"]
 PLEDGE = ["month", "market", "code", "company", "ds_held", "ds_padd", "ds_psub", "ds_pledged", "ds_ppct",
-          "mgr_held", "major_held", "mm_pledged", "mm_ppct", "px"]
+          "mgr_held", "major_held", "mm_pledged", "mm_ppct", "px", "seen"]
 INTS = {"held_prev", "buy_mkt", "buy_other", "sell_mkt", "sell_other", "held_now", "pledged", "pledge_add",
         "pledge_sub", "shares", "held", "after", "daily_max", "ds_held", "ds_padd", "ds_psub", "ds_pledged",
         "mgr_held", "major_held", "mm_pledged"}
@@ -120,8 +122,22 @@ class Closes:
         return self.on(code, ds[-1]) if ds else None
 
 
+def _seen(d):
+    """data/insider/seen/*.csv → {key: 日期}（空字串不算）"""
+    out = {}
+    for p in (d / "seen").glob("*.csv"):
+        out.update({r["key"]: r["seen"] for r in _read(p) if r.get("seen")})
+    return out
+
+
+def transfer_key(r):
+    return "|".join(["t", r.get("date", ""), r.get("code", ""), r.get("name", ""), r.get("method", ""),
+                     str(r.get("shares", ""))])
+
+
 def build(data_dir, today=None, generated=None):
     d = Path(data_dir) / "insider"
+    seen = _seen(d)
     today = today or date.today()
     months = sorted(p.stem for p in (d / "trades").glob("[0-9]" * 6 + ".csv"))[-MONTHS:]
     trades = []
@@ -151,6 +167,12 @@ def build(data_dir, today=None, generated=None):
             r["px"] = avg[k]
         for r in pledge:
             r["px"] = cl.month_end(r["code"], r["month"])
+    for r in transfer:
+        r["seen"] = seen.get(transfer_key(r))
+    for r in trades:
+        r["seen"] = seen.get(f"m|{r['month']}|{r['code']}")
+    for r in pledge:
+        r["seen"] = seen.get(f"p|{r['month']}|{r['market']}")
     return {"generated": generated, "months": [f"{m[:4]}-{m[4:]}" for m in reversed(months)],
             "pmonths": [f"{m[:4]}-{m[4:]}" for m in reversed(pmonths)],
             "trades": _table(TRADES, trades), "transfer": _table(TRANSFER, transfer),
