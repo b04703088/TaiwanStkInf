@@ -43,6 +43,7 @@
   .hint{font-size:12.5px; color:var(--text-faint);}
   .up{color:var(--rise);} .down{color:var(--fall);} .flat{color:var(--text-muted);}
   .faint{color:var(--text-faint);}
+  .seen-new{color:var(--brass); font-weight:600;}
   .muted{color:var(--text-muted);}
 
   .stock .px{font-size:15px;}
@@ -205,7 +206,7 @@
       </div>
     </div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>申報日</th><th>股票</th><th>申報人</th><th>方式</th><th class="n">預定張數</th><th class="n">佔持股</th>
+      <thead><tr><th>申報日</th><th title="潮汐第一次抓到這筆申報的日期（不是申報日），看哪天新出現的">抓到</th><th>股票</th><th>申報人</th><th>方式</th><th class="n">預定張數</th><th class="n">佔持股</th>
         <th class="n" title="預定張數 × 申報日收盤">市值<br><span class="th-sub">申報日價</span></th><th class="hide-s">轉讓期間</th><th class="hide-s">受讓人</th></tr></thead>
       <tbody id="p-body"></tbody>
     </table></div>
@@ -225,7 +226,7 @@
       </div>
     </div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>股票</th><th class="n">集中買進</th><th class="n">集中賣出</th><th class="n">淨買賣（張）</th><th class="n" title="淨買賣張數 × 當月平均收盤（月報沒有成交價）">市值<br><span class="th-sub">月均價</span></th>
+      <thead><tr><th>股票</th><th title="潮汐第一次抓到這家公司這個月申報的日期（不是申報日），看哪天新出現的">抓到</th><th class="n">集中買進</th><th class="n">集中賣出</th><th class="n">淨買賣（張）</th><th class="n" title="淨買賣張數 × 當月平均收盤（月報沒有成交價）">市值<br><span class="th-sub">月均價</span></th>
         <th class="n hide-s">其他增減</th><th>申報人</th></tr></thead>
       <tbody id="m-body"></tbody>
     </table></div>
@@ -300,8 +301,12 @@ const TODAY = local(new Date());
 const addDays = (d, n) => { const t = new Date(d + "T00:00:00"); t.setDate(t.getDate() + n); return local(t); };
 const per = p => (p || "").split("~").map(md).join("～");
 const md = d => d ? (d.slice(0, 4) === TODAY.slice(0, 4) ? d.slice(5) : d) : "–";
+/* 抓到日期（潮汐第一次抓到，不是申報日）：最新一天抓到的加粗；沒有記錄的是 2026-09 以前回補的資料 */
+const seenCell = (s, newest) => s ? `<td class="mono${s === newest ? " seen-new" : " faint"}" data-v="${s.replace(/-/g, "")}" title="潮汐 ${s} 第一次抓到">${md(s)}</td>`
+  : `<td class="faint" data-v="0" title="回補的舊資料，沒有抓到日期">–</td>`;
+const maxSeen = rows => rows.reduce((m, r) => r.seen && r.seen > m ? r.seen : m, "");
 
-let D, PX = {}, MPX = {}, NAME = {}, PXDATE = "", TR = [], PRE = [], PLG = [], B = null, NEWDAY = "9", IND = null, NODE = null;
+let SEEN_PRE = "", D, PX = {}, MPX = {}, NAME = {}, PXDATE = "", TR = [], PRE = [], PLG = [], B = null, NEWDAY = "9", IND = null, NODE = null;
 const S = {q: ""}, P = {kind: "mkt", days: 30, n: 50}, G = {month: "", view: "add", n: 50, open: new Set()}, M = {month: "", view: "buy", n: 50, open: new Set()};
 
 function objs(t){ return (t?.rows || []).map(r => Object.fromEntries(t.cols.map((k, i) => [k, r[i]]))); }
@@ -324,13 +329,13 @@ function renderPre(){
   document.getElementById("p-body").innerHTML = shown.map(r => {
     const pc = r.held ? r.shares / r.held * 100 : null;
     const k = KIND(r.method);
-    return `<tr><td class="mono">${md(r.date)}${r.date >= NEWDAY ? ' <span class="tag new" title="最新一天的申報">新</span>' : ""}</td><td>${stockCell(r)}</td>
+    return `<tr><td class="mono">${md(r.date)}${r.date >= NEWDAY ? ' <span class="tag new" title="最新一天的申報">新</span>' : ""}</td>${seenCell(r.seen, SEEN_PRE)}<td>${stockCell(r)}</td>
       <td class="person"><span class="sname">${esc(short(r.name))}</span><span class="role">${esc(short(r.role))}</span></td>
       <td><span class="tag ${k === "mkt" ? "sell" : ""}">${esc(r.method.replace(/\(每日得轉讓股數限制\)/, ""))}</span></td>
       <td class="n mono">${lots(r.shares)}</td><td class="n mono">${pc != null ? pc.toFixed(pc >= 10 ? 0 : 1) + "%" : "–"}</td>
       <td class="n mono" title="${r.px ? `申報日收盤 ${r.px}` : "最新收盤"}">${yi(mval(r.shares, r.px, r.code))}</td><td class="mono hide-s faint">${esc(per(r.period))}</td>
       <td class="hide-s faint" style="font-size:12.5px">${esc(short(r.transferee) || "")}</td></tr>`;
-  }).join("") || `<tr><td colspan="9" class="empty">${S.q ? "這檔股票沒有事前申報" : "這段期間沒有資料"}</td></tr>`;
+  }).join("") || `<tr><td colspan="10" class="empty">${S.q ? "這檔股票沒有事前申報" : "這段期間沒有資料"}</td></tr>`;
   document.getElementById("p-more").hidden = rows.length <= P.n;
 }
 
@@ -345,7 +350,9 @@ function renderPledge(){
     .sort((a, b) => S.q ? (b.month.localeCompare(a.month) || key(a) - key(b)) : key(a) - key(b));
   const add = rows.reduce((s, r) => s + r.ds_padd, 0), sub = rows.reduce((s, r) => s + r.ds_psub, 0);
   const sumv = k => rows.reduce((s, r) => s + (money(r.code, r[k]) || 0), 0);
-  document.getElementById("g-hint").textContent = `${rows.length} 家` + (G.view === "pct" ? "，董監設質 ≥ 20% 持股" : `，設質 ${lots(add)} 張（約 ${yi(sumv("ds_padd"))}）、解質 ${lots(sub)} 張（約 ${yi(sumv("ds_psub"))}）`);
+  const ps = S.q ? [] : [...new Set(PLG.filter(r => r.month === G.month && r.seen).map(r => r.seen))].sort();
+  document.getElementById("g-hint").textContent = `${rows.length} 家` + (G.view === "pct" ? "，董監設質 ≥ 20% 持股" : `，設質 ${lots(add)} 張（約 ${yi(sumv("ds_padd"))}）、解質 ${lots(sub)} 張（約 ${yi(sumv("ds_psub"))}）`) +
+    (ps.length ? `，彙總表 ${ps.map(md).join("、")} 抓到` : "");
   document.getElementById("g-body").innerHTML = rows.slice(0, G.n).map(r => {
     const k = "g|" + r.month + "|" + r.code, open = G.open.has(k);
     const ppl = TR.filter(t => t.month === r.month && t.code === r.code && (t.pledge_add || t.pledge_sub));
@@ -378,7 +385,7 @@ function companies(rows){
   for (const r of rows){
     const k = r.month + "|" + r.code;
     let c = by.get(k);
-    if (!c) by.set(k, c = {month: r.month, code: r.code, company: r.company, market: r.market, px: r.px, buy: 0, sell: 0, other: 0, padd: 0, psub: 0, people: []});
+    if (!c) by.set(k, c = {month: r.month, code: r.code, company: r.company, market: r.market, px: r.px, seen: r.seen, buy: 0, sell: 0, other: 0, padd: 0, psub: 0, people: []});
     c.people.push(r);
     if (r.dup) continue;
     c.buy += r.buy_mkt; c.sell += r.sell_mkt; c.other += r.buy_other - r.sell_other;
@@ -393,7 +400,7 @@ const VIEW = {
 };
 function personRow(r){
   const net = r.buy_mkt - r.sell_mkt, oth = r.buy_other - r.sell_other;
-  return `<tr class="sub-row"><td class="person"><span class="sname">${esc(short(r.name))}</span><span class="role">${esc(short(r.role))}${r.dup ? `<span title="夫妻都是內部人，跟 ${esc(r.dup)} 本人那列是同一筆，不重複加總">（同 ${esc(r.dup)}，不加總）</span>` : ""}</span></td>
+  return `<tr class="sub-row"><td class="person"><span class="sname">${esc(short(r.name))}</span><span class="role">${esc(short(r.role))}${r.dup ? `<span title="夫妻都是內部人，跟 ${esc(r.dup)} 本人那列是同一筆，不重複加總">（同 ${esc(r.dup)}，不加總）</span>` : ""}</span></td><td></td>
     <td class="n mono">${r.buy_mkt ? lots(r.buy_mkt) : "–"}</td><td class="n mono">${r.sell_mkt ? lots(r.sell_mkt) : "–"}</td>
     <td class="n mono ${cls(net)}">${net ? slots(net) : "–"}</td><td class="n mono ${cls(net)}">${yi(mval(net, r.px, r.code))}</td>
     <td class="n mono hide-s">${oth ? slots(oth) : "–"}</td>
@@ -405,17 +412,19 @@ function renderMonth(){
   const list = companies(src).filter(keep).sort((a, b) => S.q ? (b.month.localeCompare(a.month) || key(a) - key(b)) : key(a) - key(b));
   const shown = list.slice(0, M.n);
   const tot = list.reduce((s, c) => s + (c.amt || 0), 0);
-  document.getElementById("m-hint").textContent = `${list.length} 家` + (M.view === "buy" || M.view === "sell" ? `，合計約 ${yi(Math.abs(tot))}` : "");
+  const newest = maxSeen(src), nNew = newest ? list.filter(c => c.seen === newest).length : 0;
+  document.getElementById("m-hint").textContent = `${list.length} 家` + (M.view === "buy" || M.view === "sell" ? `，合計約 ${yi(Math.abs(tot))}` : "") +
+    (nNew ? `，${md(newest)} 新抓到 ${nNew} 家` : "");
   document.getElementById("m-body").innerHTML = shown.map(c => {
     const k = c.month + "|" + c.code, open = M.open.has(k);
     const names = c.people.filter(r => !r.dup).sort((a, b) => Math.abs(b.buy_mkt - b.sell_mkt) - Math.abs(a.buy_mkt - a.sell_mkt)).slice(0, 3).map(r => short(r.name));
     const head = `<tr class="click" data-k="${esc(k)}"><td><span class="caret">${open ? "▾" : "▸"}</span>${stockCell(c)}${S.q ? `<span class="mono faint" style="margin-left:8px;font-size:12px">${c.month}</span>` : ""}</td>
-      <td class="n mono">${c.buy ? lots(c.buy) : "–"}</td><td class="n mono">${c.sell ? lots(c.sell) : "–"}</td>
+      ${seenCell(c.seen, newest)}<td class="n mono">${c.buy ? lots(c.buy) : "–"}</td><td class="n mono">${c.sell ? lots(c.sell) : "–"}</td>
       <td class="n mono ${cls(c.net)}">${c.net ? slots(c.net) : "–"}</td><td class="n mono ${cls(c.net)}" title="${c.px ? `${c.month} 月均收盤 ${c.px}` : "最新收盤"}">${yi(c.amt)}</td>
       <td class="n mono hide-s">${c.other ? slots(c.other) : "–"}</td>
       <td class="who">${esc(names.join("、"))}${c.people.length > names.length ? `<span class="faint"> 等 ${c.people.filter(r => !r.dup).length} 人</span>` : ""}</td></tr>`;
     return head + (open ? c.people.map(personRow).join("") : "");
-  }).join("") || `<tr><td colspan="7" class="empty">${S.q ? "這檔股票最近幾個月沒有內部人持股異動" : "沒有資料"}</td></tr>`;
+  }).join("") || `<tr><td colspan="8" class="empty">${S.q ? "這檔股票最近幾個月沒有內部人持股異動" : "沒有資料"}</td></tr>`;
   document.getElementById("m-more").hidden = list.length <= M.n;
   document.querySelectorAll("#m-body tr.click").forEach(tr => tr.onclick = e => {
     if (e.target.closest("a")) return;
@@ -620,7 +629,7 @@ let INITED = false, FULL = false;
 function init([d, px, bk], partial){
 
   PX = {}; MPX = {}; NAME = {};
-  D = d; B = bk; TR = objs(D.trades); PRE = objs(D.transfer); PLG = objs(D.pledge);
+  D = d; B = bk; TR = objs(D.trades); PRE = objs(D.transfer); PLG = objs(D.pledge); SEEN_PRE = maxSeen(PRE);
   for (const r of TR) if (r.px) MPX[r.code + "|" + r.month] ||= r.px;
   if (px){ const ci = Object.fromEntries(px.columns.map((k, i) => [k, i])); for (const r of px.rows){ const c = +r[ci.close]; if (c) PX[r[ci.code]] = c; NAME[r[ci.code]] = r[ci.name]; } }
   for (const r of [...TR, ...PRE]) NAME[r.code] ||= r.company;

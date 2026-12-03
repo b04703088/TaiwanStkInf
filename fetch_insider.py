@@ -33,6 +33,10 @@
       dup：夫妻都是內部人時，「甲的配偶」那列就是乙本人的買賣，會重複出現；這種列填上乙的名字，加總時要略過
   data/insider/transfer/<YYYY>.csv             事前申報（預定在市場上賣出或贈與、信託…）
       date, market, code, company, role, name, method, shares, held, after, daily_max, transferee, period
+  data/insider/seen/transfer.csv              事前申報每筆「第一次抓到」的日期（台北）：key, seen
+  data/insider/seen/monthly.csv               月報每家公司（m|YYYY-MM|代號）、質權彙總表每份（p|YYYY-MM|sii）第一次抓到的日期
+      網頁「抓到」欄用（看哪天新出現的，不是申報日）。2026-12 以前的用 git 歷史回推（scripts/insider_seen_backfill.py），
+      2026-09 以前回補進來的月份沒有真正的抓到日期，seen 留空。
 
 用法：
   python fetch_insider.py                  事前申報（今天）＋ 最近 3 個月還沒抓過的月報
@@ -386,6 +390,42 @@ def fetch_month(y, m, force=False, deadline=None, prov_ok=True):
     return True
 
 
+# ---------------- 抓到日期 ----------------
+SEEN_COLS = ["key", "seen"]
+
+
+def transfer_key(r):
+    return "|".join(["t", r["date"], r["code"], r["name"], r["method"], str(r["shares"])])
+
+
+def seen_keys(kind, root=None):
+    """現在資料裡有的 key：kind = transfer（每筆事前申報）或 monthly（每家公司每月的月報、每份質權彙總表）。"""
+    root = root or OUT
+    keys = set()
+    if kind == "transfer":
+        for p in (root / "transfer").glob("[0-9]*.csv"):
+            keys.update(transfer_key(r) for r in _read(p))
+    else:
+        for p in (root / "trades").glob("[0-9]*.csv"):          # 含 .part.csv（查到一半先存的）
+            keys.update(f"m|{r['month']}|{r['code']}" for r in _read(p) if r.get("month") and r.get("code"))
+        for p in (root / "irb130").glob("[0-9]*_*.csv"):
+            ym, mkt = p.stem.split("_")
+            keys.add(f"p|{ym[:4]}-{ym[4:]}|{mkt}")
+    return keys
+
+
+def update_seen(kind, today=None, root=None):
+    """新出現的 key 記今天（台北）為抓到日期；已記過的不動。"""
+    root = root or OUT
+    p = root / "seen" / f"{kind}.csv"
+    have = {r["key"]: r["seen"] for r in _read(p)}
+    d = (today or today_tw()).isoformat()
+    new = {k: d for k in seen_keys(kind, root) if k not in have}
+    if new:
+        _write(p, SEEN_COLS, [{"key": k, "seen": v} for k, v in sorted({**have, **new}.items())])
+    return len(new)
+
+
 # ---------------- 3. 事前申報 ----------------
 def _g(r, *keys):
     for k in keys:
@@ -443,8 +483,16 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if not a.skip_transfer:
         fetch_transfers()
+        update_seen("transfer")
     if a.skip_monthly:
         return 0
+    try:
+        return monthly(a)
+    finally:
+        update_seen("monthly")
+
+
+def monthly(a):
     deadline = time.time() + a.max_minutes * 60
     if a.month:
         y, m = (int(x) for x in a.month.split("-"))

@@ -40,8 +40,17 @@ class InsiderSiteTest(unittest.TestCase):
                 dict(zip(pcols, ["1110", "東南水泥", "1", "0", "0", "40", "21.47", "0", "0", "0", "0"])),   # 比例高
                 dict(zip(pcols, ["1101", "臺灣水泥", "1", "0", "0", "4", "0.64", "0", "0", "0", "0"])),      # 沒變動、比例低 → 不留
                 dict(zip(pcols, ["1295", "生合", "1", "300", "0", "300", "5.25", "0", "0", "0", "0"]))])
+            _w(ins / "seen" / "transfer.csv", ["key", "seen"], [
+                {"key": "t|2026-10-20|2313|吳|一般交易|600000", "seen": "2026-10-21"}])
+            _w(ins / "seen" / "monthly.csv", ["key", "seen"], [
+                {"key": "m|2026-09|1259", "seen": "2026-10-10"}, {"key": "m|2026-08|1101", "seen": ""},
+                {"key": "p|2026-09|sii", "seen": "2026-10-22"}])
             out = S.build(d, today=date(2026, 10, 27))
         self.assertEqual(out["months"], ["2026-09", "2026-08"])
+        seen = lambda t: [dict(zip(out[t]["cols"], r))["seen"] for r in out[t]["rows"]]  # noqa: E731
+        self.assertEqual(seen("transfer"), ["2026-10-21"])
+        self.assertEqual(seen("trades"), ["2026-10-10", None])
+        self.assertEqual(set(seen("pledge")), {"2026-10-22"})
         tr = [dict(zip(out["trades"]["cols"], r)) for r in out["trades"]["rows"]]
         self.assertEqual([r["month"] for r in tr], ["2026-09", "2026-08"])
         self.assertEqual((tr[0]["pledge_add"], tr[1]["pledge_add"], tr[1]["buy_mkt"]), (4, 0, 5))

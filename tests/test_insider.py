@@ -103,6 +103,28 @@ class TransferTest(unittest.TestCase):
                 self.assertEqual(len(list(csv.DictReader(fp))), len(twse))
 
 
+class SeenTest(unittest.TestCase):
+    def test_first_seen_kept(self):
+        from datetime import date
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            F._write(root / "transfer" / "2026.csv", F.TRANSFER_COLS,
+                     [{"date": "2026-12-01", "code": "2313", "name": "甲", "method": "一般交易", "shares": 600000}])
+            F._write(root / "trades" / "202611.csv", F.TRADE_COLS, [{"month": "2026-11", "code": "1101", "name": "乙"}])
+            F._write(root / "irb130" / "202611_sii.csv", F.IRB130_COLS, [{"code": "1101"}])
+            self.assertEqual(F.update_seen("transfer", date(2026, 12, 2), root), 1)
+            self.assertEqual(F.update_seen("monthly", date(2026, 12, 2), root), 2)
+            F._write(root / "trades" / "202611.csv", F.TRADE_COLS, [{"month": "2026-11", "code": "1101", "name": "乙"},
+                                                                    {"month": "2026-11", "code": "2330", "name": "丙"}])
+            self.assertEqual(F.update_seen("monthly", date(2026, 12, 3), root), 1)
+            with (root / "seen" / "monthly.csv").open(encoding="utf-8") as fp:
+                got = {r["key"]: r["seen"] for r in csv.DictReader(fp)}
+            self.assertEqual(got, {"m|2026-11|1101": "2026-12-02", "m|2026-11|2330": "2026-12-03",
+                                   "p|2026-11|sii": "2026-12-02"})
+            with (root / "seen" / "transfer.csv").open(encoding="utf-8") as fp:
+                self.assertEqual([r["key"] for r in csv.DictReader(fp)], ["t|2026-12-01|2313|甲|一般交易|600000"])
+
+
 class MonthResumeTest(unittest.TestCase):
     def test_deadline_then_resume(self):
         res = json.loads((FIX / "query6_1_2330_11508.json").read_text(encoding="utf-8"))["result"]
