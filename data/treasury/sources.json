@@ -1,8 +1,6 @@
 {
- "generated": "2026-12-03 06:03",
+ "generated": "2026-12-03 08:42",
  "since": "2024-01-01",
  "programs": 651,
- "errors": [
-  "ajax_t35sb01 otc 6584: URLError(ConnectionRefusedError(111, 'Connection refused'))"
- ]
+ "errors": []
 }
