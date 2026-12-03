@@ -3238,10 +3238,12 @@ date,series,value,source
 2026-12-01,us10y,5.054,yahoo:^TNX
 2026-12-01,usdtwd,32.8729,yahoo:TWD=X
 2026-12-01,vix,19.26,yahoo:^VIX
-2026-12-02,dxy,104.842,yahoo:DX-Y.NYB
+2026-12-02,dxy,104.84,yahoo:DX-Y.NYB
 2026-12-02,hyg,76.33,yahoo:HYG
 2026-12-02,ief,90.41,yahoo:IEF
 2026-12-02,us10y,5.076,yahoo:^TNX
 2026-12-02,usdtwd,32.901,yahoo:TWD=X
 2026-12-02,vix,18.38,yahoo:^VIX
-2026-12-03,usdtwd,32.961,yahoo:TWD=X
+2026-12-03,dxy,104.868,yahoo:DX-Y.NYB
+2026-12-03,usdtwd,32.944,yahoo:TWD=X
+2026-12-03,vix,19.98,yahoo:^VIX
