@@ -1,4 +1,5 @@
 date,time,news_id,code,name,kind,year,analysts,prev,value,chg_pct,high,low,target,bull,neutral,bear,close,url
+2026-12-03,12:10,6679113,5871,中租-KY,eps,2026,7,11.84,11.95,0.93,12.81,11.26,125,,,,,https://news.cnyes.com/news/id/6679113
 2026-12-03,08:11,6678857,2881,富邦金,eps,2026,8,10.91,10.18,-6.69,11.7,9.62,155.3,,,,,https://news.cnyes.com/news/id/6678857
 2026-12-03,08:11,6678855,1477,聚陽,tp,,12,250,260,4,300,210,260,9,3,1,249,https://news.cnyes.com/news/id/6678855
 2026-12-02,20:10,6678478,6505,台塑化,tp,,6,120,112.5,-6.25,160,88,112.5,4,2,0,85.7,https://news.cnyes.com/news/id/6678478
