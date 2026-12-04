@@ -6,7 +6,8 @@
   流動性    日平均成交金額指標＝min(近 1 個月, 近 6 個月日均成交值)；> 8,000 萬（既有成分股 > 6,000 萬），不足 150 檔依指標補齊
   獲利      近四季稅後淨利（歸屬母公司，單季加總）> 0 且權益 > 0（＝ROE 為正）
   股利率    近四季現金股利 ÷ 審核資料截止日收盤
-            近四季現金股利：近一年除息次數 f（1／2／4）決定取最近幾次；除息事件（data/adjust/events.csv，含截止日後
+            近四季現金股利：取最近 f 次，f 依觀測站 t05sb12 公告的盈餘分派頻率（每年 1／每半會計年度 2／每季 4，
+            data/dividend/freq.csv）；查不到才用近一年除息次數猜；除息事件（data/adjust/events.csv，含截止日後
             50 天內已預告的除息）＋重訊「董事會決議股利分派」還沒除息的（data/mops/news），取最近 f 次加總
   預估股利率（12 月定審）＝股利率 ×（1＋前三季累計 EPS 年成長率）
   選股      前 20 名納入；既有成分股排名 61 名後刪除；21～60 名既有優先；發行市值前 50 大至少 7 檔、前 150 大至少 20 檔；
@@ -251,8 +252,20 @@ def dividend_declared(code, cutoff, declared):
     return tot, note, len(use), cap, last
 
 
-def dividend_4q(code, cutoff, events, decls):
-    """近四季現金股利：(合計, 明細文字, 次數)"""
+FREQ_N = {"每年": 1, "每半會計年度": 2, "每季": 4}
+
+
+def load_freq(root):
+    """data/dividend/freq.csv（fetch_dividend.py，觀測站 t05sb12）：{code: 1/2/4}"""
+    p = root / "data" / "dividend" / "freq.csv"
+    if not p.exists():
+        return {}
+    with p.open(encoding="utf-8") as fp:
+        return {r["code"]: FREQ_N[r["freq"]] for r in csv.DictReader(fp) if r["freq"] in FREQ_N}
+
+
+def dividend_4q(code, cutoff, events, decls, fq=None):
+    """近四季現金股利：(合計, 明細文字, 次數)。fq＝公司公告的分派頻率（1／2／4），沒有就看近一年除息次數"""
     evs = sorted(e for e in events.get(code, []) if e[0] <= cutoff + timedelta(50))
     past = [e for e in evs if cutoff - timedelta(365) < e[0] <= cutoff]
     items = [(e[0], e[1], f"{e[0]:%m/%d}除息") for e in evs if e[0] > cutoff - timedelta(400)]
@@ -263,7 +276,7 @@ def dividend_4q(code, cutoff, events, decls):
         if not hit:
             items.append((d, cash, f"{per}已決議"))
     n = len(past)
-    f = 1 if n <= 1 else 2 if n == 2 else 4
+    f = fq or (1 if n <= 1 else 2 if n == 2 else 4)
     if f == 1 and not past:  # 近一年沒除息：只有已決議才算
         items = [i for i in items if i[0] > cutoff - timedelta(365)]
     items.sort()
@@ -300,6 +313,7 @@ def compute(root, today=None, cutoff=None):
     events, par = load_div_events(root)
     decls = load_declarations(root, cutoff)
     declared = load_declared(root)
+    freqs = load_freq(root)
     hold, hold_day = holdings(root, cutoff)
 
     m1 = (cutoff.replace(day=1) - timedelta(1)).replace(day=min(cutoff.day, 28)) if False else None
@@ -367,7 +381,7 @@ def compute(root, today=None, cutoff=None):
             div, det, freq, r["capres"], lastp = dd
             r["div_src"] = "股利分派"
         else:
-            div, det, freq = dividend_4q(c, cutoff, events, decls)
+            div, det, freq = dividend_4q(c, cutoff, events, decls, freqs.get(c))
             lastp = None
         r["may_x"] = ""
         if kind == "5月" and freq == 1:  # 年配息：截止日前董事會沒決議、或生效日前已除息 → 排除
