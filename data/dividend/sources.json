@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T18:23:35+08:00",
+ "updated": "2026-12-05T03:28:15+08:00",
  "rows": 1280,
  "fetched": {
   "上市": 1280
@@ -9,6 +9,6 @@
   "上櫃": 900
  },
  "errors": [
-  "上櫃: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap45_O: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  "上櫃: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap45_O: URLError(ConnectionResetError(104, 'Connection reset by peer'))"
  ]
 }
