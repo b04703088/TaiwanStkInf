@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-04 18:25",
+ "generated": "2026-12-04 18:40",
  "fetched_days": 2,
  "left_days": 0,
- "news": 373,
+ "news": 376,
  "cats": {
   "buyback": 18,
-  "call": 70,
+  "call": 72,
   "hr": 26,
-  "capital": 52,
+  "capital": 53,
   "ma": 63,
   "other": 69,
   "shm": 13,
@@ -20,7 +20,7 @@
  },
  "exright": 383,
  "calls": 1368,
- "events": 64,
+ "events": 66,
  "unparsed": [],
  "errors": []
 }
