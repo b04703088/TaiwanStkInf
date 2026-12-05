@@ -89568,7 +89568,13 @@ date,key,close,source
 2026-12-03,wti,84.36,yahoo
 2026-12-03,zinc,3565.5,sinag
 2026-12-04,aluminum,2854.5,sinag
+2026-12-04,bci,5300.0,cnyes
+2026-12-04,bcti,2617.0,cnyes
+2026-12-04,bdi,3298.0,cnyes
+2026-12-04,bdti,5178.0,cnyes
+2026-12-04,bpi,2484.0,cnyes
 2026-12-04,brent,91.44,yahoo
+2026-12-04,bsi,1858.0,cnyes
 2026-12-04,ccfi,1885.8,sse
 2026-12-04,ccfi_eu,1817.96,sse
 2026-12-04,ccfi_usw,1639.08,sse
