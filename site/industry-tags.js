@@ -42,7 +42,12 @@ export async function loadIndustry() {
       border:1px solid var(--line-strong); text-decoration:none; cursor:pointer;}
       .ind-tag:hover{color:var(--brass); border-color:var(--brass);}
       .ind-tag .n{color:var(--text-faint); margin-left:3px;}
-      @media (max-width:860px){ .ind-tag{max-width:7em; margin-left:0; margin-top:2px;} }`;
+      @media (max-width:860px){ .ind-tag{max-width:7em; margin-left:0; margin-top:2px;} }
+      td.ind-col{min-width:13em; max-width:20em; white-space:normal; line-height:1.9;}
+      td.ind-col .ind-tag{margin:0 4px 0 0; max-width:11em;}
+      @media (max-width:860px){ td.ind-col{min-width:8em;} td.ind-col .ind-tag{max-width:8em; margin:1px 4px 1px 0;} }
+      td.ind-col .ind-tag:first-child{color:var(--text);}
+      td.ind-col .ind-more{font-size:11px; color:var(--text-faint); cursor:help;}`;
     document.head.appendChild(st);
   }
   return D;
@@ -71,4 +76,17 @@ export function indTag(code, { filter = false } = {}) {
   return filter
     ? `<span class="ind-tag" data-node="${i}" title="${esc(title)}">${esc(nodeLabel(i))}${more}</span>`
     : `<a class="ind-tag" href="industry.html#s=${esc(code)}" title="${esc(title)}">${esc(nodeLabel(i))}${more}</a>`;
+}
+
+// 表格「產業明細」欄：一格 <td>，列出這檔細產業（主要的排第一，最多 max 個，其餘滑過 +N 看），每個都能點來篩同細類。
+// data-v 用主要細產業的完整路徑，nav.js 共用排序點標題時同產業鏈會排在一起。沒有細產業資料就留「–」（不用官方產業別）。
+export function indCell(code, { max = 2 } = {}) {
+  const s = D?.stocks[code];
+  const i0 = primary[code];
+  if (!s || i0 == null) return `<td class="ind-col faint" data-v="">–</td>`;
+  const seen = new Set(), ids = [];  // 同名細類（不同產業鏈下）只列一次
+  for (const i of [i0, ...s[2]]) { const l = nodeLabel(i); if (!seen.has(l)) { seen.add(l); ids.push(i); } }
+  const tag = i => `<span class="ind-tag" data-node="${i}" title="${esc(nodePath(i))}\n（點一下只看同細類）">${esc(nodeLabel(i))}</span>`;
+  const more = ids.length > max ? `<span class="ind-more" title="${esc(ids.slice(max).map(nodePath).join("\n"))}">+${ids.length - max}</span>` : "";
+  return `<td class="ind-col" data-v="${esc(nodePath(i0))}">${ids.slice(0, max).map(tag).join("")}${more}</td>`;
 }
