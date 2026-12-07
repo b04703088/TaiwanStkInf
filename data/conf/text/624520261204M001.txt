@@ -1,0 +1,199 @@
+[p.1]
+  立端科技 法人說明會
+  2026年12月04日
+ Powering AI at the Edge
+ Copyright © Lanner Electronics, Inc. All Rights Reserved.
+www.lannerinc.com
+
+[p.3]
+Agenda
+ ⚫ 公司概況(Company Overview)
+ ⚫ 115年第三季財務報告(2026/Q3 Financial Results)
+ ⚫ 市場業務現況(Market and Business Update)
+ ⚫ 獲獎與肯定(Awards)
+ ⚫ Q&A
+www.lannerinc.com  © Lanner Electronics Inc. All Rights Reserved. All product specifications are subject to change without notice.
+
+[p.4]
+立端科技經由創新轉型，打造永續經營策略
+  電信  應用
+  為Tier 1 企業網路安全服務商  m Applica
+  o  tio
+  lec  n
+  打造客製ODM網路安全設備  Te
+  網路 安全
+  ork Secu
+  Ne
+  tw  rity
+  邊
+  Ed  緣 AI 運 算
+  ge A  i ng
+  I Co m put
+  AI智能影像分析
+  網路AI安全防護
+  切入電信應用垂直市場  電信AI邊緣運算
+  建立SDN生態系  企業私有生成式AI
+1986  發展電信白盒品牌事業  能源電力平台數位化
+由工業電腦
+產品出發
+  1999  2015  2023  2027
+www.lannerinc.com  © Lanner Electronics Inc. All Rights Reserved. All product specifications are subject to change without notice.
+
+[p.5]
+核心: 提供雲到端的全方面網安硬體平台
+  客戶端  企業機房  電信機房  資料中心
+  Customer Premises  Enterprise Edge  Central Office  Data Center
+  智慧工廠
+  Remote Edge  工業網路虛擬化
+  ISD-WAN
+  自動化
+  無線接入網路
+  Enterprise
+  關鍵基礎設施  企業網安
+  Security
+  資料中心安全
+  Data Center Security
+  電廠自動化  Retail  網路虛擬化
+  SD-WAN
+  電信邊緣運算
+www.lannerinc.com  © Lanner Electronics Inc. All Rights Reserved. All product specifications are subject to change without notice.
+
+[p.6]
+創新: 邊緣 AI 全新產品線 AstraEdge
+  Vision AI  Physical AI  Network AI  Telco AI  Agentic AI  Energy AI
+  AI Video Analytics for  Autonomous Outdoor  Network AI  AI on RAN for  On-premises  Substation Virtualization
+  Public Safety  Robotics  Security  Private 5G  Local LLM
+  Physical AI  Robotic AI  Network AI  AI RAN  GPU Edge Server  IEC-61850
+  Computer  Computer  Appliance  Server  Computer
+www.lannerinc.com
+
+[p.7]
+ 115年第三季營運成果 - 合併綜合損益表
+ 單位：新台幣千元
+  115年Q3  115年Q2  QoQ%  115年1月至9月 114年1月至9月  YoY%
+ 銷貨收入  2,655,670  1,926,975  38%  6,124,056  5,177,207  18%
+ 銷貨毛利  748,998  543,600  38%  1,801,342  1,634,680  10%
+ 毛利率  28.2%  28.2%  29.4%  31.6%
+ 營業費用  408,649  376,967  8%  1,178,185  1,238,716  -5%
+ 營業費用率  15.4%  19.6%  19.2%  23.9%
+ 營業淨利  340,349  166,633  104%  623,157  395,964  57%
+ 營業淨利率  12.8%  8.6%  10.2%  7.6%
+ 業外收入支出  4,751  25,431  -81%  45,840  73,753  -38%
+ 稅前淨利  345,100  192,064  80%  668,997  469,717  42%
+ 稅後淨利
+  263,273  155,745  69%  528,447  422,892  25%
+ (歸屬於母公司業主)
+ 每股盈餘 (新台幣元)  1.80  1.06  70%  3.60  2.89  25%
+www.lannerinc.com  © Lanner Electronics Inc. All Rights Reserved. All product specifications are subject to change without notice.
+
+[p.8]
+ 115年第三季營運成果 - 合併資產負債表
+ 單位：新台幣千元
+  115年9月30日  114年9月30日  兩期差異  兩期差異%
+  現金及約當現金  1,972,037  21%  1,676,843  19%  295,194  18%
+  透過損益按公允價值衡量之金融資產-
+  5,497  -  -  -  5,497  -
+  流動
+  按攤銷後成本衡量之金融資產－流動  618,490  6%  2,372,198  27%  (1,753,708)  -74%
+  應收款項(含其他)  1,374,735  14%  1,237,815  14%  136,920  11%
+  存貨  3,806,010  40%  1,757,678  20%  2,048,332  117%
+  其他流動資產  250,586  3%  158,436  2%  92,150  58%
+  流動資產  8,027,355  84%  7,202,970  82%  824,385  11%
+  資產總額  9,565,574  100%  8,766,764  100%  798,810  9%
+  流動負債  2,971,732  31%  2,411,850  28%  559,882  23%
+  非流動負債  390,943  4%  454,751  5%  (63,808)  -14%
+  負債總額  3,362,675  35%  2,866,601  33%  496,074  17%
+  股本  1,466,083  15%  1,466,083  16%  -  -
+  歸屬於母公司業主權益總額  6,202,899  65%  5,900,163  67%  302,736  5%
+  流動比率 (%)  270%  299%
+  應收帳款收款天數  58  71
+  存貨週轉天數  180  130
+  每股淨值  42.31  40.24
+www.lannerinc.com  © Lanner Electronics Inc. All Rights Reserved. All product specifications are subject to change without notice.
+
+[p.9]
+115年前三季銷售區域及應用分析
+  歐洲  SD-WAN
+  其他  AI related
+  12%
+  12%  (AI Grid/Edge AI/Energy)  Others
+  0%
+  15%  3%
+ 亞洲
+ 25%
+  美洲
+  63%
+  Cyber Security
+  70%
+www.lannerinc.com  © Lanner Electronics Inc. All Rights Reserved. All product specifications are subject to change without notice.
+
+[p.10]
+市場展望
+  AI攻擊新招  AI強化入侵偵測
+  NEW AI Attacks  AI-powered Threat Detection
+  加速傳統攻擊  即時威脅偵測
+  AI加大攻擊規模，讓弱點掃描、密碼、入侵、釣魚流程更快速  AI 即時偵測、識別並阻斷異常行為
+  ARTEX 自主滲透  零信任 ZTNA
+  AI 調度大量 Agent，攻擊自動化、提高攻擊效率  嚴控存取權限，防止防止未授權的 AI Agent橫向移動
+  攻擊模式升級  分層分散式防禦
+  由單點突破變群體自動化，升級到AI指揮大量無人機進行攻擊  讓邊緣節點（如分支機構、工廠）具備自主防禦與區域隔離能力
+  AI Agent 成為攻擊目標  AI Agent 安全控管
+  駭客利用 Agent AI 存取權限竊取資料、執行惡意操作  強化 LLM / Agent 防護，防止資料外洩與未授權操作
+  衍生商機
+  AI 加速網安硬體  PQC 邊緣 AI 伺服器  硬體信任根零信任設備  強固型邊緣運算節點  歐盟 CRA、PQC
+  硬體升級 + GPU 商機  硬體升級商機  硬體升級商機  關鍵基礎設施新商機  挑戰與商機
+www.lannerinc.com  © Lanner Electronics Inc. All Rights Reserved. All product specifications are subject to change without notice.
+
+[p.11]
+未來發展：AI應用帶動邊緣運算及AI RAN部署、網安變的更重要
+  ADVANCED DEVICE
+  POSITIONING
+  Clear insight into visitor  VISION AI
+  flow and behavior
+  with Multimodal LLM
+  Drones
+  Real-time situational awareness
+  UE System  for enhanced safety
+  ECA-5555
+Camera  AI Agent
+  Private 5G  GEN-AI WITH RAG
+  NETWORK SECURITY
+  Uplink Heavy
+  VISIBILITY
+  uCPE
+  Prompt
+  AI Agent
+  Phones
+  Real-time network monitoring  Edge AI Server  Unified intelligence with
+  real-time decision support
+  Cell Gateway  and threat detection  ECA-6051
+  ECA-4035
+  Private 5G
+  Redcap  Predictive AI with IOT
+  IoT Gateway
+  CONNECTIVITY
+  ON THE MOVE
+  Lower downtime and
+  4× Wi-Fi transmit power and  maintenance costs
+  higher throughput
+  www.lannerinc.com  © Lanner Electronics Inc. All Rights Reserved. All product specifications are subject to change without notice.
+
+[p.12]
+獎項與肯定: Edge AI 產品獲得 2027 台灣精品獎
+ EAI-I351｜機器人精準控制  ECA-6050｜高效能邊緣 AI 伺服器  EAI-I132｜強固型工業邊緣 AI 電腦
+ 專為高負載視覺 AI 與即時影像分析  採用高密度 GPU 運算架構與短機深  結合無風扇散熱、低功耗 AI 推論與
+ 打造，支援多款 AI 加速模組與 GPU，  機架設計，支援大型視覺語言模型  豐富工業 I/O，具備寬電壓輸入及抗
+ 適用於 AMR 導引、AOI 檢測及低延  （VLM）、多路影像分析及電信邊緣  震設計，確保嚴苛工業環境下 24/7
+ 遲邊緣推論  AI 部署。  穩定運作。
+www.lannerinc.com  © Lanner Electronics Inc. All Rights Reserved. All product specifications are subject to change without notice.
+
+[p.13]
+  Q&A
+www.lannerinc.com
+
+[p.14]
+  Thank you
+  contact@lannerinc.com  www.lannerinc.com
+  contact@lannerinc.com www.lannerinc.com
+  Copyright © Lanner Electronics, Inc. All Rights Reserved.
+www.lannerinc.com
