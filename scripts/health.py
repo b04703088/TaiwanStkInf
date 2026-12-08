@@ -89,6 +89,7 @@ ETF_SOURCES = {
     "uob": "https://www.uobam.com.tw/",
     "esun": "https://www.esunam.com/",
     "union": "https://www.usitc.com.tw/",
+    "schroders": "https://www.moneydj.com/ETF/X/Basic/Basic0007B.xdjhtm?etfid={code}.TW",
     "hnitc": "https://www.hnfunds.com.tw/",
 }
 
@@ -97,7 +98,8 @@ def sources(item, issuer=None, issuer_name=""):
     """這一項的資料來源 [[名稱, 網址], …]。"""
     if item["kind"] == "etf":
         url = ETF_SOURCES.get(issuer or "")
-        return [[f"{issuer_name or issuer}投信官網", url.format(code=item["id"])]] if url else []
+        label = "MoneyDJ 全部持股" if "moneydj" in (url or "") else f"{issuer_name or issuer}投信官網"
+        return [[label, url.format(code=item["id"])]] if url else []
     return [list(x) for x in SOURCES.get(item["id"], SOURCES.get(item["kind"], []))]
 
 
