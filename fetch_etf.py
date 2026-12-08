@@ -32,7 +32,7 @@ ISSUER_NAMES = {
     "yuanta": "元大", "fubon": "富邦", "cathay": "國泰", "capital": "群益", "fuhhwa": "復華",
     "president": "統一", "ctbc": "中信", "nomura": "野村", "allianz": "安聯", "kgi": "凱基",
     "taishin": "台新", "sinopac": "永豐", "mega": "兆豐", "firstsec": "第一金", "ab": "聯博", "jpmorgan": "摩根",
-    "franklin": "富蘭克林華美", "uob": "大華銀", "esun": "玉山", "union": "聯邦", "hnitc": "華南永昌",
+    "franklin": "富蘭克林華美", "uob": "大華銀", "esun": "玉山", "union": "聯邦", "hnitc": "華南永昌", "schroders": "施羅德",
 }
 
 # (代號, 名稱, 投信, 類型)。名稱用交易所簡稱（凱基、兆豐靠名稱對應內部代碼）。

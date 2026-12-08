@@ -715,3 +715,40 @@ def hnitc(code, name=""):
     rows = _rows(stocks, "StockNo", "StockName", "Share", "_w")
     units, nav = num(d.get("OsUnit")), num(d.get("Punit"))
     return iso(str(date)[:10]), rows, _meta(d.get("FundSize"), units, nav)
+
+
+# ---------------- 施羅德（經 MoneyDJ） ----------------
+# 施羅德官網 ETF 專區是前端 SPA，抓不到公開 API；改讀 MoneyDJ「全部持股」頁（每日依投信 PCF 更新）。
+# 「資料日期」就是持股基準日（2026-12 用 00981A 比對，與統一官網 12/07 持股權重一致）。
+# 名稱欄是「台光電(2383.TW)」，海外是「NVIDIA(NVDA.US)」；只取 id=…stable3 那張表。
+MONEYDJ = "https://www.moneydj.com/ETF/X/Basic/Basic0007B.xdjhtm"
+
+
+def moneydj(code, name=""):
+    page = C.http(MONEYDJ, {"etfid": f"{code}.TW"}, as_json=False)
+    m = re.search(r"資料日期：(\d{4}/\d{1,2}/\d{1,2})", page)
+    t = re.search(r'id="[^"]*stable3"[^>]*>(.*?)</table>', page, re.S)
+    if not m or not t:
+        raise AdapterError(f"moneydj {code}: 找不到持股表或資料日期")
+    rows = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", t.group(1), re.S):
+        tds = [re.sub(r"<[^>]+>", "", html.unescape(td)).strip() for td in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+        if len(tds) < 3:
+            continue
+        cm = re.match(r"^(.*)\(([^()]+)\)$", tds[0])
+        if not cm:
+            continue
+        sym, mkt = (cm.group(2).rsplit(".", 1) + [""])[:2]
+        c = sym if mkt in ("TW", "TWO") else f"{sym} {mkt}"
+        h = holding(c, cm.group(1), num(tds[2]), num(tds[1]))
+        if is_security(h["code"]):
+            rows.append(h)
+    if not rows:
+        raise AdapterError(f"moneydj {code}: 持股表是空的")
+    return iso(m.group(1)), rows, _meta()
+
+
+@adapter("schroders")
+def schroders(code, name=""):
+    return moneydj(code, name)
+
