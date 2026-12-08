@@ -3260,5 +3260,6 @@ date,series,value,source
 2026-12-07,hyg,76.16,yahoo:HYG
 2026-12-07,ief,90.97,yahoo:IEF
 2026-12-07,us10y,5.004,yahoo:^TNX
-2026-12-07,usdtwd,32.964,yahoo:TWD=X
+2026-12-07,usdtwd,33.0398,yahoo:TWD=X
 2026-12-07,vix,23.26,yahoo:^VIX
+2026-12-08,usdtwd,32.968,yahoo:TWD=X
