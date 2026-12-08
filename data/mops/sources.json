@@ -1,11 +1,11 @@
 {
- "generated": "2026-12-08 18:26",
+ "generated": "2026-12-08 18:41",
  "fetched_days": 2,
  "left_days": 0,
- "news": 337,
+ "news": 340,
  "cats": {
-  "ma": 44,
-  "buyback": 21,
+  "ma": 45,
+  "buyback": 23,
   "fin": 27,
   "other": 55,
   "call": 80,
