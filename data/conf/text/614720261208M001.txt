@@ -1,0 +1,64 @@
+[p.1]
+2026 Q4
+
+[p.2]
+金凸塊
+  驅動 IC
+  射頻前端
+  射頻識別
+  矽光子
+  指紋辨識
+
+[p.3]
+  產品與製程
+  Bumping
+  Testing
+Chip on Glass  Chip on Film  Film
+
+[p.4]
+  金凸塊
+Interconnect between IC and Substrate
+  Has to be gold for driver IC
+
+[p.5]
+  CHIP ON FILM
+PCB  Glass
+  PCB board
+
+[p.6]
+  CHIP ON GLASS
+Glass
+PCB board
+
+[p.7]
+  TV  Phone  NB/PC  RF  SiPho
+Bumping  8”  12”  8”  8”  8”
+Testing  v  v  v  v  v
+ Wafer Cut  v  v  v
+Chip on Film  v  v
+  Film  v  v
+
+[p.8]
+  Others
+ RFID
+RFFE
+  DDI
+  2025
+
+[p.9]
+  SiPho
+  Others
+RFID
+  DDI
+  RFFE
+  2026F
+
+[p.10]
+  Laser
+  Driver  Modulator
+ASIC  DSP  Coupler  FAU
+  TIA  PD
+
+[p.11]
+TIA  PD
+  TIA  PD
