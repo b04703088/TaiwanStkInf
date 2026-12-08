@@ -62,7 +62,14 @@ jobs:
       - name: Insider transfer pre-declarations
         if: always()
         continue-on-error: true  # 內部人事前申報（OpenAPI 只給最新一天，所以每天抓）；失敗不影響分點
-        run: python fetch_insider.py --skip-monthly
+        # 台北 18:00 前不抓（當天申報還沒齊）：15:20 接在股價後那次跳過，由 18:01 起的那幾次抓
+        run: |
+          hm=$((10#$(TZ=Asia/Taipei date +%H%M)))
+          if [ $hm -lt 1800 ]; then
+            echo "台北 $(TZ=Asia/Taipei date +%H:%M)，18:00 前不抓事前申報"
+            exit 0
+          fi
+          python fetch_insider.py --skip-monthly
 
       - name: Commit data
         if: always()  # 部分失敗也要存已抓到的
