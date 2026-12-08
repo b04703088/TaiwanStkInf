@@ -1,0 +1,262 @@
+[p.1]
+PATIENCE CONFIDENCE CONCENTRIC
+
+[p.2]
+  議程
+  ▼ 開場與引⾔
+  ▼ 財務概況說明
+  ▼ 公司概況說明
+  ▼ 營運成⻑動能與未來展望
+  ▼ Q&A
+
+[p.4]
+  • 財務概況說明
+  財務指標、財務績效
+
+[p.5]
+  資產負債表
+  單位:新台幣仟元  2025.9.30  2025.12.31  2026.9.30
+  流動資產  2,216,749  2,364,436  3,344,820
+  資產總額  4,551,815  4,678,398  5,162,928
+  流動負債  503,000  576,955  715,040
+  負債總額  836,990  901,225  964,346
+  權益總額  3,714,825  3,777,173  4,198,582
+  負債比率  18%  19%  19%
+  流動比率  441%  410%  468%
+  速動比率  249%  230%  293%
+  每股淨值  23.27  23.66  26.30
+
+[p.6]
+  綜合損益表
+  2025.1.1 ~  2026.1.1 ~
+  單位:新台幣仟元  2025.9.30  2026.9.30
+  成⻑率(%)  2024  2025  成⻑率(%)
+  營業收入  1,850,761  1,925,609  4.0%  2,189,460  2,409,846  10.1%
+  營業⽑利  299,987  474,992  58.3%  428,925  421,903  -1.6%
+  營業利益  44,058  206,894  369.6%  86,697  79,326  -8.5%
+  稅前淨利  47,973  272,505  468.0%  195,672  126,479  -35.4%
+  稅後淨利  42,146  219,097  419.9%  157,637  103,661  -34.2%
+  ⽑利率(%)  16.2%  24.7%  52.2%  19.6%  17.5%  -10.6%
+  營業利率(%)  2.4%  10.7%  351.3%  4.0%  3.3%  -16.9%
+  淨利率(%)  2.3%  11.4%  399.6%  7.2%  4.3%  -40.3%
+  權益報酬率  1.1%  5.5%  384.2%  4.0%  2.8%  -31.5%
+  每股盈餘  0.26  1.37  426.9%  0.99  0.65  -34.3%
+
+[p.7]
+  每季財務績效-營業收入
+  Revenue  Unit: NTD Million
+  711
+  649  656
+  617  598  603
+  532  560  558
+  522  518
+  Q1-24  Q2-24  Q3-24  Q4-24  Q1-25  Q2-25  Q3-25  Q4-25  Q1-26  Q2-26  Q3-26
+  Q1-24  Q2-24  Q3-24  Q4-24  Q1-25  Q2-25  Q3-25  Q4-25  Q1-26  Q2-26  Q3-26
+  Revenue(QoQ)  -8.3%  -0.8% 19.1% -13.8%  12.4%  8.5%  -7.1%  -7.1%  -0.4%  17.6%  8.4%
+  Revenue(YoY)  -15.3%  -10.8%  4.8%  -6.5%  14.6%  25.3%  -2.3%  5.3%  -6.7%  1.1%  17.9%
+
+[p.8]
+  每季財務績效-營業⽑利
+ GROSS PROFIT  Unit: NTD Million
+  175  176
+  129  122  124
+  113  109  110
+  90  97
+  81
+  Q1-24  Q2-24  Q3-24  Q4-24  Q1-25  Q2-25  Q3-25  Q4-25  Q1-26  Q2-26  Q3-26
+  Gross Profit Rate
+  26.7%  24.8%
+  21.8%  20.9%  21.8%  22.2%
+  17.2%  18.2%  18.2%  16.9%
+  13.4%
+  Q1-24  Q2-24  Q3-24  Q4-24  Q1-25  Q2-25  Q3-25  Q4-25  Q1-26  Q2-26  Q3-26
+  Q1-24  Q2-24  Q3-24  Q4-24  Q1-25  Q2-25  Q3-25  Q4-25  Q1-26  Q2-26  Q3-26
+  Gross Profit
+  -33.8%  25.6%  14.2%  -24.8%  12.4%  0.9%  -26.4%  50.6%  1.6%  41.1%  0.6%
+  (QoQ)
+  Gross Profit
+  -54.8%  -28.9%  -15.1%  -28.7%  21.1%  -2.7%  -37.2%  25.8%  13.8%  59.1%  117.3%
+  (YoY)
+
+[p.9]
+ Net Profit
+  每季財務績效-稅後利益  Unit: NTD Million
+  86
+  81
+  62
+  47  52
+  39  43  38
+  29
+  22
+  -18
+  Q1-24  Q2-24  Q3-24  Q4-24  Q1-25  Q2-25  Q3-25  Q4-25  Q1-26  Q2-26  Q3-26
+  Net Profit Rate  13.1%
+  11.1%  11.4%
+  8.3%  8.8%  9.3%
+  7.5%  6.4%
+  4.7%  3.6%
+  -2.8%
+  Q1-24  Q2-24  Q3-24  Q4-24  Q1-25  Q2-25  Q3-25  Q4-25  Q1-26  Q2-26  Q3-26
+  Q1-24  Q2-24  Q3-24  Q4-24  Q1-25  Q2-25  Q3-25  Q4-25  Q1-26  Q2-26  Q3-26
+  Net Profit
+  360.0%  10.3% -32.6%  62.1%  -19.1% -147.4% 222.2%  181.8%  -16.1%  65.4%  -5.8%
+  (QoQ)
+  Net Profit
+  -55.2%  -38.6% -75.6% 413.3%  -2.6% -141.9% -24.1%  31.9%  36.8% 577.8% 268.2%
+  (YoY)
+
+[p.10]
+  • 公司概況說明
+
+[p.11]
+  Photolithography - ⽵南
+  - Photolithography wafer/blank
+  ⽣產據點
+  design
+  - Manufacturing fab for 32.768 kHz,
+  miniature, and high frequency
+  photo-blank
+  Zhunan
+  HQs - 台中
+  - RD center
+  HQs - Taichung
+  - Major manufacturing site
+  - Sales office
+  Tainan
+  Quartz Bar - 台南
+  - Synthetic quartz bar growing
+  - Manufacturing site (KHz)
+
+[p.12]
+  產品組合
+  Quartz
+  &  Crystal  Oscillator
+  Wafer
+  Synthetic  32.768kHz  Seam Seal  32.768kHz  OSC  Diff. XO
+  (Tuning Fork)
+  Quartz  Wafer
+  3” MEMS Wafer Processing
+  Thermistor (TSX)  (VC)TCXO  VCXO
+
+[p.13]
+  核⼼競爭⼒: Photo-Blanks
+  Photolithography
+  Siward has in-house quartz blank design and manufacturing fab, facilitating
+  Miniature, High Frequency, and High Precision product features
+  Photolithography
+  technology  Precise size &
+  shape control
+  3D structure
+  design
+  Uniformity
+
+[p.14]
+  核⼼競爭⼒: Photo-Blanks
+  IN-HOUSE  Broaden & Strengthen our  To meet demands for era of
+  Portfolio  High Speed Communication
+  Quartz Blank Design &
+  Manufacturing  Miniaturization
+  Photolithography
+  technology  Precise size &
+  shape control
+  1612  1210  1008  0806 (developing)
+  Higher Frequency
+  3D structure
+  76.8MHz, 80MHz, 96MHz,
+  design  122.88MHz, 156.25MHz, and more
+  Higher Precision
+  Uniformity  Ultra low phase noise & Jitter
+  High frequency stability temperature
+  High reliability
+
+[p.15]
+  主要應⽤範圍
+  Networking  IoT & Wearable  Mobile  PC & Consumers  Automotive  Medical
+  Wi-Fi router, FWA, smart  IoT, wearables, BT, TWS,  4G LTE, 5G mobile  PC/NB, retail, POS,  EV, ADAS, GPS,  Medical equipment,
+  home devices, data  AR/VR, GPS/GNSS,  phone  gaming, consumer  infotainment, smart  wearable devices
+  center, switch, optical  asset tracking, modules  electronics  cockpit, TPMS, security,
+  transceiver, 5G  autonomous
+  infrastructure
+
+[p.16]
+  市場聚焦
+  Global sales by application
+  Based on 2026 revenue
+  Networking  32%
+  IOT/Wearable  22%
+  PC/Consumers  18%
+  2026  Mobile  12%
+  Revenue mix
+  OEM  8%
+  Automotive  4%
+  Medical  4%
+  54%  of revenue comes from Networking and IOT/Wearable combined.
+
+[p.17]
+  ⾼速光通訊需求升級
+  從頻率升級⾛向時脈品質升級，驅動⽯英元件⾼值化
+  ⾼速傳輸驅動超低抖動時脈需求
+  相位抖動需求不斷緊縮部分設計需求<30fs
+  ASP 價值倍增
+  ⾼階單價達傳統品⼗倍以上
+  1x 基準  3x -5x  10x -30x
+  傳統消費性諧振器 (CRYSTAL)  溫度補償型振盪器(TCXO)  800G / 1.6T 超低抖動差動振盪器
+
+[p.18]
+  從前段材料⾃製到元件應⽤場景
+  六吋晶圓與異質貼合
+  前段材料  ⼈⼯⽔晶  黃光晶片
+  （LN/LT-on-Quartz）
+  晶體  差動 XO  TCXO  32.768kHz ⾳叉
+  相關元件  被動諧振，給時脈 IC 當參考  156.25／312.5／625MHz  溫度補償，頻率穩定  即時時鐘、低功耗
+  AI 伺服器運算板  光互連  交換器
+  1  平台時脈  2  GPU／CPU  3  重定時器  4  網卡／DPU  5  光模組  6  交換晶片
+  產⽣器合成 100MHz  收平台 100MHz，推  線路過⻑時重整訊號  轉⼄太網路，封包蓋時  DSP 取樣重送，推動  讀出、轉送封包
+  ，分送全板  上 PCIe  間戳  雷射
+  希華可供應  共⽤平台時脈  共⽤平台時脈  希華可供應  希華可供應  希華可供應
+  • 25MHz 晶體  • 差動 XO  差動 XO 156.25／  • TCXO
+  • XO 參考源  • TCXO  312.5MHz  • 衰減器參考XO
+
+[p.19]
+  • 營運成⻑動能與未來展望
+
+[p.20]
+  從材料展開完整佈局
+  希華台灣唯⼀、全球少數具備⽯英元件全產業鏈垂直整合廠商
+  上游  中游  下游
+  ⽯英材料培養⽣⻑  MEMS 微機電加⼯技術  產品組裝及精密測試
+  01  太空⽤ Swept ⽯英產品  01  MEMS 技術  01  ⾃動化組裝
+  耐強紫外線  2008 年導入  ⾃動部材組裝、精密特性測試
+  02  ⾼階⽤⽯英棒材  02  32.768 kHz ⾳叉  02  客⼾規範與品質
+  ⾼ Q 值、⾼純度  1610–3215 尺⼨產品  依客⼾規範設計、⽣產優良品質產品
+  03  ⼤型⾼純度晶棒  03  AT 微型⾼頻晶片  03  客⼾服務
+  4–6 吋晶棒  設計、開發與⽣產  提供優質服務、協助解決客⼾問題
+  04  光學應⽤產品  04  異質材料貼合晶圓
+  應⽤範圍廣泛  4–6 吋 Bonding Wafer
+
+[p.21]
+  投資規劃佈局
+  聚焦⾼頻通訊市場，頻率由156.25MHz 逐步推進⾄ 1.25GHz時脈參考頻率
+  黃光設備投資 25%  產品組裝測試設備75%
+  頻率發展  投資標的  ⽬標商品  市場定位 / 應⽤⽅向
+  黃光設備與薄型製程開發  ⾼頻黃光晶片  ⾼頻通訊市場
+156.25MHz
+  提升⾼頻化、⼩型化製程能⼒與產能  ⽉產出增加15KK pcs  ⽀援網通、光通訊與⾼頻時脈元件
+312.5MHz
+  產品組裝測試設備與⾼頻製程開發  差動⾼階振盪器  ⾼頻通訊市場
+  提升封裝、組裝、測試品質能⼒與產能  ⽉產出增加2KKpcs  對應 AI 伺服器、交換器與光模組
+ 625MHz
+  六吋異質貼合 Wafer ⻑期開發  TC-SAW / BAW OSC 基板材料  次世代⾼頻通訊市場
+ 1.25GHz  5 年材料平台與異質整合能⼒布局  625M ~ 1.25G  作為⾼頻振盪器機板材料與平台基礎
+  •  AI Data Center  •  醫療電⼦器材  •  智慧座艙
+  光通訊模組
+  成⻑動能佈局  IoT物聯網  ADAS
+  •  •  •
+  •  WiFi7 、WiFi8  •  機器⼈應⽤  •  動⼒傳輸系統
+  •  低軌衛星通訊
+  說明：本⾴為投資標的、⽬標商品與市場⽅向之⽰意整理；未包含實際投資⾦額、量產時程與商業化進度。
+
+[p.22]
+  Thank You
+  for your attention!
+  www.siward.com
