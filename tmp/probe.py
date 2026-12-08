@@ -1,18 +1,21 @@
-import re, sys
+import re, sys, html
 sys.path.insert(0, ".")
 import etf_common as C
-B = "https://www.schroders.com"
-for u in ["/zh-tw/tw/individual/etf/dealing-documents/", "/zh-tw/tw/individual/fund-centre/etf/"]:
+for u in ["https://www.moneydj.com/ETF/X/Basic/Basic0007B.xdjhtm?etfid=00419A.TW",
+          "https://www.moneydj.com/ETF/X/Basic/Basic0007B.xdjhtm?etfid=00981A.TW"]:
     try:
-        t = C.http(B + u, as_json=False)
+        t = C.http(u, as_json=False)
     except Exception as e:
         print("ERR", u, e); continue
     print("==", u, len(t))
-    for m in sorted(set(re.findall(r'https?://[a-z0-9\.\-]*schroders[^"\'\s<>\\]*', t))):
-        if "mybrand" not in m and "analytics" not in m:
-            print("  url", m)
-    for m in sorted(set(re.findall(r'<script[^>]+src="([^"]+)"', t)))[:40]:
-        print("  js", m)
-    for k in ("pcf", "PCF", "申購買回清單", "00419", "xlsx", "csv", "fundcentre", "fund-centre-api", "apiBase", "baseUrl"):
-        for m in list(re.finditer(re.escape(k), t))[:2]:
-            print("  ctx", k, repr(t[max(0, m.start()-200):m.end()+200]))
+    for k in ("資料日期", "日期", "持股"):
+        for m in list(re.finditer(k, t))[:3]:
+            print("  ctx", k, repr(re.sub(r"\s+", " ", t[max(0, m.start()-150):m.end()+250])))
+    rows = re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S)
+    n = 0
+    for tr in rows:
+        tds = [re.sub(r"<[^>]+>", "", html.unescape(td)).strip() for td in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)]
+        if len(tds) >= 3:
+            n += 1
+            if n <= 8 or n % 20 == 0: print("  row", tds[:6])
+    print("  rows", n)
