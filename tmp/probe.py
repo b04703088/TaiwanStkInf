@@ -1,16 +1,18 @@
-import re, sys, urllib.request, ssl
+import re, sys
 sys.path.insert(0, ".")
 import etf_common as C
-U = "https://www.schroders.com/zh-tw/tw/individual/funds-and-strategies/ai-technology-taiwan-equity-active-etf"
-for u in [U, U + "/", "https://www.schroders.com/zh-tw/tw/individual/"]:
+B = "https://www.schroders.com"
+for u in ["/zh-tw/tw/individual/etf/dealing-documents/", "/zh-tw/tw/individual/fund-centre/etf/"]:
     try:
-        t = C.http(u, as_json=False)
-        print("==", u, len(t))
-        for m in sorted(set(re.findall(r'(?:https?:)?//[^"\'\s<>]+|/[a-zA-Z0-9_\-/\.]*(?:api|pcf|PCF|holding|Holding|etf|ETF|json|xlsx|csv)[^"\'\s<>]*', t)))[:200]:
-            if any(k in m.lower() for k in ("api", "pcf", "holding", "etf", "json", "xls", "csv", "portfolio", "fund")):
-                print("  ", m)
-        for k in ("pcf", "申購買回", "持股", "投資組合", "isin", "TW000"):
-            for m in re.finditer(k, t, re.I):
-                print("  ctx", k, repr(t[max(0, m.start()-150):m.end()+150])); break
+        t = C.http(B + u, as_json=False)
     except Exception as e:
-        print("ERR", u, e)
+        print("ERR", u, e); continue
+    print("==", u, len(t))
+    for m in sorted(set(re.findall(r'https?://[a-z0-9\.\-]*schroders[^"\'\s<>\\]*', t))):
+        if "mybrand" not in m and "analytics" not in m:
+            print("  url", m)
+    for m in sorted(set(re.findall(r'<script[^>]+src="([^"]+)"', t)))[:40]:
+        print("  js", m)
+    for k in ("pcf", "PCF", "申購買回清單", "00419", "xlsx", "csv", "fundcentre", "fund-centre-api", "apiBase", "baseUrl"):
+        for m in list(re.finditer(re.escape(k), t))[:2]:
+            print("  ctx", k, repr(t[max(0, m.start()-200):m.end()+200]))
