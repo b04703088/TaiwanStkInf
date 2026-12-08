@@ -1,28 +1,26 @@
 {
- "generated": "2026-12-08 11:12",
+ "generated": "2026-12-08 18:26",
  "fetched_days": 2,
  "left_days": 0,
- "news": 190,
+ "news": 337,
  "cats": {
-  "ma": 20,
-  "buyback": 13,
-  "fin": 11,
-  "other": 34,
-  "call": 47,
-  "hr": 19,
-  "shm": 4,
-  "legal": 2,
-  "clarify": 8,
-  "board": 6,
-  "capital": 16,
-  "div": 4,
-  "attn": 6
+  "ma": 44,
+  "buyback": 21,
+  "fin": 27,
+  "other": 55,
+  "call": 80,
+  "hr": 30,
+  "shm": 5,
+  "legal": 4,
+  "clarify": 12,
+  "board": 16,
+  "capital": 28,
+  "attn": 9,
+  "div": 6
  },
- "exright": 374,
- "calls": 1388,
- "events": 38,
+ "exright": 375,
+ "calls": 1421,
+ "events": 65,
  "unparsed": [],
- "errors": [
-  "除權息預告表 otc：https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost: <HTTPError 403: 'Forbidden'>"
- ]
+ "errors": []
 }
