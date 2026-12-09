@@ -43,6 +43,7 @@
 
 ## 指定股票
 - `stocks`：逗號分隔。
+- `stocks`: `"ALL"` → **全部上市櫃股票＋ETF**（每天先問 FinMind 當天有成交的清單，含之後下市的股票；不含權證、ETN、興櫃）。從最新的日子往回抓，每天抓完會併成一個 `data/ticks_day/<日>.parquet`。
 - `stocks_file`：一行一檔代號的文字檔（參考 `stocks_example.txt`）。
 
 ## 只抓訊號股（推薦）

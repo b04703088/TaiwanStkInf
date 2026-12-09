@@ -21,6 +21,7 @@ import csv
 import datetime as dt
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -45,6 +46,9 @@ DEFAULT_CONFIG = {
     "start": "2025-01-01",
     "end": "",
 }
+
+ALL = "*ALL*"
+ID_OK = re.compile(r"^(\d{4}|00\d{2,4}[A-Z]?)$")  # 普通股 4 碼、ETF 00 開頭；排除權證、ETN、債券
 
 SOURCE_FIRST_DAY = {"finmind": "2018-12-07", "finmind_day": "2018-12-07", "shioaji": "2020-03-02"}
 
@@ -163,6 +167,9 @@ def build_jobs(cfg):
     if cfg["source"] == "finmind_day":
         return [(d, None) for d in days]
     stocks = read_stock_list(cfg)
+    if any(x.upper() == "ALL" for x in stocks):
+        # 全部股票：每天先問 FinMind 當天有成交的股票，新的日子先抓
+        return [(d, ALL) for d in reversed(days)]
     if not stocks:
         sys.exit("沒有股票：請在 config.json 填 stocks 或 stocks_file。")
     return [(d, s) for d in days for s in stocks]
@@ -258,6 +265,25 @@ class FinMind:
             return df
         df = df[df["date"].astype(str).str[:10] == d.isoformat()]
         return normalize_finmind(df)
+
+    def stocks_traded(self, d):
+        """當天有成交的上市櫃股票＋ETF（含之後下市的，沒有存活者偏差）。"""
+        j = self._get(FINMIND_URL, {"dataset": "TaiwanStockPrice", "start_date": d.isoformat(),
+                                    "end_date": d.isoformat()})
+        ids = []
+        for r in j.get("data", []):
+            sid = str(r.get("stock_id", ""))
+            if ID_OK.match(sid) and float(r.get("Trading_Volume") or 0) > 0:
+                ids.append(sid)
+        if not ids:
+            # 全市場單日查不到時，退回目前上市櫃清單（會漏已下市的）
+            if not hasattr(self, "_info"):
+                info = self._get(FINMIND_URL, {"dataset": "TaiwanStockInfo"}).get("data", [])
+                self._info = sorted({str(r["stock_id"]) for r in info
+                                     if r.get("type") in ("twse", "tpex") and ID_OK.match(str(r["stock_id"]))})
+                log(f"改用目前上市櫃清單 {len(self._info)} 檔（已下市的不會抓到）")
+            ids = self._info
+        return sorted(set(ids))
 
     def fetch_day(self, d):
         """Sponsor Pro：整天全市場一個 parquet。"""
@@ -386,6 +412,70 @@ def avoid_trading_hours():
         sleep_until(resume)
 
 
+# ---------------------------------------------------------------- 全部股票
+def merge_day(d):
+    """一天全部抓完後，把一檔一個檔併成 data/ticks_day/<日>.parquet，避免幾百萬個小檔。"""
+    import pandas as pd
+    folder = DATA / "ticks" / f"{d:%Y%m%d}"
+    files = sorted(folder.glob("*.parquet")) if folder.exists() else []
+    if not files:
+        return
+    parts = [pd.read_parquet(f) for f in files]
+    target = out_path(d, None)
+    if target.exists():
+        old = pd.read_parquet(target)
+        new_ids = {f.stem for f in files}
+        parts.insert(0, old[~old["stock_id"].isin(new_ids)])
+    df = pd.concat(parts, ignore_index=True).sort_values(["stock_id", "ts"], kind="stable")
+    save(df, target)
+    for f in files:
+        f.unlink()
+    try:
+        folder.rmdir()
+    except OSError:
+        pass
+
+
+def run_all_days(client, days, done):
+    log(f"全部股票模式：{len(days)} 個交易日，從最新的日子往回抓；每天約 1,900～2,200 檔＋1 次清單")
+    log(f"以每小時 {3600/client.gap:.0f} 次估算，一天約 {2100*client.gap/60:.0f} 分鐘，全部約 {len(days)*2100*client.gap/3600:.0f} 小時")
+    t0 = time.time()
+    try:
+        for n, d in enumerate(days, 1):
+            ids = client.stocks_traded(d)
+            if not ids:
+                log(f"{d} 拿不到當天股票清單（可能休市或還沒更新），跳過")
+                continue
+            todo = [s for s in ids if ("finmind", d.isoformat(), s) not in done]
+            fail, rows = 0, 0
+            for i, sid in enumerate(todo, 1):
+                try:
+                    df = client.fetch(d, sid)
+                except KeyboardInterrupt:
+                    raise
+                except Exception as e:
+                    log(f"{d} {sid} 失敗：{e}（下次重抓）")
+                    fail += 1
+                    time.sleep(5)
+                    continue
+                if not df.empty:
+                    save(df, out_path(d, sid))
+                    rows += len(df)
+                mark_done("finmind", d, sid, len(df))
+                done.add(("finmind", d.isoformat(), sid))
+                if i % 200 == 0:
+                    log(f"  {d} {i}/{len(todo)} 檔")
+            if fail == 0:
+                merge_day(d)
+                mark_done("finmind", d, ALL, rows)
+            el = time.time() - t0
+            log(f"[第 {n}/{len(days)} 天] {d} {len(ids)} 檔（這次抓 {len(todo)}）{rows:,} 筆，失敗 {fail}｜"
+                f"剩約 {el/n*(len(days)-n)/3600:.1f} 小時")
+    except KeyboardInterrupt:
+        log("手動中斷。已抓的都存好了，下次執行會從斷點接著抓。")
+    log("完成。")
+
+
 # ---------------------------------------------------------------- 主程式
 def main():
     ap = argparse.ArgumentParser(description="撈台股歷史逐筆成交存 Parquet")
@@ -411,17 +501,23 @@ def main():
     todo = [(d, s) for d, s in jobs
             if (src, d.isoformat(), s or "ALL") not in done
             and (s is None or ("finmind_day", d.isoformat(), "ALL") not in done)
-            and not out_path(d, s).exists()]
+            and (s == ALL or not out_path(d, s).exists())]
     log(f"來源 {src}：共 {len(jobs)} 筆工作，已完成 {len(jobs)-len(todo)}，這次要抓 {len(todo)}")
     if src.startswith("finmind"):
         per_h = float(cfg.get("finmind_per_hour", 5800))
-        log(f"以每小時 {per_h:.0f} 次估算約 {len(todo)/per_h:.1f} 小時")
+        n = len(todo) * 2100 if any(x == ALL for _, x in todo) else len(todo)
+        log(f"以每小時 {per_h:.0f} 次估算約 {n/per_h:.1f} 小時")
     else:
         log(f"Shioaji 每秒最多 4 次，估算至少 {len(todo)*0.25/3600:.1f} 小時（另受每日流量上限，盤中自動暫停）")
     if args.dry_run or not todo:
         return
 
     client = FinMind(cfg) if src.startswith("finmind") else Shioaji(cfg)
+    if any(s == ALL for _, s in todo):
+        if src != "finmind":
+            sys.exit("stocks = ALL 目前只支援 source = finmind（Sponsor Pro 請用 finmind_day）。")
+        run_all_days(client, [d for d, _ in todo], done)
+        return
     t0, n_rows = time.time(), 0
     try:
         for i, (d, sid) in enumerate(todo, 1):
