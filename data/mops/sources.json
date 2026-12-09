@@ -1,14 +1,14 @@
 {
- "generated": "2026-12-09 06:15",
+ "generated": "2026-12-09 08:19",
  "fetched_days": 2,
  "left_days": 0,
- "news": 283,
+ "news": 287,
  "cats": {
   "ma": 51,
-  "other": 51,
+  "other": 54,
   "board": 20,
   "buyback": 21,
-  "call": 46,
+  "call": 47,
   "hr": 27,
   "legal": 4,
   "fin": 20,
@@ -19,8 +19,8 @@
   "div": 2
  },
  "exright": 378,
- "calls": 1423,
- "events": 42,
+ "calls": 1424,
+ "events": 43,
  "unparsed": [],
  "errors": []
 }
