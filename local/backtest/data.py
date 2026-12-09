@@ -36,6 +36,10 @@ FIELDS = {
     "當沖張數": "現股當沖成交張數", "當沖買進金額": "現股當沖買進金額（元）",
     "當沖賣出金額": "現股當沖賣出金額（元）",
     "當沖比": "當沖張數 ÷ 成交張數",
+    "漲停價": "平盤價 × 1.1 依升降單位無條件捨去", "跌停價": "平盤價 × 0.9 依升降單位無條件進位",
+    "漲停": "收盤鎖漲停 =1（最高價＝漲停價且收盤＝漲停價），否則 0",
+    "觸及漲停": "盤中最高價碰到漲停價 =1（收盤不一定在漲停）",
+    "跌停": "收盤鎖跌停 =1", "觸及跌停": "盤中最低價碰到跌停價 =1",
     "買賣當沖": "當天在交易所「當沖標的」名單內 =1，否則 0（籌碼資料 2023 起；2022 一律 0）",
 }
 ALIASES = {
@@ -53,6 +57,25 @@ _CH = {"外資買賣超": "f_net", "外資自營買賣超": "fd_net", "投信買
        "三大法人買賣超": "inst_net", "借券賣出": "sbl_sell", "借券還券": "sbl_ret", "借券餘額": "sbl_bal",
        "當沖張數": "dt_vol", "當沖買進金額": "dt_buy", "當沖賣出金額": "dt_sell"}
 _SHARES = {"f_net", "fd_net", "t_net", "d_net", "inst_net", "sbl_sell", "sbl_ret", "sbl_bal", "dt_vol"}
+
+
+def _tick(p):
+    return np.select([p < 10, p < 50, p < 100, p < 500, p < 1000], [0.01, 0.05, 0.1, 0.5, 1.0], 5.0)
+
+
+def _limit_price(ref, up=True):
+    """同 scripts/limitup_site.py：ref×1.1 依升降單位捨去（跌停 ×0.9 進位），跨單位分界時用新單位再算一次。"""
+    raw = ref.values * (1.1 if up else 0.9)
+    rnd = (lambda x: np.floor(x + 1e-6)) if up else (lambda x: np.ceil(x - 1e-6))
+    t = _tick(raw)
+    p = rnd(raw / t) * t
+    t2 = _tick(p)
+    p = np.where(t2 != t, rnd(raw / t2) * t2, p)
+    return pd.DataFrame(np.round(p, 2), index=ref.index, columns=ref.columns)
+
+
+def _eq(a, b):
+    return (a - b).abs() < 1e-6
 
 
 def has_cache():
@@ -126,6 +149,18 @@ class Data:
             w = self._wide(self._chips(), col)
             if col in _SHARES:
                 w = w / 1000
+        elif name in ("漲停價", "跌停價"):
+            w = _limit_price(self.field("平盤價"), up=name == "漲停價")
+        elif name == "漲停":
+            lu = self.field("漲停價")
+            w = (_eq(self.field("最高價"), lu) & _eq(self.field("收盤價"), lu)).astype(float)
+        elif name == "觸及漲停":
+            w = _eq(self.field("最高價"), self.field("漲停價")).astype(float)
+        elif name == "跌停":
+            ld = self.field("跌停價")
+            w = (_eq(self.field("最低價"), ld) & _eq(self.field("收盤價"), ld)).astype(float)
+        elif name == "觸及跌停":
+            w = _eq(self.field("最低價"), self.field("跌停價")).astype(float)
         elif name == "當沖比":
             w = self.field("當沖張數") / self.field("成交張數")
         elif name == "買賣當沖":
