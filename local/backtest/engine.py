@@ -91,7 +91,8 @@ def _stats(tr, daily):
 
 
 def _daily(tr, dates):
-    d = tr.groupby("T日")["報酬"].mean() if len(tr) else pd.Series(dtype=float)
+    """依「出場日」（實際賺賠那天）把當天出場的部位平均。"""
+    d = tr.groupby("出場日")["報酬"].mean() if len(tr) else pd.Series(dtype=float)
     return d.reindex(dates).fillna(0.0)
 
 
@@ -116,11 +117,12 @@ def run(text, data, settings: Settings, params=None):
         st = st[st]
         idx = st.index
         if not len(idx):
-            return pd.DataFrame(columns=["T日", "代號", "報酬"])
+            return pd.DataFrame(columns=["T日", "代號", "報酬", "出場日"])
         t, c = idx.get_level_values(0), idx.get_level_values(1)
         df = pd.DataFrame({"T日": t, "代號": c})
         df["報酬"] = ret.stack().reindex(idx).values
         df["T成交金額(億)"] = value.stack().reindex(idx).values / 1e8
+        df["出場日"] = dates[np.minimum(dates.get_indexer(df["T日"]) + x_off, len(dates) - 1)]
         if max_per_day:
             df = (df.sort_values("T成交金額(億)", ascending=False)
                     .groupby("T日").head(max_per_day).sort_values(["T日", "代號"]))
@@ -131,29 +133,29 @@ def run(text, data, settings: Settings, params=None):
         pos = dates.get_indexer(tr["T日"])
         tr.insert(2, "名稱", data.names.reindex(tr["代號"]).values)
         tr["進場日"] = dates[np.minimum(pos + e_off, len(dates) - 1)]
-        tr["出場日"] = dates[np.minimum(pos + x_off, len(dates) - 1)]
         key = pd.MultiIndex.from_arrays([tr["T日"], tr["代號"]])
         tr["進場價"] = ent_raw.stack().reindex(key).values
         tr["出場價"] = ext_raw.stack().reindex(key).values
         tr["T漲跌幅"] = data.field("漲跌幅").stack().reindex(key).values
         tr = tr[["T日", "代號", "名稱", "進場日", "進場價", "出場日", "出場價", "報酬", "T漲跌幅", "T成交金額(億)"]]
-    daily = _daily(tr, rng_dates)
+    pnl_dates = dates[dates.get_indexer(rng_dates) + x_off] if len(rng_dates) else rng_dates
+    daily = _daily(tr, pnl_dates)
 
     base_mask = (value.loc[rng_dates] >= settings.baseline_value) & ret.loc[rng_dates].notna()
     if settings.direction == "空" and settings.entry == "T+1開盤" and settings.hold == 0:
         base_mask &= data.field("買賣當沖").shift(-1).loc[rng_dates] == 1
     btr = collect(base_mask)
-    base_daily = _daily(btr, rng_dates)
+    base_daily = _daily(btr, pnl_dates)
 
     # 年度、月度
     yearly = pd.DataFrame()
     monthly = pd.DataFrame()
     if len(tr):
-        g = tr.groupby(tr["T日"].dt.year)["報酬"]
+        g = tr.groupby(tr["出場日"].dt.year)["報酬"]
         yearly = pd.DataFrame({
             "筆數": g.size(), "勝率": g.apply(lambda x: (x > 0).mean()),
             "平均報酬": g.mean(), "中位報酬": g.median(),
-            "有訊號天數": tr.groupby(tr["T日"].dt.year)["T日"].nunique(),
+            "有訊號天數": tr.groupby(tr["出場日"].dt.year)["T日"].nunique(),
             "年報酬(等權複利)": daily.groupby(daily.index.year).apply(lambda x: (1 + x).prod() - 1),
             "對照組年報酬": base_daily.groupby(base_daily.index.year).apply(lambda x: (1 + x).prod() - 1),
         }).dropna(subset=["筆數"])

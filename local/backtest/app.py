@@ -175,7 +175,7 @@ with tab_bt:
             for col, (lab, val, sub) in zip(cols, items):
                 col.metric(lab, val)
                 col.caption(sub)
-            st.caption("淨值＝每天把資金平分給當天所有訊號、扣成本後複利；沒訊號的天數報酬為 0。"
+            st.caption("淨值＝每天把資金平分給當天出場的所有部位、扣成本後複利，日期是實際賺賠那天（不是訊號日）；沒部位的天數報酬為 0。"
                        "持有超過 1 天時，重疊的部位沒有另外扣資金，只能當參考。")
             logy = st.toggle("對數座標", value=a["累積報酬"] > 3)
             st.plotly_chart(equity_fig([("策略", r.daily, BLUE), ("對照組", r.base_daily, GRAY)],
