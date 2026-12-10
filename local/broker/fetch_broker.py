@@ -64,6 +64,16 @@ class NoData(Exception):
     """FinMind 這天沒有檔案（還沒更新或缺資料）。"""
 
 
+class Partial(Exception):
+    """FinMind 這天的檔只有部分股票（例如上櫃還沒好）。"""
+
+
+RECENT_DAYS = 7          # 這幾天內的日子，資料不完整就不算抓過，晚點再抓
+MIN_RATIO = 0.9          # 股票數 < 前幾天中位數 × 這個比例 → 視為不完整
+RETRY_ROUNDS = 4         # 最新幾天沒好時，同一次執行內再試幾輪
+RETRY_WAIT = 15 * 60     # 每輪間隔（秒）
+
+
 # ---------------------------------------------------------------- 設定
 def load_config(args):
     if not CONFIG.exists() and os.environ.get("FINMIND_TOKEN"):
@@ -322,14 +332,29 @@ def mark_done(d, how, det, agg):
                     dt.datetime.now().isoformat(timespec="seconds")])
 
 
+def expected_stocks(d, done):
+    """前後最近 10 個已完成日子的股票數中位數。"""
+    rows = [(abs((parse_date(k) - d).days), int(v.get("stocks") or 0)) for k, v in done.items()
+            if k != d.isoformat() and str(v.get("stocks", "")).isdigit()]
+    rows = sorted(rows)[:10]
+    vals = sorted(n for _, n in rows if n > 0)
+    return vals[len(vals) // 2] if vals else 0
+
+
 def store_day(d, raw, how, keep_detail, done):
     det = normalize(raw)
     agg = aggregate(det)
+    n, ref = (agg["stock_id"].nunique() if len(agg) else 0), expected_stocks(d, done)
+    if ref and n < ref * MIN_RATIO:
+        msg = f"只有 {n} 檔（平常約 {ref} 檔）"
+        if (dt.date.today() - d).days <= RECENT_DAYS:
+            raise Partial(msg)
+        log(f"  {d} {msg}，是舊日子就先收下（FinMind 已知缺漏，可之後 --redo）")
     if keep_detail:
         save(det, detail_path(d))
     save(agg, agg_path(d))
     mark_done(d, how, det, agg)
-    done[d.isoformat()] = {"date": d.isoformat()}
+    done[d.isoformat()] = {"date": d.isoformat(), "stocks": str(n)}
     return det, agg
 
 
@@ -447,8 +472,8 @@ def main():
                 el = time.time() - t0
                 log(f"[{i}/{len(todo)}] {d} {agg['stock_id'].nunique() if len(agg) else 0} 檔、"
                     f"{len(det):,} 筆（{how}）｜剩約 {el/i*(len(todo)-i)/60:.0f} 分")
-            except NoData as e:
-                log(f"[{i}/{len(todo)}] {d} FinMind 沒有這天的檔（{str(e)[:80]}），下次再試")
+            except (NoData, Partial) as e:
+                log(f"[{i}/{len(todo)}] {d} FinMind 這天還沒好（{str(e)[:80]}），先不記完成")
                 n_fail.append(d)
             except KeyboardInterrupt:
                 raise
@@ -456,6 +481,23 @@ def main():
                 log(f"[{i}/{len(todo)}] {d} 失敗：{e}（下次再試）")
                 n_fail.append(d)
                 time.sleep(5)
+        # 最近幾天還沒好（FinMind 晚更新或只更新一半）：同一次執行內等一下再試
+        for rnd in range(1, RETRY_ROUNDS + 1):
+            recent = [d for d in n_fail if (dt.date.today() - d).days <= RECENT_DAYS and mode != "sponsor"]
+            if not recent:
+                break
+            log(f"最近 {len(recent)} 天還沒好，{RETRY_WAIT//60} 分鐘後再試（第 {rnd}/{RETRY_ROUNDS} 輪）")
+            time.sleep(RETRY_WAIT)
+            for d in recent:
+                try:
+                    det, agg = store_day(d, fm.fetch_day_pro(d), "pro", keep, done)
+                    n_fail.remove(d)
+                    n_ok += 1
+                    log(f"  {d} 補到了：{agg['stock_id'].nunique()} 檔、{len(det):,} 筆")
+                except (NoData, Partial) as e:
+                    log(f"  {d} 還沒好（{str(e)[:80]}）")
+                except Exception as e:  # noqa
+                    log(f"  {d} 失敗：{e}")
     except KeyboardInterrupt:
         log("手動中斷。已抓的都存好了，下次執行會接著抓。")
     log(f"完成 {n_ok} 天，失敗 {len(n_fail)} 天，打了 {fm.calls} 次 API。")
