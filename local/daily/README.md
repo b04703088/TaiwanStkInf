@@ -36,3 +36,8 @@ powershell -ExecutionPolicy Bypass -File $env:TEMP\tide_setup.ps1
 ## 硬碟
 - 分點：一天約 10～40 MB（明細＋合計）。
 - 逐筆全市場：一天可能上百 MB，三年可能幾十 GB。第一次跑完看一下 `tick\data\ticks_day` 的大小。
+
+## 跟 FinMind 比對回測資料
+- 每天排程最後會抽 3 天（最新 1 天＋隨機 2 天）把回測資料（潮汐 repo 爬的證交所／櫃買）跟 FinMind 對：日K、三大法人、借券、當沖，另外檢查分點買進合計是否等於成交股數。
+- 完整比對：雙擊 `tide\完整比對.bat`（全部日子，約 1,000 天 × 4 次 FinMind）。
+- 結果在 `tide\check\`：`_summary.csv` 每個欄位的不一致比例、`_diff.csv` 每一筆差異、`_missing.csv` 一邊有一邊沒有的股票、`_broker.csv` 分點完整度。

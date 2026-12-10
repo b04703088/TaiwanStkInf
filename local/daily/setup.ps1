@@ -120,7 +120,7 @@ if (-not (Test-Path $settings)) {
     start = "2023-01-01"
     tick_start = "2023-01-01"
     sponsor_recent_days = 14
-    jobs = [ordered]@{ broker = $true; tick = $true; backtest_sync = $true }
+    jobs = [ordered]@{ broker = $true; tick = $true; backtest_sync = $true; check = $true }
     folders = [ordered]@{ broker = $Folders.broker; tick = $Folders.tick; backtest = $Folders.backtest }
   }
   [IO.File]::WriteAllText($settings, ($obj | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding $false))
@@ -130,6 +130,8 @@ if (-not (Test-Path $settings)) {
 # 手動用的小按鈕
 $bat = "@echo off`r`nchcp 65001 >nul`r`ncd /d `"%~dp0`"`r`n`"$py`" -u run_all.py`r`npause`r`n"
 [IO.File]::WriteAllText((Join-Path $Hub "立即更新.bat"), $bat, (New-Object Text.UTF8Encoding $false))
+$bat3 = "@echo off`r`nchcp 65001 >nul`r`ncd /d `"%~dp0`"`r`n`"$py`" -u check_data.py --all`r`nstart `"`" check`r`npause`r`n"
+[IO.File]::WriteAllText((Join-Path $Hub "完整比對.bat"), $bat3, (New-Object Text.UTF8Encoding $false))
 $bat2 = "@echo off`r`ncd /d `"%~dp0logs`"`r`nfor /f %%f in ('dir /b /o-n *.log') do (start notepad %%f & exit /b)`r`n"
 [IO.File]::WriteAllText((Join-Path $Hub "看紀錄.bat"), $bat2, (New-Object Text.UTF8Encoding $false))
 

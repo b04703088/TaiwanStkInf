@@ -5,6 +5,7 @@
   1. 分點  broker/fetch_broker.py      （FinMind TaiwanStockTradingDailyReport）
   2. 逐筆  tick/fetch_ticks.py          （FinMind TaiwanStockPriceTick，全部股票）
   3. 回測資料 backtest/sync.py          （從潮汐 repo 同步日K、法人、借券、當沖）
+  4. 比對  check_data.py                （回測資料抽 3 天跟 FinMind 對，結果在 check/）
 
 FinMind token 只寫在這裡的 settings.json，用環境變數 FINMIND_TOKEN 傳給各工具。
 每次先問 FinMind 一次判斷是不是 Sponsor Pro：
@@ -30,7 +31,7 @@ DEFAULT = {
     "start": "2023-01-01",
     "tick_start": "2023-01-01",
     "sponsor_recent_days": 14,
-    "jobs": {"broker": True, "tick": True, "backtest_sync": True},
+    "jobs": {"broker": True, "tick": True, "backtest_sync": True, "check": True},
     "folders": {"broker": "", "tick": "", "backtest": ""},
 }
 
@@ -169,6 +170,9 @@ def main():
         result["逐筆"] = run("逐筆", folder, args, env)
     if jobs.get("backtest_sync"):
         result["回測資料"] = run("回測資料", cfg["folders"]["backtest"], ["sync.py"], env)
+    if token and jobs.get("check"):
+        # 每天抽查：最新 1 天＋隨機 2 個舊日子（約 12 次 FinMind）；完整比對手動跑 check_data.py --all
+        result["比對"] = run("比對", HERE, ["check_data.py", "--days", "1", "--sample", "2"], env)
 
     log("===== 結束：" + "、".join(f"{k}{'OK' if v else '失敗'}" for k, v in result.items()) + " =====")
     return 0 if all(result.values()) else 1
