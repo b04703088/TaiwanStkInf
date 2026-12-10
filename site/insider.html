@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101419">
-<title>內部人｜潮汐</title>
+<title>內部人｜Leo's Desk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -146,7 +146,7 @@
 <body>
 <header class="site">
   <div class="nav-row">
-    <a href="index.html" class="brand"><span class="brand-mark">潮汐</span><span class="brand-sub">籌碼觀測站</span></a>
+    <a href="index.html" class="brand"><span class="brand-mark">Leo's Desk</span><span class="brand-sub">交易桌</span></a>
     <nav class="gnav"></nav>
   </div>
 </header>
@@ -206,7 +206,7 @@
       </div>
     </div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>申報日</th><th title="潮汐第一次抓到這筆申報的日期（不是申報日），看哪天新出現的">抓到</th><th>股票</th><th class="ind-col" title="細分族群／產業鏈（不是官方產業分類）。點標籤只看同細類，點標題排序會把同產業鏈排在一起">產業明細</th><th>申報人</th><th>方式</th><th class="n">預定張數</th><th class="n">佔持股</th>
+      <thead><tr><th>申報日</th><th title="網站第一次抓到這筆申報的日期（不是申報日），看哪天新出現的">抓到</th><th>股票</th><th class="ind-col" title="細分族群／產業鏈（不是官方產業分類）。點標籤只看同細類，點標題排序會把同產業鏈排在一起">產業明細</th><th>申報人</th><th>方式</th><th class="n">預定張數</th><th class="n">佔持股</th>
         <th class="n" title="預定張數 × 申報日收盤">市值<br><span class="th-sub">申報日價</span></th><th class="hide-s">轉讓期間</th><th class="hide-s">受讓人</th></tr></thead>
       <tbody id="p-body"></tbody>
     </table></div>
@@ -226,7 +226,7 @@
       </div>
     </div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>股票</th><th class="ind-col" title="細分族群／產業鏈（不是官方產業分類）。點標籤只看同細類，點標題排序會把同產業鏈排在一起">產業明細</th><th title="潮汐第一次抓到這家公司這個月申報的日期（不是申報日），看哪天新出現的">抓到</th><th class="n">集中買進</th><th class="n">集中賣出</th><th class="n">淨買賣（張）</th><th class="n" title="淨買賣張數 × 當月平均收盤（月報沒有成交價）">市值<br><span class="th-sub">月均價</span></th>
+      <thead><tr><th>股票</th><th class="ind-col" title="細分族群／產業鏈（不是官方產業分類）。點標籤只看同細類，點標題排序會把同產業鏈排在一起">產業明細</th><th title="網站第一次抓到這家公司這個月申報的日期（不是申報日），看哪天新出現的">抓到</th><th class="n">集中買進</th><th class="n">集中賣出</th><th class="n">淨買賣（張）</th><th class="n" title="淨買賣張數 × 當月平均收盤（月報沒有成交價）">市值<br><span class="th-sub">月均價</span></th>
         <th class="n hide-s">其他增減</th><th>申報人</th></tr></thead>
       <tbody id="m-body"></tbody>
     </table></div>
@@ -301,8 +301,8 @@ const TODAY = local(new Date());
 const addDays = (d, n) => { const t = new Date(d + "T00:00:00"); t.setDate(t.getDate() + n); return local(t); };
 const per = p => (p || "").split("~").map(md).join("～");
 const md = d => d ? (d.slice(0, 4) === TODAY.slice(0, 4) ? d.slice(5) : d) : "–";
-/* 抓到日期（潮汐第一次抓到，不是申報日）：最新一天抓到的加粗；沒有記錄的是 2026-09 以前回補的資料 */
-const seenCell = (s, newest) => s ? `<td class="mono${s === newest ? " seen-new" : " faint"}" data-v="${s.replace(/-/g, "")}" title="潮汐 ${s} 第一次抓到">${md(s)}</td>`
+/* 抓到日期（網站第一次抓到，不是申報日）：最新一天抓到的加粗；沒有記錄的是 2026-09 以前回補的資料 */
+const seenCell = (s, newest) => s ? `<td class="mono${s === newest ? " seen-new" : " faint"}" data-v="${s.replace(/-/g, "")}" title="網站 ${s} 第一次抓到">${md(s)}</td>`
   : `<td class="faint" data-v="0" title="回補的舊資料，沒有抓到日期">–</td>`;
 const maxSeen = rows => rows.reduce((m, r) => r.seen && r.seen > m ? r.seen : m, "");
 

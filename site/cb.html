@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101419">
-<title>CB詢圈｜潮汐</title>
+<title>CB詢圈｜Leo's Desk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -248,7 +248,7 @@
 <body>
 <header class="site">
   <div class="nav-row">
-    <a href="index.html" class="brand"><span class="brand-mark">潮汐</span><span class="brand-sub">籌碼觀測站</span></a>
+    <a href="index.html" class="brand"><span class="brand-mark">Leo's Desk</span><span class="brand-sub">交易桌</span></a>
     <nav class="gnav"></nav>
   </div>
 </header>
@@ -910,7 +910,7 @@ function viewListed(){
 document.querySelectorAll(".subtabs a").forEach(a => { if (a.dataset.tab === VIEW) a.setAttribute("aria-current", "page"); });
 document.querySelectorAll("[data-view]").forEach(el => el.classList.toggle("on", el.dataset.view.split(" ").includes(VIEW)));
 document.getElementById("title").textContent = INFO[VIEW][0];
-document.title = `${VIEW === "overview" ? "CB詢圈" : INFO[VIEW][0] + "｜CB詢圈"}｜潮汐`;
+document.title = `${VIEW === "overview" ? "CB詢圈" : INFO[VIEW][0] + "｜CB詢圈"}｜Leo's Desk`;
 document.getElementById("note").innerHTML = `流程：董事會公告 → 申報送件（金管會生效）→ 代收行庫公告 → <b>詢價圈購</b>（議定溢價率）或 <b>競價拍賣</b>（以價格得標）→ <b>訂價／開標</b>（前後發<b>承銷公告</b>）→ <b>繳款</b> → <b>上櫃掛牌</b>。<br>
   斜體灰字日期是還沒公告時依慣例推估（訂價基準日 ≈ 圈購截止後 2 個營業日、掛牌 ≈ 訂價後 7 個營業日），以正式公告為準。<br>
   承銷公告 PDF 還沒上、但公司已在觀測站發「完成訂價／轉換價格及溢價率」重訊的，先用重訊的訂價基準日、溢價率、轉換價（不再顯示推估）。<br>

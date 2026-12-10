@@ -109,7 +109,8 @@
 
   var CSS = `
   .nav-row{gap:0 28px;}
-  .brand{text-decoration:none;}
+  .brand{text-decoration:none; flex-shrink:0; white-space:nowrap;}
+  @media (max-width:860px){ .nav-row{gap:0 10px !important;} .brand{gap:6px !important;} .brand-mark{font-size:19px !important;} }
   .gnav{flex:1; display:flex; align-items:center; font-size:14px; white-space:nowrap;}
   .gnav a{text-decoration:none;}
   .gnav .gs{display:flex; align-items:center; gap:6px;}
