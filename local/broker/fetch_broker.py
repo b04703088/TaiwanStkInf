@@ -65,6 +65,9 @@ class NoData(Exception):
 
 # ---------------------------------------------------------------- 設定
 def load_config(args):
+    if not CONFIG.exists() and os.environ.get("FINMIND_TOKEN"):
+        # 由 daily/run_all.py 叫起來：token 從環境變數來，其他用預設值
+        CONFIG.write_text(json.dumps({**DEFAULT_CONFIG, "finmind_token": ""}, ensure_ascii=False, indent=2), encoding="utf-8")
     if not CONFIG.exists():
         CONFIG.write_text(json.dumps(DEFAULT_CONFIG, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"已建立 {CONFIG}，請貼上 FinMind token 後存檔，再執行一次。")
