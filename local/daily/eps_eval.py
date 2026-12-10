@@ -51,6 +51,13 @@ def cands(r, p):
     out["imp_if_any"] = by_imp if (cap_chg or imp_chg) and by_imp is not None else old
     # 前季累計 EPS 依加權股數比例換算到本季股數基礎再相減（等同 by_imp，但只在股數變動 >3% 且雙方 EPS 夠大時）
     out["imp_always"] = by_imp if by_imp is not None else old
+    big = bool(s and ps and abs(s / ps - 1) > 0.2)   # 分割、面額變更、大幅配股（例：6669 2026Q3、4763 2025Q2）
+    season = int(r.get("season") or 0)
+    r_all = imp_chg_cap or big
+    out["R_all"] = by_imp if r_all and by_imp is not None else old
+    r_q23 = big or (imp_chg_cap and season in (2, 3))
+    out["R_q23"] = by_imp if r_q23 and by_imp is not None else old
+    out["big_only"] = by_imp if big and by_imp is not None else old
     return out
 
 
