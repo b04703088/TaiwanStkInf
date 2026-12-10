@@ -46,6 +46,7 @@ DEFAULT_CONFIG = {
 
 # 普通股 4 碼、ETF 00 開頭（含 A/B/L/R/U 等字尾）、REIT 01xxxT；排除權證
 ID_OK = re.compile(r"^(\d{4}|00\d{2,4}[A-Z]?|01\d{3}T)$")
+ROW_GROUP = 20000
 # FinMind 每天 18:00 更新分點
 READY_HOUR = 18
 READY_MIN = 30
@@ -290,7 +291,8 @@ def save(df, path):
     import pyarrow.parquet as pq
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
-    pq.write_table(pa.Table.from_pandas(df, preserve_index=False), tmp, compression="zstd")
+    pq.write_table(pa.Table.from_pandas(df, preserve_index=False), tmp, compression="zstd",
+                   row_group_size=ROW_GROUP)  # 小 row group＋依代號排序 → 查單一檔只讀一小段
     os.replace(tmp, path)
 
 
@@ -371,6 +373,21 @@ def cleanup(part):
         pass
 
 
+def reindex():
+    import pyarrow.parquet as pq
+    files = sorted((DATA / "agg").glob("*.parquet")) + sorted((DATA / "detail").glob("*.parquet"))
+    n = 0
+    for i, f in enumerate(files, 1):
+        meta = pq.ParquetFile(f).metadata
+        if meta.num_row_groups > 1 or meta.num_rows <= ROW_GROUP:
+            continue
+        save(pq.read_table(f).to_pandas(), f)
+        n += 1
+        if i % 100 == 0:
+            log(f"  {i}/{len(files)}")
+    log(f"重寫 {n} 個檔")
+
+
 # ---------------------------------------------------------------- 主程式
 def main():
     ap = argparse.ArgumentParser(description="回補／每日更新 券商分點（FinMind）")
@@ -379,7 +396,11 @@ def main():
     ap.add_argument("--end")
     ap.add_argument("--redo", help="強制重抓這些日子，逗號分隔，如 2022-04-20,2023-01-11")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--reindex", action="store_true", help="把舊檔重寫成小 row group（查單檔變快），不打 API")
     args = ap.parse_args()
+    if args.reindex:
+        reindex()
+        return
     cfg = load_config(args)
     DATA.mkdir(parents=True, exist_ok=True)
 
