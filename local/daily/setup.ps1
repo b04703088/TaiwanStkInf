@@ -101,7 +101,7 @@ foreach ($name in $Tools.Keys) {
 
 # ---- 3. 套件
 Say "安裝 Python 套件（第一次約 1～2 分鐘）..."
-& $py -m pip install -q --disable-pip-version-check pandas pyarrow requests streamlit plotly
+& $py -m pip install -q --disable-pip-version-check pandas pyarrow requests "streamlit>=1.49" plotly
 if ($LASTEXITCODE -ne 0) { Write-Host "套件安裝失敗" -ForegroundColor Red; exit 1 }
 
 # ---- 4. 設定（只問一次 token）

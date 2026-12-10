@@ -2,7 +2,7 @@
 """潮汐：分點排行（本機 Streamlit）。  streamlit run broker_app.py
 
 左上：某檔股票在一段期間的分點買超／賣超排行
-右上：點選分點 → 該分點在各價位的買賣（分價）
+右上：點分點那一列（任一格）→ 該分點在各價位的買賣（分價）
 下方：選一個價位 → 在這個價位買、賣的分點
 右下：K 線＋點選分點每天買賣超、累計
 資料：data/agg、data/detail（fetch_broker.py 下載）；K 線、法人等來自 ../backtest/cache。
@@ -112,6 +112,22 @@ def chips(sid):
     return df.sort_values("date")
 
 
+def find_stock(q, names):
+    """代號或名稱都可：先比代號，再比名稱（完全相同 > 開頭相同 > 包含）。回傳 (代號, 符合清單)。"""
+    q = q.strip()
+    if not q:
+        return "3105", []
+    tok = q.split()[0]
+    if tok in names or tok.isascii():
+        return tok, [tok]
+    key = tok.lower()
+    exact = [c for c, n in names.items() if str(n).lower() == key]
+    head = [c for c, n in names.items() if str(n).lower().startswith(key) and c not in exact]
+    part = [c for c, n in names.items() if key in str(n).lower() and c not in exact and c not in head]
+    hits = exact + sorted(head, key=len) + sorted(part, key=len)
+    return (hits[0] if hits else st.session_state.get("sid", "3105")), hits
+
+
 # ---------------------------------------------------------------- 畫面
 st.set_page_config(page_title="分點排行", layout="wide")
 st.markdown("""<style>
@@ -127,10 +143,14 @@ if not days:
 names = stock_names()
 c1, c2, c3, c4, c5 = st.columns([2.2, 1.4, 1.4, 1.6, 2])
 with c1:
-    q = st.text_input("股票代號", value=st.session_state.get("sid", "3105"), label_visibility="collapsed",
-                      placeholder="代號，如 3105")
-    sid = q.strip().split()[0] if q.strip() else "3105"
+    q = st.text_input("股票代號", value="3105", key="q", label_visibility="collapsed",
+                      placeholder="代號或名稱，如 3105、穩懋")
+    sid, hits = find_stock(q, names)
     st.session_state["sid"] = sid
+    if len(hits) > 1:
+        st.caption("也符合：" + "、".join(f"{c} {names[c]}" for c in hits[1:8]))
+    elif q.strip() and not hits and not q.strip().split()[0].isascii():
+        st.caption(f"找不到「{q.strip()}」")
 with c2:
     d1 = st.date_input("迄", value=days[-1], min_value=days[0], max_value=days[-1], label_visibility="collapsed")
 with c3:
@@ -196,7 +216,7 @@ first_day = hist["date"].min().date()
 left, right = st.columns([1.9, 1])
 with left:
     ev = st.dataframe(show, hide_index=True, width="stretch", height=420,
-                      on_select="rerun", selection_mode="single-row", key="rank",
+                      on_select="rerun", selection_mode=["single-row", "single-cell"], key="rank",
                       column_config={
                           "買進張數": st.column_config.NumberColumn(format="%,d"),
                           "賣出張數": st.column_config.NumberColumn(format="%,d"),
@@ -206,7 +226,20 @@ with left:
                           "累計持有張數": st.column_config.NumberColumn(
                               format="%,d", help=f"{first_day} 起累計淨買賣超（不是真正庫存）"),
                       })
-    rows = ev.selection.rows if ev and ev.selection else []
+    # 點那一列任何一格（或左邊小方塊）都算選這個分點
+    sel = ev.selection if ev and ev.selection else {}
+    r_rows = list(sel.get("rows") or [])
+    r_cell = [c[0] for c in (sel.get("cells") or [])]
+    prev = st.session_state.get("rank_prev", ([], []))
+    if r_cell and (r_cell != prev[1] or not r_rows):
+        rows = r_cell          # 剛點了某一格 → 用那一格的列
+    elif r_rows and (r_rows != prev[0] or not r_cell):
+        rows = r_rows          # 剛勾了左邊小方塊
+    else:
+        rows = st.session_state.get("rank_last", [])
+    st.session_state["rank_prev"] = (r_rows, r_cell)
+    st.session_state["rank_last"] = rows
+    rows = [r for r in rows if r < len(show)]
     pick = show.iloc[rows[0]] if rows else (show.iloc[0] if len(show) else None)
 
 px = prices(sid)
