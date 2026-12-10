@@ -146,14 +146,15 @@ import liq_site  # noqa: E402
 import preload_site  # noqa: E402
 
 TPE = timezone(timedelta(hours=8))
-BRAND_SUB = '<span class="brand-sub">籌碼觀測站</span>'
+SUB_TEXT = "交易桌"
+BRAND_SUB = f'<span class="brand-sub">{SUB_TEXT}</span>'
 
 
 def stamp_built(out: Path, now: datetime) -> int:
-    """在每頁「籌碼觀測站」下面加一行上次更新時間，回傳改了幾頁。"""
+    """在每頁副標下面加一行上次更新時間，回傳改了幾頁。"""
     t = now.astimezone(TPE)
-    # 絕對定位掛在「籌碼觀測站」正下方，不佔寬度（導覽列在 1280px 已經很擠）
-    tag = (f'<span class="brand-sub" style="position:relative">籌碼觀測站<span class="built-at"'
+    # 絕對定位掛在副標正下方，不佔寬度（導覽列在 1280px 已經很擠）
+    tag = (f'<span class="brand-sub" style="position:relative">{SUB_TEXT}<span class="built-at"'
            f' title="網站上次更新 {t:%Y-%m-%d %H:%M}（台北）"'
            f' style="position:absolute;left:0;top:100%;font-size:11px;line-height:1.4;white-space:nowrap">'
            f'更新 {t.month}/{t.day} {t:%H:%M}</span></span>')

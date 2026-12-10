@@ -14,7 +14,7 @@ on:
 
 env:
   OLD_PROJECT: tide-stk-infs
-  NEW_PROJECT: leochuang
+  NEW_PROJECT: leochuang-desk
 
 jobs:
   redirect:
