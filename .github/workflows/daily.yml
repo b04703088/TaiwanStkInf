@@ -15,6 +15,10 @@ on:
       start:
         description: "回補起日 YYYY-MM-DD（選填）"
         required: false
+      force:
+        description: "已抓過的也重抓覆寫（修正舊資料用）"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -38,14 +42,22 @@ jobs:
         env:
           IN_DATE: ${{ inputs.date }}
           IN_START: ${{ inputs.start }}
+          IN_FORCE: ${{ inputs.force }}
+          SCHED: ${{ github.event.schedule }}
         run: |
           args=()
           [ -n "$IN_DATE" ] && args+=(--date "$IN_DATE")
           [ -n "$IN_START" ] && args+=(--start "$IN_START")
+          [ "$IN_FORCE" = "true" ] && args+=(--force)
           # 排程（沒給日期）時抓最近 7 天：GitHub 排程常延遲好幾小時，
           # 若拖過台北午夜，只抓「今天」會漏掉前一天；已抓過/週末/假日會直接跳過，不多花時間
           if [ ${#args[@]} -eq 0 ]; then
             args+=(--start "$(TZ=Asia/Taipei date -d '7 days ago' +%F)")
+            # 15:17 那次抓到的成交量／金額／筆數可能還不是最終值（2026-10 起約每天 30 檔偏少，
+            # 證交所之後才併入鉅額、盤後定價等），18:47 那次把最近 3 天重抓蓋掉
+            if [ "$SCHED" = "47 10 * * 1-5" ]; then
+              args+=(--refresh-days 3)
+            fi
           fi
           # 回補最多跑 320 分鐘，留時間 commit；沒抓完再按一次 Run workflow 會接著抓
           python fetch_daily.py --max-minutes 320 "${args[@]}"
