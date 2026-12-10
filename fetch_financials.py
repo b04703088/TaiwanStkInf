@@ -8,7 +8,8 @@
           https://mopsov.twse.com.tw/mops/web/ajax_t163sb05（資產負債表彙總）
           POST TYPEK=sii/otc、year=民國年、season=01..04；回傳 HTML，依行業格式分成多張表
           （一般業、銀行、金控、證券、保險、異業），欄位名稱各不相同，這裡統一成固定欄位。
-          損益表是「當年度累計到該季」的金額，單季數字用前一季相減（q_ 開頭的欄位）。
+          損益表是「當年度累計到該季」的金額，單季數字用前一季相減（q_ 開頭的欄位）；
+          股數有變（配股、減資）時單季 EPS 改用 單季歸屬母公司淨利 ÷ 期末股數，不用累計 EPS 相減。
           一次查詢要 1～2 分鐘（整個市場一次回來），所以每季只在申報期間重抓。
 
 輸出 data/financials/（金額單位：新台幣千元；EPS、每股淨值單位：元）
@@ -309,7 +310,40 @@ def add_quarterly(rows, prev_rows):
                 pv = _num(p.get(k)) if p else None
                 q = None if v is None or pv is None else v - pv
             r["q_" + k] = None if q is None else round(q, 2 if k == "eps" else 0)
+        if int(r["season"]) > 1 and p and share_base_changed(r, p):
+            q = quarter_eps_by_shares(r)
+            if q is not None:
+                r["q_eps"] = round(q, 2)
     return rows
+
+
+def _shares(r):
+    """累計 EPS 背後的加權股數（千股）＝ 累計歸屬母公司淨利 ÷ 累計 EPS；EPS 太小時四捨五入誤差大，不用。"""
+    ni, eps = _num(r.get("net_income_parent")), _num(r.get("eps"))
+    return ni / eps if ni is not None and eps and abs(eps) >= 0.3 else None
+
+
+def share_base_changed(r, p):
+    """兩季財報的股數基礎不同（配股、減資、增資、轉換）→ 累計 EPS 不能直接相減。
+    配股後新財報會用新股數追溯重算前期 EPS，但前一季檔案裡的累計 EPS 還是舊股數，
+    相減會把配股比例算成當季虧損（例：1231 聯華食 2026Q3 3.02−2.31=0.71，實際 0.92）。"""
+    c, pc = _num(r.get("capital")), _num(p.get("capital"))
+    if c and pc and abs(c / pc - 1) > 0.005:
+        return True
+    # 股本沒變但 EPS 已用新股數追溯（配股還沒進股本）：本季累計 EPS 反推的股數 ≈ 股本，前一季的卻差很多。
+    # 要求本季 ≈ 股本，是為了排除有特別股的公司（EPS 分子扣特別股股利，反推股數本來就不準）
+    s, ps = _shares(r), _shares(p)
+    return bool(c and s and ps and abs(s / (c / 10) - 1) < 0.02 and abs(s / ps - 1) > 0.03)
+
+
+def quarter_eps_by_shares(r):
+    """單季 EPS ＝ 單季歸屬母公司淨利 ÷ 期末股數（股本千元 ÷ 10 元面額 = 千股）；沒股本時用累計 EPS 反推的股數。"""
+    qn = _num(r.get("q_net_income_parent"))
+    if qn is None:
+        return None
+    cap = _num(r.get("capital"))
+    shares = cap / 10 if cap and cap > 0 else _shares(r)
+    return qn / shares if shares else None
 
 
 def qpath(y, s):
