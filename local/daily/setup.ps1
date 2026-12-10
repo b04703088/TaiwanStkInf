@@ -23,10 +23,40 @@ $Folders = @{ daily = $Hub; broker = (Join-Path $Desk "broker"); tick = (Join-Pa
 
 function Say($m) { Write-Host $m -ForegroundColor Cyan }
 
-# ---- 1. Python
-$py = (Get-Command python -ErrorAction SilentlyContinue).Source
-if (-not $py -or $py -like "*WindowsApps*") {
-  Write-Host "找不到 Python。請到 https://www.python.org/downloads/ 安裝（勾 Add python.exe to PATH），再重跑這個安裝。" -ForegroundColor Red
+# ---- 1. Python（PATH、py 啟動器、常見安裝位置都找；真的沒有就用 winget 裝）
+function Test-Py($exe, $pre = @()) {
+  try {
+    $out = & $exe @pre -c "import sys; print(sys.executable) if sys.version_info >= (3, 9) else None" 2>$null
+    if ($LASTEXITCODE -eq 0 -and $out -and (Test-Path ($out | Select-Object -Last 1))) { return ($out | Select-Object -Last 1).Trim() }
+  } catch {}
+  return $null
+}
+function Find-Py {
+  foreach ($c in @(Get-Command python, python3 -All -ErrorAction SilentlyContinue)) {
+    $r = Test-Py $c.Source; if ($r) { return $r }
+  }
+  if (Get-Command py -ErrorAction SilentlyContinue) { $r = Test-Py "py" @("-3"); if ($r) { return $r } }
+  $globs = @("$env:LOCALAPPDATA\Programs\Python\Python3*\python.exe", "$env:ProgramFiles\Python3*\python.exe",
+             "${env:ProgramFiles(x86)}\Python3*\python.exe", "C:\Python3*\python.exe",
+             "$env:USERPROFILE\anaconda3\python.exe", "$env:USERPROFILE\miniconda3\python.exe",
+             "$env:LOCALAPPDATA\anaconda3\python.exe", "C:\ProgramData\anaconda3\python.exe")
+  foreach ($g in $globs) {
+    foreach ($f in @(Get-ChildItem $g -ErrorAction SilentlyContinue | Sort-Object FullName -Descending)) {
+      $r = Test-Py $f.FullName; if ($r) { return $r }
+    }
+  }
+  return $null
+}
+$py = Find-Py
+if (-not $py) {
+  if (Get-Command winget -ErrorAction SilentlyContinue) {
+    Say "電腦上找不到 Python，用 winget 自動安裝 Python 3.12（約 1～3 分鐘）..."
+    winget install -e --id Python.Python.3.12 --scope user --silent --accept-package-agreements --accept-source-agreements | Out-Host
+    $py = Find-Py
+  }
+}
+if (-not $py) {
+  Write-Host "還是找不到 Python。請到 https://www.python.org/downloads/ 下載安裝（勾 Add python.exe to PATH），裝好後重開 PowerShell 再跑一次。" -ForegroundColor Red
   exit 1
 }
 $pyw = Join-Path (Split-Path $py) "pythonw.exe"
