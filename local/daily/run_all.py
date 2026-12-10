@@ -132,6 +132,33 @@ def prepare_tick_config(folder):
     p.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def pid_alive(pid):
+    if os.name == "nt":
+        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True,
+                             text=True, errors="replace").stdout
+        return str(pid) in out
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
+
+def take_lock():
+    """排程和「立即更新」同時按，只讓一份跑。"""
+    lock = HERE / "running.lock"
+    if lock.exists():
+        try:
+            pid = int(lock.read_text().split()[0])
+        except (ValueError, IndexError):
+            pid = 0
+        if pid and pid != os.getpid() and pid_alive(pid):
+            log(f"已經有一份在跑（PID {pid}），這次不重複跑。進度看 logs 或 看紀錄.bat。")
+            return None
+    lock.write_text(f"{os.getpid()} {dt.datetime.now().isoformat(timespec='seconds')}")
+    return lock
+
+
 def main():
     global LOGF
     LOGS.mkdir(exist_ok=True)
@@ -140,6 +167,19 @@ def main():
     token = os.environ.get("FINMIND_TOKEN") or cfg["finmind_token"].strip()
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
     jobs = cfg["jobs"]
+    lock = take_lock()
+    if lock is None:
+        return 0
+    try:
+        return _main(cfg, token, env, jobs)
+    finally:
+        try:
+            lock.unlink()
+        except OSError:
+            pass
+
+
+def _main(cfg, token, env, jobs):
     log("===== 潮汐每日資料 開始 =====")
 
     pro = None
