@@ -1,0 +1,63 @@
+name: Redirect old site URL
+
+# 舊網址 tide-stk-infs.pages.dev 只放一個轉址檔，把所有頁面 301 轉到新網址（保留路徑和 #錨點）。
+# 新網址直接問 Cloudflare 新專案的 pages.dev 子網域（名字被占用時 Cloudflare 會加後綴，這樣不會轉錯）。
+# 每次「Deploy site」成功後檢查一次；舊站已經轉到同一個網址就跳過，不會重複部署。
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Deploy site"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: [.github/workflows/redirect-old.yml]
+
+env:
+  OLD_PROJECT: tide-stk-infs
+  NEW_PROJECT: leochuang
+
+jobs:
+  redirect:
+    if: vars.DEPLOY_TARGET == 'cloudflare' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Look up new URL
+        id: url
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects"
+          sub=$(curl -sf -H "Authorization: Bearer $CF_TOKEN" "$api/$NEW_PROJECT" | jq -r '.result.subdomain // ""' || true)
+          if [ -z "$sub" ]; then echo "新專案 $NEW_PROJECT 還沒建立，跳過"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          msg="redirect to https://$sub"
+          last=$(curl -sf -H "Authorization: Bearer $CF_TOKEN" "$api/$OLD_PROJECT" \
+                   | jq -r '.result.latest_deployment.deployment_trigger.metadata.commit_message // ""' || true)
+          echo "新網址 https://$sub；舊站目前：$last"
+          if [ "$last" = "$msg" ]; then echo "舊站已經在轉址，跳過"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "new=https://$sub" >> "$GITHUB_OUTPUT"
+          echo "msg=$msg" >> "$GITHUB_OUTPUT"
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build redirect site
+        if: steps.url.outputs.go == 'true'
+        env:
+          NEW_URL: ${{ steps.url.outputs.new }}
+        run: |
+          mkdir -p _redir
+          printf '/* %s/:splat 301\n' "$NEW_URL" > _redir/_redirects
+          cat > _redir/index.html <<HTML
+          <!DOCTYPE html><meta charset="utf-8"><title>網站已搬家</title>
+          <meta http-equiv="refresh" content="0; url=$NEW_URL/">
+          <p>網站已搬到 <a href="$NEW_URL/">$NEW_URL</a></p>
+          HTML
+          cat _redir/_redirects
+
+      - name: Deploy redirect to old project
+        if: steps.url.outputs.go == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy _redir --project-name=${{ env.OLD_PROJECT }} --branch=main --commit-dirty=true --commit-message="${{ steps.url.outputs.msg }}"

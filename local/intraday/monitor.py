@@ -460,7 +460,7 @@ apply();
 body{{background:#111;color:#ddd;font:14px/1.5 system-ui,"Microsoft JhengHei",sans-serif;margin:16px}}
 table{{border-collapse:collapse;width:100%}}td,th{{padding:4px 8px;border-bottom:1px solid #333;text-align:left;white-space:nowrap}}
 td:last-child{{white-space:normal}}th{{color:#888;font-weight:normal}}</style>
-<h3>潮汐盤中異動 {self.day}（每 10 秒自動更新，最新在上）</h3>
+<h3>LeoChuang 盤中異動 {self.day}（每 10 秒自動更新，最新在上）</h3>
 <table><tr><th>時間</th><th>類型</th><th>代號</th><th>名稱</th><th>價格</th><th>漲跌%</th><th>說明</th></tr>{trs}</table>"""
         tmp = self.html + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:

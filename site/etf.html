@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101419">
-<title>ETF持股｜潮汐</title>
+<title>ETF持股｜LeoChuang</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -379,7 +379,7 @@
 <header class="site">
   <div class="nav-row">
     <a class="brand" href="index.html">
-      <span class="brand-mark">潮汐</span>
+      <span class="brand-mark">LeoChuang</span>
       <span class="brand-sub">籌碼觀測站</span>
     </a>
     <nav class="gnav"></nav>
@@ -1265,7 +1265,7 @@ $("actXq").addEventListener("click", () => {
   const csv = codes.map(c => c + ".TW").join("\r\n") + "\r\n";
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  a.download = `潮汐_ETF${act.side === "buy" ? "買超" : "賣超"}_${(act.latest || "").replace(/-/g, "")}.csv`;
+  a.download = `LeoChuang_ETF${act.side === "buy" ? "買超" : "賣超"}_${(act.latest || "").replace(/-/g, "")}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
