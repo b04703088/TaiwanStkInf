@@ -1,4 +1,5 @@
 date,time,news_id,code,name,kind,year,analysts,prev,value,chg_pct,high,low,target,bull,neutral,bear,close,url
+2026-12-10,08:10,6687627,4749,新應材,tp,,7,918,950,3.49,1680,800,950,6,1,0,635,https://news.cnyes.com/news/id/6687627
 2026-12-08,08:10,6683859,3443,創意,eps,2026,16,61.72,62.41,1.12,64.32,48.01,9000,,,,,https://news.cnyes.com/news/id/6683859
 2026-12-08,08:10,6683858,3661,世芯-KY,eps,2026,15,123.33,124.2,0.71,148.48,113.66,5702,,,,,https://news.cnyes.com/news/id/6683858
 2026-12-07,14:10,6682729,2881,富邦金,eps,2026,9,9.94,9.74,-2.01,11.7,8.34,152.85,,,,,https://news.cnyes.com/news/id/6682729
