@@ -77,5 +77,10 @@ jobs:
             echo "No new data"
           else
             git commit -m "data: daily prices $(TZ=Asia/Taipei date +%F)"
-            git push
+            # 回補常跑 20 分鐘以上，期間別的排程會先推上 main，直接 push 會被拒
+            for i in 1 2 3; do
+              git pull --rebase -q && git push && exit 0
+              sleep 10
+            done
+            exit 1
           fi
