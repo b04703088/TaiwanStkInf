@@ -1,4 +1,5 @@
 id,code,company,short,series,bond_code,type,method,lead,units,bb_units,bb_start,bb_end,premium_lo,premium_hi,min_price,done_date,price_base_date,conv_price,premium,issue_pct,pay_date,list_expected,issue_date,list_date,bb_sn,au_sn,nt_sn,board_date,board_amount,board_method,filed_date,eff_date,sfb_status,stop_date,sfb_amount,wd_date,retry_of
+b6953-2026-12-10-1,6953,家碩,,1,,無擔保轉換公司債,詢價圈購,富邦綜合證券股份有限公司,4000,,,,,,,,,,,,,,,,,,,2026-12-10,400000000,詢價圈購,,,,,,,
 f8255-2026-12-09-1000,8255,朋程科技,,,,無擔保轉換公司債,,凱基證券,10000,,,,,,,,,,,,,,,,,,,2026-11-04,1000000000,,2026-12-09,2026-12-28,審查中,,1000000000,,
 b3067-2026-12-09-1,3067,全域,,1,,有擔保轉換公司債,競價拍賣,統一綜合證券股份有限公司,500,,,,,,,,,,,,,,,,,,,2026-12-09,50000000,競價拍賣,,,,,,,
 f8289-2026-12-07-440,8289,泰藝電子,,,,無擔保轉換公司債,詢價圈購,台新證券,4400,,,,,,,,,,,,,,,,,,,2026-11-05,400000000,詢價圈購,2026-12-07,2026-12-23,審查中,,440000000,,
