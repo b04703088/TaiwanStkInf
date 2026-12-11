@@ -6,12 +6,12 @@
  "mops": {
   "fetched_days": 7,
   "left_days": 0,
-  "events": 795,
+  "events": 796,
   "details": {
-   "fetched": 0,
+   "fetched": 1,
    "left": 0
   }
  },
- "generated": "2026-12-11 11:55",
+ "generated": "2026-12-11 18:27",
  "errors": []
 }
