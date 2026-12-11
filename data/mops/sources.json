@@ -1,28 +1,19 @@
 {
- "generated": "2026-12-11 18:27",
- "fetched_days": 2,
- "left_days": 0,
- "news": 415,
- "cats": {
-  "div": 11,
-  "call": 95,
-  "hr": 28,
-  "buyback": 8,
-  "ma": 51,
-  "fin": 40,
-  "other": 70,
-  "attn": 11,
-  "legal": 28,
-  "capital": 41,
-  "clarify": 12,
-  "board": 12,
-  "shm": 8
- },
+ "generated": "2026-12-11 18:40",
+ "fetched_days": 0,
+ "left_days": 2,
+ "news": 0,
+ "cats": {},
  "exright": 385,
  "calls": 1554,
- "events": 87,
- "unparsed": [
-  "6928攸泰科技 2026-12-11"
- ],
- "errors": []
+ "events": 0,
+ "unparsed": [],
+ "errors": [
+  "2026-12-11 重訊清單：https://mops.twse.com.tw/mops/api/t05st02: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')",
+  "2026-12-10 重訊清單：https://mops.twse.com.tw/mops/api/t05st02: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')",
+  "法說會一覽表 sii 2026-12：https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1: <HTTPError 307: 'Temporary Redirect'>",
+  "法說會一覽表 sii 2027-01：https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1: <HTTPError 307: 'Temporary Redirect'>",
+  "法說會一覽表 otc 2026-12：https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1: <HTTPError 307: 'Temporary Redirect'>",
+  "法說會一覽表 otc 2027-01：https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1: <HTTPError 307: 'Temporary Redirect'>"
+ ]
 }
