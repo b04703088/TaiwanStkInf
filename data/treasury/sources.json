@@ -1,33 +1,6 @@
 {
- "generated": "2026-12-11 18:55",
+ "generated": "2026-12-11 23:43",
  "since": "2024-01-01",
- "programs": 670,
- "errors": [
-  "ajax_t35sc09 sii : <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sc09 otc : <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 sii 7710: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 otc 5213: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 sii 3305: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 sii 8476: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 sii 3037: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 otc 1584: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 sii 7867: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 sii 7768: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 sii 7721: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 sii 1909: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 otc 4568: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 sii 2459: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 sii 6918: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 sii 6918: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 sii 6901: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 sii 6184: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 sii 2436: URLError(ConnectionRefusedError(111, 'Connection refused'))",
-  "ajax_t35sb01 sii 1517: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 otc 8916: URLError(ConnectionRefusedError(111, 'Connection refused'))",
-  "ajax_t35sb01 otc 6967: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 otc 8421: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 otc 8074: <HTTPError 307: 'Temporary Redirect'>",
-  "ajax_t35sb01 otc 6509: <HTTPError 307: 'Temporary Redirect'>",
-  "達標申報：超過時間上限，剩下的下次再抓"
- ]
+ "programs": 672,
+ "errors": []
 }
