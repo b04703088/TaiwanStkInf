@@ -1,29 +1,28 @@
 {
- "generated": "2026-12-11 12:08",
+ "generated": "2026-12-11 14:49",
  "fetched_days": 2,
  "left_days": 0,
- "news": 299,
+ "news": 329,
  "cats": {
-  "div": 9,
-  "call": 68,
-  "hr": 12,
-  "buyback": 5,
-  "ma": 38,
-  "fin": 35,
+  "div": 10,
+  "call": 80,
+  "hr": 16,
+  "buyback": 6,
+  "ma": 39,
+  "fin": 36,
   "other": 59,
-  "attn": 7,
+  "attn": 10,
   "legal": 28,
-  "capital": 24,
-  "clarify": 11,
+  "capital": 30,
+  "clarify": 12,
   "shm": 1,
   "board": 2
  },
- "exright": 382,
- "calls": 1527,
- "events": 62,
- "unparsed": [],
- "errors": [
-  "法說會一覽表 sii 2026-12：https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1: URLError(ConnectionResetError(104, 'Connection reset by peer'))",
-  "法說會一覽表 sii 2027-01：https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1: URLError(ConnectionResetError(104, 'Connection reset by peer'))"
- ]
+ "exright": 385,
+ "calls": 1539,
+ "events": 72,
+ "unparsed": [
+  "6928攸泰科技 2026-12-11"
+ ],
+ "errors": []
 }
