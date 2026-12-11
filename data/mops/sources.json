@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-11 11:55",
+ "generated": "2026-12-11 12:08",
  "fetched_days": 2,
  "left_days": 0,
- "news": 298,
+ "news": 299,
  "cats": {
   "div": 9,
   "call": 68,
@@ -14,7 +14,7 @@
   "attn": 7,
   "legal": 28,
   "capital": 24,
-  "clarify": 10,
+  "clarify": 11,
   "shm": 1,
   "board": 2
  },
@@ -22,5 +22,8 @@
  "calls": 1527,
  "events": 62,
  "unparsed": [],
- "errors": []
+ "errors": [
+  "法說會一覽表 sii 2026-12：https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1: URLError(ConnectionResetError(104, 'Connection reset by peer'))",
+  "法說會一覽表 sii 2027-01：https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1: URLError(ConnectionResetError(104, 'Connection reset by peer'))"
+ ]
 }
