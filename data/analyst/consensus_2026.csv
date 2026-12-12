@@ -1,4 +1,5 @@
 date,time,news_id,code,name,kind,year,analysts,prev,value,chg_pct,high,low,target,bull,neutral,bear,close,url
+2026-12-12,08:10,6691463,2408,南亞科,tp,,15,660,640,-3.03,850,398,640,14,2,1,303,https://news.cnyes.com/news/id/6691463
 2026-12-11,08:10,6689925,9910,豐泰,eps,2026,8,4.03,3.99,-0.99,4.22,3.51,55,,,,,https://news.cnyes.com/news/id/6689925
 2026-12-11,08:10,6689924,6669,緯穎,eps,2026,17,137.78,136.75,-0.75,145.78,116.71,2600,,,,,https://news.cnyes.com/news/id/6689924
 2026-12-10,22:10,6689561,2884,玉山金,tp,,7,47,45.5,-3.19,52,37,45.5,3,4,0,39.7,https://news.cnyes.com/news/id/6689561
