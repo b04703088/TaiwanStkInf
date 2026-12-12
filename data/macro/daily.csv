@@ -3280,7 +3280,7 @@ date,series,value,source
 2026-12-10,us10y,4.929,yahoo:^TNX
 2026-12-10,usdtwd,32.999,yahoo:TWD=X
 2026-12-10,vix,26.23,yahoo:^VIX
-2026-12-11,dxy,105.493,yahoo:DX-Y.NYB
+2026-12-11,dxy,105.51,yahoo:DX-Y.NYB
 2026-12-11,hyg,76.12,yahoo:HYG
 2026-12-11,ief,91.73,yahoo:IEF
 2026-12-11,us10y,4.883,yahoo:^TNX
