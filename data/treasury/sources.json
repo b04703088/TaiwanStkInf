@@ -1,6 +1,10 @@
 {
- "generated": "2026-12-12 12:00",
+ "generated": "2026-12-14 02:07",
  "since": "2024-01-01",
  "programs": 672,
- "errors": []
+ "errors": [
+  "ajax_t35sb01 otc 8074: URLError(ConnectionRefusedError(111, 'Connection refused'))",
+  "ajax_t35sb01 sii 6902: URLError(ConnectionRefusedError(111, 'Connection refused'))",
+  "ajax_t35sb01 sii 7760: URLError(ConnectionRefusedError(111, 'Connection refused'))"
+ ]
 }
