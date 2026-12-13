@@ -1,6 +1,11 @@
-"""潮汐盤中行情偵測（在自己電腦上跑）
+r"""潮汐盤中行情偵測（在自己電腦上跑）
 
-資料來源：證交所 MIS 即時報價（上市＋上櫃，約 5 秒一筆快照），從你家的 IP 直接問。
+資料來源（config.json 的 source）：
+  finmind（預設）  FinMind 即時快照 taiwan_stock_tick_snapshot。Sponsor Pro 每秒更新、Sponsor 每 10 秒。
+                   token 放 config.json 的 finmind_token，或環境變數 FINMIND_TOKEN，
+                   或桌面\tide\settings.json（每日資料總控那份）。
+  mis              證交所 MIS（約 5 秒一筆快照，不用 token）。FinMind 連不上時會自動改用 MIS。
+ETF 預估淨值 FinMind 沒有，照舊問證交所 MIS（30 秒一次）。
 只用 Python 內建套件，不用 pip install。
 
 偵測：
@@ -10,24 +15,35 @@
   跌停打開
   族群同步     同一產業鏈族群 10 分鐘內有 3 檔以上急拉（或急殺）
   自選股       watchlist.txt 裡的股票不套成交值濾網、門檻打折
+  投信 TWAP    twap_list.txt 裡的股票（例如 00919 納入／剔除）：
+               同步大單  同一秒前後好幾檔一起出大單
+               TWAP 規律單  同一個張數、約固定秒數（例如每 30 秒）重複成交
+               投信開始 TWAP  好幾檔在 10 分鐘內都出現規律單
+               （要 Sponsor Pro 每秒快照才抓得準；Sponsor 10 秒一次會漏）
 
 輸出：畫面＋嗶聲、logs/YYYYMMDD.csv、logs/alerts.html（瀏覽器開著會自動更新）、Telegram（選用）。
+      twap_list 的股票每秒報價另存 logs/tape_YYYYMMDD.csv，之後可拿來回測。
 
 用法：python monitor.py            （盤中一直跑，收盤自動結束）
       python monitor.py --test     （不管時間，跑兩輪就結束，測試連線用；--rounds=N 改輪數）
+      python monitor.py --source=mis   （這次改用 MIS）
 """
 import csv
 import datetime as dt
 import html
-import http.cookiejar
 import io
 import json
 import os
 import sys
+import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict, deque
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import twap  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "cache")
@@ -37,6 +53,12 @@ MIS = "https://mis.twse.com.tw/stock/"
 TZ = dt.timezone(dt.timedelta(hours=8))
 
 DEFAULT_CONFIG = {
+    "source": "finmind",        # finmind 或 mis
+    "finmind_token": "",        # 空白就用環境變數 FINMIND_TOKEN 或 桌面\\tide\\settings.json
+    "fm_fast_sec": 1,           # 自選＋twap_list（最多 50 檔）多久問一次（Pro 每秒更新；Sponsor 會自動改 10）
+    "fm_full_sec": 5,           # 其他股票多久掃一輪
+    "fm_batch": 50,             # 每次請求幾檔（FinMind 2027-02-01 起上限 50）
+    "fm_max_per_hour": 18000,   # 每小時請求上限保護（Pro 20,000；Sponsor 會自動改 5,500）
     "liq_min_yi": 1,            # 近5日均成交值門檻（億），低於的不掃（自選股除外）
     "batch_size": 80,           # 每次向 MIS 問幾檔
     "request_gap_sec": 2.0,     # 兩次請求間隔（太快會被 MIS 暫時封鎖）
@@ -45,6 +67,7 @@ DEFAULT_CONFIG = {
     "vol_minutes": 5,           # 爆量看幾分鐘
     "vol_mult": 4,              # N 分鐘量 >= 平常的幾倍
     "vol_min_lots": 300,        # N 分鐘量至少幾張
+    "vol_skip_open_min": 5,     # 開盤前幾分鐘量本來就大，不報 N 分鐘爆量
     "day_vol_mult": 1.5,        # 今日累積量 >= 近5日均量幾倍（觸發一次）
     "group_window_min": 10,     # 族群同步：幾分鐘內
     "group_min_count": 3,       # 族群同步：幾檔以上
@@ -53,10 +76,21 @@ DEFAULT_CONFIG = {
     "etf_premium_pct": 1.0,     # ETF 折溢價 |%| 超過多少就警示
     "etf_liq_min_yi": 0.1,      # ETF 警示只看近5日均成交值 >= 幾億（etf.html 表格另外可切換）
     "etf_every_sec": 30,        # ETF 預估淨值多久問一次
+    "twap_min_lots": 5,         # TWAP 規律單：每筆至少幾張
+    "twap_window_min": 10,      # 看最近幾分鐘
+    "twap_min_hits": 6,         # 同一張數至少出現幾次
+    "twap_gap_range": [15, 65], # 間隔秒數範圍
+    "twap_regular_ratio": 0.75, # 間隔落在（中位數或 2 倍 ±10%）的比例至少多少
+    "twap_basket_min": 3,       # 幾檔出現規律單就報「投信開始 TWAP」
+    "big_min_lots": 100,        # 同步大單：一秒內至少幾張（還要是 ETF 方向：納入外盤、剔除內盤）
+    "big_pct_avg_vol": 0.5,     # 而且 >= 近5日均量的幾 %
+    "sync_sec": 1,              # 前後幾秒內算同步
+    "sync_min": 3,              # 幾檔以上同步才報
     "beep": True,
     "telegram_token": "",       # 選用：Telegram bot token
     "telegram_chat_id": "",     # 選用：你的 chat id
-    "telegram_types": ["急拉", "急殺", "爆量", "漲停打開", "鎖漲停", "再鎖回", "跌停打開", "族群急拉", "族群急殺", "ETF溢價", "ETF折價"],
+    "telegram_types": ["急拉", "急殺", "爆量", "漲停打開", "鎖漲停", "再鎖回", "跌停打開", "族群急拉", "族群急殺", "ETF溢價", "ETF折價",
+                       "同步大單", "TWAP規律單", "投信開始TWAP"],
 }
 
 
@@ -74,13 +108,15 @@ def say(msg):
 def load_config():
     path = os.path.join(HERE, "config.json")
     cfg = dict(DEFAULT_CONFIG)
+    mine = {}
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
-            cfg.update(json.load(f))
-    else:
+            mine = json.load(f)
+    cfg.update(mine)
+    if set(DEFAULT_CONFIG) - set(mine):         # 新版多的設定補進檔案，舊的值不動
         with open(path, "w", encoding="utf-8") as f:
-            json.dump(DEFAULT_CONFIG, f, ensure_ascii=False, indent=2)
-        say(f"已建立預設設定檔 {path}，要改門檻或加 Telegram 就改這個檔。")
+            json.dump(cfg, f, ensure_ascii=False, indent=2)
+        say(f"設定檔 {path} 已補上新設定，要改門檻、FinMind token 或 Telegram 就改這個檔。")
     return cfg
 
 
@@ -138,8 +174,9 @@ def load_universe(cfg):
             except ValueError:
                 pass
     for x in info.values():
-        x["avg_vol"] = sum(x["vol"]) / len(days)          # 張
-        x["avg_val"] = sum(x["val"]) / len(days) / 1e8    # 億
+        n = max(len(x["vol"]), 1)                         # 新上市、停牌：用有交易的天數平均
+        x["avg_vol"] = sum(x["vol"]) / n                  # 張
+        x["avg_val"] = sum(x["val"]) / n / 1e8            # 億
     return info
 
 
@@ -156,39 +193,49 @@ def load_groups():
     return {g: s for g, s in groups.items() if len(s) >= 3}
 
 
-def load_watch():
-    path = os.path.join(HERE, "watchlist.txt")
+TWAP_DEFAULT = """# 投信 TWAP／同步大單偵測名單：一行「代號 add(納入) 或 del(剔除)」，# 後面是註解
+# 預設是 00919 2026/12 定審：潮汐自算預測＋12/10 起實際在賣的 3293（官方名單出來後請照官方改）
+3260 add  # 威剛
+2548 add  # 華固
+8926 add  # 台汽電
+2851 add  # 中再保
+2451 add  # 創見
+8070 add  # 長華
+3702 add  # 大聯大
+3036 add  # 文曄
+8454 del  # 富邦媒
+2891 del  # 中信金
+2379 del  # 瑞昱
+2618 del  # 長榮航
+4763 del  # 材料-KY
+4915 del  # 致伸
+2211 del  # 長榮鋼
+6890 del  # 來億-KY
+3293 del  # 鈊象（12/10 起 00919 在賣）
+"""
+
+
+def ensure_file(name, default):
+    path = os.path.join(HERE, name)
     if not os.path.exists(path):
         with open(path, "w", encoding="utf-8") as f:
-            f.write("# 自選股：一行一檔代號，# 開頭是註解\n2330\n")
+            f.write(default)
+    return path
+
+
+def load_watch():
+    path = ensure_file("watchlist.txt", "# 自選股：一行一檔代號，# 開頭是註解\n2330\n")
     with open(path, encoding="utf-8") as f:
         return {ln.split()[0] for ln in f if ln.strip() and not ln.startswith("#")}
 
 
-# ---------- MIS 即時報價 ----------
-
-class Mis:
-    def __init__(self):
-        self.jar = http.cookiejar.CookieJar()
-        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
-        self.warm()
-
-    def warm(self):
-        try:                                    # 拿 session cookie；API 沒有 cookie 也能用
-            fetch(MIS + "index", self.opener)
-        except Exception:
-            pass
-
-    def quotes(self, keys):
-        url = (MIS + "api/getStockInfo.jsp?json=1&delay=0&_=%d&ex_ch=" % (time.time() * 1000)
-               + urllib.parse.quote("|".join(keys), safe="|_."))
-        data = json.loads(fetch(url, self.opener, headers={"Referer": MIS + "index"}))
-        return data.get("msgArray", [])
-
+# ---------- 即時報價來源（統一成同一種格式） ----------
+# 每筆報價 dict：code name ts(成交時間 epoch 秒) price cumvol(張) last_vol(最後一筆張數)
+#               tick_type(1外盤 2內盤 0不明) bid1 ask1 bidq askq up down ref
 
 def num(s):
     try:
-        v = float(s)
+        v = float(str(s).replace(",", ""))
         return v if v > 0 else None
     except (TypeError, ValueError):
         return None
@@ -196,6 +243,144 @@ def num(s):
 
 def first(s):
     return num((s or "").split("_")[0])
+
+
+def tick_size(p):
+    return 0.01 if p < 10 else 0.05 if p < 50 else 0.1 if p < 100 else 0.5 if p < 500 else 1 if p < 1000 else 5
+
+
+def limit_prices(ref):
+    """Sponsor 沒有漲跌停欄位時自己算（±10%，依檔位取整）"""
+    if not ref:
+        return None, None
+    up, dn = ref * 1.1, ref * 0.9
+    tu, td = tick_size(up), tick_size(dn)
+    up = int(up / tu + 1e-9) * tu
+    dn = -int(-dn / td + 1e-9) * td
+    return round(up, 2), round(dn, 2)
+
+
+class Mis:
+    name = "MIS"
+
+    def __init__(self, info):
+        self.info = info
+
+    @staticmethod
+    def keys(codes, info):
+        out = []
+        for c in codes:
+            if c in info:
+                out.append(f"{info[c]['mkt']}_{c}.tw")
+            else:
+                out += [f"tse_{c}.tw", f"otc_{c}.tw"]
+        return out
+
+    def quotes(self, codes):
+        keys = self.keys(codes, self.info)
+        url = (MIS + "api/getStockInfo.jsp?json=1&delay=0&_=%d&ex_ch=" % (time.time() * 1000)
+               + urllib.parse.quote("|".join(keys), safe="|_."))
+        data = json.loads(fetch(url, headers={"Referer": MIS + "index"}))
+        return [self.norm(q) for q in data.get("msgArray", [])]
+
+    @staticmethod
+    def norm(q):
+        return {"code": q.get("c"), "name": q.get("n", ""),
+                "ts": int(q.get("tlong", time.time() * 1000)) / 1000,
+                "price": num(q.get("z")), "cumvol": num(q.get("v")), "last_vol": num(q.get("tv")),
+                "tick_type": 0, "bid1": first(q.get("b")), "ask1": first(q.get("a")),
+                "bidq": num((q.get("g") or "").split("_")[0]), "askq": num((q.get("f") or "").split("_")[0]),
+                "up": num(q.get("u")), "down": num(q.get("w")), "ref": num(q.get("y"))}
+
+
+def finmind_token(cfg):
+    tok = (cfg.get("finmind_token") or os.environ.get("FINMIND_TOKEN") or "").strip()
+    if tok:
+        return tok
+    home = os.path.expanduser("~")
+    for desk in ("Desktop", "桌面", os.path.join("OneDrive", "Desktop"), os.path.join("OneDrive", "桌面")):
+        p = os.path.join(home, desk, "tide", "settings.json")
+        if os.path.exists(p):
+            try:
+                with open(p, encoding="utf-8") as f:
+                    tok = (json.load(f).get("finmind_token") or "").strip()
+                if tok:
+                    return tok
+            except Exception:
+                pass
+    return ""
+
+
+class FinMind:
+    """FinMind taiwan_stock_tick_snapshot（Sponsor 每 10 秒、Sponsor Pro 每秒更新）"""
+    name = "FinMind"
+    URL = "https://api.finmindtrade.com/api/v4/taiwan_stock_tick_snapshot"
+
+    def __init__(self, token, cfg):
+        self.token, self.cfg = token, cfg
+        self.calls = deque()                    # 最近一小時的請求時間
+        self.pro = None                         # 第一次回應後判斷（有 limit_up 欄位＝Pro）
+
+    def throttle(self):
+        t = time.time()
+        while self.calls and t - self.calls[0] > 3600:
+            self.calls.popleft()
+        if len(self.calls) >= self.cfg["fm_max_per_hour"]:
+            wait = 3600 - (t - self.calls[0]) + 1
+            say(f"{now():%H:%M:%S} FinMind 這小時已問 {len(self.calls)} 次，等 {wait:.0f} 秒")
+            time.sleep(wait)
+        self.calls.append(time.time())
+
+    def raw(self, codes):
+        self.throttle()
+        url = self.URL + "?" + urllib.parse.urlencode({"data_id": list(codes)}, doseq=True)
+        req = urllib.request.Request(url, headers={"Authorization": "Bearer " + self.token,
+                                                   "User-Agent": "Mozilla/5.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                data = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            body = e.read()[:300].decode("utf-8", "replace")
+            raise RuntimeError(f"FinMind HTTP {e.code}：{body}")
+        if data.get("status") not in (None, 200):
+            raise RuntimeError(f"FinMind 回應 {data.get('status')}：{data.get('msg')}")
+        if data.get("profile_notice") and not getattr(self, "_noticed", False):
+            self._noticed = True
+            say(f"FinMind 提醒：{data['profile_notice']}")
+        return data.get("data") or []
+
+    def quotes(self, codes):
+        rows = self.raw(codes)
+        if self.pro is None and rows:
+            self.pro = "limit_up" in rows[0]
+        return [self.norm(r) for r in rows]
+
+    @staticmethod
+    def norm(r):
+        try:
+            ts = dt.datetime.strptime(str(r.get("date"))[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=TZ).timestamp()
+            ts += float("0." + str(r.get("date")).split(".")[1]) if "." in str(r.get("date")) else 0
+        except (ValueError, IndexError):
+            ts = time.time()
+        price = num(r.get("close"))
+        ref = num(r.get("yesterday_close"))
+        if ref is None and price is not None:
+            try:
+                ref = price - float(r.get("change_price") or 0) or None
+            except (TypeError, ValueError):
+                ref = None
+        up, down = num(r.get("limit_up")), num(r.get("limit_down"))
+        if up is None:
+            up, down = limit_prices(ref)
+        try:
+            tt = int(r.get("TickType") or 0)
+        except (TypeError, ValueError):
+            tt = 0
+        return {"code": str(r.get("stock_id")), "name": "", "ts": ts, "price": price,
+                "cumvol": num(r.get("total_volume")), "last_vol": num(r.get("volume")), "tick_type": tt,
+                "bid1": num(r.get("buy_price")), "ask1": num(r.get("sell_price")),
+                "bidq": num(r.get("buy_volume")), "askq": num(r.get("sell_volume")),
+                "up": up, "down": down, "ref": ref}
 
 
 # ---------- 偵測 ----------
@@ -216,6 +401,11 @@ class Detector:
                 self.code_groups[c].append(g)
         self.groups = groups
 
+    @staticmethod
+    def open_ts(ts):
+        d = dt.datetime.fromtimestamp(ts, TZ)
+        return d.replace(hour=9, minute=0, second=0, microsecond=0).timestamp()
+
     def th(self, code, v):
         return v * self.cfg["watch_factor"] if code in self.watch else v
 
@@ -228,10 +418,10 @@ class Detector:
 
     def update(self, q):
         out = []
-        code = q.get("c")
-        price, cumvol = num(q.get("z")), num(q.get("v"))
-        bid1, ask1 = first(q.get("b")), first(q.get("a"))
-        up, down = num(q.get("u")), num(q.get("w"))
+        code = q["code"]
+        price, cumvol = q["price"], q["cumvol"]
+        bid1, ask1 = q["bid1"], q["ask1"]
+        up, down = q["up"], q["down"]
         if price is None:                       # 這筆快照沒成交：用委買/委賣判斷是否鎖停
             if up and bid1 == up and not ask1:
                 price = up
@@ -241,16 +431,16 @@ class Detector:
                 price = self.hist[code][-1][1]
         if price is None or cumvol is None:
             return out
-        ts = int(q.get("tlong", time.time() * 1000)) / 1000
+        ts = q["ts"]
         h = self.hist[code]
-        if h and ts <= h[-1][0]:
+        if h and (ts < h[-1][0] or (ts == h[-1][0] and cumvol == h[-1][2])):
             return out
         h.append((ts, price, cumvol))
         keep = max(self.cfg["surge_minutes"], self.cfg["vol_minutes"]) * 60 + 30
         while h and ts - h[0][0] > keep:
             h.popleft()
-        name = q.get("n", "")
-        ref = num(q.get("y"))
+        name = q.get("name") or self.info.get(code, {}).get("name", "")
+        ref = q["ref"]
         chg = (price / ref - 1) * 100 if ref else 0
         base = {"code": code, "name": name, "price": price, "chg": chg, "ts": ts}
 
@@ -270,7 +460,7 @@ class Detector:
         x = self.info.get(code)
         if x and x["avg_vol"] > 0:
             vw = [(t, v) for t, _, v in h if ts - t <= self.cfg["vol_minutes"] * 60]
-            if len(vw) >= 2:
+            if len(vw) >= 2 and vw[0][0] >= self.open_ts(ts) + self.cfg["vol_skip_open_min"] * 60:
                 span = max(vw[-1][0] - vw[0][0], 60)
                 dv = vw[-1][1] - vw[0][1]
                 normal = x["avg_vol"] / 270 * span / 60
@@ -286,8 +476,8 @@ class Detector:
         state = "up" if up and price >= up else "down" if down and price <= down else None
         prev = self.limit_state.get(code, "init")
         if state != prev:
-            bidq = (q.get("g") or "").split("_")[0]
-            askq = (q.get("f") or "").split("_")[0]
+            bidq = f"{q['bidq']:,.0f}" if q["bidq"] else "-"
+            askq = f"{q['askq']:,.0f}" if q["askq"] else "-"
             if state == "up":
                 typ = "再鎖回" if code in self.was_locked else "鎖漲停"
                 self.was_locked.add(code)
@@ -333,12 +523,12 @@ class EtfNav:
         self.side = {}                          # code -> "溢價"/"折價"/None
         self.rows = []
 
-    def poll(self, opener):
+    def poll(self):
         out = []
         if time.time() - self.last < self.cfg["etf_every_sec"]:
             return None
         self.last = time.time()
-        data = json.loads(fetch(self.URL + "?_=%d" % (time.time() * 1000), opener,
+        data = json.loads(fetch(self.URL + "?_=%d" % (time.time() * 1000),
                                 headers={"Referer": MIS + "etf_nav.jsp?ex=tse"}))
         rows, ts = {}, time.time()
         for blk in data.get("a1") or []:
@@ -391,13 +581,14 @@ class Output:
             t = dt.datetime.fromtimestamp(a["ts"], TZ).strftime("%H:%M:%S")
             star = "★" if a["code"] in self.watch else ""
             chg = f"{a['chg']:+.2f}" if a["code"] and a["chg"] is not None else ""
+            px = f"{a['price']:g}" if isinstance(a["price"], (int, float)) else ""
             row = [t, a["type"], a["code"], a["name"], a["price"], chg, a["detail"], star]
             self.rows.append([str(v) for v in row])
             with open(self.csv, "a", encoding="utf-8-sig", newline="") as f:
                 csv.writer(f).writerow(row)
-            head = f"{star}【{a['type']}】{a['code']} {a['name']}" + (f" {a['price']:g} ({chg}%)" if a["code"] and a["chg"] else f" {a['price']:g}" if a["code"] else "")
+            head = f"{star}【{a['type']}】{a['code']} {a['name']}" + (f" {px}" if px else "") + (f" ({chg}%)" if chg else "")
             say(f"{t} {head} {a['detail']}")
-            if a["type"] in self.cfg["telegram_types"] or star:
+            if a["type"] in self.cfg["telegram_types"] or star or a["type"] in twap.TYPES:
                 self.telegram(f"{head}\n{a['detail']}")
         if self.cfg["beep"] and sys.platform == "win32":
             try:
@@ -406,6 +597,18 @@ class Output:
             except Exception:
                 pass
         self.write_html()
+
+    def tape(self, rows):
+        """twap_list 股票的逐秒成交（累積量有變才記），之後可拿來回測"""
+        if not rows:
+            return
+        path = os.path.join(LOGS, f"tape_{self.day}.csv")
+        new = not os.path.exists(path)
+        with open(path, "a", encoding="utf-8", newline="") as f:
+            w = csv.writer(f)
+            if new:
+                w.writerow(["time", "code", "price", "cum_vol", "dv", "last_vol", "tick_type", "bid1", "ask1"])
+            w.writerows(rows)
 
     def write_etf(self, rows):
         if not rows:
@@ -441,11 +644,13 @@ apply();
         tok, chat = self.cfg.get("telegram_token"), self.cfg.get("telegram_chat_id")
         if not (tok and chat):
             return
-        try:
-            body = urllib.parse.urlencode({"chat_id": chat, "text": text}).encode()
-            urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/sendMessage", body, timeout=10)
-        except Exception as e:
-            say(f"Telegram 送出失敗：{e}")
+        def send():                             # 背景送，不卡住每秒的報價
+            try:
+                body = urllib.parse.urlencode({"chat_id": chat, "text": text}).encode()
+                urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/sendMessage", body, timeout=10)
+            except Exception as e:
+                say(f"Telegram 送出失敗：{e}")
+        threading.Thread(target=send, daemon=True).start()
 
     def write_html(self):
         color = {"急拉": "#e5484d", "鎖漲停": "#e5484d", "再鎖回": "#e5484d", "族群急拉": "#e5484d",
@@ -475,31 +680,83 @@ def in_session(t):
     return t.weekday() < 5 and 900 <= hm <= 1335
 
 
+def open_source(cfg, info):
+    if cfg["source"] == "finmind":
+        tok = finmind_token(cfg)
+        if tok:
+            return FinMind(tok, cfg)
+        say("找不到 FinMind token（config.json 的 finmind_token、環境變數 FINMIND_TOKEN、桌面\\tide\\settings.json 都沒有），改用 MIS。")
+    return Mis(info)
+
+
 def main():
     test = "--test" in sys.argv
     max_rounds = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--rounds=")), 2)
     cfg = load_config()
+    for a in sys.argv:
+        if a.startswith("--source="):
+            cfg["source"] = a.split("=", 1)[1]
     say("載入股票清單、近5日均量、族群…")
     info = load_universe(cfg)
     groups = load_groups()
     watch = load_watch()
+    sides = twap.load_list(ensure_file("twap_list.txt", TWAP_DEFAULT))
     stock = lambda c: len(c) == 4 and c.isdigit()
-    scan = sorted(c for c, x in info.items() if stock(c) and (x["avg_val"] >= cfg["liq_min_yi"] or c in watch))
-    keys = [f"{info[c]['mkt']}_{c}.tw" for c in scan]
-    for c in watch - set(info):
-        keys.append(f"tse_{c}.tw")
-        keys.append(f"otc_{c}.tw")
-    say(f"監控 {len(scan)} 檔（近5日均成交值 >= {cfg['liq_min_yi']} 億，加自選 {len(watch)} 檔），族群 {len(groups)} 個。")
-    batches = [keys[i:i + cfg["batch_size"]] for i in range(0, len(keys), cfg["batch_size"])]
-    say(f"每輪 {len(batches)} 次請求，約 {len(batches) * cfg['request_gap_sec']:.0f} 秒掃一輪。")
+    scan = {c for c, x in info.items() if stock(c) and x["avg_val"] >= cfg["liq_min_yi"]} | watch | set(sides)
+    fast = sorted(set(sides) | watch)[:cfg["fm_batch"]]
+    full = sorted(scan - set(fast))
+    say(f"監控 {len(scan)} 檔（近5日均成交值 >= {cfg['liq_min_yi']} 億，加自選 {len(watch)} 檔、TWAP 名單 {len(sides)} 檔），族群 {len(groups)} 個。")
 
     det = Detector(cfg, info, groups, watch)
+    tw = twap.TwapDetector(cfg, info, sides)
     etf = EtfNav(cfg, info)
     out = Output(cfg, watch)
     out.write_html()
     say(f"警示表：{out.html}（用瀏覽器打開）")
     say(f"ETF 折溢價表：{os.path.join(LOGS, 'etf.html')}")
-    mis, rounds, fails = None, 0, 0
+    src = open_source(cfg, info)
+    say(f"資料來源：{src.name}")
+    last_cum = {}
+
+    def handle(qs):
+        alerts, tape = [], []
+        for q in qs:
+            if not q.get("code"):
+                continue
+            alerts += det.update(q)
+            if q["code"] in sides:
+                alerts += tw.update(q)
+                c0 = last_cum.get(q["code"])
+                if q["cumvol"] is not None and q["cumvol"] != c0:
+                    last_cum[q["code"]] = q["cumvol"]
+                    t = dt.datetime.fromtimestamp(q["ts"], TZ).strftime("%H:%M:%S.%f")[:12]
+                    g = lambda v: f"{v:g}" if v is not None else ""
+                    tape.append([t, q["code"], g(q["price"]), g(q["cumvol"]),
+                                 g(q["cumvol"] - c0) if c0 is not None else "", g(q["last_vol"]),
+                                 q["tick_type"], g(q["bid1"]), g(q["ask1"])])
+        out.emit(alerts)
+        out.tape(tape)
+        return len(qs)
+
+    def etf_poll():
+        try:
+            alerts = etf.poll()
+            if alerts is not None:
+                out.write_etf(etf.rows)
+                out.emit(alerts)
+        except Exception as e:
+            say(f"{now():%H:%M:%S} ETF 預估淨值抓取失敗（{e}）")
+
+    def summary():
+        if det.init_locked:
+            say(f"開場時已鎖漲停 {len(det.init_locked)} 檔：" + "、".join(det.init_locked))
+        n = sum(1 for r in etf.rows if abs(r["prem"]) >= cfg["etf_premium_pct"] and r["liq"] >= cfg["etf_liq_min_yi"])
+        if n:
+            say(f"目前折溢價超過 ±{cfg['etf_premium_pct']}% 的 ETF {n} 檔（見 etf.html），之後新跨過門檻的才會警示")
+
+    rounds, fails = 0, 0
+    next_fast = next_full = 0.0
+    batch_i, got, round_start = 0, 0, time.time()
     while True:
         t = now()
         if not test and not in_session(t):
@@ -509,46 +766,71 @@ def main():
             say(f"{t:%H:%M} 尚未開盤，等候中…")
             time.sleep(30)
             continue
-        start, got = time.time(), 0
-        for b in batches:
-            try:
-                if mis is None:
-                    mis = Mis()
-                qs = mis.quotes(b)
-                got += len(qs)
-                fails = 0
-                alerts = []
-                for q in qs:
-                    alerts += det.update(q)
-                out.emit(alerts)
-            except Exception as e:
-                fails += 1
-                wait = min(60 * fails, 300)
-                say(f"{now():%H:%M:%S} MIS 請求失敗（{e}），{wait} 秒後重試")
-                mis = None
-                time.sleep(wait)
-            time.sleep(cfg["request_gap_sec"])
-            try:
-                if mis is not None:
-                    alerts = etf.poll(mis.opener)
-                    if alerts is not None:
-                        out.write_etf(etf.rows)
-                        out.emit(alerts)
-            except Exception as e:
-                say(f"{now():%H:%M:%S} ETF 預估淨值抓取失敗（{e}）")
-        out.emit(det.group_check(time.time()))
-        rounds += 1
-        if rounds == 1:
-            if det.init_locked:
-                say(f"開場時已鎖漲停 {len(det.init_locked)} 檔：" + "、".join(det.init_locked))
-            n = sum(1 for r in etf.rows if abs(r["prem"]) >= cfg["etf_premium_pct"] and r["liq"] >= cfg["etf_liq_min_yi"])
-            if n:
-                say(f"目前折溢價超過 ±{cfg['etf_premium_pct']}% 的 ETF {n} 檔（見 etf.html），之後新跨過門檻的才會警示")
-        if rounds == 1 or rounds % 20 == 0:
-            say(f"{now():%H:%M:%S} 第 {rounds} 輪，收到 {got} 檔報價，耗時 {time.time() - start:.0f} 秒")
-        if test and rounds >= max_rounds:
-            say("測試完成。")
-            return
+        try:
+            if isinstance(src, FinMind):
+                bsz = cfg["fm_batch"]
+                batches = [full[i:i + bsz] for i in range(0, len(full), bsz)]
+                tnow = time.time()
+                if fast and tnow >= next_fast:
+                    next_fast = tnow + cfg["fm_fast_sec"]
+                    handle(src.quotes(fast))
+                elif tnow >= next_full:
+                    if batch_i < len(batches):
+                        got += handle(src.quotes(batches[batch_i]))
+                        batch_i += 1
+                    if batch_i >= len(batches):
+                        batch_i, next_full = 0, round_start + cfg["fm_full_sec"]
+                        rounds += 1
+                        etf_poll()
+                        out.emit(det.group_check(time.time()))
+                        if rounds == 1:
+                            summary()
+                        if rounds == 1 or rounds % 200 == 0:
+                            say(f"{now():%H:%M:%S} 第 {rounds} 輪，收到 {got} 檔報價，耗時 {time.time() - round_start:.1f} 秒，"
+                                f"這小時已問 FinMind {len(src.calls)} 次")
+                        got, round_start = 0, time.time()
+                        if test and rounds >= max_rounds:
+                            say("測試完成。")
+                            return
+                if src.pro is False and cfg["fm_fast_sec"] < 10:
+                    cfg.update(fm_fast_sec=10, fm_full_sec=10, fm_max_per_hour=min(cfg["fm_max_per_hour"], 5500))
+                    say("FinMind 是 Sponsor（每 10 秒更新），改成 10 秒問一次；TWAP 規律單需要 Sponsor Pro 才抓得準。")
+                elif src.pro and not getattr(src, "_said", False):
+                    src._said = True
+                    say(f"FinMind Sponsor Pro：名單 {len(fast)} 檔每 {cfg['fm_fast_sec']} 秒、其他 {len(full)} 檔每 {cfg['fm_full_sec']} 秒一輪。")
+                out.emit(tw.cross_check(time.time()))
+                wait = min(next_fast if fast else 1e18, next_full if batch_i == 0 else 0) - time.time()
+                time.sleep(max(wait, 0.05))
+            else:                               # MIS：照舊一批一批輪流問
+                bsz = cfg["batch_size"]
+                codes = sorted(fast) + full
+                batches = [codes[i:i + bsz] for i in range(0, len(codes), bsz)]
+                for b in batches:
+                    got += handle(src.quotes(b))
+                    time.sleep(cfg["request_gap_sec"])
+                    etf_poll()
+                    out.emit(tw.cross_check(time.time()))
+                out.emit(det.group_check(time.time()))
+                rounds += 1
+                if rounds == 1:
+                    summary()
+                if rounds == 1 or rounds % 20 == 0:
+                    say(f"{now():%H:%M:%S} 第 {rounds} 輪，收到 {got} 檔報價，耗時 {time.time() - round_start:.0f} 秒")
+                got, round_start = 0, time.time()
+                if test and rounds >= max_rounds:
+                    say("測試完成。")
+                    return
+            fails = 0
+        except Exception as e:
+            fails += 1
+            wait = min(10 * fails, 120) if isinstance(src, FinMind) else min(60 * fails, 300)
+            say(f"{now():%H:%M:%S} {src.name} 請求失敗（{e}），{wait} 秒後重試")
+            if isinstance(src, FinMind) and fails >= 3 and ("HTTP 4" in str(e)):
+                say("FinMind 連續被拒（token 或方案問題），這次改用 MIS。")
+                src = Mis(info)
+            elif isinstance(src, Mis):
+                src = Mis(info)
+            time.sleep(wait)
 
 
 if __name__ == "__main__":
