@@ -1,28 +1,19 @@
 {
- "generated": "2026-12-12 22:57",
+ "generated": "2026-12-13 21:41",
  "fetched_days": 2,
  "left_days": 0,
- "news": 202,
+ "news": 26,
  "cats": {
-  "ma": 26,
-  "capital": 25,
-  "other": 35,
-  "call": 40,
-  "hr": 20,
-  "attn": 7,
-  "div": 3,
-  "buyback": 4,
-  "fin": 9,
-  "legal": 14,
-  "clarify": 2,
-  "board": 10,
-  "shm": 7
+  "other": 15,
+  "ma": 3,
+  "capital": 2,
+  "call": 2,
+  "hr": 3,
+  "attn": 1
  },
- "exright": 384,
- "calls": 1550,
- "events": 37,
- "unparsed": [
-  "6928攸泰科技 2026-12-11"
- ],
+ "exright": 382,
+ "calls": 1533,
+ "events": 2,
+ "unparsed": [],
  "errors": []
 }
