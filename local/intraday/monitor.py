@@ -30,6 +30,7 @@ ETF 預估淨值 FinMind 沒有，照舊問證交所 MIS（30 秒一次）。
       python monitor.py --no-window    （不自動開視窗，自己開 http://127.0.0.1:8520）
       python monitor.py --check        （只檢查 FinMind token、方案、即時快照，印出 2330 原始欄位）
 """
+import concurrent.futures
 import csv
 import datetime as dt
 import io
@@ -58,10 +59,14 @@ DEFAULT_CONFIG = {
     "source": "finmind",        # finmind 或 mis
     "finmind_token": "",        # 空白就用環境變數 FINMIND_TOKEN 或 桌面\\tide\\settings.json
     "fm_fast_sec": 1,           # 自選＋twap_list（最多 50 檔）多久問一次（Pro 每秒更新；Sponsor 會自動改 10）
-    "fm_full_sec": 5,           # 其他股票多久掃一輪
+    "fm_full_sec": 5,           # 近5日均成交值 >= liq_min_yi 的股票多久掃一輪
+    "scan_all": True,           # 其餘全市場（上市櫃普通股）也掃，速度依每小時上限自動調慢
+    "fm_slow_sec": 30,          # 全市場那層幾秒一輪（不夠用會自動放慢，慢過 2 分鐘就先不掃）
+    "fm_parallel": 4,           # 同時送幾個請求（一輪掃得快、各檔時間比較一致）
     "fm_batch": 50,             # 每次請求幾檔（FinMind 2027-02-01 起上限 50）
     "fm_max_per_hour": 18000,   # 每小時請求上限保護（Pro 20,000；Sponsor 會自動改 5,500）
-    "liq_min_yi": 1,            # 近5日均成交值門檻（億），低於的不掃（自選股除外）
+    "liq_min_yi": 1,            # 近5日均成交值門檻（億）：以上每 5 秒掃；以下的歸「全市場」慢掃（scan_all 關掉就不掃）
+    "telegram_min_yi": 0.5,     # 近5日均成交值低於幾億的股票不推 Telegram（自選、投信類照推）
     "batch_size": 80,           # 每次向 MIS 問幾檔
     "request_gap_sec": 2.0,     # 兩次請求間隔（太快會被 MIS 暫時封鎖）
     "surge_minutes": 5,         # 急拉急殺看幾分鐘
@@ -329,9 +334,14 @@ class FinMind:
     def __init__(self, token, cfg):
         self.token, self.cfg = token, cfg
         self.calls = deque()                    # 最近一小時的請求時間
+        self.lock = threading.Lock()
         self.pro = None                         # 第一次回應後判斷（有 limit_up 欄位＝Pro）
 
     def throttle(self):
+        with self.lock:
+            self._throttle()
+
+    def _throttle(self):
         t = time.time()
         while self.calls and t - self.calls[0] > 3600:
             self.calls.popleft()
@@ -600,6 +610,7 @@ class Output:
         self.day = now().strftime("%Y%m%d")
         self.csv = os.path.join(LOGS, self.day + ".csv")
         self.ui = None                          # 畫面開著就由畫面嗶聲
+        self.info = {}
         self.rows = []
         if os.path.exists(self.csv):
             with open(self.csv, encoding="utf-8-sig") as f:
@@ -622,7 +633,9 @@ class Output:
                 csv.writer(f).writerow(row)
             head = f"{star}【{a['type']}】{a['code']} {a['name']}" + (f" {px}" if px else "") + (f" ({chg}%)" if chg else "")
             say(f"{t} {head} {a['detail']}")
-            if a["type"] in self.cfg["telegram_types"] or star or a["type"] in twap.TYPES:
+            liq = self.info.get(a["code"], {}).get("avg_val") if a["code"] else None
+            thin = liq is not None and liq < self.cfg["telegram_min_yi"]
+            if (a["type"] in self.cfg["telegram_types"] and not thin) or star or a["type"] in twap.TYPES:
                 self.telegram(f"{head}\n{a['detail']}")
         if self.cfg["beep"] and sys.platform == "win32" and not (self.ui and self.ui.watching()):
             try:
@@ -663,6 +676,36 @@ def in_session(t):
     return t.weekday() < 5 and 900 <= hm <= 1335
 
 
+def src_is_fm(cfg):
+    return cfg["source"] == "finmind"
+
+
+def plan_tiers(cfg, fast, full, slow, old=None):
+    """分三層掃：名單每秒、主要（>= liq_min_yi 億）每 5 秒、全市場用剩下的額度（守在每小時上限內）"""
+    bsz = cfg["fm_batch"]
+    mk = lambda name, codes, sec: {"name": name, "codes": codes, "sec": sec, "i": 0, "next": 0.0, "start": 0.0,
+                                   "round_sec": 0.0, "batches": [codes[i:i + bsz] for i in range(0, len(codes), bsz)]}
+    budget = cfg["fm_max_per_hour"] * 0.95
+    tiers = []
+    if fast:
+        tiers.append(mk("名單", fast, cfg["fm_fast_sec"]))
+    main_ = mk("主要", full, cfg["fm_full_sec"])
+    used = sum(len(t["batches"]) * 3600 / t["sec"] for t in tiers)
+    if main_["batches"] and len(main_["batches"]) * 3600 / main_["sec"] > budget - used:   # 主要層也超過：放慢
+        main_["sec"] = len(main_["batches"]) * 3600 / max(budget - used, 1)
+    if main_["batches"]:
+        tiers.append(main_)
+    used = sum(len(t["batches"]) * 3600 / t["sec"] for t in tiers)
+    if slow:
+        left = budget - used
+        sec = max(cfg["fm_slow_sec"], len(slow) / bsz * 3600 / left) if left > 0 else 1e9
+        if sec <= 120:
+            tiers.append(mk("全市場", slow, sec))
+        else:
+            say(f"每小時額度不夠掃全市場（要 {sec:.0f} 秒一輪），這次先不掃其餘 {len(slow)} 檔")
+    return tiers
+
+
 def linger(server):
     """收盤後畫面保留：視窗關掉（1 分鐘沒來問）或按結束就真的結束"""
     if not server:
@@ -682,6 +725,8 @@ def ui_state(ctx, status, since):
     rows = out.rows
     since = since if 0 <= since <= len(rows) else 0
     alerts = [dict(zip(("t", "type", "code", "name", "price", "chg", "detail", "star"), r)) for r in rows[since:]]
+    for a in alerts:
+        a["liq"] = info.get(a["code"], {}).get("avg_val") if a["code"] else None
     tws = []
     for code, side in ctx["sides"].items():
         q = ctx["last_q"].get(code) or {}
@@ -738,16 +783,24 @@ def main():
     watch = load_watch()
     sides = twap.load_list(ensure_file("twap_list.txt", TWAP_DEFAULT))
     stock = lambda c: len(c) == 4 and c.isdigit()
-    scan = {c for c, x in info.items() if stock(c) and x["avg_val"] >= cfg["liq_min_yi"]} | watch | set(sides)
+    liquid = {c for c, x in info.items() if stock(c) and x["avg_val"] >= cfg["liq_min_yi"]}
+    rest = {c for c in info if stock(c)} - liquid if cfg["scan_all"] else set()
     fast = sorted(set(sides) | watch)[:cfg["fm_batch"]]
-    full = sorted(scan - set(fast))
-    say(f"監控 {len(scan)} 檔（近5日均成交值 >= {cfg['liq_min_yi']} 億，加自選 {len(watch)} 檔、TWAP 名單 {len(sides)} 檔），族群 {len(groups)} 個。")
+    # 每次請求最多 50 檔、算一次：名單不滿 50 檔就用成交值最大的股票補滿，一樣每秒更新、不多花次數
+    top = sorted(liquid - set(fast), key=lambda c: -info[c]["avg_val"])
+    fast_named = len(fast)
+    fast = fast + top[:max(0, cfg["fm_batch"] - len(fast))] if src_is_fm(cfg) else fast
+    full = sorted(liquid - set(fast))
+    slow = sorted(rest - set(fast))
+    scan = set(fast) | set(full) | set(slow)
+    say(f"監控 {len(scan)} 檔：自選＋TWAP 名單 {fast_named} 檔（補成交值前 {len(fast) - fast_named} 大到 {len(fast)} 檔每秒）、近5日均成交值 >= {cfg['liq_min_yi']} 億 {len(full)} 檔"
+        + (f"、其餘全市場 {len(slow)} 檔" if slow else "") + f"，族群 {len(groups)} 個。")
 
     det = Detector(cfg, info, groups, watch)
     tw = twap.TwapDetector(cfg, info, sides)
     etf = EtfNav(cfg, info)
     out = Output(cfg, watch)
-    out.ui = server
+    out.ui, out.info = server, info
     src = open_source(cfg, info)
     say(f"資料來源：{src.name}")
     last_q = {}
@@ -798,9 +851,9 @@ def main():
         if n:
             say(f"目前折溢價超過 ±{cfg['etf_premium_pct']}% 的 ETF {n} 檔（見畫面 ETF 折溢價），之後新跨過門檻的才會警示")
 
-    rounds, fails = 0, 0
-    next_fast = next_full = 0.0
-    batch_i, got, round_start = 0, 0, time.time()
+    rounds, fails, got, round_start = 0, 0, 0, time.time()
+    tiers, tiers_pro = None, "unset"
+    pool = concurrent.futures.ThreadPoolExecutor(max(1, cfg["fm_parallel"]))
     waited = 0
     while True:
         t = now()
@@ -825,43 +878,52 @@ def main():
         status["phase"] = "盤中"
         try:
             if isinstance(src, FinMind):
-                bsz = cfg["fm_batch"]
-                batches = [full[i:i + bsz] for i in range(0, len(full), bsz)]
+                if tiers is None or src.pro != tiers_pro:
+                    tiers_pro = src.pro
+                    if src.pro is False and cfg["fm_fast_sec"] < 10:
+                        cfg.update(fm_fast_sec=10, fm_full_sec=10, fm_max_per_hour=min(cfg["fm_max_per_hour"], 5500))
+                        say("FinMind 是 Sponsor（每 10 秒更新），改成 10 秒問一次；TWAP 規律單需要 Sponsor Pro 才抓得準。")
+                    tiers = plan_tiers(cfg, fast, full, slow, tiers)
+                    status["tiers"] = [[t["name"], len(t["codes"]), t["sec"], 0] for t in tiers]
+                    say("FinMind" + (" Sponsor Pro" if src.pro else " Sponsor" if src.pro is False else "") + "："
+                        + "、".join(f"{t['name']} {len(t['codes'])} 檔每 {t['sec']:.0f} 秒" for t in tiers)
+                        + f"（每小時約 {sum(len(t['batches']) * 3600 / t['sec'] for t in tiers):,.0f} 次，上限 {cfg['fm_max_per_hour']:,}）")
                 tnow = time.time()
-                if fast and tnow >= next_fast:
-                    next_fast = tnow + cfg["fm_fast_sec"]
-                    handle(src.quotes(fast))
-                elif tnow >= next_full:
-                    if batch_i < len(batches):
-                        got += handle(src.quotes(batches[batch_i]))
-                        batch_i += 1
-                    if batch_i >= len(batches):
-                        batch_i, next_full = 0, round_start + cfg["fm_full_sec"]
+                # 一次只問一批：優先問到期的高頻層；正在掃一半的層接著掃
+                t = next((t for t in tiers if t["i"] > 0 or tnow >= t["next"]), None)
+                if t:
+                    if t["i"] == 0:
+                        t["start"] = tnow
+                    chunk = t["batches"][t["i"]:t["i"] + max(1, cfg["fm_parallel"])]
+                    if len(chunk) == 1:
+                        handle(src.quotes(chunk[0]))
+                    else:                       # 幾批同時送，回來再依序處理
+                        for qs in pool.map(src.quotes, chunk):
+                            handle(qs)
+                    t["i"] += len(chunk)
+                    if t["i"] >= len(t["batches"]):
+                        t["i"], t["next"] = 0, t["start"] + t["sec"]
+                        t["round_sec"] = time.time() - t["start"]
+                        status["tiers"] = [[x["name"], len(x["codes"]), x["sec"], x["round_sec"]] for x in tiers]
+                    if t["name"] == "主要" and t["i"] == 0:   # 主要層掃完一輪
                         rounds += 1
                         etf_poll()
                         out.emit(det.group_check(time.time()))
                         if rounds == 1:
                             summary()
-                        status["round_sec"] = time.time() - round_start
+                        status["round_sec"] = t["round_sec"]
                         if rounds == 1 or rounds % 200 == 0:
-                            say(f"{now():%H:%M:%S} 第 {rounds} 輪，收到 {got} 檔報價，耗時 {time.time() - round_start:.1f} 秒，"
-                                f"這小時已問 FinMind {len(src.calls)} 次")
-                        got, round_start = 0, time.time()
+                            say(f"{now():%H:%M:%S} 第 {rounds} 輪，耗時 {t['round_sec']:.1f} 秒，這小時已問 FinMind {len(src.calls)} 次")
                         if test and rounds >= max_rounds:
                             say("測試完成。")
                             return
-                if src.pro is False and cfg["fm_fast_sec"] < 10:
-                    cfg.update(fm_fast_sec=10, fm_full_sec=10, fm_max_per_hour=min(cfg["fm_max_per_hour"], 5500))
-                    say("FinMind 是 Sponsor（每 10 秒更新），改成 10 秒問一次；TWAP 規律單需要 Sponsor Pro 才抓得準。")
-                elif src.pro and not getattr(src, "_said", False):
-                    src._said = True
-                    say(f"FinMind Sponsor Pro：名單 {len(fast)} 檔每 {cfg['fm_fast_sec']} 秒、其他 {len(full)} 檔每 {cfg['fm_full_sec']} 秒一輪。")
                 out.emit(tw.cross_check(time.time()))
-                wait = min(next_fast if fast else 1e18, next_full if batch_i == 0 else 0) - time.time()
-                time.sleep(max(wait, 0.05))
+                busy = any(t["i"] > 0 for t in tiers)
+                wait = 0 if busy else min(t["next"] for t in tiers) - time.time()
+                time.sleep(max(wait, 0.02))
             else:                               # MIS：照舊一批一批輪流問
                 bsz = cfg["batch_size"]
-                codes = sorted(fast) + full
+                codes = sorted(fast) + full     # MIS 不掃全市場（會被封鎖）
                 batches = [codes[i:i + bsz] for i in range(0, len(codes), bsz)]
                 for b in batches:
                     got += handle(src.quotes(b))
@@ -882,10 +944,11 @@ def main():
             status["error"] = ""
             if isinstance(src, FinMind):
                 status.update(plan="Sponsor Pro" if src.pro else "Sponsor" if src.pro is False else "",
-                              calls_hr=len(src.calls), source="FinMind")
+                              source="FinMind")
             else:
                 status.update(plan="", source="MIS")
-            status["fast_sec"], status["full_sec"] = cfg["fm_fast_sec"], cfg["fm_full_sec"]
+            if isinstance(src, FinMind):
+                status["calls_hr"] = len(src.calls)
         except Exception as e:
             fails += 1
             status["error"] = f"{now():%H:%M:%S} {src.name} 請求失敗：{e}"

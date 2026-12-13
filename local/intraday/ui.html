@@ -30,6 +30,7 @@ header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:
 .brand b{font-size:15px;font-weight:600;letter-spacing:.2px}
 .brand span{color:var(--ink3);font-size:12px}
 .clock{font:600 20px var(--mono);letter-spacing:.5px}
+.pill b{font-weight:600;color:var(--ink);margin:0 1px}
 .pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:12px;background:var(--panel2);color:var(--ink2);font-size:12px;white-space:nowrap}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ink3)}
 .dot.live{background:var(--dn);box-shadow:0 0 0 3px rgba(48,164,108,.18);animation:pulse 2s infinite}
@@ -43,6 +44,13 @@ header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:
 .ibtn:hover{background:var(--panel2);color:var(--ink)}
 .ibtn.on{background:var(--active);color:var(--ink);border-color:var(--line2)}
 .ibtn.danger:hover{border-color:var(--up);color:var(--up)}
+header>*{flex:none}header .spacer{flex:1}
+.subbar{display:flex;align-items:center;gap:14px;padding:6px 16px;border-bottom:1px solid var(--line);color:var(--ink3);font-size:12px;flex:none;white-space:nowrap}
+.subbar .sep{width:1px;height:12px;background:var(--line2)}
+#tiers{display:flex;gap:16px}
+#tiers .t b{color:var(--ink2);font-weight:500}
+#tiers .t .num{color:var(--ink2)}
+#tiers .t.slow .num{color:var(--amber)}
 .errbar{display:none;padding:6px 16px;background:rgba(229,72,77,.1);color:#f19a9d;border-bottom:1px solid rgba(229,72,77,.3);font-size:12px}
 
 /* 主區 */
@@ -61,7 +69,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap
 .chip .c{font-family:var(--mono);color:var(--ink3);font-size:11px}
 .chip.on .c{color:var(--brass)}
 .chip .sw{width:7px;height:7px;border-radius:2px}
-.search{margin-left:auto;height:26px;width:150px;padding:0 10px;border-radius:13px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:12px var(--sans);outline:none}
+.filters .seg{margin-left:auto}
+.search{height:26px;width:150px;padding:0 10px;border-radius:13px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:12px var(--sans);outline:none}
 .search:focus{border-color:var(--ink3)}
 
 /* 表格 */
@@ -116,13 +125,17 @@ tr.fresh td{animation:fresh 2.4s ease-out}
   <div class="clock num" id="clock">--:--:--</div>
   <span class="pill"><span class="dot" id="phaseDot"></span><span id="phase">連線中</span></span>
   <span class="pill" id="src">—</span>
-  <span class="pill" id="lag">—</span>
   <div class="spacer"></div>
-  <div class="meter" id="meterBox" title="FinMind 這一小時已用的請求數"><span>請求</span><i><b id="meter" style="width:0"></b></i><span class="num" id="meterTxt">—</span></div>
   <button class="ibtn" id="btnSound" title="新警示出聲">聲音</button>
   <button class="ibtn" id="btnNotify" title="TWAP、同步大單、自選股跳桌面通知">通知</button>
   <button class="ibtn danger" id="btnQuit" title="停止抓報價並結束程式">結束</button>
 </header>
+<div class="subbar">
+  <span id="lag">—</span><span class="sep"></span>
+  <span id="tiers"></span>
+  <div class="spacer"></div>
+  <div class="meter" id="meterBox" title="FinMind 這一小時已用的請求數"><span>FinMind 請求／小時</span><i><b id="meter" style="width:0"></b></i><span class="num" id="meterTxt">—</span></div>
+</div>
 <div class="errbar" id="err"></div>
 <main>
   <section class="card">
@@ -182,7 +195,9 @@ const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStor
 let alerts = [], n = 0, first = true, st = {}, twRows = [], etfRows = [], watch = new Set();
 let filt = store("filt") || "全部", onlyStar = !!store("star"), q = "";
 let sound = store("sound") ?? true, notify = store("notify") ?? false;
-let liq = store("liq") ?? 1, twSort = store("twSort") || "side";
+let liq = store("liq") ?? 1, twSort = store("twSort") || "side", aliq = String(store("aliq") ?? "all");
+const LIQ = [["全部", "all"], ["≥20億", "20"], ["≥5億", "5"], ["≥1億", "1"], ["<1億", "lt1"]];
+const liqOk = v => aliq === "all" || v == null ? true : aliq === "lt1" ? v < 1 : v >= +aliq;
 
 const fmt = (v, d = 2) => v == null || v === "" || isNaN(v) ? "—" : (+v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
 const pxf = v => v == null || v === "" || isNaN(v) ? "—" : (+v).toLocaleString("en-US", {maximumFractionDigits: 2});
@@ -228,15 +243,19 @@ function inFilter(a) {
   if (g && g[1] && !g[1].includes(a.type)) return false;
   if (onlyStar && !a.star) return false;
   if (q && !(a.code.includes(q) || a.name.includes(q))) return false;
+  if (a.code && !a.star && !liqOk(a.liq)) return false;
   return true;
 }
 function renderFilters() {
   const cnt = {};
-  for (const a of alerts) for (const t of TYPES) if (!t[1] || t[1].includes(a.type)) cnt[t[0]] = (cnt[t[0]] || 0) + 1;
+  for (const a of alerts) if (!a.code || liqOk(a.liq)) for (const t of TYPES) if (!t[1] || t[1].includes(a.type)) cnt[t[0]] = (cnt[t[0]] || 0) + 1;
   $("filters").innerHTML = TYPES.map(t => `<button class="chip ${filt === t[0] ? "on" : ""}" data-f="${t[0]}"><span class="sw" style="background:${t[2]}"></span>${t[0]}<span class="c">${cnt[t[0]] || 0}</span></button>`).join("")
-    + `<button class="chip ${onlyStar ? "on" : ""}" data-star="1">★ 自選</button><input class="search" id="q" placeholder="代號 / 名稱" value="${esc(q)}">`;
+    + `<button class="chip ${onlyStar ? "on" : ""}" data-star="1">★ 自選</button>`
+    + `<span class="seg" title="依近5日均成交值切換股票群組（族群、同步大單這類多檔警示不受影響）"><button disabled style="color:var(--ink3);cursor:default">流動性</button>${LIQ.map(o => `<button data-l="${o[1]}" class="${aliq === o[1] ? "on" : ""}">${o[0]}</button>`).join("")}</span>`
+    + `<input class="search" id="q" placeholder="代號 / 名稱" value="${esc(q)}">`;
   $("filters").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filt = b.dataset.f; store("filt", filt); renderFilters(); renderAlerts(); });
   $("filters").querySelector("[data-star]").onclick = () => { onlyStar = !onlyStar; store("star", onlyStar); renderFilters(); renderAlerts(); };
+  $("filters").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { aliq = b.dataset.l; store("aliq", aliq); renderFilters(); renderAlerts(); });
   const qi = $("q"); qi.oninput = () => { q = qi.value.trim(); renderAlerts(); };
 }
 function alertRow(a, fresh) {
@@ -300,9 +319,10 @@ function renderStatus(ok) {
   else if (phase === "盤中") dot = s.error ? "err" : age != null && age < 15 ? "live" : "warn";
   else if (phase === "等待開盤" || phase === "載入中") dot = "warn";
   $("phaseDot").className = "dot " + dot; $("phase").textContent = phase;
-  const speed = s.source === "FinMind" ? (s.plan === "Sponsor Pro" ? `名單每 ${s.fast_sec || 1} 秒` : s.plan ? "每 10 秒" : "") : s.source === "MIS" ? "約 5 秒" : "";
-  $("src").textContent = s.source ? `${s.source}${s.plan ? " " + s.plan : ""}${speed ? " · " + speed : ""} · ${s.scan || 0} 檔` : "—";
-  $("lag").textContent = age == null ? "還沒有報價" : `最新報價 ${hms(s.last_quote)}${s.round_sec ? ` · 一輪 ${s.round_sec.toFixed(1)} 秒` : ""}`;
+  const speed = s.source === "FinMind" ? "" : s.source === "MIS" ? "約 5 秒" : "";
+  $("tiers").innerHTML = s.source === "FinMind" ? (s.tiers || []).map(t => `<span class="t ${t[3] > t[2] ? "slow" : ""}" title="設定每 ${Math.round(t[2])} 秒一輪；上一輪實際掃完花 ${(+t[3]).toFixed(1)} 秒"><b>${esc(t[0])}</b> ${t[1].toLocaleString()} 檔 · 每 ${Math.round(t[2])} 秒 · 實際 <span class="num">${t[3] ? (+t[3]).toFixed(1) + " 秒" : "—"}</span></span>`).join("") : "";
+  $("src").textContent = s.source ? `${s.source}${s.plan ? " " + s.plan : ""}${speed ? " · " + speed : ""} · 共 ${s.scan || 0} 檔` : "—";
+  $("lag").textContent = age == null ? "還沒有報價" : `最新報價 ${hms(s.last_quote)}`;
   const lim = s.plan === "Sponsor" ? 6000 : 20000;
   $("meterBox").style.display = s.source === "FinMind" ? "" : "none";
   $("meter").style.width = Math.min(100, (s.calls_hr || 0) / lim * 100) + "%";
@@ -323,7 +343,7 @@ async function tick() {
       alerts.push(...d.alerts);
       if (!first) {
         const loud = d.alerts.filter(a => LOUD.has(a.type) || a.star);
-        if (sound) beep(loud.length ? 990 : 660, loud.length ? .25 : .12);
+        if (sound && (loud.length || d.alerts.some(inFilter))) beep(loud.length ? 990 : 660, loud.length ? .25 : .12);
         for (const a of loud) {
           toast(a);
           if (notify && "Notification" in window && Notification.permission === "granted") new Notification(`${a.type} ${a.code} ${a.name}`, {body: a.detail, tag: a.type + a.code});
