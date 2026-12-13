@@ -21,17 +21,17 @@ ETF 預估淨值 FinMind 沒有，照舊問證交所 MIS（30 秒一次）。
                投信開始 TWAP  好幾檔在 10 分鐘內都出現規律單
                （要 Sponsor Pro 每秒快照才抓得準；Sponsor 10 秒一次會漏）
 
-輸出：畫面＋嗶聲、logs/YYYYMMDD.csv、logs/alerts.html（瀏覽器開著會自動更新）、Telegram（選用）。
+輸出：桌面 App 視窗（ui.html，http://127.0.0.1:8520）、logs/YYYYMMDD.csv、Telegram（選用）。
       twap_list 的股票每秒報價另存 logs/tape_YYYYMMDD.csv，之後可拿來回測。
 
 用法：python monitor.py            （盤中一直跑，收盤自動結束）
       python monitor.py --test     （不管時間，跑兩輪就結束，測試連線用；--rounds=N 改輪數）
       python monitor.py --source=mis   （這次改用 MIS）
+      python monitor.py --no-window    （不自動開視窗，自己開 http://127.0.0.1:8520）
       python monitor.py --check        （只檢查 FinMind token、方案、即時快照，印出 2330 原始欄位）
 """
 import csv
 import datetime as dt
-import html
 import io
 import json
 import os
@@ -45,6 +45,7 @@ from collections import defaultdict, deque
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import twap  # noqa: E402
+import ui  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "cache")
@@ -75,7 +76,7 @@ DEFAULT_CONFIG = {
     "watch_factor": 0.6,        # 自選股門檻打幾折
     "cooldown_min": 15,         # 同一檔同一種警示多久內不重複
     "etf_premium_pct": 1.0,     # ETF 折溢價 |%| 超過多少就警示
-    "etf_liq_min_yi": 0.1,      # ETF 警示只看近5日均成交值 >= 幾億（etf.html 表格另外可切換）
+    "etf_liq_min_yi": 0.1,      # ETF 警示只看近5日均成交值 >= 幾億（畫面的 ETF 表另外可切換）
     "etf_every_sec": 30,        # ETF 預估淨值多久問一次
     "twap_min_lots": 5,         # TWAP 規律單：每筆至少幾張
     "twap_window_min": 10,      # 看最近幾分鐘
@@ -87,7 +88,9 @@ DEFAULT_CONFIG = {
     "big_pct_avg_vol": 0.5,     # 而且 >= 近5日均量的幾 %
     "sync_sec": 1,              # 前後幾秒內算同步
     "sync_min": 3,              # 幾檔以上同步才報
-    "beep": True,
+    "beep": True,               # 畫面沒開時用電腦嗶聲（畫面開著由畫面自己出聲）
+    "ui_port": 8520,            # 本機畫面 http://127.0.0.1:8520
+    "open_window": True,        # 開程式自動開畫面（Edge／Chrome App 視窗）
     "telegram_token": "",       # 選用：Telegram bot token
     "telegram_chat_id": "",     # 選用：你的 chat id
     "telegram_types": ["急拉", "急殺", "爆量", "漲停打開", "鎖漲停", "再鎖回", "跌停打開", "族群急拉", "族群急殺", "ETF溢價", "ETF折價",
@@ -104,6 +107,12 @@ def say(msg):
         print(msg, flush=True)
     except UnicodeEncodeError:
         print(msg.encode("utf-8", "replace").decode("ascii", "replace"), flush=True)
+    try:                                        # 桌面捷徑用 pythonw 跑沒有黑視窗，訊息留在 logs/run_日期.log
+        os.makedirs(LOGS, exist_ok=True)
+        with open(os.path.join(LOGS, f"run_{now():%Y%m%d}.log"), "a", encoding="utf-8") as f:
+            f.write(f"{now():%H:%M:%S} {msg}\n")
+    except OSError:
+        pass
 
 
 def load_config():
@@ -590,7 +599,7 @@ class Output:
         os.makedirs(LOGS, exist_ok=True)
         self.day = now().strftime("%Y%m%d")
         self.csv = os.path.join(LOGS, self.day + ".csv")
-        self.html = os.path.join(LOGS, "alerts.html")
+        self.ui = None                          # 畫面開著就由畫面嗶聲
         self.rows = []
         if os.path.exists(self.csv):
             with open(self.csv, encoding="utf-8-sig") as f:
@@ -615,13 +624,12 @@ class Output:
             say(f"{t} {head} {a['detail']}")
             if a["type"] in self.cfg["telegram_types"] or star or a["type"] in twap.TYPES:
                 self.telegram(f"{head}\n{a['detail']}")
-        if self.cfg["beep"] and sys.platform == "win32":
+        if self.cfg["beep"] and sys.platform == "win32" and not (self.ui and self.ui.watching()):
             try:
                 import winsound
                 winsound.MessageBeep()
             except Exception:
                 pass
-        self.write_html()
 
     def tape(self, rows):
         """twap_list 股票的逐秒成交（累積量有變才記），之後可拿來回測"""
@@ -635,36 +643,6 @@ class Output:
                 w.writerow(["time", "code", "price", "cum_vol", "dv", "last_vol", "tick_type", "bid1", "ask1"])
             w.writerows(rows)
 
-    def write_etf(self, rows):
-        if not rows:
-            return
-        t = now().strftime("%H:%M:%S")
-        trs = "".join(
-            f'<tr data-liq="{r["liq"]:.2f}"><td>{html.escape(r["code"])}</td><td>{html.escape(r["name"])}</td>'
-            f'<td>{r["px"]:g}</td><td>{r["nav"]:g}</td>'
-            f'<td style="color:{"#e5484d" if r["prem"] > 0 else "#30a46c"}">{r["prem"]:+.2f}%</td><td>{r["liq"]:.2f}</td></tr>'
-            for r in rows)
-        page = f"""<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="15">
-<title>ETF 折溢價</title><style>
-body{{background:#111;color:#ddd;font:14px/1.5 system-ui,"Microsoft JhengHei",sans-serif;margin:16px}}
-table{{border-collapse:collapse}}td,th{{padding:4px 10px;border-bottom:1px solid #333;text-align:right}}
-td:nth-child(-n+2),th:nth-child(-n+2){{text-align:left}}th{{color:#888;font-weight:normal}}
-button{{background:#222;color:#ddd;border:1px solid #444;padding:3px 10px;margin-right:4px;cursor:pointer}}button.on{{background:#3e63dd}}</style>
-<h3>ETF 盤中折溢價（{t}，每 15 秒更新，依 |折溢價| 排序）</h3>
-<p>近5日均成交值：<span id=f></span></p>
-<table><tr><th>代號</th><th>名稱</th><th>市價</th><th>預估淨值</th><th>折溢價</th><th>近5日均成交值(億)</th></tr>{trs}</table>
-<script>
-var opts=[["不限",0],["≥1億",1],["≥5億",5],["≥20億",20]],cur=1;
-try{{cur=+localStorage.getItem("etfliq");if(isNaN(cur)||localStorage.getItem("etfliq")===null)cur=1}}catch(e){{}}
-function apply(){{document.querySelectorAll("tr[data-liq]").forEach(function(r){{r.style.display=+r.dataset.liq>=cur?"":"none"}});
-document.getElementById("f").innerHTML=opts.map(function(o){{return '<button class="'+(o[1]==cur?"on":"")+'" onclick="cur='+o[1]+';try{{localStorage.setItem(\'etfliq\',cur)}}catch(e){{}};apply()">'+o[0]+'</button>'}}).join("")}}
-apply();
-</script>"""
-        path = os.path.join(LOGS, "etf.html")
-        with open(path + ".tmp", "w", encoding="utf-8") as f:
-            f.write(page)
-        os.replace(path + ".tmp", path)
-
     def telegram(self, text):
         tok, chat = self.cfg.get("telegram_token"), self.cfg.get("telegram_chat_id")
         if not (tok and chat):
@@ -677,32 +655,47 @@ apply();
                 say(f"Telegram 送出失敗：{e}")
         threading.Thread(target=send, daemon=True).start()
 
-    def write_html(self):
-        color = {"急拉": "#e5484d", "鎖漲停": "#e5484d", "再鎖回": "#e5484d", "族群急拉": "#e5484d",
-                 "急殺": "#30a46c", "族群急殺": "#30a46c", "漲停打開": "#f5a524", "跌停打開": "#3e93de", "爆量": "#a971f0"}
-        trs = "".join(
-            f'<tr><td>{html.escape(r[0])}</td><td><b style="color:{color.get(r[1], "#ccc")}">{html.escape(r[1])}</b></td>'
-            f'<td>{html.escape(r[7])}{html.escape(r[2])}</td><td>{html.escape(r[3])}</td><td>{html.escape(r[4])}</td>'
-            f'<td>{html.escape(r[5])}</td><td>{html.escape(r[6])}</td></tr>'
-            for r in reversed(self.rows[-500:]))
-        page = f"""<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="10">
-<title>盤中異動 {self.day}</title><style>
-body{{background:#111;color:#ddd;font:14px/1.5 system-ui,"Microsoft JhengHei",sans-serif;margin:16px}}
-table{{border-collapse:collapse;width:100%}}td,th{{padding:4px 8px;border-bottom:1px solid #333;text-align:left;white-space:nowrap}}
-td:last-child{{white-space:normal}}th{{color:#888;font-weight:normal}}</style>
-<h3>Leo's Desk 盤中異動 {self.day}（每 10 秒自動更新，最新在上）</h3>
-<table><tr><th>時間</th><th>類型</th><th>代號</th><th>名稱</th><th>價格</th><th>漲跌%</th><th>說明</th></tr>{trs}</table>"""
-        tmp = self.html + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            f.write(page)
-        os.replace(tmp, self.html)
-
 
 # ---------- 主程式 ----------
 
 def in_session(t):
     hm = t.hour * 100 + t.minute
     return t.weekday() < 5 and 900 <= hm <= 1335
+
+
+def linger(server):
+    """收盤後畫面保留：視窗關掉（1 分鐘沒來問）或按結束就真的結束"""
+    if not server:
+        return
+    while not server.quit.is_set():
+        if not server.watching(60):
+            return
+        server.quit.wait(5)
+
+
+def ui_state(ctx, status, since):
+    """給畫面的資料：狀態、新警示（從第 since 筆起）、TWAP 名單、ETF 折溢價"""
+    st = dict(status, now=time.time())
+    if not ctx:
+        return {"status": st, "alerts": [], "n": 0, "twap": [], "etf": []}
+    out, info, tw, cfg = ctx["out"], ctx["info"], ctx["tw"], ctx["cfg"]
+    rows = out.rows
+    since = since if 0 <= since <= len(rows) else 0
+    alerts = [dict(zip(("t", "type", "code", "name", "price", "chg", "detail", "star"), r)) for r in rows[since:]]
+    tws = []
+    for code, side in ctx["sides"].items():
+        q = ctx["last_q"].get(code) or {}
+        x = info.get(code, {})
+        px, ref = q.get("price"), q.get("ref")
+        state = tw.state.get(code)
+        big = tw.last_big.get(code)
+        tws.append({"code": code, "name": x.get("name", ""), "side": side, "price": px,
+                    "chg": (px / ref - 1) * 100 if px and ref else None,
+                    "vol": q.get("cumvol"), "avg_vol": x.get("avg_vol"),
+                    "twap": {"size": state[0], "gap": state[1], "start": state[2]} if state else None,
+                    "big": {"ts": big[0], "dv": big[1], "tt": big[2]} if big else None})
+    return {"status": st, "alerts": alerts, "n": len(rows), "twap": tws, "etf": ctx["etf"].rows,
+            "watch": sorted(ctx["watch"]), "th": {"etf": cfg["etf_premium_pct"]}}
 
 
 def open_source(cfg, info):
@@ -726,6 +719,19 @@ def main():
     for a in sys.argv:
         if a.startswith("--source="):
             cfg["source"] = a.split("=", 1)[1]
+    status = {"phase": "載入中", "source": "", "plan": "", "last_quote": 0, "calls_hr": 0, "scan": 0,
+              "round_sec": 0, "error": "", "day": now().strftime("%Y-%m-%d"), "started": time.time()}
+    ctx = {}                                    # 載入完才有的東西，畫面先顯示「載入中」
+    server = None
+    if not test and "--check" not in sys.argv:
+        server = ui.UiServer(cfg["ui_port"], lambda since: ui_state(ctx, status, since))
+        if not server.start():
+            say(f"程式已經在跑了，直接打開畫面 http://127.0.0.1:{cfg['ui_port']}/")
+            ui.open_window(f"http://127.0.0.1:{cfg['ui_port']}/")
+            return
+        if cfg["open_window"] and "--no-window" not in sys.argv:
+            ui.open_window(server.url)
+        say(f"畫面：{server.url}（關掉視窗程式照跑，到收盤自動結束；畫面右上可以結束程式）")
     say("載入股票清單、近5日均量、族群…")
     info = load_universe(cfg)
     groups = load_groups()
@@ -741,15 +747,17 @@ def main():
     tw = twap.TwapDetector(cfg, info, sides)
     etf = EtfNav(cfg, info)
     out = Output(cfg, watch)
-    out.write_html()
-    say(f"警示表：{out.html}（用瀏覽器打開）")
-    say(f"ETF 折溢價表：{os.path.join(LOGS, 'etf.html')}")
+    out.ui = server
     src = open_source(cfg, info)
     say(f"資料來源：{src.name}")
+    last_q = {}
+    ctx.update(info=info, sides=sides, watch=watch, out=out, etf=etf, tw=tw, last_q=last_q, cfg=cfg)
+    status.update(source=src.name, scan=len(scan), phase="等待開盤")
     if "--check" in sys.argv:
         say("檢查完成。")
         return
     last_cum = {}
+    fast_set = set(fast)
 
     def handle(qs):
         alerts, tape = [], []
@@ -757,6 +765,8 @@ def main():
             if not q.get("code"):
                 continue
             alerts += det.update(q)
+            if q["code"] in fast_set:
+                last_q[q["code"]] = q
             if q["code"] in sides:
                 alerts += tw.update(q)
                 c0 = last_cum.get(q["code"])
@@ -769,13 +779,14 @@ def main():
                                  q["tick_type"], g(q["bid1"]), g(q["ask1"])])
         out.emit(alerts)
         out.tape(tape)
+        if qs:
+            status["last_quote"] = max(q["ts"] for q in qs)
         return len(qs)
 
     def etf_poll():
         try:
             alerts = etf.poll()
             if alerts is not None:
-                out.write_etf(etf.rows)
                 out.emit(alerts)
         except Exception as e:
             say(f"{now():%H:%M:%S} ETF 預估淨值抓取失敗（{e}）")
@@ -785,20 +796,33 @@ def main():
             say(f"開場時已鎖漲停 {len(det.init_locked)} 檔：" + "、".join(det.init_locked))
         n = sum(1 for r in etf.rows if abs(r["prem"]) >= cfg["etf_premium_pct"] and r["liq"] >= cfg["etf_liq_min_yi"])
         if n:
-            say(f"目前折溢價超過 ±{cfg['etf_premium_pct']}% 的 ETF {n} 檔（見 etf.html），之後新跨過門檻的才會警示")
+            say(f"目前折溢價超過 ±{cfg['etf_premium_pct']}% 的 ETF {n} 檔（見畫面 ETF 折溢價），之後新跨過門檻的才會警示")
 
     rounds, fails = 0, 0
     next_fast = next_full = 0.0
     batch_i, got, round_start = 0, 0, time.time()
+    waited = 0
     while True:
         t = now()
+        if server and server.quit.is_set():
+            say("從畫面結束程式。")
+            return
         if not test and not in_session(t):
             if t.hour * 100 + t.minute > 1335 or t.weekday() >= 5:
-                say("已收盤，結束。")
+                status["phase"] = "已收盤" if t.weekday() < 5 else "休市"
+                say("已收盤，停止抓報價。" + ("畫面保留到你關掉視窗。" if server else ""))
+                linger(server)
                 return
-            say(f"{t:%H:%M} 尚未開盤，等候中…")
-            time.sleep(30)
+            status["phase"] = "等待開盤"
+            if waited % 60 == 0:
+                say(f"{t:%H:%M} 尚未開盤，等候中…")
+            waited += 1
+            if server:
+                server.quit.wait(1)
+            else:
+                time.sleep(1)
             continue
+        status["phase"] = "盤中"
         try:
             if isinstance(src, FinMind):
                 bsz = cfg["fm_batch"]
@@ -818,6 +842,7 @@ def main():
                         out.emit(det.group_check(time.time()))
                         if rounds == 1:
                             summary()
+                        status["round_sec"] = time.time() - round_start
                         if rounds == 1 or rounds % 200 == 0:
                             say(f"{now():%H:%M:%S} 第 {rounds} 輪，收到 {got} 檔報價，耗時 {time.time() - round_start:.1f} 秒，"
                                 f"這小時已問 FinMind {len(src.calls)} 次")
@@ -854,8 +879,16 @@ def main():
                     say("測試完成。")
                     return
             fails = 0
+            status["error"] = ""
+            if isinstance(src, FinMind):
+                status.update(plan="Sponsor Pro" if src.pro else "Sponsor" if src.pro is False else "",
+                              calls_hr=len(src.calls), source="FinMind")
+            else:
+                status.update(plan="", source="MIS")
+            status["fast_sec"], status["full_sec"] = cfg["fm_fast_sec"], cfg["fm_full_sec"]
         except Exception as e:
             fails += 1
+            status["error"] = f"{now():%H:%M:%S} {src.name} 請求失敗：{e}"
             wait = min(10 * fails, 120) if isinstance(src, FinMind) else min(60 * fails, 300)
             say(f"{now():%H:%M:%S} {src.name} 請求失敗（{e}），{wait} 秒後重試")
             if isinstance(src, FinMind) and fails >= 3 and ("HTTP 4" in str(e)):

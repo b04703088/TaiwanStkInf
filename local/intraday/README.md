@@ -50,25 +50,37 @@
 
 程式剛開時已經鎖漲停、或 ETF 已經超過折溢價門檻的，不逐檔警示，只在畫面列一次摘要；之後新發生的才警示。
 
-另外會產生 `logs\etf.html`：全部 ETF 的市價、預估淨值、折溢價，依 |折溢價| 排序，每 15 秒更新，可用近5日均成交值（不限／≥1億／≥5億／≥20億）篩選。ETF 跨過 ±1% 會警示（`etf_premium_pct` 可改）。
+ETF 跨過 ±1% 會警示（`etf_premium_pct` 可改）。
+
+## 畫面（桌面 App）
+
+程式開起來會自動開一個 **Edge App 視窗**（沒有網址列，像桌面程式；沒有 Edge 就用 Chrome 或預設瀏覽器），網址是 http://127.0.0.1:8520 ，只有你自己電腦連得到。
+
+- 頂列：時鐘、盤中／等待開盤／已收盤、資料來源（FinMind Pro 每秒…）、最新報價時間、FinMind 這小時用量、聲音／桌面通知開關、結束程式。
+- 左邊「即時警示」：最新在上，新的一筆會亮一下；依類型（急拉、急殺、爆量、漲跌停、族群、ETF、投信）篩選並顯示數量，★ 只看自選，可打代號或名稱找。點股票名稱會開 Leo's Desk 個股頁。
+- 右上「投信 TWAP 名單」：納入／剔除各有幾檔出現規律單（≥3 檔框會亮）；每檔的價格、漲跌、今日量對 5 日均量、TWAP（間隔秒數 × 張數、開始時間）、最近一筆大單。可依分邊／漲跌／量比排序。
+- 右下「ETF 折溢價」：依 |折溢價| 排序，可用近5日均成交值篩選。
+- TWAP、同步大單、自選股的警示會跳右下角提示；開「通知」還會跳 Windows 通知。
+- 關掉視窗程式照跑（Telegram 照推），收盤自動停；再雙擊捷徑會直接打開正在跑的畫面，不會開第二份。按右上「結束」才會真的停。
+- 不想自動開視窗：`config.json` 的 `open_window` 改 false，或 `python monitor.py --no-window`。
 
 ## 安裝（Windows，只要做一次）
 
-1. 到 https://www.python.org/downloads/ 下載安裝 Python 3（安裝時勾 **Add python.exe to PATH**）。
-2. 下載這個資料夾：https://github.com/b04703088/TaiwanStkInf/tree/main/local/intraday
-   最簡單：GitHub 網頁按 Code → Download ZIP，解壓後把 `local/intraday` 資料夾放到桌面。
-   不用 pip 安裝任何套件。
+**已經裝過「潮汐本機資料」（桌面有 tide 資料夾）**：重跑一次 setup.ps1 就好，會把盤中偵測下載到 `桌面\intraday`，並在桌面建立 **「盤中偵測」捷徑**（雙擊就開 App 視窗，沒有黑色命令列視窗），FinMind token 自動沿用 `桌面\tide\settings.json`，不用另外設定。
+
+```
+iwr https://raw.githubusercontent.com/b04703088/TaiwanStkInf/main/local/daily/setup.ps1 -OutFile $env:TEMP\tide_setup.ps1
+powershell -ExecutionPolicy Bypass -File $env:TEMP\tide_setup.ps1 -NoRun
+```
+
+手動裝：裝 Python 3（勾 Add python.exe to PATH），把 https://github.com/b04703088/TaiwanStkInf/tree/main/local/intraday 整個資料夾放到桌面，雙擊 `start.bat`。不用 pip 安裝任何套件。
 
 ## 每天使用
 
-舊版升級：下載新的 `monitor.py`、`twap.py` 蓋掉舊的就好，`config.json` 會自動補上新設定（你改過的值不動）。
-
-
-- 雙擊 `start.bat`（或在資料夾裡開命令提示字元打 `python monitor.py`）。
-  08:59 前開著會自動等開盤，13:35 自動結束。
-- 用瀏覽器打開 `logs\alerts.html`，每 10 秒自動更新，最新警示在最上面。
+- 雙擊桌面「盤中偵測」（或資料夾裡的 `start.bat`，會多一個命令列視窗顯示訊息）。08:59 前開著會自動等開盤，13:35 自動停。
+- 用捷徑跑時，畫面以外的訊息記在 `logs\run_YYYYMMDD.log`。
 - 每天的警示會存在 `logs\YYYYMMDD.csv`（可以拿來回測哪種警示後續有沒有賺）。
-- 第一次開會產生 `config.json`（門檻）和 `watchlist.txt`（自選，一行一檔代號）。
+- 第一次開會產生 `config.json`（門檻）、`watchlist.txt`（自選，一行一檔代號）和 `twap_list.txt`。升級時這三個檔不會被蓋掉，`config.json` 會自動補上新設定。
 
 ## 手機推播（選用，Telegram）
 
