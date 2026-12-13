@@ -44,6 +44,7 @@ class TwapDetector:
         self.obs = defaultdict(deque)               # code -> deque[(ts, size, dv, tick_type, price)]
         self.state = {}                             # code -> (size, gap, start_ts)
         self.big = deque()                          # (ts, code, dv, tick_type, price)
+        self.last_big = {}                          # code -> (ts, dv, tick_type)
         self.sync_last = 0
         self.basket_done = defaultdict(int)         # side -> 已報到幾檔
 
@@ -75,6 +76,7 @@ class TwapDetector:
                 and not (want and tt and tt != want)        # 大單要是 ETF 方向（納入外盤、剔除內盤）
                 and not (code in self.state and size == self.state[code][0])):  # 已知的 TWAP 單不算
             self.big.append((ts, code, dv, tt, q.get("price")))
+            self.last_big[code] = (ts, dv, tt)
         a = self.check_twap(code, ts, q.get("price"), size) if size >= self.cfg["twap_min_lots"] else None
         if a:
             out.append(a)

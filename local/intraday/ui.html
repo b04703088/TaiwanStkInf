@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>盤中偵測 · Leo's Desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101419'/%3E%3Cpath d='M5 21l6-7 5 4 6-9 5 5' fill='none' stroke='%23c9a45c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#101419;--panel:#171c22;--panel2:#1e242b;--line:#262d35;--line2:#313942;
+  --ink:#e6e2da;--ink2:#a7a39b;--ink3:#6f6c66;--brass:#c9a45c;--active:#2a323b;
+  --up:#e5484d;--up-bg:rgba(229,72,77,.13);--dn:#30a46c;--dn-bg:rgba(48,164,108,.13);
+  --amber:#f5a524;--blue:#4c9be8;--violet:#a98bf0;
+  --mono:"IBM Plex Mono",Consolas,"Cascadia Mono",monospace;
+  --sans:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.45 var(--sans);display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.dn{color:var(--dn)}.mute{color:var(--ink3)}
+
+/* 頂列 */
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg);flex:none}
+.brand{display:flex;align-items:center;gap:9px;margin-right:6px}
+.brand svg{width:22px;height:22px}
+.brand b{font-size:15px;font-weight:600;letter-spacing:.2px}
+.brand span{color:var(--ink3);font-size:12px}
+.clock{font:600 20px var(--mono);letter-spacing:.5px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:12px;background:var(--panel2);color:var(--ink2);font-size:12px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ink3)}
+.dot.live{background:var(--dn);box-shadow:0 0 0 3px rgba(48,164,108,.18);animation:pulse 2s infinite}
+.dot.warn{background:var(--amber)}.dot.err{background:var(--up)}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(48,164,108,0)}}
+.spacer{flex:1}
+.meter{display:flex;align-items:center;gap:7px;color:var(--ink3);font-size:12px}
+.meter i{display:block;width:70px;height:5px;border-radius:3px;background:var(--panel2);overflow:hidden}
+.meter i b{display:block;height:100%;background:var(--brass)}
+.ibtn{height:28px;padding:0 11px;border-radius:7px;border:1px solid var(--line2);background:var(--panel);cursor:pointer;color:var(--ink2);font-size:12px}
+.ibtn:hover{background:var(--panel2);color:var(--ink)}
+.ibtn.on{background:var(--active);color:var(--ink);border-color:var(--line2)}
+.ibtn.danger:hover{border-color:var(--up);color:var(--up)}
+.errbar{display:none;padding:6px 16px;background:rgba(229,72,77,.1);color:#f19a9d;border-bottom:1px solid rgba(229,72,77,.3);font-size:12px}
+
+/* 主區 */
+main{flex:1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;padding:12px;min-height:0}
+.card{min-width:0;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0}
+.card-h{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);flex:none}
+.card-h h2{margin:0;font-size:14px;font-weight:600}
+.card-h .sub{color:var(--ink3);font-size:12px}
+.right{min-width:0;display:grid;grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);gap:12px;min-height:0}
+
+/* 篩選列 */
+.filters{display:flex;flex-wrap:wrap;gap:6px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--line2);background:transparent;cursor:pointer;color:var(--ink2);font-size:12px}
+.chip:hover{color:var(--ink)}
+.chip.on{background:var(--active);color:var(--ink)}
+.chip .c{font-family:var(--mono);color:var(--ink3);font-size:11px}
+.chip.on .c{color:var(--brass)}
+.chip .sw{width:7px;height:7px;border-radius:2px}
+.search{margin-left:auto;height:26px;width:150px;padding:0 10px;border-radius:13px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:12px var(--sans);outline:none}
+.search:focus{border-color:var(--ink3)}
+
+/* 表格 */
+.scroll{overflow:auto;flex:1;min-height:0}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;background:var(--panel);z-index:1;text-align:left;font-weight:400;color:var(--ink3);font-size:12px;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+th.r,td.r{text-align:right}
+tbody tr:hover td{background:var(--panel2)}
+td.detail{white-space:normal;color:var(--ink2);min-width:220px}
+.code{font-family:var(--mono);color:var(--ink)}
+a.stk{color:inherit;text-decoration:none;display:inline-flex;gap:6px;align-items:baseline}
+a.stk:hover .nm{text-decoration:underline}
+.nm{color:var(--ink2)}
+.star{color:var(--brass);margin-right:2px}
+.tag{display:inline-block;padding:1px 7px;border-radius:4px;font-size:12px;font-weight:500;white-space:nowrap}
+tr.fresh td{animation:fresh 2.4s ease-out}
+@keyframes fresh{0%{background:rgba(201,164,92,.20)}100%{background:transparent}}
+.empty{padding:40px 16px;text-align:center;color:var(--ink3)}
+.empty b{display:block;color:var(--ink2);font-weight:500;margin-bottom:4px;font-size:14px}
+
+/* TWAP */
+.basket{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex:none}
+.bk{background:var(--panel2);border-radius:8px;padding:9px 11px;border:1px solid transparent}
+.bk.hot{border-color:var(--brass)}
+.bk .l{color:var(--ink3);font-size:12px;display:flex;justify-content:space-between}
+.bk .v{font:600 20px var(--mono);margin-top:2px}
+.bk .v small{font-size:12px;color:var(--ink3);font-weight:400}
+.bk .s{color:var(--ink2);font-size:12px;margin-top:2px;min-height:17px}
+.side{font-size:11px;padding:1px 6px;border-radius:4px}
+.side.add{background:var(--up-bg);color:var(--up)}.side.del{background:var(--dn-bg);color:var(--dn)}
+.bar{position:relative;width:40px;height:5px;border-radius:3px;background:var(--panel2);display:inline-block;vertical-align:middle;margin-left:6px;overflow:hidden}
+.bar b{position:absolute;left:0;top:0;bottom:0;background:var(--ink3)}
+.bar b.hi{background:var(--brass)}
+.tw-on{color:var(--brass);font-family:var(--mono)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:7px;overflow:hidden;margin-left:auto}
+.seg button{border:0;background:transparent;color:var(--ink2);padding:3px 9px;cursor:pointer;font-size:12px}
+.seg button.on{background:var(--active);color:var(--ink)}
+.toast{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:9;pointer-events:none}
+.toast div{background:var(--panel2);border:1px solid var(--brass);border-radius:8px;padding:9px 12px;max-width:420px;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:tin .25s ease-out}
+.toast b{color:var(--brass);margin-right:6px}
+@keyframes tin{from{transform:translateY(8px);opacity:0}}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:5px;border:2px solid var(--panel)}::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1e242b"/><path d="M5 21l6-7 5 4 6-9 5 5" fill="none" stroke="#c9a45c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><b>盤中偵測</b> <span>Leo's Desk</span></div>
+  </div>
+  <div class="clock num" id="clock">--:--:--</div>
+  <span class="pill"><span class="dot" id="phaseDot"></span><span id="phase">連線中</span></span>
+  <span class="pill" id="src">—</span>
+  <span class="pill" id="lag">—</span>
+  <div class="spacer"></div>
+  <div class="meter" id="meterBox" title="FinMind 這一小時已用的請求數"><span>請求</span><i><b id="meter" style="width:0"></b></i><span class="num" id="meterTxt">—</span></div>
+  <button class="ibtn" id="btnSound" title="新警示出聲">聲音</button>
+  <button class="ibtn" id="btnNotify" title="TWAP、同步大單、自選股跳桌面通知">通知</button>
+  <button class="ibtn danger" id="btnQuit" title="停止抓報價並結束程式">結束</button>
+</header>
+<div class="errbar" id="err"></div>
+<main>
+  <section class="card">
+    <div class="card-h"><h2>即時警示</h2><span class="sub" id="alertSub">—</span></div>
+    <div class="filters" id="filters"></div>
+    <div class="scroll" id="alertScroll">
+      <table><thead><tr><th>時間</th><th>類型</th><th>股票</th><th class="r">價格</th><th class="r">漲跌</th><th>說明</th></tr></thead>
+      <tbody id="alerts"></tbody></table>
+      <div class="empty" id="alertEmpty"><b>還沒有警示</b>開盤後有急拉急殺、爆量、漲跌停、族群同步、ETF 折溢價、投信 TWAP 都會出現在這裡</div>
+    </div>
+  </section>
+  <div class="right">
+    <section class="card">
+      <div class="card-h"><h2>投信 TWAP 名單</h2><span class="sub">twap_list.txt</span>
+        <div class="seg" id="twSort"><button data-k="side" class="on">分邊</button><button data-k="chg">漲跌</button><button data-k="vol">量比</button></div>
+      </div>
+      <div class="basket">
+        <div class="bk" id="bkAdd"><div class="l"><span>納入 · 規律單</span><span class="side add">外盤</span></div><div class="v num">0<small> / 0 檔</small></div><div class="s"></div></div>
+        <div class="bk" id="bkDel"><div class="l"><span>剔除 · 規律單</span><span class="side del">內盤</span></div><div class="v num">0<small> / 0 檔</small></div><div class="s"></div></div>
+      </div>
+      <div class="scroll">
+        <table><thead><tr><th>股票</th><th class="r">價格</th><th class="r">漲跌</th><th class="r">量/均量</th><th>TWAP 規律單</th><th>最近大單</th></tr></thead>
+        <tbody id="twap"></tbody></table>
+        <div class="empty" id="twEmpty" style="display:none"><b>名單是空的</b>在 twap_list.txt 一行一檔：代號 add 或 del</div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2>ETF 折溢價</h2><span class="sub" id="etfSub">每 30 秒</span>
+        <div class="seg" id="etfLiq"><button data-v="0">不限</button><button data-v="1" class="on">≥1億</button><button data-v="5">≥5億</button><button data-v="20">≥20億</button></div>
+      </div>
+      <div class="scroll">
+        <table><thead><tr><th>ETF</th><th class="r">市價</th><th class="r">預估淨值</th><th class="r">折溢價</th><th class="r">日均值(億)</th></tr></thead>
+        <tbody id="etf"></tbody></table>
+        <div class="empty" id="etfEmpty"><b>還沒有資料</b>盤中每 30 秒從證交所抓一次預估淨值</div>
+      </div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const SITE = "https://leochuang-desk.pages.dev/";
+const TYPES = [
+  ["全部", null, "#a7a39b"],
+  ["急拉", ["急拉"], "#e5484d"], ["急殺", ["急殺"], "#30a46c"], ["爆量", ["爆量"], "#a98bf0"],
+  ["漲跌停", ["鎖漲停", "再鎖回", "漲停打開", "跌停打開"], "#f5a524"],
+  ["族群", ["族群急拉", "族群急殺"], "#4c9be8"], ["ETF", ["ETF溢價", "ETF折價"], "#7fb6c9"],
+  ["投信", ["同步大單", "TWAP規律單", "投信開始TWAP"], "#c9a45c"],
+];
+const COLOR = {"急拉":"#e5484d","鎖漲停":"#e5484d","再鎖回":"#e5484d","族群急拉":"#e5484d","ETF溢價":"#e5484d",
+  "急殺":"#30a46c","族群急殺":"#30a46c","ETF折價":"#30a46c","漲停打開":"#f5a524","跌停打開":"#4c9be8","爆量":"#a98bf0",
+  "同步大單":"#c9a45c","TWAP規律單":"#c9a45c","投信開始TWAP":"#c9a45c"};
+const LOUD = new Set(["同步大單","投信開始TWAP","TWAP規律單"]);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("intraday." + k)); localStorage.setItem("intraday." + k, JSON.stringify(v)); } catch (e) { return null; } };
+
+let alerts = [], n = 0, first = true, st = {}, twRows = [], etfRows = [], watch = new Set();
+let filt = store("filt") || "全部", onlyStar = !!store("star"), q = "";
+let sound = store("sound") ?? true, notify = store("notify") ?? false;
+let liq = store("liq") ?? 1, twSort = store("twSort") || "side";
+
+const fmt = (v, d = 2) => v == null || v === "" || isNaN(v) ? "—" : (+v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
+const pxf = v => v == null || v === "" || isNaN(v) ? "—" : (+v).toLocaleString("en-US", {maximumFractionDigits: 2});
+const cls = v => v > 0 ? "up" : v < 0 ? "dn" : "";
+const hms = ts => new Date(ts * 1000).toLocaleTimeString("zh-TW", {hour12: false, timeZone: "Asia/Taipei"});
+const stk = (code, name, star) => code ? `<a class="stk" href="${SITE}stock.html#s=${encodeURIComponent(code)}" target="_blank" title="在 Leo's Desk 看個股">${star ? '<span class="star">★</span>' : ""}<span class="code">${esc(code)}</span><span class="nm">${esc(name)}</span></a>` : `<span class="nm">${esc(name)}</span>`;
+const tag = t => { const c = COLOR[t] || "#a7a39b"; return `<span class="tag" style="color:${c};background:${c}22">${esc(t)}</span>`; };
+
+// ---- 頂列按鈕
+function syncBtns() {
+  $("btnSound").classList.toggle("on", sound); $("btnSound").textContent = sound ? "聲音 開" : "聲音 關";
+  $("btnNotify").classList.toggle("on", notify); $("btnNotify").textContent = notify ? "通知 開" : "通知 關";
+}
+$("btnSound").onclick = () => { sound = !sound; store("sound", sound); syncBtns(); if (sound) beep(880); };
+$("btnNotify").onclick = async () => {
+  if (!notify && "Notification" in window && Notification.permission !== "granted") await Notification.requestPermission();
+  notify = !notify && (!("Notification" in window) || Notification.permission === "granted"); store("notify", notify); syncBtns();
+};
+$("btnQuit").onclick = async () => {
+  if (!confirm("停止抓報價並結束盤中偵測？")) return;
+  try { await fetch("/api/quit", {method: "POST"}); } catch (e) {}
+  document.body.innerHTML = '<div class="empty" style="margin:auto"><b>已結束</b>可以關掉這個視窗了</div>';
+};
+let actx;
+function beep(f = 660, len = .12) {
+  try {
+    actx = actx || new AudioContext();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = f; o.type = "sine"; g.gain.setValueAtTime(.12, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + len);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + len);
+  } catch (e) {}
+}
+function toast(a) {
+  const d = document.createElement("div");
+  d.innerHTML = `<b>${esc(a.type)}</b>${esc(a.code)} ${esc(a.name)}<div class="mute" style="margin-top:2px">${esc(a.detail)}</div>`;
+  $("toast").prepend(d); setTimeout(() => d.remove(), 9000);
+}
+
+// ---- 警示
+function inFilter(a) {
+  const g = TYPES.find(t => t[0] === filt);
+  if (g && g[1] && !g[1].includes(a.type)) return false;
+  if (onlyStar && !a.star) return false;
+  if (q && !(a.code.includes(q) || a.name.includes(q))) return false;
+  return true;
+}
+function renderFilters() {
+  const cnt = {};
+  for (const a of alerts) for (const t of TYPES) if (!t[1] || t[1].includes(a.type)) cnt[t[0]] = (cnt[t[0]] || 0) + 1;
+  $("filters").innerHTML = TYPES.map(t => `<button class="chip ${filt === t[0] ? "on" : ""}" data-f="${t[0]}"><span class="sw" style="background:${t[2]}"></span>${t[0]}<span class="c">${cnt[t[0]] || 0}</span></button>`).join("")
+    + `<button class="chip ${onlyStar ? "on" : ""}" data-star="1">★ 自選</button><input class="search" id="q" placeholder="代號 / 名稱" value="${esc(q)}">`;
+  $("filters").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filt = b.dataset.f; store("filt", filt); renderFilters(); renderAlerts(); });
+  $("filters").querySelector("[data-star]").onclick = () => { onlyStar = !onlyStar; store("star", onlyStar); renderFilters(); renderAlerts(); };
+  const qi = $("q"); qi.oninput = () => { q = qi.value.trim(); renderAlerts(); };
+}
+function alertRow(a, fresh) {
+  const chg = a.chg === "" ? null : +a.chg;
+  return `<tr class="${fresh ? "fresh" : ""}"><td class="num mute">${esc(a.t)}</td><td>${tag(a.type)}</td><td>${stk(a.code, a.name, a.star)}</td>`
+    + `<td class="r num">${a.price === "" ? "" : pxf(a.price)}</td><td class="r num ${cls(chg)}">${chg == null ? "" : (chg > 0 ? "+" : "") + fmt(chg) + "%"}</td>`
+    + `<td class="detail">${esc(a.detail)}</td></tr>`;
+}
+function renderAlerts(freshFrom = Infinity) {
+  const rows = [];
+  for (let i = alerts.length - 1; i >= 0 && rows.length < 600; i--) if (inFilter(alerts[i])) rows.push(alertRow(alerts[i], i >= freshFrom));
+  $("alerts").innerHTML = rows.join("");
+  $("alertEmpty").style.display = rows.length ? "none" : "";
+  const last = alerts.length ? alerts[alerts.length - 1].t : "";
+  $("alertSub").textContent = alerts.length ? `今天 ${alerts.length} 則，最新 ${last}` : "今天 0 則";
+}
+
+// ---- TWAP 名單
+function renderTwap() {
+  $("twEmpty").style.display = twRows.length ? "none" : "";
+  const now = st.now || Date.now() / 1000;
+  for (const [id, side] of [["bkAdd", "add"], ["bkDel", "del"]]) {
+    const all = twRows.filter(r => r.side === side), on = all.filter(r => r.twap);
+    const el = $(id); el.classList.toggle("hot", on.length >= 3);
+    el.querySelector(".v").innerHTML = `${on.length}<small> / ${all.length} 檔</small>`;
+    const firstStart = on.length ? Math.min(...on.map(r => r.twap.start)) : null;
+    const gaps = on.map(r => r.twap.gap).sort((a, b) => a - b);
+    el.querySelector(".s").textContent = on.length ? `最早 ${hms(firstStart)}，間隔約 ${Math.round(gaps[gaps.length >> 1])} 秒` : (all.length ? "還沒出現規律單" : "");
+  }
+  const key = {side: r => (r.side === "add" ? 0 : 1) * 1e6 - (r.twap ? 1e5 : 0) + +r.code / 1e4,
+               chg: r => -(r.chg ?? -1e9), vol: r => -((r.vol || 0) / (r.avg_vol || 1))}[twSort];
+  const rows = [...twRows].sort((a, b) => key(a) - key(b));
+  $("twap").innerHTML = rows.map(r => {
+    const ratio = r.vol && r.avg_vol ? r.vol / r.avg_vol : null;
+    const tw = r.twap ? `<span class="tw-on">${Math.round(r.twap.gap)}s×${pxf(r.twap.size)}張</span> <span class="mute num">${hms(r.twap.start).slice(0, 5)}</span>` : '<span class="mute">—</span>';
+    const big = r.big ? `<span class="num ${r.big.tt === 1 ? "up" : r.big.tt === 2 ? "dn" : ""}">${pxf(r.big.dv)}張</span> <span class="mute num">${hms(r.big.ts).slice(0, 5)}</span>` : '<span class="mute">—</span>';
+    return `<tr><td><span class="side ${r.side}">${r.side === "add" ? "納入" : r.side === "del" ? "剔除" : "—"}</span> ${stk(r.code, r.name, watch.has(r.code))}</td>`
+      + `<td class="r num">${pxf(r.price)}</td><td class="r num ${cls(r.chg)}">${r.chg == null ? "—" : (r.chg > 0 ? "+" : "") + fmt(r.chg) + "%"}</td>`
+      + `<td class="r num">${ratio == null ? "—" : fmt(ratio * 100, 0) + "%"}<span class="bar"><b class="${ratio >= 1 ? "hi" : ""}" style="width:${Math.min(100, (ratio || 0) * 100)}%"></b></span></td>`
+      + `<td>${tw}</td><td>${big}</td></tr>`;
+  }).join("");
+}
+$("twSort").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.k === twSort); b.onclick = () => { twSort = b.dataset.k; store("twSort", twSort); $("twSort").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderTwap(); }; });
+
+// ---- ETF
+function renderEtf() {
+  const rows = etfRows.filter(r => r.liq >= liq).slice(0, 80);
+  const th = (st.th && st.th.etf) || 1;
+  $("etfEmpty").style.display = rows.length ? "none" : "";
+  $("etf").innerHTML = rows.map(r => `<tr><td>${stk(r.code, r.name)}</td><td class="r num">${pxf(r.px)}</td><td class="r num mute">${pxf(r.nav)}</td>`
+    + `<td class="r num ${cls(r.prem)}" style="${Math.abs(r.prem) >= th ? "font-weight:600" : ""}">${r.prem > 0 ? "+" : ""}${fmt(r.prem)}%</td><td class="r num mute">${fmt(r.liq)}</td></tr>`).join("");
+}
+$("etfLiq").querySelectorAll("button").forEach(b => { b.classList.toggle("on", +b.dataset.v === liq); b.onclick = () => { liq = +b.dataset.v; store("liq", liq); $("etfLiq").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderEtf(); }; });
+
+// ---- 狀態列
+function renderStatus(ok) {
+  const s = st, now = s.now || Date.now() / 1000;
+  const age = s.last_quote ? now - s.last_quote : null;
+  let dot = "", phase = s.phase || "連線中";
+  if (!ok) { dot = "err"; phase = "程式沒有回應"; }
+  else if (phase === "盤中") dot = s.error ? "err" : age != null && age < 15 ? "live" : "warn";
+  else if (phase === "等待開盤" || phase === "載入中") dot = "warn";
+  $("phaseDot").className = "dot " + dot; $("phase").textContent = phase;
+  const speed = s.source === "FinMind" ? (s.plan === "Sponsor Pro" ? `名單每 ${s.fast_sec || 1} 秒` : s.plan ? "每 10 秒" : "") : s.source === "MIS" ? "約 5 秒" : "";
+  $("src").textContent = s.source ? `${s.source}${s.plan ? " " + s.plan : ""}${speed ? " · " + speed : ""} · ${s.scan || 0} 檔` : "—";
+  $("lag").textContent = age == null ? "還沒有報價" : `最新報價 ${hms(s.last_quote)}${s.round_sec ? ` · 一輪 ${s.round_sec.toFixed(1)} 秒` : ""}`;
+  const lim = s.plan === "Sponsor" ? 6000 : 20000;
+  $("meterBox").style.display = s.source === "FinMind" ? "" : "none";
+  $("meter").style.width = Math.min(100, (s.calls_hr || 0) / lim * 100) + "%";
+  $("meterTxt").textContent = `${(s.calls_hr || 0).toLocaleString()} / ${lim.toLocaleString()}`;
+  $("err").style.display = s.error ? "block" : "none"; $("err").textContent = s.error || "";
+}
+setInterval(() => { $("clock").textContent = new Date().toLocaleTimeString("zh-TW", {hour12: false, timeZone: "Asia/Taipei"}); }, 250);
+
+// ---- 每秒問一次
+async function tick() {
+  try {
+    const r = await fetch("/api/state?since=" + n, {cache: "no-store"});
+    const d = await r.json();
+    st = d.status || {};
+    if (d.n < n) { alerts = []; n = 0; }
+    const fresh = alerts.length;
+    if (d.alerts && d.alerts.length) {
+      alerts.push(...d.alerts);
+      if (!first) {
+        const loud = d.alerts.filter(a => LOUD.has(a.type) || a.star);
+        if (sound) beep(loud.length ? 990 : 660, loud.length ? .25 : .12);
+        for (const a of loud) {
+          toast(a);
+          if (notify && "Notification" in window && Notification.permission === "granted") new Notification(`${a.type} ${a.code} ${a.name}`, {body: a.detail, tag: a.type + a.code});
+        }
+      }
+    }
+    n = d.n;
+    twRows = d.twap || []; etfRows = d.etf || []; watch = new Set(d.watch || []);
+    if (first || (d.alerts && d.alerts.length)) { renderFilters(); renderAlerts(first ? Infinity : fresh); }
+    renderTwap(); renderEtf(); renderStatus(true);
+    first = false;
+  } catch (e) { renderStatus(false); }
+  setTimeout(tick, 1000);
+}
+syncBtns(); renderFilters(); tick();
+</script>
+</body>
+</html>

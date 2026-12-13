@@ -16,10 +16,11 @@ $Tools = [ordered]@{
   "broker"   = "claude/project-thread-kuvqbb"
   "tick"     = "claude/project-thread-60icvs"
   "backtest" = "claude/project-thread-g0pcdg"
+  "intraday" = "main"
 }
 $Desk = [Environment]::GetFolderPath("Desktop")
 $Hub = Join-Path $Desk "tide"
-$Folders = @{ daily = $Hub; broker = (Join-Path $Desk "broker"); tick = (Join-Path $Desk "tick"); backtest = (Join-Path $Desk "backtest") }
+$Folders = @{ daily = $Hub; broker = (Join-Path $Desk "broker"); tick = (Join-Path $Desk "tick"); backtest = (Join-Path $Desk "backtest"); intraday = (Join-Path $Desk "intraday") }
 
 function Say($m) { Write-Host $m -ForegroundColor Cyan }
 
@@ -134,6 +135,17 @@ $bat3 = "@echo off`r`nchcp 65001 >nul`r`ncd /d `"%~dp0`"`r`n`"$py`" -u check_dat
 [IO.File]::WriteAllText((Join-Path $Hub "完整比對.bat"), $bat3, (New-Object Text.UTF8Encoding $false))
 $bat2 = "@echo off`r`ncd /d `"%~dp0logs`"`r`nfor /f %%f in ('dir /b /o-n *.log') do (start notepad %%f & exit /b)`r`n"
 [IO.File]::WriteAllText((Join-Path $Hub "看紀錄.bat"), $bat2, (New-Object Text.UTF8Encoding $false))
+
+# 盤中偵測：桌面捷徑（App 視窗、沒有黑色命令列視窗；token 自動讀上面的 settings.json）
+if (Test-Path (Join-Path $Folders.intraday "monitor.py")) {
+  $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $Desk "盤中偵測.lnk"))
+  $lnk.TargetPath = $pyw
+  $lnk.Arguments = "`"$($Folders.intraday)\monitor.py`""
+  $lnk.WorkingDirectory = $Folders.intraday
+  $lnk.Description = "Leo's Desk 盤中偵測"
+  $lnk.Save()
+  Say "桌面已建立「盤中偵測」捷徑：雙擊開 App 視窗，9:00 前開會自動等開盤，收盤自動停"
+}
 
 # ---- 5. 每日排程
 $taskName = "潮汐每日資料"
