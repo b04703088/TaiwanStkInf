@@ -28,7 +28,9 @@
 
 - FinMind 是**快照**（每秒一筆最新價量），不是逐筆。TWAP 單那一秒通常只有它一筆，所以「最後一筆張數」就是 TWAP 張數；同一秒剛好有別人成交會漏掉那一筆，程式容許中間漏一筆。
 - FinMind token：`config.json` 的 `finmind_token`，或環境變數 `FINMIND_TOKEN`；兩個都空白會自動讀 `桌面\tide\settings.json`（每日資料總控那份），所以已經裝好每日資料的話不用另外設。
-- 程式第一次回應會自己判斷是 Pro 還是 Sponsor，Sponsor 自動改 10 秒一次。
+- 每次開程式會先檢查 token（FinMind 用量／上限、方案、即時快照拿不拿得到），檢查不過就這次改用 MIS，畫面會寫原因。每小時請求上限會自動設成 FinMind 上限的 9 成。
+- 想先確認 token 能不能用：雙擊 `check.bat`（＝`python monitor.py --check`），會印出方案和 2330 的原始欄位，不會開始監控。
+- 程式會自己判斷是 Pro 還是 Sponsor，Sponsor 自動改 10 秒一次。
 - FinMind 找不到 token、或連續被拒（token／方案問題）會自動改用 MIS；`python monitor.py --source=mis` 可以強制用 MIS。
 - ETF 預估淨值 FinMind 沒有，還是問證交所 MIS（30 秒一次）。
 - FinMind 公告：2027-02-01 起每次最多 50 檔（程式本來就 50 檔一批），而且會員資料（姓名、電話、地址）要在 2027-01-31 前填好，不然會被拒。

@@ -27,6 +27,7 @@ ETF 預估淨值 FinMind 沒有，照舊問證交所 MIS（30 秒一次）。
 用法：python monitor.py            （盤中一直跑，收盤自動結束）
       python monitor.py --test     （不管時間，跑兩輪就結束，測試連線用；--rounds=N 改輪數）
       python monitor.py --source=mis   （這次改用 MIS）
+      python monitor.py --check        （只檢查 FinMind token、方案、即時快照，印出 2330 原始欄位）
 """
 import csv
 import datetime as dt
@@ -331,17 +332,41 @@ class FinMind:
             time.sleep(wait)
         self.calls.append(time.time())
 
-    def raw(self, codes):
-        self.throttle()
-        url = self.URL + "?" + urllib.parse.urlencode({"data_id": list(codes)}, doseq=True)
+    def get(self, url):
         req = urllib.request.Request(url, headers={"Authorization": "Bearer " + self.token,
                                                    "User-Agent": "Mozilla/5.0"})
         try:
             with urllib.request.urlopen(req, timeout=15) as r:
-                data = json.loads(r.read())
+                return json.loads(r.read())
         except urllib.error.HTTPError as e:
             body = e.read()[:300].decode("utf-8", "replace")
             raise RuntimeError(f"FinMind HTTP {e.code}：{body}")
+
+    def check(self, verbose=False):
+        """開盤前檢查 token：用量／上限、方案（Pro 有漲跌停欄位）、即時快照能不能拿到。失敗回傳原因字串。"""
+        try:
+            u = self.get("https://api.web.finmindtrade.com/v2/user_info")
+        except Exception as e:
+            return f"token 檢查失敗：{e}"
+        used, lim = u.get("user_count"), u.get("api_request_limit")
+        if isinstance(lim, (int, float)) and lim > 0:
+            self.cfg["fm_max_per_hour"] = min(self.cfg["fm_max_per_hour"], int(lim * 0.9))
+        say(f"FinMind token OK：目前用量 {used} 次，上限 {lim} 次／小時（程式最多用 {self.cfg['fm_max_per_hour']} 次）")
+        try:
+            rows = self.quotes(["2330"])
+        except Exception as e:
+            return f"即時快照拿不到（方案可能不是 Sponsor 以上）：{e}"
+        if not rows:
+            return "即時快照回傳空的（方案可能不是 Sponsor 以上）"
+        say(f"即時快照 OK：{'Sponsor Pro（每秒）' if self.pro else 'Sponsor（每 10 秒）'}")
+        if verbose:
+            r = self.raw(["2330"])[0]
+            say("2330 原始欄位：" + json.dumps(r, ensure_ascii=False)[:1500])
+        return None
+
+    def raw(self, codes):
+        self.throttle()
+        data = self.get(self.URL + "?" + urllib.parse.urlencode({"data_id": list(codes)}, doseq=True))
         if data.get("status") not in (None, 200):
             raise RuntimeError(f"FinMind 回應 {data.get('status')}：{data.get('msg')}")
         if data.get("profile_notice") and not getattr(self, "_noticed", False):
@@ -684,7 +709,12 @@ def open_source(cfg, info):
     if cfg["source"] == "finmind":
         tok = finmind_token(cfg)
         if tok:
-            return FinMind(tok, cfg)
+            fm = FinMind(tok, cfg)
+            err = fm.check("--check" in sys.argv)
+            if not err:
+                return fm
+            say(err + "，這次改用 MIS。")
+            return Mis(info)
         say("找不到 FinMind token（config.json 的 finmind_token、環境變數 FINMIND_TOKEN、桌面\\tide\\settings.json 都沒有），改用 MIS。")
     return Mis(info)
 
@@ -716,6 +746,9 @@ def main():
     say(f"ETF 折溢價表：{os.path.join(LOGS, 'etf.html')}")
     src = open_source(cfg, info)
     say(f"資料來源：{src.name}")
+    if "--check" in sys.argv:
+        say("檢查完成。")
+        return
     last_cum = {}
 
     def handle(qs):
