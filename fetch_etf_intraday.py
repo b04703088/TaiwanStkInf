@@ -229,8 +229,8 @@ def main():
                         empty.append(code)
                         continue
                     got[code] = {"code": code, "close": cl.get(code, ""), **{c: fmt(v) for c, v in zip(COLS[2:], at_times(pts))}}
-            except urllib.error.HTTPError as e:
-                log(f"FinMind 拒絕（{e.code}）：token 錯或會員等級不夠，停止")
+            except Exception as e:  # noqa: BLE001  （400/401/403：token 錯或會員等級不夠）
+                log(f"FinMind 失敗，停止：{e!r}")
                 stop = True
         # 大部分都查無逐筆 → FinMind 當天資料還沒進來，空的不記，下次再抓
         if empty and len(empty) <= max(5, (len(got) + len(empty)) * 0.3):
