@@ -271,6 +271,7 @@
 
   /* ---------- 標籤 ---------- */
   .kind{font-size:10.5px; border-radius:2px; padding:0 5px; margin-left:8px; vertical-align:1px; border:1px solid var(--line-strong); color:var(--text-faint);}
+  th.tp small{font-size:10px;color:var(--muted);font-weight:400;}
   .kind.active{color:var(--text); border-color:var(--brass-dim);}
   .pill{display:inline-block; font-size:11.5px; padding:1px 8px; border-radius:10px; line-height:1.6; white-space:nowrap;}
   .pill.new{background:rgba(225,89,79,.16); color:var(--rise);}
@@ -498,6 +499,7 @@
         「扣除申購贖回」：先把前一次持股依受益單位數變化等比例放大縮小，再算增減，剩下的才是經理人主動調整。只計台股。
         「佔成交量」：每檔 ETF 最新 1 次（當日）／最近 5 次（近 5 日）公布的增減股數，除以同一段期間該股的成交股數，再把各 ETF 加總；不受上方期間按鈕影響。
         「扣除當沖」：分母改用成交股數減掉現股當沖股數，比較接近真正換手的量。達 5% 粗體、10% 以上加底色。
+        「10:00～13:00 扣大盤」：從該時點到收盤，個股漲跌幅減掉加權指數同時段漲跌幅（%），看 ETF 盤中下單（多在 10:30～13:00）那段股價相對大盤的走勢；用該股在表中最新一個交易日的逐筆成交（該時點以前最後一筆），收盤用官方收盤價。
         「含非ETF投信」／「只看非ETF」：每天的投信買賣超（證交所三大法人）扣掉當天各 ETF 公布的持股增減，剩下的當成封閉型等非 ETF 基金，算成一檔「非ETF」加進來（實物申贖 ETF 不扣）；ETF 當天還沒公布的話，它的買賣會混在裡面，標 ＊。</p>
       <div class="stats" id="actStats"></div>
       <div class="toolbar">
@@ -544,9 +546,16 @@
             <th data-sort="sh"><button type="button">張數</button></th>
             <th data-sort="r1" title="各 ETF 最新一次公布的增減 ÷ 該期間成交量，再加總（通常就是當天）"><button type="button">佔當日<br>成交量</button></th>
             <th data-sort="r5" title="各 ETF 最近 5 次公布的增減 ÷ 同期間成交量，再加總（通常就是近 5 個交易日）"><button type="button">佔近 5 日<br>成交量</button></th>
-            <th data-sort="nb"><button type="button">買 / 賣 ETF</button></th><th class="l col-hide">主要 ETF</th>
+            <th data-sort="nb"><button type="button">買 / 賣 ETF</button></th>            <th data-sort="t0" class="tp" title="10:00 到收盤：個股漲跌 − 加權指數漲跌"><button type="button">10:00<br><small>扣大盤</small></button></th>
+            <th data-sort="t1" class="tp" title="10:30 到收盤：個股漲跌 − 加權指數漲跌"><button type="button">10:30<br><small>扣大盤</small></button></th>
+            <th data-sort="t2" class="tp" title="11:00 到收盤：個股漲跌 − 加權指數漲跌"><button type="button">11:00<br><small>扣大盤</small></button></th>
+            <th data-sort="t3" class="tp" title="11:30 到收盤：個股漲跌 − 加權指數漲跌"><button type="button">11:30<br><small>扣大盤</small></button></th>
+            <th data-sort="t4" class="tp" title="12:00 到收盤：個股漲跌 − 加權指數漲跌"><button type="button">12:00<br><small>扣大盤</small></button></th>
+            <th data-sort="t5" class="tp" title="12:30 到收盤：個股漲跌 − 加權指數漲跌"><button type="button">12:30<br><small>扣大盤</small></button></th>
+            <th data-sort="t6" class="tp" title="13:00 到收盤：個股漲跌 − 加權指數漲跌"><button type="button">13:00<br><small>扣大盤</small></button></th>
+            <th class="l col-hide">主要 ETF</th>
           </tr></thead>
-          <tbody id="actRows"><tr><td colspan="9" class="empty">載入中…</td></tr></tbody>
+          <tbody id="actRows"><tr><td colspan="16" class="empty">載入中…</td></tr></tbody>
         </table>
       </div>
       <div class="more" id="actMoreWrap" hidden><button class="btn-ghost" id="actMore" type="button">顯示更多</button></div>
@@ -1130,6 +1139,7 @@ async function loadActive() {
   }
   act.dtDays = new Set(d.dt_days || []);
   act.inkind = d.inkind || [];
+  act.tr = d.tr || { times: [], days: {} };
   // 每檔 ETF 最近 k 次公布涵蓋的交易日區間 (前次, 本次] → days 的索引 [lo, hi)
   const idx = t => { let i = 0; while (i < act.days.length && act.days[i] <= t) i++; return i; };
   for (const e of act.etfs) {
@@ -1169,6 +1179,7 @@ function renderActive() {
     if (!s) by.set(x.code, s = { code: x.code, name: act.names[x.code] || x.code, sh: 0, amt: 0, px: null, pxd: "", per: new Map() });
     s.sh += d;
     if (x.px) { s.amt += d * x.px; if (x.date >= s.pxd) { s.px = x.px; s.pxd = x.date; } }
+    if (!s.last || x.date > s.last) s.last = x.date;
     if (x.u && x.n === 0) s.u = x.u;
     const p = s.per.get(x.e) || { sh: 0, amt: 0 };
     p.sh += d; p.amt += x.px ? d * x.px : 0; s.per.set(x.e, p);
@@ -1190,6 +1201,8 @@ function renderActive() {
     s.r1 = near[1].has(s.code) ? volRatio(s.code, near[1].get(s.code)) : null;
     s.r5 = near[5].has(s.code) ? volRatio(s.code, near[5].get(s.code)) : null;
   }
+  // 各時點到收盤扣大盤：用該股在目前範圍內最新一個交易日
+  for (const s of all) { const t = act.tr.days[s.last]; s.tp = t && t.s[s.code] || null; }
   for (const s of all) {
     const ps = [...s.per].filter(([e]) => !isFund(e)).map(([, p]) => p);
     s.nb = ps.filter(p => p.sh > 0).length; s.ns = ps.filter(p => p.sh < 0).length;
@@ -1211,7 +1224,8 @@ function renderActive() {
   const q = act.q.trim().toLowerCase();
   const list = all.filter(s => (act.side === "buy" ? s.amt > 0 : s.amt < 0) && (q ? s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) : TideLiq.pass(s.code)));
   applySort("actTable", list, { amt: s => s.amt * sg, sh: s => s.sh * sg, r1: s => s.r1 == null ? null : s.r1 * sg,
-    r5: s => s.r5 == null ? null : s.r5 * sg, nb: s => act.side === "buy" ? s.nb : s.ns });
+    r5: s => s.r5 == null ? null : s.r5 * sg, nb: s => act.side === "buy" ? s.nb : s.ns,
+    ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(k => ["t" + k, s => s.tp ? s.tp[k] : null])) });
   $("actAmtLabel").textContent = act.side === "buy" ? "買超金額（億）" : "賣超金額（億）";
   $("actRows").innerHTML = list.slice(0, act.shown).map((s, i) => {
     const top = [...s.per].filter(([, p]) => act.side === "buy" ? p.amt > 0 : p.amt < 0)
@@ -1225,8 +1239,9 @@ function renderActive() {
       <td class="mono vr ${cls(s.r1)} ${vrCls(s.r1)}"${s.u && act.fund !== "off" ? ` title="當天有 ETF 還沒公布持股（共持有 ${fmtN(s.u / 1000, 0)} 張），它們的買賣混在非ETF推估裡"` : ""}><span>${fmtPct(s.r1)}${s.u && act.fund !== "off" ? "＊" : ""}</span></td>
       <td class="mono vr ${cls(s.r5)} ${vrCls(s.r5)}"><span>${fmtPct(s.r5)}</span></td>
       <td class="mono"><span class="up">${s.nb}</span> / <span class="down">${s.ns}</span></td>
+      ${[0, 1, 2, 3, 4, 5, 6].map(k => { const v = s.tp ? s.tp[k] : null; return `<td class="mono tp ${cls(v)}"${s.last !== act.latest ? ` title="${fmtDate(s.last)} 的盤中走勢"` : ""}>${fmtPct(v)}</td>`; }).join("")}
       <td class="l col-hide who">${top.map(([e, p]) => `<span><b>${esc(act.etfs[e].code)}</b>${fmtYiSigned(p.amt)}</span>`).join("")}</td></tr>`;
-  }).join("") || `<tr><td colspan="9" class="empty">${nOn === 0 && act.fund !== "only" ? "尚未選擇 ETF，點上方 ETF 或「全選」" : "沒有符合條件的股票"}</td></tr>`;
+  }).join("") || `<tr><td colspan="16" class="empty">${nOn === 0 && act.fund !== "only" ? "尚未選擇 ETF，點上方 ETF 或「全選」" : "沒有符合條件的股票"}</td></tr>`;
   act.list = list;
   $("actMoreWrap").hidden = list.length <= act.shown;
   const miss = [...act.noUnits].filter(actOn).map(i => act.etfs[i].code);
@@ -1234,7 +1249,9 @@ function renderActive() {
   $("actFoot").textContent = (act.mode === "adj" && miss.length ? `扣除申購贖回需要受益單位數，${miss.join("、")} 部分日期缺少，這些以原始增減計。` : "") +
     (act.vol === "net" && noDt.length ? `${noDt.map(fmtDate).join("、")} 還沒有當沖資料，這幾天以全部成交量計。` : "") +
     (act.fund !== "off" ? "「非ETF」＝投信買賣超 − 各 ETF 持股增減（推估，封閉型基金等）；＊表示當天有 ETF 未公布，滑過看張數。" : "") +
-    "各 ETF 公布時間不同（部分為隔日公布），「最新一次」是各 ETF 自己最新一次公布與前一次的比較。點股票可看是哪些 ETF 在買賣。";
+    "各 ETF 公布時間不同（部分為隔日公布），「最新一次」是各 ETF 自己最新一次公布與前一次的比較。點股票可看是哪些 ETF 在買賣。" +
+    (() => { const t = act.tr.days[act.latest]; if (!t) return `${fmtDate(act.latest)} 的盤中時點資料還沒進來（收盤後由 FinMind 逐筆計算）。`;
+      return `加權指數 ${act.tr.times.map((h, k) => `${h}→收盤 ${fmtPct(t.idx[k])}`).join("、")}（${fmtDate(act.latest)}）。`; })();
 }
 for (const [id, key] of [["actN", "n"], ["actMode", "mode"], ["actSide", "side"], ["actKind", "kind"], ["actVol", "vol"], ["actFund", "fund"]]) {
   $(id).addEventListener("click", e => {
@@ -1272,7 +1289,7 @@ $("actXq").addEventListener("click", () => {
 $("actMore").addEventListener("click", () => { act.shown += 50; renderActive(); });
 loadActive().then(renderActive).catch(e => {
   console.error(e);
-  $("actRows").innerHTML = `<tr><td colspan="9" class="empty">讀取資料失敗，請重新整理頁面。</td></tr>`;
+  $("actRows").innerHTML = `<tr><td colspan="16" class="empty">讀取資料失敗，請重新整理頁面。</td></tr>`;
 });
 
 /* ---------- 子頁四：指數調整行事曆 ---------- */
