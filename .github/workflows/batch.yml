@@ -128,16 +128,16 @@ jobs:
               [ $wk = 0 ] && on tdcc
               [ $wk = 1 ] && on macro
               on commod
-              if [ $wk = 1 ]; then on cb; on treasury; on alert; on margin; fi ;;
+              if [ $wk = 1 ]; then on cb; on treasury; on alert; on margin; on etf_intraday; fi ;;
             evening)
               on financials
               if [ $wk = 1 ]; then on alert; on adjust; on cb; on mops; on chips; on macro; on commod; on dusk_next; fi ;;
             dusk)
               on analyst; on mops; on treasury; on treasury_broker; on cb_broker; on insider_broker
-              [ $wk = 1 ] && on conf ;;
+              [ $wk = 1 ] && on conf && on etf_intraday ;;
             night)
               on analyst
-              if [ $wk = 1 ]; then on alert; on margin_wait; on mops; on chips; on digest; on macro; on commod; fi ;;
+              if [ $wk = 1 ]; then on alert; on margin_wait; on mops; on chips; on digest; on macro; on commod; on etf_intraday; fi ;;
           esac
           echo "slot=$slot" >> "$GITHUB_OUTPUT"
           echo "時段 $slot，平日=$wk，日期 $dom"; cat "$GITHUB_OUTPUT"
@@ -280,6 +280,15 @@ jobs:
         if: always() && steps.s.outputs.tdcc == '1'
         continue-on-error: true
         run: python fetch_tdcc.py
+
+      - name: ETF 買賣超個股盤中時點價格
+        if: always() && steps.s.outputs.etf_intraday == '1'
+        continue-on-error: true
+        # ETF買賣超頁「10:00～13:00 扣大盤」欄；個股用 FinMind 逐筆（repo secret FINMIND_TOKEN），指數用證交所每 5 秒指數。
+        # 晚上的 ETF 公布完先算，隔天早上補隔日才公布的 ETF；已抓過的股票不重抓
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python -u fetch_etf_intraday.py --days 3 --max-minutes 20
 
       - name: Commit data
         if: always()
