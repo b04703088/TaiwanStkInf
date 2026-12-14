@@ -14,8 +14,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 class UiServer:
-    def __init__(self, port, get_state):
-        self.port, self.get_state = port, get_state
+    def __init__(self, port, get_state, get_etf_hist=None):
+        self.port, self.get_state, self.get_etf_hist = port, get_state, get_etf_hist
         self.last_poll = 0.0
         self.quit = threading.Event()
         self.httpd = None
@@ -52,6 +52,9 @@ class UiServer:
                     except Exception as e:
                         return self.send(500, str(e).encode(), "text/plain; charset=utf-8")
                     return self.send(200, body, "application/json; charset=utf-8")
+                if u.path == "/api/etf_hist":
+                    data = ui.get_etf_hist() if ui.get_etf_hist else {}
+                    return self.send(200, json.dumps(data).encode(), "application/json; charset=utf-8")
                 self.send(404, b"not found", "text/plain")
 
             def do_POST(self):

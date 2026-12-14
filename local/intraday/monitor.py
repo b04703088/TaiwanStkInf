@@ -82,7 +82,7 @@ DEFAULT_CONFIG = {
     "cooldown_min": 15,         # 同一檔同一種警示多久內不重複
     "etf_premium_pct": 1.0,     # ETF 折溢價 |%| 超過多少就警示
     "etf_liq_min_yi": 0.1,      # ETF 警示只看近5日均成交值 >= 幾億（畫面的 ETF 表另外可切換）
-    "etf_every_sec": 30,        # ETF 預估淨值多久問一次
+    "etf_every_sec": 15,        # ETF 預估淨值多久問一次
     "twap_min_lots": 5,         # TWAP 規律單：每筆至少幾張
     "twap_window_min": 10,      # 看最近幾分鐘
     "twap_min_hits": 6,         # 同一張數至少出現幾次
@@ -566,6 +566,34 @@ class EtfNav:
         self.last = 0
         self.side = {}                          # code -> "溢價"/"折價"/None
         self.rows = []
+        self.hist = defaultdict(list)           # code -> [(ts, 折溢價%)]，畫面畫今天的走勢
+        self.day = now().date()
+
+    @staticmethod
+    def kind(code, name):
+        """ETF 分類：主動／債券／槓反／被動（代號尾碼＋名稱）"""
+        if code.endswith("A"):
+            return "主動"
+        if code.endswith("B") or "債" in name:
+            return "債券"
+        if code[-1:] in ("L", "R") or any(k in name for k in ("正2", "反1", "正向", "反向", "2倍", "槓桿")):
+            return "槓反"
+        if any(k in name for k in ("期", "黃金", "原油", "白銀", "商品", "美元", "日圓", "VIX")):
+            return "期貨商品"
+        return "股票"
+
+    def history(self, codes=None, points=120):
+        """今天的折溢價走勢，每檔最多 points 點（太多就抽樣）"""
+        out = {}
+        for c, h in self.hist.items():
+            if codes and c not in codes:
+                continue
+            step = max(1, len(h) // points)
+            pts = h[::step]
+            if pts and pts[-1] is not h[-1]:
+                pts.append(h[-1])
+            out[c] = [[round(t), p] for t, p in pts]
+        return out
 
     def poll(self):
         out = []
@@ -587,8 +615,20 @@ class EtfNav:
                 if not code or px is None or nav is None or prem is None:
                     continue
                 x = self.info.get(code, {})
-                rows[code] = {"code": code, "name": x.get("name") or str(m.get("b") or "").strip(),
+                name = x.get("name") or str(m.get("b") or "").strip()
+                rows[code] = {"code": code, "name": name, "kind": self.kind(code, name),
                               "px": px, "nav": nav, "prem": prem, "liq": x.get("avg_val", 0)}
+        if now().date() != self.day:
+            self.hist.clear()
+            self.day = now().date()
+        for c, r in rows.items():
+            h = self.hist[c]
+            if not h or h[-1][1] != r["prem"] or ts - h[-1][0] >= 60:
+                h.append((ts, r["prem"]))
+            ago = [p for t, p in h if ts - t >= 300]          # 5 分鐘前
+            r["d5"] = r["prem"] - ago[-1] if ago else None
+            r["hi"] = max(p for _, p in h)
+            r["lo"] = min(p for _, p in h)
         self.rows = sorted(rows.values(), key=lambda r: -abs(r["prem"]))
         th = self.cfg["etf_premium_pct"]
         for r in self.rows:
@@ -769,7 +809,8 @@ def main():
     ctx = {}                                    # 載入完才有的東西，畫面先顯示「載入中」
     server = None
     if not test and "--check" not in sys.argv:
-        server = ui.UiServer(cfg["ui_port"], lambda since: ui_state(ctx, status, since))
+        server = ui.UiServer(cfg["ui_port"], lambda since: ui_state(ctx, status, since),
+                             lambda: ctx["etf"].history() if ctx else {})
         if not server.start():
             say(f"程式已經在跑了，直接打開畫面 http://127.0.0.1:{cfg['ui_port']}/")
             ui.open_window(f"http://127.0.0.1:{cfg['ui_port']}/")
