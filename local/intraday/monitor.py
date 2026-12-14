@@ -36,6 +36,7 @@ import datetime as dt
 import io
 import json
 import os
+import ssl
 import sys
 import threading
 import time
@@ -136,9 +137,21 @@ def load_config():
     return cfg
 
 
+def _ssl_ctx():
+    """Python 3.13 起預設 VERIFY_X509_STRICT，證交所 MIS 憑證缺 Subject Key Identifier 會被擋
+    （CERTIFICATE_VERIFY_FAILED: Missing Subject Key Identifier）。關掉嚴格模式，憑證鏈照樣驗證。"""
+    ctx = ssl.create_default_context()
+    if hasattr(ssl, "VERIFY_X509_STRICT"):
+        ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT
+    return ctx
+
+
+SSL_CTX = _ssl_ctx()
+
+
 def fetch(url, opener=None, timeout=15, headers=None):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", **(headers or {})})
-    with (opener or urllib.request.build_opener()).open(req, timeout=timeout) as r:
+    with (opener or urllib.request.build_opener(urllib.request.HTTPSHandler(context=SSL_CTX))).open(req, timeout=timeout) as r:
         return r.read()
 
 
@@ -682,9 +695,9 @@ class Output:
         self.ui = None                          # 畫面開著就由畫面嗶聲
         self.info = {}
         self.rows = []
-        if os.path.exists(self.csv):
-            with open(self.csv, encoding="utf-8-sig") as f:
-                self.rows = list(csv.reader(f))[1:]
+        if os.path.exists(self.csv):            # 壞掉的字元／半行不讓程式開不起來
+            with open(self.csv, encoding="utf-8-sig", errors="replace") as f:
+                self.rows = [r for r in list(csv.reader(f))[1:] if len(r) >= 7]
         else:
             with open(self.csv, "w", encoding="utf-8-sig", newline="") as f:
                 csv.writer(f).writerow(["時間", "類型", "代號", "名稱", "價格", "漲跌%", "說明", "自選"])
@@ -929,6 +942,7 @@ def main():
 
     rounds, fails, got, round_start = 0, 0, 0, time.time()
     tiers, tiers_pro = None, "unset"
+    fm_backup, fm_retry = None, 0.0
     pool = concurrent.futures.ThreadPoolExecutor(max(1, cfg["fm_parallel"]))
     waited = 0
     while True:
@@ -997,7 +1011,17 @@ def main():
                 busy = any(t["i"] > 0 for t in tiers)
                 wait = 0 if busy else min(t["next"] for t in tiers) - time.time()
                 time.sleep(max(wait, 0.02))
-            else:                               # MIS：照舊一批一批輪流問
+            elif fm_backup and time.time() >= fm_retry:   # 從 FinMind 退到 MIS 的：定時試回去
+                fm_retry = time.time() + 120
+                try:
+                    fm_backup.quotes(fast[:1] or ["2330"])
+                    say("FinMind 恢復了，換回 FinMind。")
+                    src, fm_backup, tiers = fm_backup, None, None
+                    fails = 0
+                    continue
+                except Exception as e2:
+                    say(f"FinMind 還是失敗（{e2}），繼續用 MIS")
+            if isinstance(src, Mis):            # MIS：照舊一批一批輪流問
                 bsz = cfg["batch_size"]
                 codes = sorted(fast) + full     # MIS 不掃全市場（會被封鎖）
                 batches = [codes[i:i + bsz] for i in range(0, len(codes), bsz)]
@@ -1030,11 +1054,14 @@ def main():
             status["error"] = f"{now():%H:%M:%S} {src.name} 請求失敗：{e}"
             wait = min(10 * fails, 120) if isinstance(src, FinMind) else min(60 * fails, 300)
             say(f"{now():%H:%M:%S} {src.name} 請求失敗（{e}），{wait} 秒後重試")
-            if isinstance(src, FinMind) and fails >= 3 and ("HTTP 4" in str(e)):
-                say("FinMind 連續被拒（token 或方案問題），這次改用 MIS。")
-                src = Mis(info)
-            elif isinstance(src, Mis):
-                src = Mis(info)
+            msg = str(e)
+            if isinstance(src, FinMind) and ("HTTP 402" in msg or "HTTP 429" in msg or "upper limit" in msg):
+                wait = 60                       # 次數用完：等一下再試，不換 MIS（MIS 掃不了全市場）
+                say("FinMind 回報請求次數到上限，60 秒後再試；若一直這樣請調低 fm_max_per_hour 或拉長 fm_slow_sec")
+            elif isinstance(src, FinMind) and fails >= 3:
+                say(f"FinMind 連續失敗 {fails} 次，先改用 MIS，之後每 2 分鐘試一次 FinMind，好了就換回來。")
+                fm_backup, fm_retry = src, time.time() + 120
+                src, tiers = Mis(info), None
             time.sleep(wait)
 
 

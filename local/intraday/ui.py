@@ -1,6 +1,7 @@
 """盤中偵測的本機畫面：monitor.py 開一個只有自己電腦連得到的小網頁伺服器（127.0.0.1），
 再用 Edge／Chrome 的「App 視窗」打開，看起來就像桌面程式。只用 Python 內建套件。"""
 import json
+import socket
 import os
 import subprocess
 import sys
@@ -11,6 +12,17 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+class ExclusiveServer(ThreadingHTTPServer):
+    """同一個連接埠只能有一份：Windows 預設允許重複綁定（SO_REUSEADDR），會變成好幾份程式同時跑、
+    一起寫同一個 log。這裡關掉重用、Windows 改用 SO_EXCLUSIVEADDRUSE。"""
+    allow_reuse_address = False
+
+    def server_bind(self):
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
 
 
 class UiServer:
@@ -71,7 +83,7 @@ class UiServer:
                 self.send(404, b"not found", "text/plain")
 
         try:
-            self.httpd = ThreadingHTTPServer(("127.0.0.1", self.port), H)
+            self.httpd = ExclusiveServer(("127.0.0.1", self.port), H)
         except OSError:
             return False
         self.httpd.daemon_threads = True
