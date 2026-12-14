@@ -686,6 +686,7 @@ class MarketVol:
         self.val = {}                               # code -> 累積成交值（元）
         self.profile, self.psrc = load_profile()
         self.hist = day_totals(scanned)
+        self.n_scan = len(scanned)
         self.logged = 0
 
     def update(self, q):
@@ -701,12 +702,13 @@ class MarketVol:
         for c, v in self.val.items():
             cur["tse" if self.info.get(c, {}).get("mkt") == "tse" else "otc"] += v / 1e8
         f = profile_frac(self.profile, t)
-        est = {k: (v / f if f and f > 0.02 else None) for k, v in cur.items()}
+        ready = len(self.val) >= 0.9 * self.n_scan       # 重開後全市場還沒掃完一輪：加總偏低，先不估也不記
+        est = {k: (v / f if ready and f and f > 0.02 else None) for k, v in cur.items()}
         y = self.hist[0][1] if self.hist else None
         avg = ({k: sum(h[1][k] for h in self.hist) / len(self.hist) for k in ("tse", "otc")} if self.hist else None)
         out = {"cur": cur, "est": est, "frac": f, "src": self.psrc, "y": y, "avg5": avg,
                "y_date": self.hist[0][0] if self.hist else ""}
-        if time.time() - self.logged >= 60 and any(cur.values()):
+        if ready and time.time() - self.logged >= 60 and any(cur.values()):
             self.logged = time.time()
             path = os.path.join(LOGS, "mkt_" + t.strftime("%Y%m%d") + ".csv")
             new = not os.path.exists(path)
