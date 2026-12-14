@@ -9,6 +9,7 @@
 相鄰兩筆快照的累積量差 dv＝這段時間的成交張數；Sponsor Pro 每秒一筆，
 TWAP 單那一秒通常只有它一筆，所以 last_vol（最後一筆張數）就是 TWAP 張數。
 """
+import bisect
 import datetime as dt
 from collections import defaultdict, deque
 
@@ -38,11 +39,13 @@ def load_list(path):
 
 
 class TwapDetector:
+    """同一檔可以同時有好幾組規律單（不同張數，或同張數不同節奏），每組各自追蹤、推估全天張數。"""
+
     def __init__(self, cfg, info, sides):
         self.cfg, self.info, self.sides = cfg, info, sides
         self.prev = {}                              # code -> (ts, cumvol)
         self.obs = defaultdict(deque)               # code -> deque[(ts, size, dv, tick_type, price)]
-        self.state = {}                             # code -> (size, gap, start_ts)
+        self.pats = defaultdict(list)               # code -> [組]（dict：size gap start last n ext ins）
         self.big = deque()                          # (ts, code, dv, tick_type, price)
         self.last_big = {}                          # code -> (ts, dv, tick_type)
         self.sync_last = 0
@@ -50,6 +53,35 @@ class TwapDetector:
 
     def name(self, code):
         return self.info.get(code, {}).get("name", "")
+
+    @property
+    def state(self):
+        """相容舊介面：每檔最早開始的那組 (size, gap, start)"""
+        out = {}
+        for code, ps in self.pats.items():
+            if ps:
+                p = min(ps, key=lambda p: p["start"])
+                out[code] = (p["size"], p["gap"], p["start"])
+        return out
+
+    def end_ts(self, ts):
+        """TWAP 每天做到幾點（預設 13:25 前，之後是收盤競價）"""
+        hh, mm = (int(x) for x in self.cfg["twap_end"].split(":"))
+        d = dt.datetime.fromtimestamp(ts, TZ)
+        return d.replace(hour=hh, minute=mm, second=0, microsecond=0).timestamp()
+
+    def projection(self, p, ts):
+        """已成交、預估全天、剩下幾張。還在做的組：剩下次數＝(結束時間−最後一筆)÷間隔"""
+        done = p["n"] * p["size"]
+        active = ts - p["last"] <= 3 * p["gap"] + 3
+        left_n = max(0, int((self.end_ts(ts) - p["last"]) // p["gap"])) if active else 0
+        left = left_n * p["size"]
+        return {"size": p["size"], "gap": p["gap"], "start": p["start"], "last": p["last"], "n": p["n"],
+                "done": done, "left": left, "est": done + left, "active": active,
+                "dir": 1 if p["ext"] > p["ins"] else 2 if p["ins"] > p["ext"] else 0}
+
+    def summary(self, code, ts):
+        return [self.projection(p, ts) for p in sorted(self.pats.get(code, []), key=lambda p: p["start"])]
 
     # ---- 每筆快照 ----
     def update(self, q):
@@ -63,70 +95,131 @@ class TwapDetector:
             return []
         dv = cum - p[1]
         size = q.get("last_vol") or dv
+        tt = q.get("tick_type") or 0
         o = self.obs[code]
-        o.append((ts, size, dv, q.get("tick_type") or 0, q.get("price")))
+        o.append((ts, size, dv, tt, q.get("price")))
         keep = self.cfg["twap_window_min"] * 60 + 60
         while o and ts - o[0][0] > keep:
             o.popleft()
         out = []
         avg = self.info.get(code, {}).get("avg_vol", 0)
-        tt = q.get("tick_type") or 0
         want = SIDE_TICK.get(self.sides[code])
+        known = self.extend(code, ts, size, tt)      # 接上已知的組
         if (dv >= max(self.cfg["big_min_lots"], avg * self.cfg["big_pct_avg_vol"] / 100)
                 and not (want and tt and tt != want)        # 大單要是 ETF 方向（納入外盤、剔除內盤）
-                and not (code in self.state and size == self.state[code][0])):  # 已知的 TWAP 單不算
+                and not known):                             # 已知的 TWAP 單不算
             self.big.append((ts, code, dv, tt, q.get("price")))
             self.last_big[code] = (ts, dv, tt)
-        a = self.check_twap(code, ts, q.get("price"), size) if size >= self.cfg["twap_min_lots"] else None
-        if a:
-            out.append(a)
+        if not known and size >= self.cfg["twap_min_lots"]:
+            a = self.check_twap(code, ts, q.get("price"), size)
+            if a:
+                out.append(a)
         return out
+
+    def extend(self, code, ts, size, tt):
+        """這筆是不是某一組的下一筆（間隔 1～2 倍 ±容許秒數）"""
+        tol = self.cfg["twap_tol_sec"]
+        for p in self.pats.get(code, []):
+            if p["size"] != size:
+                continue
+            x = ts - p["last"]
+            k = round(x / p["gap"])
+            if 1 <= k <= 4 and abs(x - k * p["gap"]) <= tol:
+                p["last"], p["n"] = ts, p["n"] + 1
+                p["ext" if tt == 1 else "ins" if tt == 2 else "unk"] += 1
+                return True
+            if abs(x) <= 2:                             # 同一筆（同一秒重複快照）
+                return True
+        return False
 
     # ---- 單檔規律單 ----
     def find_pattern(self, code, ts, size):
-        """最近 N 分鐘裡張數＝size 的成交，間隔是否幾乎固定"""
+        """最近 N 分鐘裡張數＝size 的成交（扣掉已知組的），找「從最新一筆往回、間隔固定」的最長序列。
+        同張數的零股散單很多時（例如 1 張），隨便哪個間隔都對得上 → 用機率擋掉：
+        偶然對上的機率 ≈ 候選間隔數 × (該張數出現密度 × 容許寬度)^(筆數−1)，要小於 twap_max_chance。"""
         c = self.cfg
-        hits = [(t, tt) for t, sz, dv, tt, _ in self.obs[code] if sz == size and ts - t <= c["twap_window_min"] * 60]
-        ts_ = []
-        for t, _ in hits:                           # 3 秒內重複的算同一筆
-            if not ts_ or t - ts_[-1] > 3:
-                ts_.append(t)
-        if len(ts_) < c["twap_min_hits"]:
+        win = c["twap_window_min"] * 60
+        tol = c["twap_tol_sec"]
+        mine = [p for p in self.pats.get(code, []) if p["size"] == size]
+        times, tts = [], []
+        for t, sz, dv, tt, _ in self.obs[code]:
+            if sz == size and ts - t <= win:
+                if any(abs((t - p["last"]) - round((t - p["last"]) / p["gap"]) * p["gap"]) <= tol for p in mine):
+                    continue                            # 已知那組的（含漏抓後接上的），不再拿來找新組
+                if times and t - times[-1] <= 2:        # 2 秒內重複的算同一筆
+                    continue
+                times.append(t)
+                tts.append(tt)
+        if len(times) < c["twap_min_hits"]:
             return None
-        gaps = [b - a for a, b in zip(ts_, ts_[1:])]
-        g = sorted(gaps)[len(gaps) // 2]
+        span = max(ts - times[0], 60)
+        dens = len(times) / span
+        p1 = min(1.0, dens * (2 * tol + 1))
         lo, hi = c["twap_gap_range"]
-        if not lo <= g <= hi:
+        best = None
+        for anchor_i in range(len(times) - 1, max(-1, len(times) - 4), -1):
+            anchor = times[anchor_i]
+            for g in range(lo, hi + 1):
+                ref, idx, miss, misses = anchor, [anchor_i], 0, 0
+                j = anchor_i - 1
+                while True:
+                    exp = ref - g
+                    if exp < times[0] - tol:
+                        break
+                    k = bisect.bisect_left(times, exp - tol, 0, max(j + 1, 0))
+                    if k <= j and abs(times[k] - exp) <= tol:
+                        ref, j, miss = times[k], k - 1, 0
+                        idx.append(k)
+                    else:
+                        miss += 1
+                        if miss > 1:
+                            break
+                        misses += 1
+                        ref = exp
+                n = len(idx)
+                if n < c["twap_min_hits"]:
+                    continue
+                score = n - misses                       # 漏越多越差：真 29 秒的序列用 14 秒去套會一半落空
+                if best is None or score > best[0] or (score == best[0] and n > best[1]):
+                    best = (score, n, g, idx)
+        if not best:
             return None
-        tol = max(2, 0.1 * g)
-        ok = 0
-        for x in gaps:                              # 中間漏抓一筆也算（間隔是中位數的 2 倍）
-            k = max(1, round(x / g))
-            if k <= 2 and abs(x - k * g) <= tol:
-                ok += 1
-        if ok / len(gaps) < c["twap_regular_ratio"]:
+        _, n, g, idx = best
+        cands = (hi - lo + 1) * min(3, len(times))
+        if cands * p1 ** (n - 1) > c["twap_max_chance"]:
             return None
-        ext = sum(1 for _, tt in hits if tt == 1)
-        ins = sum(1 for _, tt in hits if tt == 2)
-        return len(ts_), size, g, ts_[0], ext, ins
+        idx.sort()
+        pts = [times[i] for i in idx]
+        steps = [(b - a) / max(1, round((b - a) / g)) for a, b in zip(pts, pts[1:])]
+        g = sorted(steps)[len(steps) // 2]
+        ext = sum(1 for i in idx if tts[i] == 1)
+        ins = sum(1 for i in idx if tts[i] == 2)
+        return n, size, g, pts[0], pts[-1], ext, ins
 
     def check_twap(self, code, ts, price, size):
         best = self.find_pattern(code, ts, size)
         if not best:
             return None
-        n, size, gap, start, ext, ins = best
-        old = self.state.get(code)
-        if old and old[0] == size:
-            return None
-        self.state[code] = (size, gap, start)
+        n, size, gap, start, last, ext, ins = best
+        for p in self.pats[code]:                       # 同張數同節奏已經有了（例如斷掉又接上）→ 併回去
+            r = gap / p["gap"]
+            harm = any(abs(r - k) <= 0.06 * k or abs(1 / r - k) <= 0.06 * k for k in (1, 2, 3))
+            if p["size"] == size and harm:
+                p.update(last=max(p["last"], last), n=max(p["n"], n))
+                return None
+        p = {"size": size, "gap": gap, "start": start, "last": last, "n": n, "ext": ext, "ins": ins, "unk": n - ext - ins}
+        self.pats[code].append(p)
+        pr = self.projection(p, ts)
         side = self.sides.get(code, "")
         d = "外盤為主" if ext > ins else "內盤為主" if ins > ext else "內外盤不明"
         warn = ""
         if side in SIDE_TICK and ext + ins and (ext > ins) != (side == "add"):
             warn = "（方向跟名單相反）"
+        k = len(self.pats[code])
         return {"code": code, "name": self.name(code), "price": price or "", "chg": None, "ts": ts,
                 "type": "TWAP規律單",
-                "detail": f"{SIDE_NAME[side]} 每 {gap:.0f} 秒 {size:,.0f} 張，{hms(start)} 起 {n} 筆，{d}{warn}"}
+                "detail": f"{SIDE_NAME[side]}{'第 %d 組 ' % k if k > 1 else ''}每 {gap:.0f} 秒 {size:,.0f} 張，{hms(start)} 起 {n} 筆，{d}{warn}；"
+                          f"已成交 {pr['done']:,.0f} 張，做到 {self.cfg['twap_end']} 估全天 {pr['est']:,.0f} 張、還剩 {pr['left']:,.0f} 張"}
 
     # ---- 跨股：同步大單、投信開始 TWAP ----
     def cross_check(self, ts):
@@ -153,7 +246,7 @@ class TwapDetector:
                             "detail": f"{hms(last)} 前後 {c['sync_sec']} 秒 {len(grp)} 檔：" + "、".join(parts)})
         win = c["twap_window_min"] * 60
         by_side = defaultdict(list)
-        for code, (size, gap, start) in self.state.items():
+        for code, (size, gap, start) in self.state.items():   # 每檔最早的那組
             if ts - start <= win * 3:
                 by_side[self.sides.get(code, "")].append((start, code, size, gap))
         for side, lst in by_side.items():
@@ -174,3 +267,52 @@ class TwapDetector:
                             "type": "投信開始TWAP",
                             "detail": f"{n} 檔出現規律單，最早 {hms(best[0][0])}，間隔約 {gaps[len(gaps)//2]:.0f} 秒：{parts}"})
         return out
+
+
+# ---- 回放：python twap.py logs/tape_20261214.csv [代號 ...] ----
+def replay(path, codes=None):
+    import csv
+    import os
+    import re
+    import monitor
+    cfg = dict(monitor.DEFAULT_CONFIG)
+    try:
+        cfg.update(monitor.json.load(open(os.path.join(monitor.HERE, "config.json"), encoding="utf-8")))
+    except (OSError, ValueError):
+        pass
+    for k, old in monitor.OLD_DEFAULTS.items():
+        if cfg.get(k) == old:
+            cfg[k] = monitor.DEFAULT_CONFIG[k]
+    sides = load_list(os.path.join(monitor.HERE, "twap_list.txt"))
+    ds = re.search(r"(\d{8})", os.path.basename(path)).group(1)
+    day = dt.datetime(int(ds[:4]), int(ds[4:6]), int(ds[6:]), tzinfo=TZ)
+    rows = list(csv.DictReader(open(path, encoding="utf-8", errors="replace")))
+    codes = set(codes or [r["code"] for r in rows])
+    for c in codes:
+        sides.setdefault(c, "")
+    det = TwapDetector(cfg, {}, sides)
+    num = lambda v: float(v) if v not in ("", None) else None
+    last = 0
+    for r in rows:
+        if r["code"] not in codes:
+            continue
+        hh, mm, ss = r["time"].split(":")
+        ts = day.timestamp() + int(hh) * 3600 + int(mm) * 60 + float(ss)
+        last = max(last, ts)
+        for a in det.update({"code": r["code"], "ts": ts, "cumvol": num(r["cum_vol"]), "last_vol": num(r["last_vol"]),
+                             "tick_type": int(r["tick_type"] or 0), "price": num(r["price"])}):
+            print(hms(a["ts"]), a["code"], a["detail"])
+    print(f"\n== 到 {hms(last)} 各組 ==")
+    for c in sorted(det.pats):
+        for p in det.summary(c, last):
+            print(f"{c} 每 {p['gap']:.1f} 秒 {p['size']:g} 張  {hms(p['start'])}～{hms(p['last'])} {p['n']} 筆 "
+                  f"{'外' if p['dir'] == 1 else '內' if p['dir'] == 2 else '?'}  已 {p['done']:,.0f}／估全天 {p['est']:,.0f}／剩 {p['left']:,.0f}"
+                  + ("" if p["active"] else "（已停）"))
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) < 2:
+        print("用法：python twap.py logs/tape_YYYYMMDD.csv [代號 ...]")
+    else:
+        replay(sys.argv[1], sys.argv[2:])

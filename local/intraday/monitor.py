@@ -89,11 +89,13 @@ DEFAULT_CONFIG = {
     "etf_create_bp": 40,        # 估申購：溢價 >= 幾 bp 時的成交量算「可能申購」
     "etf_redeem_bp": 60,        # 估贖回：折價 >= 幾 bp 時的成交量算「可能贖回」
     "etf_unit_size": 500000,    # 一組幾個受益權單位（股）
-    "twap_min_lots": 5,         # TWAP 規律單：每筆至少幾張
+    "twap_min_lots": 1,         # TWAP 規律單：每筆至少幾張（Leo 2026-12-14：1 張以上的定時單都算）
     "twap_window_min": 10,      # 看最近幾分鐘
-    "twap_min_hits": 6,         # 同一張數至少出現幾次
-    "twap_gap_range": [15, 65], # 間隔秒數範圍
-    "twap_regular_ratio": 0.75, # 間隔落在（中位數或 2 倍 ±10%）的比例至少多少
+    "twap_min_hits": 6,         # 同一組至少連續幾筆（中間可漏 1 筆）
+    "twap_gap_range": [10, 90], # 間隔秒數範圍
+    "twap_tol_sec": 1.5,          # 每筆時間誤差容許幾秒
+    "twap_max_chance": 1e-6,    # 偶然湊成規律的機率上限（同張數散單越多越嚴）
+    "twap_end": "13:25",        # 推估全天張數：做到幾點（13:25 起是收盤競價）
     "twap_basket_min": 3,       # 幾檔出現規律單就報「投信開始 TWAP」
     "big_min_lots": 100,        # 同步大單：一秒內至少幾張（還要是 ETF 方向：納入外盤、剔除內盤）
     "big_pct_avg_vol": 0.5,     # 而且 >= 近5日均量的幾 %
@@ -126,6 +128,11 @@ def say(msg):
         pass
 
 
+# 舊版的預設值：使用者 config.json 裡還是這個值就換成新預設（2026-12-14 TWAP 改 1 張以上、間隔 10～90 秒）
+OLD_DEFAULTS = {"twap_min_lots": 5, "twap_gap_range": [15, 65]}
+OBSOLETE = ("twap_regular_ratio",)
+
+
 def load_config():
     path = os.path.join(HERE, "config.json")
     cfg = dict(DEFAULT_CONFIG)
@@ -133,8 +140,17 @@ def load_config():
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             mine = json.load(f)
+    changed = False
+    for k, old in OLD_DEFAULTS.items():         # 舊版預設值（使用者沒改過）換成新版預設
+        if mine.get(k) == old:
+            mine[k] = DEFAULT_CONFIG[k]
+            changed = True
+    for k in OBSOLETE:
+        changed |= mine.pop(k, None) is not None
     cfg.update(mine)
-    if set(DEFAULT_CONFIG) - set(mine):         # 新版多的設定補進檔案，舊的值不動
+    for k in OBSOLETE:
+        cfg.pop(k, None)
+    if changed or set(DEFAULT_CONFIG) - set(mine):   # 新版多的設定補進檔案，舊的值不動
         with open(path, "w", encoding="utf-8") as f:
             json.dump(cfg, f, ensure_ascii=False, indent=2)
         say(f"設定檔 {path} 已補上新設定，要改門檻、FinMind token 或 Telegram 就改這個檔。")
@@ -467,6 +483,7 @@ class FinMind:
             tt = 0
         return {"code": str(r.get("stock_id")), "name": "", "ts": ts, "price": price,
                 "cumvol": num(r.get("total_volume")), "last_vol": num(r.get("volume")), "tick_type": tt,
+                "cumval": num(r.get("total_amount")),
                 "bid1": num(r.get("buy_price")), "ask1": num(r.get("sell_price")),
                 "bidq": num(r.get("buy_volume")), "askq": num(r.get("sell_volume")),
                 "up": up, "down": down, "ref": ref}
@@ -600,6 +617,105 @@ class Detector:
                     names = "、".join(f"{c}{self.info.get(c, {}).get('name', '')}" for c in sorted(cs))
                     out.append({"code": "", "name": g, "price": "", "chg": 0, "ts": ts, "type": "族群" + typ,
                                 "detail": f"{len(cs)}/{len(self.groups[g])} 檔：{names}"})
+        return out
+
+
+# ---------- 大盤當日預估量（2026-12-14 Leo：「自動幫我估大盤當日預估量」） ----------
+# 盤中把掃到的上市櫃股票＋ETF 累積成交值加總，除以「這個時間點通常已成交全天的幾成」。
+# 比例來自 volume_profile.csv（build_profile.py 用逐筆資料庫近 20 天算），沒有就用內建的大概值。
+# 昨天、近5日平均用潮汐每日收盤檔同一批股票加總，口徑一致。
+
+DEFAULT_PROFILE = [("09:00", 0.0), ("09:01", 0.045), ("09:05", 0.10), ("09:10", 0.14), ("09:15", 0.17), ("09:30", 0.25),
+                   ("10:00", 0.36), ("10:30", 0.44), ("11:00", 0.51), ("11:30", 0.57), ("12:00", 0.63), ("12:30", 0.70),
+                   ("13:00", 0.78), ("13:24", 0.86), ("13:25", 0.87), ("13:30", 1.0)]
+
+
+def load_profile():
+    path = os.path.join(HERE, "volume_profile.csv")
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8-sig") as f:
+                rows = [(r["time"], float(r["frac"])) for r in csv.DictReader(f)]
+            if len(rows) > 10:
+                return rows, "逐筆近 20 日"
+        except (OSError, ValueError, KeyError):
+            pass
+    return DEFAULT_PROFILE, "內建比例"
+
+
+def profile_frac(profile, t):
+    """t（台北時間 datetime）時通常已成交全天的幾成，線性內插"""
+    m = t.hour * 60 + t.minute + t.second / 60
+    pts = [(int(a[:2]) * 60 + int(a[3:5]), f) for a, f in profile]
+    if m <= pts[0][0]:
+        return None
+    for (m0, f0), (m1, f1) in zip(pts, pts[1:]):
+        if m <= m1:
+            return f0 + (f1 - f0) * (m - m0) / max(m1 - m0, 1e-9)
+    return 1.0
+
+
+def day_totals(scanned):
+    """近 5 個交易日上市、上櫃（scanned 那批代號）的成交值（億），新到舊"""
+    out, d = [], now().date()
+    for _ in range(20):
+        d -= dt.timedelta(days=1)
+        if d.weekday() >= 5:
+            continue
+        name = d.strftime("%Y%m%d") + ".csv"
+        try:
+            raw = cached("daily_" + name, f"{RAW}data/{d.year}/{name}", max_age_h=24 * 30)
+        except RuntimeError:
+            continue
+        tot = {"tse": 0.0, "otc": 0.0}
+        for r in csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))):
+            if r["code"] in scanned:
+                try:
+                    tot["tse" if r["market"] == "TWSE" else "otc"] += float(r["value"]) / 1e8
+                except ValueError:
+                    pass
+        out.append((d.isoformat(), tot))
+        if len(out) == 5:
+            break
+    return out
+
+
+class MarketVol:
+    def __init__(self, info, scanned):
+        self.info = info
+        self.val = {}                               # code -> 累積成交值（元）
+        self.profile, self.psrc = load_profile()
+        self.hist = day_totals(scanned)
+        self.logged = 0
+
+    def update(self, q):
+        v = q.get("cumval")
+        if v is None and q.get("cumvol") is not None and q.get("price"):
+            v = q["cumvol"] * 1000 * q["price"]     # MIS 沒有成交金額：用量×最新價概算
+        if v is not None:
+            self.val[q["code"]] = v
+
+    def state(self):
+        t = now()
+        cur = {"tse": 0.0, "otc": 0.0}
+        for c, v in self.val.items():
+            cur["tse" if self.info.get(c, {}).get("mkt") == "tse" else "otc"] += v / 1e8
+        f = profile_frac(self.profile, t)
+        est = {k: (v / f if f and f > 0.02 else None) for k, v in cur.items()}
+        y = self.hist[0][1] if self.hist else None
+        avg = ({k: sum(h[1][k] for h in self.hist) / len(self.hist) for k in ("tse", "otc")} if self.hist else None)
+        out = {"cur": cur, "est": est, "frac": f, "src": self.psrc, "y": y, "avg5": avg,
+               "y_date": self.hist[0][0] if self.hist else ""}
+        if time.time() - self.logged >= 60 and any(cur.values()):
+            self.logged = time.time()
+            path = os.path.join(LOGS, "mkt_" + t.strftime("%Y%m%d") + ".csv")
+            new = not os.path.exists(path)
+            with open(path, "a", encoding="utf-8-sig", newline="") as fp:
+                w = csv.writer(fp)
+                if new:
+                    w.writerow(["時間", "上市累積億", "上櫃累積億", "上市預估億", "上櫃預估億"])
+                w.writerow([t.strftime("%H:%M:%S"), round(cur["tse"], 1), round(cur["otc"], 1),
+                            round(est["tse"], 1) if est["tse"] else "", round(est["otc"], 1) if est["otc"] else ""])
         return out
 
 
@@ -1009,15 +1125,18 @@ def ui_state(ctx, status, since):
         x = info.get(code, {})
         px, ref = q.get("price"), q.get("ref")
         state = tw.state.get(code)
+        pats = tw.summary(code, time.time())
         big = tw.last_big.get(code)
         tws.append({"code": code, "name": x.get("name", ""), "side": side, "price": px,
                     "chg": (px / ref - 1) * 100 if px and ref else None,
                     "vol": q.get("cumvol"), "avg_vol": x.get("avg_vol"),
                     "twap": {"size": state[0], "gap": state[1], "start": state[2]} if state else None,
+                    "pats": pats,
                     "big": {"ts": big[0], "dv": big[1], "tt": big[2]} if big else None})
     return {"status": st, "alerts": alerts, "n": len(rows), "twap": tws, "etf": ctx["etf"].rows,
             "watch": sorted(ctx["watch"]), "th": {"etf": cfg["etf_premium_pct"]},
             "etf_check": {k: v for k, v in ctx["etf"].check.items() if k != "rows"},
+            "mkt": ctx["mkt"].state() if ctx.get("mkt") else None,
             "etf_bp": [cfg["etf_create_bp"], cfg["etf_redeem_bp"], cfg["etf_unit_size"]]}
 
 
@@ -1031,6 +1150,11 @@ def calibrate_now(cfg):
             if code and units:
                 record_units(code, units)
                 n += 1
+    try:                                        # 順便用逐筆資料重算大盤盤中成交值分布（沒有逐筆就跳過）
+        import build_profile
+        say(build_profile.build(quiet=True))
+    except Exception as e:
+        say(f"大盤成交值分布沒有重算：{e}")
     ck = calibrate(cfg)
     if not ck:
         say(f"記下 {n} 檔已發行單位數；還沒有可以比對的日子（要先有一天盤中估計＋當晚或隔天的單位數）。")
@@ -1105,12 +1229,13 @@ def main():
     det = Detector(cfg, info, {g: v["codes"] for g, v in groups.items()}, watch)
     tw = twap.TwapDetector(cfg, info, sides)
     etf = EtfNav(cfg, info)
+    mkt = MarketVol(info, scan)
     out = Output(cfg, watch)
     out.ui, out.info = server, info
     src = open_source(cfg, info)
     say(f"資料來源：{src.name}")
     last_q = {}
-    ctx.update(info=info, sides=sides, watch=watch, out=out, etf=etf, tw=tw, last_q=last_q, cfg=cfg,
+    ctx.update(info=info, sides=sides, watch=watch, out=out, etf=etf, tw=tw, last_q=last_q, cfg=cfg, mkt=mkt,
                groups=groups, all_q=lambda: all_q)
     status.update(source=src.name, scan=len(scan), phase="等待開盤")
     if "--check" in sys.argv:
@@ -1126,6 +1251,7 @@ def main():
         for q in qs:
             if not q.get("code"):
                 continue
+            mkt.update(q)
             if q["code"] in etfs:
                 etf.on_quote(q)
                 continue

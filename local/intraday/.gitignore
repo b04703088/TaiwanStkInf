@@ -3,3 +3,4 @@ logs/
 config.json
 watchlist.txt
 twap_list.txt
+volume_profile.csv
