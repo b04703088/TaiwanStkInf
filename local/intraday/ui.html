@@ -51,6 +51,8 @@ header>*{flex:none}header .spacer{flex:1}
 #tiers .t b{color:var(--ink2);font-weight:500}
 #tiers .t .num{color:var(--ink2)}
 #tiers .t.slow .num{color:var(--amber)}
+.twp{line-height:1.25;margin:1px 0}.twp.off{opacity:.5}.twn{font-size:11px;color:var(--ink3)}.twn b{color:var(--ink2);font-weight:500}
+#mkt{display:flex;gap:14px;margin-right:16px}#mkt b{color:var(--ink);font-weight:500}#mkt .num{color:var(--ink)}
 .tabs{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;margin-left:4px}
 .tabs button{border:0;background:transparent;color:var(--ink2);padding:5px 14px;cursor:pointer;font-size:13px}
 .tabs button.on{background:var(--active);color:var(--ink)}
@@ -165,6 +167,7 @@ tr.fresh td{animation:fresh 2.4s ease-out}
   <span id="lag">—</span><span class="sep"></span>
   <span id="tiers"></span>
   <div class="spacer"></div>
+  <span id="mkt"></span>
   <div class="meter" id="meterBox" title="FinMind 這一小時已用的請求數"><span>FinMind 請求／小時</span><i><b id="meter" style="width:0"></b></i><span class="num" id="meterTxt">—</span></div>
 </div>
 <div class="errbar" id="err"></div>
@@ -253,7 +256,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("intraday." + k)); localStorage.setItem("intraday." + k, JSON.stringify(v)); } catch (e) { return null; } };
 
 let etfStamp = "";
-let etfCheck = {}, etfBp = [40, 60, 500000];
+let mktState = null, etfCheck = {}, etfBp = [40, 60, 500000];
 let alerts = [], n = 0, first = true, st = {}, twRows = [], etfRows = [], watch = new Set();
 let filt = store("filt") || "全部", onlyStar = !!store("star"), q = "";
 let sound = store("sound") ?? true, notify = store("notify") ?? false;
@@ -335,6 +338,19 @@ function renderAlerts(freshFrom = Infinity) {
   $("alertSub").textContent = alerts.length ? `今天 ${alerts.length} 則，最新 ${last}` : "今天 0 則";
 }
 
+// ---- 大盤預估量
+function renderMkt(m) {
+  if (!m || !m.est) { $("mkt").innerHTML = ""; return; }
+  const one = (k, label) => {
+    const e = m.est[k]; if (!e) return "";
+    const pct = b => b ? `<span class="${cls(e - b)}">${e >= b ? "+" : ""}${fmt((e / b - 1) * 100, 0)}%</span>` : "";
+    const y = m.y && m.y[k], a = m.avg5 && m.avg5[k];
+    return `<span title="目前累積 ${Math.round(m.cur[k]).toLocaleString()} 億，這時間通常已成交全天 ${fmt((m.frac || 0) * 100, 0)}%（${esc(m.src)}）；昨（${esc(m.y_date)}）${y ? Math.round(y).toLocaleString() : "—"} 億、近5日均 ${a ? Math.round(a).toLocaleString() : "—"} 億">`
+      + `<b>${label}預估</b> <span class="num">${Math.round(e).toLocaleString()}</span> 億 <span class="mute">昨</span> ${pct(y)} <span class="mute">5日</span> ${pct(a)}</span>`;
+  };
+  $("mkt").innerHTML = one("tse", "上市") + one("otc", "上櫃");
+}
+
 // ---- TWAP 名單
 function renderTwap() {
   $("twEmpty").style.display = twRows.length ? "none" : "";
@@ -352,7 +368,12 @@ function renderTwap() {
   const rows = [...twRows].sort((a, b) => key(a) - key(b));
   $("twap").innerHTML = rows.map(r => {
     const ratio = r.vol && r.avg_vol ? r.vol / r.avg_vol : null;
-    const tw = r.twap ? `<span class="tw-on">${Math.round(r.twap.gap)}s×${pxf(r.twap.size)}張</span> <span class="mute num">${hms(r.twap.start).slice(0, 5)}</span>` : '<span class="mute">—</span>';
+    const pats = r.pats || [];
+    const tw = pats.length ? pats.map(p => `<div class="twp ${p.active ? "" : "off"}" title="${hms(p.start)}～${hms(p.last)} ${p.n} 筆${p.active ? "，做到 13:25" : "（已停）"}">`
+      + `<span class="tw-on">${Math.round(p.gap)}s×${pxf(p.size)}張</span> <span class="mute num">${hms(p.start).slice(0, 5)}</span>`
+      + `<div class="num twn">已 ${pxf(p.done)} · 估 <b>${pxf(p.est)}</b> · 剩 ${pxf(p.left)}</div></div>`).join("")
+      + (pats.length > 1 ? `<div class="num twn">合計估 <b>${pxf(pats.reduce((x, p) => x + p.est, 0))}</b> 張</div>` : "")
+      : '<span class="mute">—</span>';
     const big = r.big ? `<span class="num ${r.big.tt === 1 ? "up" : r.big.tt === 2 ? "dn" : ""}">${pxf(r.big.dv)}張</span> <span class="mute num">${hms(r.big.ts).slice(0, 5)}</span>` : '<span class="mute">—</span>';
     return `<tr><td><span class="side ${r.side}">${r.side === "add" ? "納入" : r.side === "del" ? "剔除" : "—"}</span> ${stk(r.code, r.name, watch.has(r.code))}</td>`
       + `<td class="r num">${pxf(r.price)}</td><td class="r num ${cls(r.chg)}">${r.chg == null ? "—" : (r.chg > 0 ? "+" : "") + fmt(r.chg) + "%"}</td>`
@@ -387,6 +408,7 @@ function renderStatus(ok) {
   $("lag").textContent = age == null ? "還沒有報價" : `最新報價 ${hms(s.last_quote)}`;
   const lim = s.plan === "Sponsor" ? 6000 : 20000;
   $("meterBox").style.display = s.source === "FinMind" ? "" : "none";
+  renderMkt(mktState);
   $("meter").style.width = Math.min(100, (s.calls_hr || 0) / lim * 100) + "%";
   $("meterTxt").textContent = `${(s.calls_hr || 0).toLocaleString()} / ${lim.toLocaleString()}`;
   $("err").style.display = s.error ? "block" : "none"; $("err").textContent = s.error || "";
@@ -413,7 +435,7 @@ async function tick() {
       }
     }
     n = d.n;
-    twRows = d.twap || []; etfRows = d.etf || []; st.th = d.th; etfCheck = d.etf_check || {}; etfBp = d.etf_bp || [40, 60, 500000]; watch = new Set(d.watch || []);
+    twRows = d.twap || []; etfRows = d.etf || []; st.th = d.th; etfCheck = d.etf_check || {}; mktState = d.mkt; etfBp = d.etf_bp || [40, 60, 500000]; watch = new Set(d.watch || []);
     if (first || (d.alerts && d.alerts.length)) { renderFilters(); renderAlerts(first ? Infinity : fresh); }
     renderTwap(); renderEtf(); renderStatus(true);
     if (page === "etf" && (first || etfStamp !== JSON.stringify(etfRows.slice(0, 3)))) { etfStamp = JSON.stringify(etfRows.slice(0, 3)); if (!$("etfFilters").contains(document.activeElement)) renderEtfFilters(); renderEtfAll(); }
