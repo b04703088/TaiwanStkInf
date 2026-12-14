@@ -51,6 +51,22 @@ header>*{flex:none}header .spacer{flex:1}
 #tiers .t b{color:var(--ink2);font-weight:500}
 #tiers .t .num{color:var(--ink2)}
 #tiers .t.slow .num{color:var(--amber)}
+.tabs{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;margin-left:4px}
+.tabs button{border:0;background:transparent;color:var(--ink2);padding:5px 14px;cursor:pointer;font-size:13px}
+.tabs button.on{background:var(--active);color:var(--ink)}
+.etfpage{flex:1;display:flex;padding:12px;min-height:0}
+.etfpage[hidden]{display:none}
+main[hidden]{display:none}
+#etfTable th[data-s]{cursor:pointer;user-select:none}
+#etfTable th[data-s]:hover{color:var(--ink2)}
+#etfTable th.sorted{color:var(--ink)}
+#etfTable th.sorted::after{content:" ▾";font-size:10px}
+#etfTable th.sorted.asc::after{content:" ▴"}
+#etfTable tr.over td{background:rgba(201,164,92,.07)}
+.kind{font-size:11px;color:var(--ink3);border:1px solid var(--line2);border-radius:4px;padding:0 5px;margin-left:6px}
+.spark{display:block}
+.thin{display:inline-flex;align-items:center;gap:6px;color:var(--ink3);font-size:12px}
+.thin input{width:58px;height:26px;border-radius:7px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:12px var(--mono);padding:0 6px}
 .errbar{display:none;padding:6px 16px;background:rgba(229,72,77,.1);color:#f19a9d;border-bottom:1px solid rgba(229,72,77,.3);font-size:12px}
 
 /* 主區 */
@@ -123,6 +139,7 @@ tr.fresh td{animation:fresh 2.4s ease-out}
     <div><b>盤中偵測</b> <span>Leo's Desk</span></div>
   </div>
   <div class="clock num" id="clock">--:--:--</div>
+  <nav class="tabs" id="tabs"><button data-p="main" class="on">總覽</button><button data-p="etf">ETF 價差</button></nav>
   <span class="pill"><span class="dot" id="phaseDot"></span><span id="phase">連線中</span></span>
   <span class="pill" id="src">—</span>
   <div class="spacer"></div>
@@ -137,7 +154,7 @@ tr.fresh td{animation:fresh 2.4s ease-out}
   <div class="meter" id="meterBox" title="FinMind 這一小時已用的請求數"><span>FinMind 請求／小時</span><i><b id="meter" style="width:0"></b></i><span class="num" id="meterTxt">—</span></div>
 </div>
 <div class="errbar" id="err"></div>
-<main>
+<main id="pageMain">
   <section class="card">
     <div class="card-h"><h2>即時警示</h2><span class="sub" id="alertSub">—</span></div>
     <div class="filters" id="filters"></div>
@@ -163,7 +180,7 @@ tr.fresh td{animation:fresh 2.4s ease-out}
       </div>
     </section>
     <section class="card">
-      <div class="card-h"><h2>ETF 折溢價</h2><span class="sub" id="etfSub">每 30 秒</span>
+      <div class="card-h"><h2>ETF 折溢價</h2><span class="sub" id="etfSub">每 15 秒 · <a href="#" id="toEtf" style="color:var(--ink2)">看全部 ›</a></span>
         <div class="seg" id="etfLiq"><button data-v="0">不限</button><button data-v="1" class="on">≥1億</button><button data-v="5">≥5億</button><button data-v="20">≥20億</button></div>
       </div>
       <div class="scroll">
@@ -174,6 +191,20 @@ tr.fresh td{animation:fresh 2.4s ease-out}
     </section>
   </div>
 </main>
+<section class="etfpage" id="pageEtf" hidden>
+  <div class="card" style="flex:1">
+    <div class="card-h"><h2>ETF 盤中價差</h2><span class="sub" id="etfPageSub">市價對證交所盤中預估淨值，每 15 秒更新</span></div>
+    <div class="filters" id="etfFilters"></div>
+    <div class="scroll">
+      <table id="etfTable"><thead><tr>
+        <th data-s="code">ETF</th><th class="r" data-s="px">市價</th><th class="r" data-s="nav">預估淨值</th>
+        <th class="r" data-s="prem">折溢價</th><th class="r" data-s="d5">5 分鐘變化</th><th class="r" data-s="range">今日區間</th>
+        <th>今日走勢</th><th class="r" data-s="liq">日均值(億)</th></tr></thead>
+      <tbody id="etfAll"></tbody></table>
+      <div class="empty" id="etfAllEmpty"><b>還沒有資料</b>盤中每 15 秒從證交所抓一次預估淨值</div>
+    </div>
+  </div>
+</section>
 <div class="toast" id="toast"></div>
 <script>
 const SITE = "https://leochuang-desk.pages.dev/";
@@ -192,6 +223,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("intraday." + k)); localStorage.setItem("intraday." + k, JSON.stringify(v)); } catch (e) { return null; } };
 
+let etfStamp = "";
 let alerts = [], n = 0, first = true, st = {}, twRows = [], etfRows = [], watch = new Set();
 let filt = store("filt") || "全部", onlyStar = !!store("star"), q = "";
 let sound = store("sound") ?? true, notify = store("notify") ?? false;
@@ -354,11 +386,87 @@ async function tick() {
     twRows = d.twap || []; etfRows = d.etf || []; watch = new Set(d.watch || []);
     if (first || (d.alerts && d.alerts.length)) { renderFilters(); renderAlerts(first ? Infinity : fresh); }
     renderTwap(); renderEtf(); renderStatus(true);
+    if (page === "etf" && (first || etfStamp !== JSON.stringify(etfRows.slice(0, 3)))) { etfStamp = JSON.stringify(etfRows.slice(0, 3)); if (!$("etfFilters").contains(document.activeElement)) renderEtfFilters(); renderEtfAll(); }
     first = false;
   } catch (e) { renderStatus(false); }
   setTimeout(tick, 1000);
 }
-syncBtns(); renderFilters(); tick();
+// ---- 分頁
+let page = store("page") || "main";
+function showPage(p) {
+  page = p; store("page", p);
+  $("pageMain").hidden = p !== "main"; $("pageEtf").hidden = p !== "etf";
+  $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  if (p === "etf") { renderEtfFilters(); renderEtfAll(); loadHist(); }
+}
+$("tabs").querySelectorAll("button").forEach(b => b.onclick = () => showPage(b.dataset.p));
+
+// ---- ETF 價差分頁
+const KINDS = ["全部", "股票", "主動", "債券", "槓反", "期貨商品"];
+let ekind = store("ekind") || "全部", eliq = store("eliq") ?? 1, eth = store("eth") ?? null, eover = !!store("eover"), eq = "";
+let esort = store("esort") || ["absprem", -1], hist = {};
+const ethv = () => eth ?? ((st.th && st.th.etf) || 1);
+function etfFiltered() {
+  return etfRows.filter(r => (ekind === "全部" || r.kind === ekind) && r.liq >= eliq
+    && (!eover || Math.abs(r.prem) >= ethv()) && (!eq || r.code.includes(eq) || r.name.includes(eq)));
+}
+function renderEtfFilters() {
+  const base = etfRows.filter(r => r.liq >= eliq), cnt = {};
+  for (const r of base) { cnt[r.kind] = (cnt[r.kind] || 0) + 1; cnt["全部"] = (cnt["全部"] || 0) + 1; }
+  $("etfFilters").innerHTML = KINDS.map(k => `<button class="chip ${ekind === k ? "on" : ""}" data-k="${k}">${k}<span class="c">${cnt[k] || 0}</span></button>`).join("")
+    + `<span class="seg" style="margin-left:8px" title="近5日均成交值"><button disabled style="color:var(--ink3);cursor:default">流動性</button>${[["不限",0],["≥1億",1],["≥5億",5],["≥20億",20]].map(o => `<button data-l="${o[1]}" class="${eliq === o[1] ? "on" : ""}">${o[0]}</button>`).join("")}</span>`
+    + `<label class="thin" style="margin-left:12px">門檻 ±<input id="eth" type="number" step="0.1" min="0" value="${ethv()}">%</label>`
+    + `<button class="chip ${eover ? "on" : ""}" id="eover">只看超過門檻</button>`
+    + `<input class="search" id="eq" placeholder="代號 / 名稱" value="${esc(eq)}">`;
+  $("etfFilters").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { ekind = b.dataset.k; store("ekind", ekind); renderEtfFilters(); renderEtfAll(); });
+  $("etfFilters").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { eliq = +b.dataset.l; store("eliq", eliq); renderEtfFilters(); renderEtfAll(); });
+  $("eth").onchange = () => { const v = parseFloat($("eth").value); eth = isNaN(v) ? null : v; store("eth", eth); renderEtfAll(); };
+  $("eover").onclick = () => { eover = !eover; store("eover", eover); renderEtfFilters(); renderEtfAll(); };
+  const qi = $("eq"); qi.oninput = () => { eq = qi.value.trim(); renderEtfAll(); };
+}
+function spark(code, th) {
+  const h = hist[code]; if (!h || h.length < 2) return '<span class="mute">—</span>';
+  const W = 220, H = 28, vs = h.map(p => p[1]);
+  const lo = Math.min(-th, ...vs), hi = Math.max(th, ...vs), t0 = h[0][0], t1 = Math.max(h[h.length - 1][0], t0 + 1);
+  const X = t => ((t - t0) / (t1 - t0) * (W - 2) + 1).toFixed(1), Y = v => (H - 2 - (v - lo) / (hi - lo || 1) * (H - 4)).toFixed(1);
+  const last = vs[vs.length - 1], col = last > 0 ? "#e5484d" : last < 0 ? "#30a46c" : "#a7a39b";
+  return `<svg class="spark" width="${W}" height="${H}"><rect x="0" y="${Y(th)}" width="${W}" height="${Math.max(0, Y(-th) - Y(th))}" fill="#ffffff08"/>`
+    + `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#313942" stroke-dasharray="2 3"/>`
+    + `<polyline fill="none" stroke="${col}" stroke-width="1.4" points="${h.map(p => X(p[0]) + "," + Y(p[1])).join(" ")}"/></svg>`;
+}
+function renderEtfAll() {
+  if (page !== "etf") return;
+  const th = ethv(), [k, dir] = esort;
+  const val = {absprem: r => Math.abs(r.prem), prem: r => r.prem, d5: r => r.d5 ?? -1e9, range: r => r.hi - r.lo,
+               code: r => r.code, px: r => r.px, nav: r => r.nav, liq: r => r.liq}[k] || (r => Math.abs(r.prem));
+  const rows = etfFiltered().sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
+  $("etfAllEmpty").style.display = rows.length ? "none" : "";
+  const over = rows.filter(r => Math.abs(r.prem) >= th).length;
+  $("etfPageSub").textContent = `${rows.length} 檔，超過 ±${th}% 的 ${over} 檔 · 市價對證交所盤中預估淨值，每 15 秒更新`;
+  $("etfAll").innerHTML = rows.map(r => `<tr class="${Math.abs(r.prem) >= th ? "over" : ""}"><td>${stk(r.code, r.name)}<span class="kind">${esc(r.kind)}</span></td>`
+    + `<td class="r num">${pxf(r.px)}</td><td class="r num mute">${pxf(r.nav)}</td>`
+    + `<td class="r num ${cls(r.prem)}" style="${Math.abs(r.prem) >= th ? "font-weight:600" : ""}">${r.prem > 0 ? "+" : ""}${fmt(r.prem)}%</td>`
+    + `<td class="r num ${cls(r.d5)}">${r.d5 == null ? "—" : (r.d5 > 0 ? "+" : "") + fmt(r.d5)}</td>`
+    + `<td class="r num mute">${r.lo == null ? "—" : fmt(r.lo) + " ~ " + fmt(r.hi)}</td>`
+    + `<td>${spark(r.code, th)}</td><td class="r num mute">${fmt(r.liq)}</td></tr>`).join("");
+  document.querySelectorAll("#etfTable th[data-s]").forEach(h => {
+    const on = h.dataset.s === k || (k === "absprem" && h.dataset.s === "prem");
+    h.classList.toggle("sorted", on); h.classList.toggle("asc", on && dir > 0);
+  });
+}
+document.querySelectorAll("#etfTable th[data-s]").forEach(h => h.onclick = () => {
+  const s0 = h.dataset.s, [k, dir] = esort;
+  if (s0 === "prem") esort = k === "absprem" ? ["prem", -1] : k === "prem" && dir < 0 ? ["prem", 1] : ["absprem", -1];
+  else esort = k === s0 ? [s0, -dir] : [s0, s0 === "code" ? 1 : -1];
+  store("esort", esort); renderEtfAll();
+});
+async function loadHist() {
+  if (page === "etf") { try { hist = await (await fetch("/api/etf_hist", {cache: "no-store"})).json(); renderEtfAll(); } catch (e) {} }
+}
+setInterval(loadHist, 15000);
+
+$("toEtf").onclick = e => { e.preventDefault(); showPage("etf"); };
+syncBtns(); renderFilters(); showPage(page); tick();
 </script>
 </body>
 </html>
