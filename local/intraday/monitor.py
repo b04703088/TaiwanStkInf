@@ -86,6 +86,8 @@ DEFAULT_CONFIG = {
     "etf_premium_pct": 1.0,     # ETF 折溢價 |%| 超過多少就警示
     "etf_liq_min_yi": 0.1,      # ETF 警示只看近5日均成交值 >= 幾億（畫面的 ETF 表另外可切換）
     "etf_every_sec": 15,        # ETF 預估淨值多久問一次
+    "auction_pct": 1.5,         # 尾盤利差：試撮價對 13:25 前最後成交價 |%| 超過多少列進名單（畫面可改）
+    "auction_mis_min_yi": 0.3,  # 收盤競價期間另外向證交所 MIS 問試撮價的股票：近5日均成交值 >= 幾億
     "etf_create_bp": 40,        # 估申購：溢價 >= 幾 bp 時的成交量算「可能申購」
     "etf_redeem_bp": 60,        # 估贖回：折價 >= 幾 bp 時的成交量算「可能贖回」
     "etf_unit_size": 500000,    # 一組幾個受益權單位（股）
@@ -620,6 +622,142 @@ class Detector:
         return out
 
 
+# ---------- 尾盤利差（2026-12-14 Leo：13:24–13:25 最後成交價 vs 收盤競價試撮價，>+1.5% 或 <−1.5% 列名單） ----------
+# 13:25 前最後一筆成交價記成 pre；13:25–13:30 收盤集合競價期間的試撮價：
+#   FinMind 快照在競價期間若價格變了、累積量沒變，就是試撮價（來源標 FM）；
+#   同時另開一條線向證交所 MIS 問 pz（試撮價）／ps（試撮量），成交值夠的股票才問（來源標 MIS，兩個都有用 MIS）。
+# 13:30 後第一筆量有增加的價格＝收盤價，當場對答案；每分鐘存 logs/auction_日期.csv，晚上再用潮汐收盤檔對一次。
+
+class AuctionSpread:
+    def __init__(self, cfg, info):
+        self.cfg, self.info = cfg, info
+        self.pre, self.cum0 = {}, {}             # code -> (13:25 前最後成交價, ts)、13:25 時累積量
+        self.fm, self.mis, self.close = {}, {}, {}
+        self.mis_thread = None
+        self.logged_keys = False
+        self.logged = set()
+        self.day = now().date()
+
+    @staticmethod
+    def hm(ts):
+        d = dt.datetime.fromtimestamp(ts, TZ)
+        return d.hour * 3600 + d.minute * 60 + d.second
+
+    def on_quote(self, q):
+        c, px, cum = q["code"], q.get("price"), q.get("cumvol")
+        if not px:
+            return
+        ts = time.time()                         # 用收到的時間分段（競價期間快照的時間可能還停在最後一筆成交）
+        sec = self.hm(ts)
+        if 13 * 3600 <= sec < 13 * 3600 + 25 * 60:
+            self.pre[c] = (px, ts)
+            self.cum0[c] = cum
+        elif sec < 13 * 3600 + 30 * 60:
+            if c in self.pre and (cum is None or cum == self.cum0.get(c)):
+                self.fm[c] = (px, ts)
+        elif sec < 13 * 3600 + 40 * 60 and c in self.pre and c not in self.close:
+            if cum is not None and self.cum0.get(c) is not None and cum > self.cum0[c]:
+                self.close[c] = px
+
+    def start_mis(self):
+        """13:25 起開一條線問 MIS 試撮價，到 13:30:30 停"""
+        if self.mis_thread or not self.pre:
+            return
+        codes = sorted((c for c in self.pre if self.info.get(c, {}).get("avg_val", 0) >= self.cfg["auction_mis_min_yi"]),
+                       key=lambda c: -self.info[c]["avg_val"])
+        def run():
+            while self.hm(time.time()) < 13 * 3600 + 30 * 60 + 30:
+                for i in range(0, len(codes), 80):
+                    keys = Mis.keys(codes[i:i + 80], self.info)
+                    url = (MIS + "api/getStockInfo.jsp?json=1&delay=0&_=%d&ex_ch=" % (time.time() * 1000)
+                           + urllib.parse.quote("|".join(keys), safe="|_."))
+                    try:
+                        data = json.loads(fetch(url, headers={"Referer": MIS + "index"}))
+                    except Exception:
+                        time.sleep(3)
+                        continue
+                    arr = data.get("msgArray", [])
+                    if arr and not self.logged_keys:        # 第一次：記下 MIS 競價期間給了哪些欄位，之後對照用
+                        self.logged_keys = True
+                        x = arr[0]
+                        say("收盤競價 MIS 欄位：" + json.dumps({k: x.get(k) for k in ("c", "z", "pz", "ps", "b", "a", "tlong") if k in x}, ensure_ascii=False))
+                    for m in arr:
+                        pz = num(m.get("pz"))
+                        if not pz:                       # 沒有 pz 欄位時：買一＝賣一的價格就是試撮價
+                            b, a = first(m.get("b")), first(m.get("a"))
+                            pz = b if b and b == a else None
+                        if pz:
+                            self.mis[m.get("c")] = (pz, time.time(), num(m.get("ps")))
+                    time.sleep(1.5)
+                    if self.hm(time.time()) >= 13 * 3600 + 30 * 60 + 30:
+                        break
+        self.mis_thread = threading.Thread(target=run, daemon=True)
+        self.mis_thread.start()
+        say(f"收盤競價：另外向 MIS 問 {len(codes)} 檔試撮價")
+
+    def rows(self):
+        out = []
+        for c, (pre, _) in self.pre.items():
+            m, f = self.mis.get(c), self.fm.get(c)
+            trial, src, tts, tvol = (m[0], "MIS", m[1], m[2]) if m else (f[0], "FM", f[1], None) if f else (None, "", None, None)
+            cl = self.close.get(c)
+            if trial is None and cl is None:
+                continue
+            x = self.info.get(c, {})
+            out.append({"code": c, "name": x.get("name", ""), "pre": pre, "trial": trial, "src": src, "ts": tts, "tvol": tvol,
+                        "spread": (trial / pre - 1) * 100 if trial else None, "close": cl,
+                        "actual": (cl / pre - 1) * 100 if cl else None, "liq": x.get("avg_val", 0)})
+        return out
+
+    def tick(self):
+        """主迴圈每輪呼叫：13:25 開 MIS 線、13:26～13:30 每分鐘存一次"""
+        t = now()
+        sec = t.hour * 3600 + t.minute * 60 + t.second
+        if 13 * 3600 + 25 * 60 <= sec < 13 * 3600 + 30 * 60:
+            self.start_mis()
+        key = t.strftime("%H:%M")
+        if "13:26" <= key <= "13:31" and key not in self.logged:
+            self.logged.add(key)
+            rows = [r for r in self.rows() if r["trial"]]
+            if not rows:
+                return
+            path = os.path.join(LOGS, "auction_" + t.strftime("%Y%m%d") + ".csv")
+            new = not os.path.exists(path)
+            with open(path, "a", encoding="utf-8-sig", newline="") as f:
+                w = csv.writer(f)
+                if new:
+                    w.writerow(["時間", "代號", "名稱", "13:25前最後價", "試撮價", "來源", "利差%", "收盤價"])
+                for r in rows:
+                    w.writerow([key, r["code"], r["name"], r["pre"], r["trial"], r["src"], round(r["spread"], 2), r["close"] or ""])
+
+
+def check_auction(days, cfg):
+    """尾盤利差對答案：試撮價 vs 實際收盤價（潮汐收盤檔）"""
+    out = []
+    for ds in days:
+        path = os.path.join(LOGS, f"auction_{ds}.csv")
+        try:
+            raw = cached("daily_" + ds + ".csv", f"{RAW}data/{ds[:4]}/{ds}.csv", max_age_h=1)
+        except RuntimeError:
+            continue
+        close = {}
+        for r in csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))):
+            try:
+                close[r["code"]] = float(r["close"])
+            except ValueError:
+                pass
+        with open(path, encoding="utf-8-sig", errors="replace") as f:
+            for r in csv.DictReader(f):
+                c = r["代號"]
+                if c not in close:
+                    continue
+                pre, trial = float(r["13:25前最後價"]), float(r["試撮價"])
+                act = (close[c] / pre - 1) * 100
+                out.append([ds, r["時間"], c, r["名稱"], pre, trial, r["來源"], float(r["利差%"]), close[c], round(act, 2),
+                            round((close[c] / trial - 1) * 100, 2)])
+    return out
+
+
 # ---------- 大盤當日預估量（2026-12-14 Leo：「自動幫我估大盤當日預估量」） ----------
 # 盤中把掃到的上市櫃股票＋ETF 累積成交值加總，除以「這個時間點通常已成交全天的幾成」。
 # 比例來自 volume_profile.csv（build_profile.py 用逐筆資料庫近 20 天算），沒有就用內建的大概值。
@@ -1139,6 +1277,8 @@ def ui_state(ctx, status, since):
             "watch": sorted(ctx["watch"]), "th": {"etf": cfg["etf_premium_pct"]},
             "etf_check": {k: v for k, v in ctx["etf"].check.items() if k != "rows"},
             "mkt": ctx["mkt"].state() if ctx.get("mkt") else None,
+            "auction": ctx["auc"].rows() if ctx.get("auc") else [],
+            "auction_pct": cfg["auction_pct"],
             "etf_bp": [cfg["etf_create_bp"], cfg["etf_redeem_bp"], cfg["etf_unit_size"]]}
 
 
@@ -1406,6 +1546,20 @@ def calibrate_now(cfg):
             by[r[1][:2]].append(abs(r[7]))
         say(f"TWAP 估全天對答案（{trows[-1][0]}，{len(last)} 筆）：" + "、".join(
             f"{h} 點估的平均誤差 {sum(v)/len(v):.0f}%" for h, v in sorted(by.items())) + "。明細 logs/twap_check.csv")
+    adays = sorted({os.path.basename(p)[8:16] for p in glob.glob(os.path.join(LOGS, "auction_[0-9]*.csv"))})[-10:]
+    crows = check_auction(adays, cfg)
+    if crows:
+        with open(os.path.join(LOGS, "auction_check.csv"), "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["日期", "時點", "代號", "名稱", "13:25前最後價", "試撮價", "來源", "試撮利差%", "收盤價", "實際利差%", "收盤對試撮%"])
+            w.writerows(crows)
+        th = cfg["auction_pct"]
+        last = [r for r in crows if r[0] == crows[-1][0] and r[1] == "13:29"]
+        hit = [r for r in last if abs(r[7]) >= th]
+        ok = [r for r in hit if abs(r[9]) >= th and (r[9] > 0) == (r[7] > 0)]
+        same = [r for r in last if abs(r[10]) < 0.01]
+        say(f"尾盤利差對答案（{crows[-1][0]}，13:29 試撮）：{len(last)} 檔有試撮價，收盤＝試撮價 {len(same)} 檔；"
+            f"利差超過 ±{th}% 的 {len(hit)} 檔，收盤後還在 ±{th}% 外 {len(ok)} 檔。明細 logs/auction_check.csv")
     arows = check_twap_answers(tdays[-5:], cfg)
     if arows:
         with open(os.path.join(LOGS, "twap_answer.csv"), "w", encoding="utf-8-sig", newline="") as f:
@@ -1501,12 +1655,13 @@ def main():
             say(f"回放今天的逐秒紀錄失敗（{e}），TWAP 從現在開始算。")
     etf = EtfNav(cfg, info)
     mkt = MarketVol(info, scan)
+    auc = AuctionSpread(cfg, info)
     out = Output(cfg, watch)
     out.ui, out.info = server, info
     src = open_source(cfg, info)
     say(f"資料來源：{src.name}")
     last_q = {}
-    ctx.update(info=info, sides=sides, watch=watch, out=out, etf=etf, tw=tw, last_q=last_q, cfg=cfg, mkt=mkt,
+    ctx.update(info=info, sides=sides, watch=watch, out=out, etf=etf, tw=tw, last_q=last_q, cfg=cfg, mkt=mkt, auc=auc,
                groups=groups, all_q=lambda: all_q)
     status.update(source=src.name, scan=len(scan), phase="等待開盤")
     if "--check" in sys.argv:
@@ -1526,6 +1681,7 @@ def main():
             if q["code"] in etfs:
                 etf.on_quote(q)
                 continue
+            auc.on_quote(q)
             alerts += det.update(q)
             if q["price"] and q["ref"]:
                 all_q[q["code"]] = (q["price"], q["ref"])
@@ -1557,6 +1713,7 @@ def main():
         except Exception as e:
             say(f"{now():%H:%M:%S} ETF 預估淨值抓取失敗（{e}）")
         try:                                    # 預估數字都存下來，晚上 --calibrate 對答案
+            auc.tick()
             mkt.state()
             t = now()
             if time.time() - twap_logged[0] >= 1800 or (t.hour == 13 and t.minute >= 24 and twap_logged[0] < time.time() - 120):
