@@ -589,11 +589,11 @@ class Detector:
                 self.was_locked.add(code)
                 if prev == "init":                # 程式剛開就已鎖住：不逐檔警示，開場摘要會列
                     self.init_locked.append(f"{code}{name}")
-                else:
+                elif self.cool(code, typ, ts):
                     out.append({**base, "type": typ, "detail": f"委買 {bidq} 張" if bid1 == up else ""})
-            elif prev == "up":
+            elif prev == "up" and self.cool(code, "漲停打開", ts):     # 在漲跌停價上下跳動時不要每幾秒報一次
                 out.append({**base, "type": "漲停打開", "detail": f"委買 {bid1 or '-'}（{bidq} 張）"})
-            elif prev == "down":
+            elif prev == "down" and self.cool(code, "跌停打開", ts):
                 out.append({**base, "type": "跌停打開", "detail": f"委賣 {ask1 or '-'}（{askq} 張）"})
             self.limit_state[code] = state
         return out
