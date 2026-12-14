@@ -14,8 +14,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 class UiServer:
-    def __init__(self, port, get_state, get_etf_hist=None):
-        self.port, self.get_state, self.get_etf_hist = port, get_state, get_etf_hist
+    def __init__(self, port, get_state, get_etf_hist=None, get_groups=None):
+        self.port, self.get_state, self.get_etf_hist, self.get_groups = port, get_state, get_etf_hist, get_groups
         self.last_poll = 0.0
         self.quit = threading.Event()
         self.httpd = None
@@ -52,6 +52,13 @@ class UiServer:
                     except Exception as e:
                         return self.send(500, str(e).encode(), "text/plain; charset=utf-8")
                     return self.send(200, body, "application/json; charset=utf-8")
+                if u.path == "/api/groups":
+                    try:
+                        mn = float((parse_qs(u.query).get("min") or ["0"])[0] or 0)
+                    except ValueError:
+                        mn = 0
+                    data = ui.get_groups(mn) if ui.get_groups else []
+                    return self.send(200, json.dumps(data, ensure_ascii=False).encode(), "application/json; charset=utf-8")
                 if u.path == "/api/etf_hist":
                     data = ui.get_etf_hist() if ui.get_etf_hist else {}
                     return self.send(200, json.dumps(data).encode(), "application/json; charset=utf-8")

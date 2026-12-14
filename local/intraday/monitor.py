@@ -76,6 +76,7 @@ DEFAULT_CONFIG = {
     "vol_min_lots": 300,        # N 分鐘量至少幾張
     "vol_skip_open_min": 5,     # 開盤前幾分鐘量本來就大，不報 N 分鐘爆量
     "day_vol_mult": 1.5,        # 今日累積量 >= 近5日均量幾倍（觸發一次）
+    "group_alerts": False,      # 族群同步急拉／急殺警示（先關掉，看「族群漲跌」分頁）
     "group_window_min": 10,     # 族群同步：幾分鐘內
     "group_min_count": 3,       # 族群同步：幾檔以上
     "watch_factor": 0.6,        # 自選股門檻打幾折
@@ -196,16 +197,43 @@ def load_universe(cfg):
 
 
 def load_groups():
-    groups = defaultdict(set)
+    """族群：潮汐的 AI 供應鏈族群（rotation_groups）＋產業價值鏈節點（chain.csv）。不用官方產業分類。
+    回傳 {族群名: {"codes": set, "src": 來源, "stage": 上中下游}}，只留 3 檔以上的。"""
+    groups = {}
     raw = cached("rotation_groups.csv", RAW + "config/rotation_groups.csv").decode("utf-8-sig")
     for r in csv.DictReader(line for line in io.StringIO(raw) if not line.startswith("#")):
-        for c in (r.get("codes") or "").split():
-            groups[r["group"]].add(c)
+        g = groups.setdefault(r["group"], {"codes": set(), "src": "AI供應鏈", "stage": r.get("stage") or ""})
+        g["codes"].update((r.get("codes") or "").split())
     raw = cached("chain.csv", RAW + "data/industry/chain.csv").decode("utf-8-sig")
     for r in csv.DictReader(io.StringIO(raw)):
         if r.get("node"):
-            groups[f"{r['industry']}／{r['node']}"].add(r["code"])
-    return {g: s for g, s in groups.items() if len(s) >= 3}
+            g = groups.setdefault(f"{r['industry']}／{r['node']}", {"codes": set(), "src": "產業鏈", "stage": r.get("stream") or ""})
+            g["codes"].add(r["code"])
+    return {k: v for k, v in groups.items() if len(v["codes"]) >= 3}
+
+
+def group_moves(groups, info, quotes, min_yi=0):
+    """每個族群的漲跌幅：簡單平均、依近5日均成交值加權；min_yi 以下的成分股不算"""
+    out = []
+    for g, v in groups.items():
+        mem = []
+        for c in v["codes"]:
+            q, x = quotes.get(c), info.get(c)
+            if not q or not x or x["avg_val"] < min_yi:
+                continue
+            px, ref = q
+            if px and ref:
+                mem.append((c, x["name"], (px / ref - 1) * 100, x["avg_val"]))
+        if not mem:
+            continue
+        w = sum(m[3] for m in mem)
+        mem.sort(key=lambda m: -m[2])
+        out.append({"group": g, "src": v["src"], "stage": v["stage"], "n": len(mem), "total": len(v["codes"]),
+                    "avg": sum(m[2] for m in mem) / len(mem),
+                    "wavg": sum(m[2] * m[3] for m in mem) / w if w else None,
+                    "up": sum(1 for m in mem if m[2] > 0), "down": sum(1 for m in mem if m[2] < 0),
+                    "liq": w, "members": [[c, n, round(ch, 2), round(lv, 2)] for c, n, ch, lv in mem]})
+    return out
 
 
 TWAP_DEFAULT = """# 投信 TWAP／同步大單偵測名單：一行「代號 add(納入) 或 del(剔除)」，# 後面是註解
@@ -538,6 +566,8 @@ class Detector:
 
     def group_check(self, ts):
         out = []
+        if not self.cfg["group_alerts"]:
+            return out
         win = self.cfg["group_window_min"] * 60
         for typ in ("急拉", "急殺"):
             dq = self.recent[typ]
@@ -810,7 +840,8 @@ def main():
     server = None
     if not test and "--check" not in sys.argv:
         server = ui.UiServer(cfg["ui_port"], lambda since: ui_state(ctx, status, since),
-                             lambda: ctx["etf"].history() if ctx else {})
+                             lambda: ctx["etf"].history() if ctx else {},
+                             lambda min_yi: group_moves(ctx["groups"], ctx["info"], ctx["all_q"](), min_yi) if ctx else [])
         if not server.start():
             say(f"程式已經在跑了，直接打開畫面 http://127.0.0.1:{cfg['ui_port']}/")
             ui.open_window(f"http://127.0.0.1:{cfg['ui_port']}/")
@@ -837,7 +868,7 @@ def main():
     say(f"監控 {len(scan)} 檔：自選＋TWAP 名單 {fast_named} 檔（補成交值前 {len(fast) - fast_named} 大到 {len(fast)} 檔每秒）、近5日均成交值 >= {cfg['liq_min_yi']} 億 {len(full)} 檔"
         + (f"、其餘全市場 {len(slow)} 檔" if slow else "") + f"，族群 {len(groups)} 個。")
 
-    det = Detector(cfg, info, groups, watch)
+    det = Detector(cfg, info, {g: v["codes"] for g, v in groups.items()}, watch)
     tw = twap.TwapDetector(cfg, info, sides)
     etf = EtfNav(cfg, info)
     out = Output(cfg, watch)
@@ -845,12 +876,14 @@ def main():
     src = open_source(cfg, info)
     say(f"資料來源：{src.name}")
     last_q = {}
-    ctx.update(info=info, sides=sides, watch=watch, out=out, etf=etf, tw=tw, last_q=last_q, cfg=cfg)
+    ctx.update(info=info, sides=sides, watch=watch, out=out, etf=etf, tw=tw, last_q=last_q, cfg=cfg,
+               groups=groups, all_q=lambda: all_q)
     status.update(source=src.name, scan=len(scan), phase="等待開盤")
     if "--check" in sys.argv:
         say("檢查完成。")
         return
     last_cum = {}
+    all_q = {}
     fast_set = set(fast)
 
     def handle(qs):
@@ -859,6 +892,8 @@ def main():
             if not q.get("code"):
                 continue
             alerts += det.update(q)
+            if q["price"] and q["ref"]:
+                all_q[q["code"]] = (q["price"], q["ref"])
             if q["code"] in fast_set:
                 last_q[q["code"]] = q
             if q["code"] in sides:

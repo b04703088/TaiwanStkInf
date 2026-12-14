@@ -67,6 +67,18 @@ main[hidden]{display:none}
 .spark{display:block}
 .thin{display:inline-flex;align-items:center;gap:6px;color:var(--ink3);font-size:12px}
 .thin input{width:58px;height:26px;border-radius:7px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:12px var(--mono);padding:0 6px}
+#grpTable th[data-s]{cursor:pointer;user-select:none}
+#grpTable th[data-s]:hover{color:var(--ink2)}
+#grpTable th.sorted{color:var(--ink)}
+#grpTable th.sorted::after{content:" ▾";font-size:10px}
+#grpTable th.sorted.asc::after{content:" ▴"}
+#grpTable tbody tr.g{cursor:pointer}
+#grpTable td:first-child{white-space:normal;min-width:240px}
+#grpTable tr.open td{background:var(--panel2)}
+.breadth{display:inline-flex;width:90px;height:6px;border-radius:3px;overflow:hidden;background:var(--panel2);vertical-align:middle;margin-right:8px}
+.breadth i{display:block;height:100%}
+.mems{display:flex;flex-wrap:wrap;gap:6px 14px;padding:4px 0 6px;white-space:normal}
+.mems span{font-size:12px}
 .errbar{display:none;padding:6px 16px;background:rgba(229,72,77,.1);color:#f19a9d;border-bottom:1px solid rgba(229,72,77,.3);font-size:12px}
 
 /* 主區 */
@@ -139,7 +151,7 @@ tr.fresh td{animation:fresh 2.4s ease-out}
     <div><b>盤中偵測</b> <span>Leo's Desk</span></div>
   </div>
   <div class="clock num" id="clock">--:--:--</div>
-  <nav class="tabs" id="tabs"><button data-p="main" class="on">總覽</button><button data-p="etf">ETF 價差</button></nav>
+  <nav class="tabs" id="tabs"><button data-p="main" class="on">總覽</button><button data-p="grp">族群漲跌</button><button data-p="etf">ETF 價差</button></nav>
   <span class="pill"><span class="dot" id="phaseDot"></span><span id="phase">連線中</span></span>
   <span class="pill" id="src">—</span>
   <div class="spacer"></div>
@@ -191,6 +203,19 @@ tr.fresh td{animation:fresh 2.4s ease-out}
     </section>
   </div>
 </main>
+<section class="etfpage" id="pageGrp" hidden>
+  <div class="card" style="flex:1">
+    <div class="card-h"><h2>族群漲跌幅</h2><span class="sub" id="grpSub">AI 供應鏈族群＋產業價值鏈節點，每 5 秒更新</span></div>
+    <div class="filters" id="grpFilters"></div>
+    <div class="scroll">
+      <table id="grpTable"><thead><tr>
+        <th data-s="group">族群</th><th class="r" data-s="n">檔數</th><th class="r" data-s="avg">簡單平均</th><th class="r" data-s="wavg">流動性加權</th>
+        <th class="r" data-s="gap">加權−平均</th><th data-s="breadth">漲 / 跌家數</th><th>領漲</th><th>落後</th><th class="r" data-s="liq">成分股日均值(億)</th></tr></thead>
+      <tbody id="grpAll"></tbody></table>
+      <div class="empty" id="grpEmpty"><b>還沒有資料</b>開盤後有報價就會算</div>
+    </div>
+  </div>
+</section>
 <section class="etfpage" id="pageEtf" hidden>
   <div class="card" style="flex:1">
     <div class="card-h"><h2>ETF 盤中價差</h2><span class="sub" id="etfPageSub">市價對證交所盤中預估淨值，每 15 秒更新</span></div>
@@ -212,7 +237,7 @@ const TYPES = [
   ["全部", null, "#a7a39b"],
   ["急拉", ["急拉"], "#e5484d"], ["急殺", ["急殺"], "#30a46c"], ["爆量", ["爆量"], "#a98bf0"],
   ["漲跌停", ["鎖漲停", "再鎖回", "漲停打開", "跌停打開"], "#f5a524"],
-  ["族群", ["族群急拉", "族群急殺"], "#4c9be8"], ["ETF", ["ETF溢價", "ETF折價"], "#7fb6c9"],
+["ETF", ["ETF溢價", "ETF折價"], "#7fb6c9"],
   ["投信", ["同步大單", "TWAP規律單", "投信開始TWAP"], "#c9a45c"],
 ];
 const COLOR = {"急拉":"#e5484d","鎖漲停":"#e5484d","再鎖回":"#e5484d","族群急拉":"#e5484d","ETF溢價":"#e5484d",
@@ -395,9 +420,10 @@ async function tick() {
 let page = store("page") || "main";
 function showPage(p) {
   page = p; store("page", p);
-  $("pageMain").hidden = p !== "main"; $("pageEtf").hidden = p !== "etf";
+  $("pageMain").hidden = p !== "main"; $("pageEtf").hidden = p !== "etf"; $("pageGrp").hidden = p !== "grp";
   $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
   if (p === "etf") { renderEtfFilters(); renderEtfAll(); loadHist(); }
+  if (p === "grp") { renderGrpFilters(); loadGroups(); }
 }
 $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => showPage(b.dataset.p));
 
@@ -464,6 +490,61 @@ async function loadHist() {
   if (page === "etf") { try { hist = await (await fetch("/api/etf_hist", {cache: "no-store"})).json(); renderEtfAll(); } catch (e) {} }
 }
 setInterval(loadHist, 15000);
+
+// ---- 族群漲跌分頁
+let grows = [], gsrc = store("gsrc") || "全部", gliq = store("gliq") ?? 1, gmin = store("gmin") ?? 3, gq = "", gopen = new Set();
+let gsort = store("gsort") || ["wavg", -1];
+async function loadGroups() {
+  if (page !== "grp") return;
+  try { grows = await (await fetch("/api/groups?min=" + gliq, {cache: "no-store"})).json(); renderGrp(); } catch (e) {}
+}
+setInterval(loadGroups, 5000);
+function renderGrpFilters() {
+  const cnt = {"全部": 0};
+  for (const g of grows) if (g.n >= gmin) { cnt["全部"]++; cnt[g.src] = (cnt[g.src] || 0) + 1; }
+  $("grpFilters").innerHTML = ["全部", "AI供應鏈", "產業鏈"].map(k => `<button class="chip ${gsrc === k ? "on" : ""}" data-k="${k}">${k}<span class="c">${cnt[k] || 0}</span></button>`).join("")
+    + `<span class="seg" style="margin-left:8px" title="成分股只算近5日均成交值達標的"><button disabled style="color:var(--ink3);cursor:default">成分股流動性</button>${[["不限",0],["≥1億",1],["≥5億",5],["≥20億",20]].map(o => `<button data-l="${o[1]}" class="${gliq === o[1] ? "on" : ""}">${o[0]}</button>`).join("")}</span>`
+    + `<span class="seg" style="margin-left:8px"><button disabled style="color:var(--ink3);cursor:default">至少</button>${[1,3,5].map(v => `<button data-m="${v}" class="${gmin === v ? "on" : ""}">${v} 檔</button>`).join("")}</span>`
+    + `<input class="search" id="gq" placeholder="族群 / 股票" value="${esc(gq)}">`;
+  $("grpFilters").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { gsrc = b.dataset.k; store("gsrc", gsrc); renderGrpFilters(); renderGrp(); });
+  $("grpFilters").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { gliq = +b.dataset.l; store("gliq", gliq); renderGrpFilters(); loadGroups(); });
+  $("grpFilters").querySelectorAll("[data-m]").forEach(b => b.onclick = () => { gmin = +b.dataset.m; store("gmin", gmin); renderGrpFilters(); renderGrp(); });
+  const qi = $("gq"); qi.oninput = () => { gq = qi.value.trim(); renderGrp(); };
+}
+const pct = v => v == null ? "—" : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${fmt(v)}%</span>`;
+function renderGrp() {
+  if (page !== "grp") return;
+  if (!$("grpFilters").contains(document.activeElement)) renderGrpFilters();
+  const [k, dir] = gsort;
+  const val = {group: g => g.group, n: g => g.n, avg: g => g.avg, wavg: g => g.wavg ?? -1e9, gap: g => (g.wavg ?? g.avg) - g.avg,
+               breadth: g => (g.up - g.down) / g.n, liq: g => g.liq}[k];
+  const rows = grows.filter(g => g.n >= gmin && (gsrc === "全部" || g.src === gsrc)
+      && (!gq || g.group.includes(gq) || g.members.some(m => m[0].includes(gq) || m[1].includes(gq))))
+    .sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
+  $("grpEmpty").style.display = rows.length ? "none" : "";
+  const up = rows.filter(g => (g.wavg ?? g.avg) > 0).length;
+  $("grpSub").textContent = `${rows.length} 個族群，加權上漲 ${up}、下跌 ${rows.length - up} · AI 供應鏈族群＋產業價值鏈節點，每 5 秒更新，點一列看成分股`;
+  $("grpAll").innerHTML = rows.map(g => {
+    const m = g.members, lead = m[0], lag = m[m.length - 1], open = gopen.has(g.group);
+    const flat = g.n - g.up - g.down;
+    let h = `<tr class="g ${open ? "open" : ""}" data-g="${esc(g.group)}"><td><b style="font-weight:500">${esc(g.group)}</b><span class="kind">${esc(g.src)}${g.stage ? "·" + esc(g.stage) : ""}</span></td>`
+      + `<td class="r num mute">${g.n}${g.n < g.total ? "/" + g.total : ""}</td><td class="r num">${pct(g.avg)}</td><td class="r num" style="font-weight:600">${pct(g.wavg)}</td>`
+      + `<td class="r num mute">${g.wavg == null ? "—" : (g.wavg - g.avg > 0 ? "+" : "") + fmt(g.wavg - g.avg)}</td>`
+      + `<td class="num"><span class="breadth"><i style="width:${g.up / g.n * 100}%;background:var(--up)"></i><i style="width:${flat / g.n * 100}%;background:var(--ink3)"></i><i style="width:${g.down / g.n * 100}%;background:var(--dn)"></i></span><span class="up">${g.up}</span> / <span class="dn">${g.down}</span></td>`
+      + `<td>${stk(lead[0], lead[1])} ${pct(lead[2])}</td><td>${m.length > 1 ? stk(lag[0], lag[1]) + " " + pct(lag[2]) : ""}</td><td class="r num mute">${fmt(g.liq, 1)}</td></tr>`;
+    if (open) h += `<tr class="open"><td colspan="9"><div class="mems">${m.map(x => `<span>${stk(x[0], x[1])} ${pct(x[2])} <span class="mute num">${fmt(x[3], 1)}億</span></span>`).join("")}</div></td></tr>`;
+    return h;
+  }).join("");
+  $("grpAll").querySelectorAll("tr.g").forEach(tr => tr.onclick = e => {
+    if (e.target.closest("a")) return;
+    const g = tr.dataset.g; gopen.has(g) ? gopen.delete(g) : gopen.add(g); renderGrp();
+  });
+  document.querySelectorAll("#grpTable th[data-s]").forEach(h => { const on = h.dataset.s === k; h.classList.toggle("sorted", on); h.classList.toggle("asc", on && dir > 0); });
+}
+document.querySelectorAll("#grpTable th[data-s]").forEach(h => h.onclick = () => {
+  const s0 = h.dataset.s; gsort = gsort[0] === s0 ? [s0, -gsort[1]] : [s0, s0 === "group" ? 1 : -1];
+  store("gsort", gsort); renderGrp();
+});
 
 $("toEtf").onclick = e => { e.preventDefault(); showPage("etf"); };
 syncBtns(); renderFilters(); showPage(page); tick();
