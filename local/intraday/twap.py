@@ -23,6 +23,13 @@ def hms(ts):
     return dt.datetime.fromtimestamp(ts, TZ).strftime("%H:%M:%S")
 
 
+def in_auction(ts):
+    """開盤 09:00:30 前、收盤 13:25 後是集合競價撮合（一次成交一大筆），不算大單／TWAP"""
+    t = dt.datetime.fromtimestamp(ts, TZ)
+    sec = t.hour * 3600 + t.minute * 60 + t.second
+    return sec < 9 * 3600 + 30 or sec >= 13 * 3600 + 25 * 60
+
+
 def load_list(path):
     """twap_list.txt：一行「代號 add/del 備註」，# 開頭是註解"""
     out = {}
@@ -94,6 +101,8 @@ class TwapDetector:
         if p is None or cum <= p[1] or ts < p[0]:
             return []
         dv = cum - p[1]
+        if in_auction(ts):
+            return []                                # 競價撮合那一筆不是投信的單
         size = q.get("last_vol") or dv
         tt = q.get("tick_type") or 0
         o = self.obs[code]
