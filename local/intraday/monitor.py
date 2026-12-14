@@ -75,7 +75,7 @@ DEFAULT_CONFIG = {
     "surge_pct": 2.5,           # 急拉急殺門檻 %
     "vol_minutes": 5,           # 爆量看幾分鐘
     "vol_mult": 4,              # N 分鐘量 >= 平常的幾倍
-    "vol_min_lots": 300,        # N 分鐘量至少幾張
+    "vol_min_lots": 0,          # N 分鐘量至少幾張（0＝不限，千元股量少也要能報）
     "vol_skip_open_min": 5,     # 開盤前幾分鐘量本來就大，不報 N 分鐘爆量
     "day_vol_mult": 1.5,        # 今日累積量 >= 近5日均量幾倍（觸發一次）
     "group_alerts": False,      # 族群同步急拉／急殺警示（先關掉，看「族群漲跌」分頁）
@@ -131,7 +131,7 @@ def say(msg):
 
 
 # 舊版的預設值：使用者 config.json 裡還是這個值就換成新預設（2026-12-14 TWAP 改 1 張以上、間隔 10～90 秒）
-OLD_DEFAULTS = {"twap_min_lots": 5, "twap_gap_range": [15, 65]}
+OLD_DEFAULTS = {"twap_min_lots": 5, "twap_gap_range": [15, 65], "vol_min_lots": 300}
 OBSOLETE = ("twap_regular_ratio",)
 
 
