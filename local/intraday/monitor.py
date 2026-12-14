@@ -1246,6 +1246,128 @@ def check_twap(days, cfg):
     return out
 
 
+FOREIGN_BROKER = ("摩根", "高盛", "美林", "瑞銀", "花旗", "匯豐", "野村", "麥格理", "巴黎", "大和", "德意志", "瑞士", "巴克萊",
+                  "星展", "新加坡", "興業", "港商", "美商", "里昂", "法銀", "渣打", "UBS")
+
+
+def desk_dir(*parts):
+    home = os.path.expanduser("~")
+    for desk in ("Desktop", "桌面", os.path.join("OneDrive", "Desktop"), os.path.join("OneDrive", "桌面")):
+        p = os.path.join(home, desk, *parts)
+        if os.path.isdir(p):
+            return p
+    return None
+
+
+def twap_final(ds, cfg, codes=None):
+    """晚上用逐秒紀錄重算：每檔當天 TWAP 各組做到收盤的張數，回傳 {code: {"buy","sell","groups"}}"""
+    tape = os.path.join(LOGS, f"tape_{ds}.csv")
+    if not os.path.exists(tape):
+        return {}
+    det = twap.TwapDetector(cfg, {}, defaultdict(str))
+    det.sides = _AllSides()
+    twap.replay_into(det, tape, codes)
+    out = {}
+    for c, ps in det.pats.items():
+        b = sum(p["n"] * p["size"] for p in ps if p["ext"] > p["ins"])
+        s_ = sum(p["n"] * p["size"] for p in ps if p["ins"] > p["ext"])
+        out[c] = {"buy": b, "sell": s_, "groups": len(ps)}
+    return out
+
+
+class _AllSides(dict):
+    """回放時名單外的代號也算（當天名單可能跟現在不同）"""
+    def __contains__(self, k):
+        return True
+
+    def __getitem__(self, k):
+        return self.get(k, "")
+
+
+def etf_changes(ds, codes):
+    """潮汐 ETF 每日持股：ds 那天比前一個有檔的交易日，各 ETF 對 codes 的持股增減（張）"""
+    try:
+        lst = cached("etf_list.csv", RAW + "data/etf/etf_list.csv", max_age_h=24).decode("utf-8-sig")
+    except RuntimeError:
+        return {}
+    etfs = [r["etf"] for r in csv.DictReader(io.StringIO(lst))]
+    d = dt.date(int(ds[:4]), int(ds[4:6]), int(ds[6:]))
+    prevs = []
+    x = d
+    while len(prevs) < 4:
+        x -= dt.timedelta(days=1)
+        if x.weekday() < 5:
+            prevs.append(x.strftime("%Y%m%d"))
+
+    def hold(etf, day):
+        try:
+            raw = cached(f"etf_{etf}_{day}.csv", f"{RAW}data/etf/{etf}/{day}.csv", max_age_h=24 * 30).decode("utf-8-sig")
+        except RuntimeError:
+            return None
+        return {r["code"]: float(r.get("shares") or 0) for r in csv.DictReader(io.StringIO(raw))}
+    out = defaultdict(list)
+    for etf in etfs:
+        now_h = hold(etf, ds)
+        if now_h is None or not any(c in now_h for c in codes):
+            continue
+        old = next((h for h in (hold(etf, p) for p in prevs) if h is not None), None)
+        if old is None:
+            continue
+        for c in codes:
+            diff = (now_h.get(c, 0) - old.get(c, 0)) / 1000
+            if abs(diff) >= 1:
+                out[c].append((etf, round(diff)))
+    return out
+
+
+def broker_hq(ds, codes):
+    """分點資料（桌面\\broker\\data\\agg\\日期.parquet，股）：各檔內資總公司（代號前 3 碼＋0、非外資）的淨買賣（張）"""
+    base = desk_dir("broker", "data", "agg")
+    path = os.path.join(base, f"{ds}.parquet") if base else None
+    if not path or not os.path.exists(path):
+        return None
+    import pandas as pd
+    df = pd.read_parquet(path, columns=["stock_id", "broker_id", "broker", "net"])
+    df = df[df["stock_id"].astype(str).isin(codes)]
+    bid = df["broker_id"].astype(str)
+    hq = (bid.str[3] == "0") | df["broker"].astype(str).str.contains("總公司")
+    foreign = df["broker"].astype(str).str.contains("|".join(FOREIGN_BROKER))
+    self_dealer = df["broker"].astype(str).str.contains("自營")
+    df = df[hq & ~foreign & ~self_dealer]
+    out = {}
+    for c, g in df.groupby("stock_id"):
+        g = g.groupby("broker_id").agg(net=("net", "sum"), broker=("broker", "first")).sort_values("net")
+        g["net"] = g["net"] / 1000
+        out[str(c)] = {"sum": round(g["net"].sum()), "buy": [(r.broker.replace("-", ""), round(r.net)) for r in g[::-1].itertuples() if r.net > 0][:3],
+                       "sell": [(r.broker.replace("-", ""), round(r.net)) for r in g.itertuples() if r.net < 0][:3]}
+    return out
+
+
+def check_twap_answers(days, cfg):
+    """TWAP 實際做的張數 vs 內資總公司分點淨買賣、ETF 持股變化（Leo 2026-12-14：兩個都對）"""
+    rows = []
+    for ds in days:
+        fin = {c: v for c, v in twap_final(ds, cfg).items() if v["buy"] or v["sell"]}
+        if not fin:
+            continue
+        codes = set(fin)
+        try:
+            hq = broker_hq(ds, codes)
+        except Exception as e:
+            say(f"分點資料讀取失敗（{ds}）：{e}")
+            hq = None
+        etf = etf_changes(ds, codes)
+        for c in sorted(codes):
+            f = fin[c]
+            h = (hq or {}).get(c)
+            e = etf.get(c, [])
+            fmt = lambda lst: "、".join(f"{n} {v:+,}" for n, v in lst)
+            rows.append([ds, c, round(f["buy"]), round(f["sell"]), round(f["buy"] - f["sell"]), f["groups"],
+                         "" if h is None else h["sum"], "" if h is None else fmt(h["buy"]), "" if h is None else fmt(h["sell"]),
+                         sum(v for _, v in e) if e else "", fmt(e)])
+    return rows
+
+
 def calibrate_now(cfg):
     """晚上跑：抓證交所最新已發行單位數，比對今天（和之前）的估申贖組數。python monitor.py --calibrate"""
     data = json.loads(fetch(EtfNav.URL + "?_=%d" % (time.time() * 1000), headers={"Referer": MIS + "etf_nav.jsp?ex=tse"}))
@@ -1284,6 +1406,18 @@ def calibrate_now(cfg):
             by[r[1][:2]].append(abs(r[7]))
         say(f"TWAP 估全天對答案（{trows[-1][0]}，{len(last)} 筆）：" + "、".join(
             f"{h} 點估的平均誤差 {sum(v)/len(v):.0f}%" for h, v in sorted(by.items())) + "。明細 logs/twap_check.csv")
+    arows = check_twap_answers(tdays[-5:], cfg)
+    if arows:
+        with open(os.path.join(LOGS, "twap_answer.csv"), "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["日期", "代號", "TWAP買張", "TWAP賣張", "TWAP淨張", "組數", "內資總公司淨張合計",
+                        "內資總公司買超前3", "內資總公司賣超前3", "ETF持股變化合計張", "ETF明細"])
+            w.writerows(arows)
+        say(f"TWAP 對分點／ETF 持股（{arows[-1][0]}）：")
+        for r in [r for r in arows if r[0] == arows[-1][0]]:
+            say(f"  {r[1]} TWAP 淨 {r[4]:+,} 張（{r[5]} 組）｜內資總公司 {r[6] if r[6] != '' else '沒有分點資料'}"
+                + (f"（買 {r[7]}；賣 {r[8]}）" if r[6] != "" else "") + f"｜ETF {r[9] if r[9] != '' else '無變化'} {r[10]}")
+        say("明細 logs/twap_answer.csv")
     ck = calibrate(cfg)
     if not ck:
         say(f"記下 {n} 檔已發行單位數；還沒有可以比對的日子（要先有一天盤中估計＋當晚或隔天的單位數）。")
