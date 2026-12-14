@@ -1162,6 +1162,88 @@ def seed_detector(det, path, cfg):
     det.recent.clear()
 
 
+def log_twap_est(tw, t):
+    """TWAP 每組此刻的估全天張數存 logs/twap_est_日期.csv（每 30 分鐘＋13:24）"""
+    rows = [[t.strftime("%H:%M:%S"), c, f"{p['size']:g}", round(p["gap"], 1), twap.hms(p["start"]), p["n"],
+             round(p["done"]), round(p["est"]), round(p["left"]), "做" if p["active"] else "停"]
+            for c in sorted(tw.pats) for p in tw.summary(c, t.timestamp())]
+    if not rows:
+        return
+    path = os.path.join(LOGS, "twap_est_" + t.strftime("%Y%m%d") + ".csv")
+    new = not os.path.exists(path)
+    with open(path, "a", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(["時間", "代號", "每筆張數", "間隔秒", "開始", "筆數", "已成交", "估全天", "剩", "狀態"])
+        w.writerows(rows)
+
+
+CHECK_TIMES = ("09:05", "09:30", "10:00", "11:00", "12:00", "13:00", "13:20")
+
+
+def check_mkt(days):
+    """大盤預估量對答案：答案＝潮汐收盤檔同一批（上市櫃普通股＋ETF）加總"""
+    out = []
+    for ds in days:
+        path = os.path.join(LOGS, f"mkt_{ds}.csv")
+        try:
+            raw = cached("daily_" + ds + ".csv", f"{RAW}data/{ds[:4]}/{ds}.csv", max_age_h=1)
+        except RuntimeError:
+            continue
+        act = {"tse": 0.0, "otc": 0.0}
+        for r in csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))):
+            c = r["code"]
+            if (len(c) == 4 and c.isdigit()) or c.startswith("00"):
+                try:
+                    act["tse" if r["market"] == "TWSE" else "otc"] += float(r["value"]) / 1e8
+                except ValueError:
+                    pass
+        with open(path, encoding="utf-8-sig", errors="replace") as f:
+            rows = list(csv.reader(f))[1:]
+        for ct in CHECK_TIMES:
+            mins = lambda x: int(x[:2]) * 60 + int(x[3:5])
+            got = [r for r in rows if 0 <= mins(ct) - mins(r[0]) <= 10]   # 該時點前 10 分鐘內的最後一筆
+            if not got:
+                continue
+            r = got[-1]
+            for k, i in (("tse", 3), ("otc", 4)):
+                try:
+                    est = float(r[i])
+                except (IndexError, ValueError):
+                    continue
+                if act[k]:
+                    out.append([ds, ct, "上市" if k == "tse" else "上櫃", round(est), round(act[k]), round((est / act[k] - 1) * 100, 1)])
+    return out
+
+
+def check_twap(days, cfg):
+    """TWAP 估全天對答案：答案＝晚上用逐秒紀錄重算，這組當天真的做到收盤的張數"""
+    out = []
+    for ds in days:
+        est_path, tape = os.path.join(LOGS, f"twap_est_{ds}.csv"), os.path.join(LOGS, f"tape_{ds}.csv")
+        if not os.path.exists(tape):
+            continue
+        with open(est_path, encoding="utf-8-sig", errors="replace") as f:
+            ests = list(csv.DictReader(f))
+        codes = {r["代號"] for r in ests}
+        det = twap.TwapDetector(cfg, {}, {c: "" for c in codes})
+        twap.replay_into(det, tape, codes)
+        for r in ests:
+            size, gap = float(r["每筆張數"]), float(r["間隔秒"])
+            hh, mm, ss = r["開始"].split(":")
+            day = dt.datetime(int(ds[:4]), int(ds[4:6]), int(ds[6:]), tzinfo=TZ).timestamp()
+            start = day + int(hh) * 3600 + int(mm) * 60 + int(ss)
+            fin = [p for p in det.pats.get(r["代號"], []) if p["size"] == size and abs(p["gap"] - gap) <= 3
+                   and abs(p["start"] - start) <= 3 * gap]
+            if not fin:
+                continue
+            act = fin[0]["n"] * size
+            est = float(r["估全天"])
+            out.append([ds, r["時間"][:5], r["代號"], f"{size:g}", gap, round(est), round(act),
+                        round((est / act - 1) * 100, 1) if act else ""])
+    return out
+
+
 def calibrate_now(cfg):
     """晚上跑：抓證交所最新已發行單位數，比對今天（和之前）的估申贖組數。python monitor.py --calibrate"""
     data = json.loads(fetch(EtfNav.URL + "?_=%d" % (time.time() * 1000), headers={"Referer": MIS + "etf_nav.jsp?ex=tse"}))
@@ -1177,6 +1259,29 @@ def calibrate_now(cfg):
         say(build_profile.build(quiet=True))
     except Exception as e:
         say(f"大盤成交值分布沒有重算：{e}")
+    days = sorted({os.path.basename(p)[4:12] for p in glob.glob(os.path.join(LOGS, "mkt_[0-9]*.csv"))})[-10:]
+    rows = check_mkt(days)
+    if rows:
+        with open(os.path.join(LOGS, "mkt_check.csv"), "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["日期", "時點", "市場", "預估億", "實際億", "誤差%"])
+            w.writerows(rows)
+        last = [r for r in rows if r[0] == rows[-1][0]]
+        say(f"大盤預估量對答案（{last[0][0]}）：" + "、".join(f"{r[1]}{r[2]} {r[5]:+g}%" for r in last if r[2] == "上市")
+            + "。明細 logs/mkt_check.csv")
+    tdays = sorted({os.path.basename(p)[9:17] for p in glob.glob(os.path.join(LOGS, "twap_est_[0-9]*.csv"))})[-10:]
+    trows = check_twap(tdays, cfg)
+    if trows:
+        with open(os.path.join(LOGS, "twap_check.csv"), "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["日期", "估的時點", "代號", "每筆張數", "間隔秒", "估全天", "實際做到收盤", "誤差%"])
+            w.writerows(trows)
+        last = [r for r in trows if r[0] == trows[-1][0] and r[7] != ""]
+        by = defaultdict(list)
+        for r in last:
+            by[r[1][:2]].append(abs(r[7]))
+        say(f"TWAP 估全天對答案（{trows[-1][0]}，{len(last)} 筆）：" + "、".join(
+            f"{h} 點估的平均誤差 {sum(v)/len(v):.0f}%" for h, v in sorted(by.items())) + "。明細 logs/twap_check.csv")
     ck = calibrate(cfg)
     if not ck:
         say(f"記下 {n} 檔已發行單位數；還沒有可以比對的日子（要先有一天盤中估計＋當晚或隔天的單位數）。")
@@ -1306,6 +1411,8 @@ def main():
             status["last_quote"] = max(q["ts"] for q in qs)
         return len(qs)
 
+    twap_logged = [0.0]
+
     def etf_poll():
         try:
             alerts = etf.poll()
@@ -1313,6 +1420,14 @@ def main():
                 out.emit(alerts)
         except Exception as e:
             say(f"{now():%H:%M:%S} ETF 預估淨值抓取失敗（{e}）")
+        try:                                    # 預估數字都存下來，晚上 --calibrate 對答案
+            mkt.state()
+            t = now()
+            if time.time() - twap_logged[0] >= 1800 or (t.hour == 13 and t.minute >= 24 and twap_logged[0] < time.time() - 120):
+                twap_logged[0] = time.time()
+                log_twap_est(tw, t)
+        except Exception as e:
+            say(f"{now():%H:%M:%S} 預估紀錄失敗（{e}）")
 
     def summary():
         if det.init_locked:

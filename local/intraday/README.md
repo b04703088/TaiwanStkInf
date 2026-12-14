@@ -115,3 +115,14 @@ powershell -ExecutionPolicy Bypass -File $env:TEMP\tide_setup.ps1 -NoRun
 - 用 MIS 時請求太頻繁會被暫時封鎖。程式預設每 2 秒一次；遇到失敗會自動等 1～5 分鐘再試。不要把 `request_gap_sec` 調太低。
 - 開盤前 5 分鐘量本來就大，「N 分鐘爆量」不報（`vol_skip_open_min`）；「今日累積量超過均量」照報。
 - Telegram 推播在背景送，不會卡住每秒報價；同步大單／TWAP 三種一律推播。
+
+
+## 預估數字晚上對答案（Leo 2026-12-14：有預估數字就要記錄、晚上對答案）
+
+平日 19:30 排程「盤中偵測申贖校正」跑 `python monitor.py --calibrate`，結果寫在 logs 和 run log：
+
+| 預估 | 盤中紀錄 | 答案 | 結果 |
+|---|---|---|---|
+| ETF 估申贖組數 | logs/etf_flow_日期.csv | 證交所已發行單位數變動 | logs/etf_flow_check.csv |
+| 大盤預估量 | logs/mkt_日期.csv（每分鐘） | 潮汐收盤檔同一批股票＋ETF 成交值加總 | logs/mkt_check.csv（09:05、09:30、10、11、12、13、13:20 各時點誤差%） |
+| TWAP 估全天張數 | logs/twap_est_日期.csv（每 30 分鐘＋13:24） | 晚上用逐秒紀錄重算，這組當天真的做到收盤的張數 | logs/twap_check.csv |
