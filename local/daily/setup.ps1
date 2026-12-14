@@ -145,6 +145,12 @@ if (Test-Path (Join-Path $Folders.intraday "monitor.py")) {
   $lnk.Description = "Leo's Desk 盤中偵測"
   $lnk.Save()
   Say "桌面已建立「盤中偵測」捷徑：雙擊開 App 視窗，9:00 前開會自動等開盤，收盤自動停"
+  # ETF 估申贖組數：每個交易日晚上抓證交所已發行單位數，跟盤中估計比對（logs\etf_flow_check.csv）
+  $act2 = New-ScheduledTaskAction -Execute $pyw -Argument "`"$($Folders.intraday)\monitor.py`" --calibrate" -WorkingDirectory $Folders.intraday
+  $trg2 = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "19:30"
+  $set2 = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+  Register-ScheduledTask -TaskName "盤中偵測申贖校正" -Action $act2 -Trigger $trg2 -Settings $set2 -Force | Out-Null
+  Say "已建立 Windows 排程「盤中偵測申贖校正」：平日 19:30 比對 ETF 估申贖組數和實際值"
 }
 
 # ---- 5. 每日排程

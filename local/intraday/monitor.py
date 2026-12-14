@@ -33,6 +33,7 @@ ETF 預估淨值 FinMind 沒有，照舊問證交所 MIS（30 秒一次）。
 import concurrent.futures
 import csv
 import datetime as dt
+import glob
 import io
 import json
 import os
@@ -85,6 +86,9 @@ DEFAULT_CONFIG = {
     "etf_premium_pct": 1.0,     # ETF 折溢價 |%| 超過多少就警示
     "etf_liq_min_yi": 0.1,      # ETF 警示只看近5日均成交值 >= 幾億（畫面的 ETF 表另外可切換）
     "etf_every_sec": 15,        # ETF 預估淨值多久問一次
+    "etf_create_bp": 40,        # 估申購：溢價 >= 幾 bp 時的成交量算「可能申購」
+    "etf_redeem_bp": 60,        # 估贖回：折價 >= 幾 bp 時的成交量算「可能贖回」
+    "etf_unit_size": 500000,    # 一組幾個受益權單位（股）
     "twap_min_lots": 5,         # TWAP 規律單：每筆至少幾張
     "twap_window_min": 10,      # 看最近幾分鐘
     "twap_min_hits": 6,         # 同一張數至少出現幾次
@@ -601,6 +605,103 @@ class Detector:
 
 # ---------- ETF 折溢價（證交所 ETF 即時預估淨值） ----------
 
+# ---------- ETF 估申贖組數（2026-12-14 Leo：溢價 >= 40bp 的量算申購、折價 >= 60bp 算贖回，一組 50 萬單位） ----------
+# 盤中累計的量存 logs/etf_flow_YYYYMMDD.csv；實際值用證交所 all_etf.txt 的已發行單位數：
+# 盤中記一次（= 前一晚的數字）存 logs/etf_units.csv，當天實際申贖 = 隔天盤中單位數（沒有就用當晚 --calibrate 抓的）− 當天盤中單位數。
+# 比對結果 logs/etf_flow_check.csv。
+
+UNITS_LOG = os.path.join(LOGS, "etf_units.csv")
+_units_seen = {}
+
+
+def _load_units():
+    out = {}
+    if os.path.exists(UNITS_LOG):
+        with open(UNITS_LOG, encoding="utf-8-sig", errors="replace") as f:
+            for r in csv.reader(f):
+                if len(r) == 4 and r[0] != "日期":
+                    try:
+                        out[(r[0], r[1], r[2])] = float(r[3])
+                    except ValueError:
+                        pass
+    return out
+
+
+def record_units(code, units, t=None):
+    """記已發行單位數：14:00 前算「盤中」（每天只記第一次），之後算「盤後」（有變才記）"""
+    t = t or now()
+    if not _units_seen:
+        _units_seen.update(_load_units() or {("", "", ""): 0})
+    key = (t.strftime("%Y-%m-%d"), "盤中" if t.hour < 14 else "盤後", code)
+    old = _units_seen.get(key)
+    if old is not None and (key[1] == "盤中" or old == units):
+        return
+    _units_seen[key] = units
+    os.makedirs(LOGS, exist_ok=True)
+    new = not os.path.exists(UNITS_LOG)
+    with open(UNITS_LOG, "a", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(["日期", "時段", "代號", "已發行單位數"])
+        w.writerow([*key, f"{units:.0f}"])
+
+
+def load_flow(day):
+    path = os.path.join(LOGS, "etf_flow_" + day.strftime("%Y%m%d") + ".csv")
+    out = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8-sig", errors="replace") as f:
+            for r in list(csv.reader(f))[1:]:
+                try:
+                    out[r[0]] = {"tot": float(r[2]), "sub": float(r[3]), "red": float(r[4]), "name": r[1]}
+                except (IndexError, ValueError):
+                    pass
+    return out
+
+
+def calibrate(cfg):
+    """每個有估計的交易日：估淨組數 vs 實際單位數變動。回傳最近一天的摘要給畫面。"""
+    unit = cfg["etf_unit_size"]
+    units = {}
+    for (d, ph, c), u in _load_units().items():
+        units.setdefault((d, ph), {})[c] = u
+    sess = sorted(d for d, ph in units if ph == "盤中")
+    rows, latest = [], None
+    for path in sorted(glob.glob(os.path.join(LOGS, "etf_flow_[0-9]*.csv"))):
+        ds = os.path.basename(path)[9:17]
+        day = f"{ds[:4]}-{ds[4:6]}-{ds[6:]}"
+        before = units.get((day, "盤中"))
+        nxt = next((d for d in sess if d > day), None)
+        after = units.get((nxt, "盤中")) if nxt else units.get((day, "盤後"))
+        if not before or not after:
+            continue
+        flow = load_flow(dt.date(int(ds[:4]), int(ds[4:6]), int(ds[6:])))
+        for c in sorted(set(flow) | {c for c in before if c in after and after[c] != before[c]}):
+            if c not in before or c not in after:
+                continue
+            f = flow.get(c, {})
+            est_sub, est_red = f.get("sub", 0) * 1000 / unit, f.get("red", 0) * 1000 / unit
+            act = (after[c] - before[c]) / unit
+            if not f and not act:
+                continue
+            rows.append([day, c, f.get("name", ""), round(est_sub, 1), round(est_red, 1),
+                         round(est_sub - est_red, 1), round(act, 1), "隔天盤中" if nxt else "當晚"])
+        latest = day
+    if not rows:
+        return {}
+    os.makedirs(LOGS, exist_ok=True)
+    with open(os.path.join(LOGS, "etf_flow_check.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["日期", "代號", "名稱", "估申購組", "估贖回組", "估淨組", "實際組", "實際來源"])
+        w.writerows(rows)
+    last = [r for r in rows if r[0] == latest]
+    sig = [r for r in last if abs(r[6]) >= 1 or abs(r[5]) >= 1]
+    hit = [r for r in sig if (r[5] > 0) == (r[6] > 0) and abs(r[5]) >= 0.5]
+    est_t, act_t = sum(r[5] for r in sig), sum(r[6] for r in sig)
+    return {"date": latest, "n": len(sig), "hit": len(hit), "est": round(est_t, 1), "act": round(act_t, 1),
+            "src": last[0][7] if last else "", "rows": {r[1]: [r[5], r[6]] for r in last}}
+
+
 class EtfNav:
     URL = MIS + "data/all_etf.txt"
 
@@ -612,6 +713,12 @@ class EtfNav:
         self.hist = defaultdict(list)           # code -> [(ts, 折溢價%)]，畫面畫今天的走勢
         self.day = now().date()
         self.expo = self.load_exposure()
+        self.navs = {}                          # code -> 最新預估淨值
+        self.flow = load_flow(self.day)         # code -> {"tot","sub","red"}（張），今天累計，重開程式接著算
+        self.cum = {}                           # code -> 上一筆累計量
+        self.flow_saved = time.time()
+        self.check = calibrate(cfg)             # 前一交易日估計 vs 實際
+        self.checked = False                    # 今天盤中單位數記下後再比一次（才有昨天的實際值）
 
     # 曝險：純台股／含海外個股／債券商品。潮汐每天用持股算好 data/etf/exposure.csv（build_etf_exposure.py），
     # 名單外的新 ETF 用名稱判斷。
@@ -655,6 +762,42 @@ class EtfNav:
             return "期貨商品"
         return "股票"
 
+    def on_quote(self, q):
+        """ETF 每筆快照：這段新增的成交量，依當下市價對預估淨值的折溢價歸到「可能申購／贖回」"""
+        c, cum, px = q["code"], q.get("cumvol"), q.get("price")
+        if cum is None:
+            return
+        last = self.cum.get(c)
+        self.cum[c] = cum
+        if last is None or cum <= last:                # 第一筆當基準（重開程式時不把之前的量算進來）
+            return
+        dv, nav = cum - last, self.navs.get(c)
+        f = self.flow.setdefault(c, {"tot": 0, "sub": 0, "red": 0})
+        f["tot"] += dv
+        if not nav or not px:
+            return
+        bp = (px / nav - 1) * 1e4
+        if bp >= self.cfg["etf_create_bp"]:
+            f["sub"] += dv
+        elif bp <= -self.cfg["etf_redeem_bp"]:
+            f["red"] += dv
+
+    def save_flow(self):
+        self.flow_saved = time.time()
+        unit = self.cfg["etf_unit_size"] / 1000
+        path = os.path.join(LOGS, "etf_flow_" + self.day.strftime("%Y%m%d") + ".csv")
+        names = {r["code"]: r["name"] for r in self.rows}
+        try:
+            with open(path + ".tmp", "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["代號", "名稱", "總量張", "溢價量張", "折價量張", "估申購組", "估贖回組", "估淨組"])
+                for c, x in sorted(self.flow.items()):
+                    w.writerow([c, names.get(c, ""), round(x["tot"]), round(x["sub"]), round(x["red"]),
+                                round(x["sub"] / unit, 1), round(x["red"] / unit, 1), round((x["sub"] - x["red"]) / unit, 1)])
+            os.replace(path + ".tmp", path)
+        except OSError as e:
+            say(f"ETF 申贖估計存檔失敗：{e}")
+
     def history(self, codes=None, points=120):
         """今天的折溢價走勢，每檔最多 points 點（太多就抽樣）"""
         out = {}
@@ -689,12 +832,29 @@ class EtfNav:
                     continue
                 x = self.info.get(code, {})
                 name = x.get("name") or str(m.get("b") or "").strip()
+                self.navs[code] = nav
+                units = num(m.get("c"))
+                if units:
+                    record_units(code, units)
                 reg, fpct = self.region(code, name)
                 rows[code] = {"code": code, "name": name, "kind": self.kind(code, name), "reg": reg, "fpct": fpct,
                               "px": px, "nav": nav, "prem": prem, "liq": x.get("avg_val", 0)}
+        if not self.checked and rows:
+            self.checked = True
+            self.check = calibrate(self.cfg)
         if now().date() != self.day:
             self.hist.clear()
             self.day = now().date()
+            self.flow, self.cum = {}, {}
+        unit = self.cfg["etf_unit_size"] / 1000          # 一組幾張
+        for c, r in rows.items():
+            f = self.flow.get(c) or {}
+            r["sub"] = f.get("sub", 0) / unit
+            r["red"] = f.get("red", 0) / unit
+            r["net"] = r["sub"] - r["red"]
+            r["tot"] = f.get("tot", 0) / unit
+            ck = self.check.get("rows", {}).get(c)
+            r["chk"] = ck                                  # 前一交易日 [估淨組數, 實際組數]
         for c, r in rows.items():
             h = self.hist[c]
             if not h or h[-1][1] != r["prem"] or ts - h[-1][0] >= 60:
@@ -704,6 +864,8 @@ class EtfNav:
             r["hi"] = max(p for _, p in h)
             r["lo"] = min(p for _, p in h)
         self.rows = sorted(rows.values(), key=lambda r: -abs(r["prem"]))
+        if time.time() - self.flow_saved >= 60:
+            self.save_flow()
         th = self.cfg["etf_premium_pct"]
         for r in self.rows:
             side = "溢價" if r["prem"] >= th else "折價" if r["prem"] <= -th else None
@@ -854,7 +1016,29 @@ def ui_state(ctx, status, since):
                     "twap": {"size": state[0], "gap": state[1], "start": state[2]} if state else None,
                     "big": {"ts": big[0], "dv": big[1], "tt": big[2]} if big else None})
     return {"status": st, "alerts": alerts, "n": len(rows), "twap": tws, "etf": ctx["etf"].rows,
-            "watch": sorted(ctx["watch"]), "th": {"etf": cfg["etf_premium_pct"]}}
+            "watch": sorted(ctx["watch"]), "th": {"etf": cfg["etf_premium_pct"]},
+            "etf_check": {k: v for k, v in ctx["etf"].check.items() if k != "rows"},
+            "etf_bp": [cfg["etf_create_bp"], cfg["etf_redeem_bp"], cfg["etf_unit_size"]]}
+
+
+def calibrate_now(cfg):
+    """晚上跑：抓證交所最新已發行單位數，比對今天（和之前）的估申贖組數。python monitor.py --calibrate"""
+    data = json.loads(fetch(EtfNav.URL + "?_=%d" % (time.time() * 1000), headers={"Referer": MIS + "etf_nav.jsp?ex=tse"}))
+    n = 0
+    for blk in data.get("a1") or []:
+        for m in blk.get("msgArray") or []:
+            code, units = str(m.get("a") or "").strip(), num(m.get("c"))
+            if code and units:
+                record_units(code, units)
+                n += 1
+    ck = calibrate(cfg)
+    if not ck:
+        say(f"記下 {n} 檔已發行單位數；還沒有可以比對的日子（要先有一天盤中估計＋當晚或隔天的單位數）。")
+        return
+    say(f"{ck['date']} 估申贖 vs 實際（{ck['src']}）：{ck['n']} 檔有申贖，方向對 {ck['hit']} 檔；"
+        f"合計估淨 {ck['est']:+g} 組、實際 {ck['act']:+g} 組。明細 logs/etf_flow_check.csv")
+    for c, (e, a) in sorted(ck["rows"].items(), key=lambda x: -abs(x[1][1]))[:15]:
+        say(f"  {c}  估 {e:+.1f}  實際 {a:+.1f}")
 
 
 def open_source(cfg, info):
@@ -878,6 +1062,9 @@ def main():
     for a in sys.argv:
         if a.startswith("--source="):
             cfg["source"] = a.split("=", 1)[1]
+    if "--calibrate" in sys.argv:
+        calibrate_now(cfg)
+        return
     status = {"phase": "載入中", "source": "", "plan": "", "last_quote": 0, "calls_hr": 0, "scan": 0,
               "round_sec": 0, "error": "", "day": now().strftime("%Y-%m-%d"), "started": time.time()}
     ctx = {}                                    # 載入完才有的東西，畫面先顯示「載入中」
@@ -899,11 +1086,14 @@ def main():
     watch = load_watch()
     sides = twap.load_list(ensure_file("twap_list.txt", TWAP_DEFAULT))
     stock = lambda c: len(c) == 4 and c.isdigit()
-    liquid = {c for c, x in info.items() if stock(c) and x["avg_val"] >= cfg["liq_min_yi"]}
-    rest = {c for c in info if stock(c)} - liquid if cfg["scan_all"] else set()
+    is_etf = lambda c: c.startswith("00")               # ETF 也要報價：估申贖組數用成交量
+    etfs = {c for c in info if is_etf(c)}
+    scanned = lambda c: stock(c) or is_etf(c)
+    liquid = {c for c, x in info.items() if scanned(c) and x["avg_val"] >= cfg["liq_min_yi"]}
+    rest = {c for c in info if scanned(c)} - liquid if cfg["scan_all"] else set()
     fast = sorted(set(sides) | watch)[:cfg["fm_batch"]]
     # 每次請求最多 50 檔、算一次：名單不滿 50 檔就用成交值最大的股票補滿，一樣每秒更新、不多花次數
-    top = sorted(liquid - set(fast), key=lambda c: -info[c]["avg_val"])
+    top = sorted({c for c in liquid if stock(c)} - set(fast), key=lambda c: -info[c]["avg_val"])
     fast_named = len(fast)
     fast = fast + top[:max(0, cfg["fm_batch"] - len(fast))] if src_is_fm(cfg) else fast
     full = sorted(liquid - set(fast))
@@ -926,6 +1116,7 @@ def main():
     if "--check" in sys.argv:
         say("檢查完成。")
         return
+
     last_cum = {}
     all_q = {}
     fast_set = set(fast)
@@ -934,6 +1125,9 @@ def main():
         alerts, tape = [], []
         for q in qs:
             if not q.get("code"):
+                continue
+            if q["code"] in etfs:
+                etf.on_quote(q)
                 continue
             alerts += det.update(q)
             if q["price"] and q["ref"]:
@@ -984,6 +1178,7 @@ def main():
         if not test and not in_session(t):
             if t.hour * 100 + t.minute > 1335 or t.weekday() >= 5:
                 status["phase"] = "已收盤" if t.weekday() < 5 else "休市"
+                etf.save_flow()
                 say("已收盤，停止抓報價。" + ("畫面保留到你關掉視窗。" if server else ""))
                 linger(server)
                 return
