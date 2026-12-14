@@ -1228,6 +1228,13 @@ def main():
 
     det = Detector(cfg, info, {g: v["codes"] for g, v in groups.items()}, watch)
     tw = twap.TwapDetector(cfg, info, sides)
+    tape = os.path.join(LOGS, f"tape_{now():%Y%m%d}.csv")
+    if os.path.exists(tape):                    # 盤中重開：先回放今天的逐秒紀錄，TWAP 各組和已成交張數接著算
+        try:
+            n = twap.replay_into(tw, tape)
+            say(f"已回放今天的逐秒紀錄 {n:,} 筆，TWAP 目前 {sum(len(v) for v in tw.pats.values())} 組。")
+        except Exception as e:
+            say(f"回放今天的逐秒紀錄失敗（{e}），TWAP 從現在開始算。")
     etf = EtfNav(cfg, info)
     mkt = MarketVol(info, scan)
     out = Output(cfg, watch)

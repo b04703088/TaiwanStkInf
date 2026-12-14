@@ -156,6 +156,9 @@ class TwapDetector:
         dens = len(times) / span
         p1 = min(1.0, dens * (2 * tol + 1))
         lo, hi = c["twap_gap_range"]
+        cands = (hi - lo + 1) * min(3, len(times))
+        if cands * p1 ** (len(times) - 1) > c["twap_max_chance"]:
+            return None                                 # 全部都對上也不夠顯著（散單太密），不用找
         best = None
         for anchor_i in range(len(times) - 1, max(-1, len(times) - 4), -1):
             anchor = times[anchor_i]
@@ -185,7 +188,6 @@ class TwapDetector:
         if not best:
             return None
         _, n, g, idx = best
-        cands = (hi - lo + 1) * min(3, len(times))
         if cands * p1 ** (n - 1) > c["twap_max_chance"]:
             return None
         idx.sort()
@@ -269,11 +271,37 @@ class TwapDetector:
         return out
 
 
-# ---- 回放：python twap.py logs/tape_20261214.csv [代號 ...] ----
-def replay(path, codes=None):
+def replay_into(det, path, codes=None, show=None):
+    """把逐秒紀錄（monitor 的 logs/tape_日期.csv）餵進 det，回傳筆數；show(alert) 可印出過程"""
     import csv
     import os
     import re
+    ds = re.search(r"(\d{8})", os.path.basename(path)).group(1)
+    base = dt.datetime(int(ds[:4]), int(ds[4:6]), int(ds[6:]), tzinfo=TZ).timestamp()
+    num = lambda v: float(v) if v not in ("", None) else None
+    n = 0
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for r in csv.DictReader(f):
+            if codes and r.get("code") not in codes:
+                continue
+            try:
+                hh, mm, ss = r["time"].split(":")
+                q = {"code": r["code"], "ts": base + int(hh) * 3600 + int(mm) * 60 + float(ss),
+                     "cumvol": num(r["cum_vol"]), "last_vol": num(r["last_vol"]),
+                     "tick_type": int(r["tick_type"] or 0), "price": num(r["price"])}
+            except (KeyError, ValueError):
+                continue
+            n += 1
+            for a in det.update(q):
+                if show:
+                    show(a)
+    det.big.clear()                                  # 回放的大單不拿來報同步大單
+    return n
+
+
+# ---- 回放：python twap.py logs/tape_20261214.csv [代號 ...] ----
+def replay(path, codes=None):
+    import os
     import monitor
     cfg = dict(monitor.DEFAULT_CONFIG)
     try:
@@ -284,24 +312,16 @@ def replay(path, codes=None):
         if cfg.get(k) == old:
             cfg[k] = monitor.DEFAULT_CONFIG[k]
     sides = load_list(os.path.join(monitor.HERE, "twap_list.txt"))
-    ds = re.search(r"(\d{8})", os.path.basename(path)).group(1)
-    day = dt.datetime(int(ds[:4]), int(ds[4:6]), int(ds[6:]), tzinfo=TZ)
-    rows = list(csv.DictReader(open(path, encoding="utf-8", errors="replace")))
-    codes = set(codes or [r["code"] for r in rows])
+    codes = set(codes or [])
     for c in codes:
         sides.setdefault(c, "")
     det = TwapDetector(cfg, {}, sides)
-    num = lambda v: float(v) if v not in ("", None) else None
-    last = 0
-    for r in rows:
-        if r["code"] not in codes:
-            continue
-        hh, mm, ss = r["time"].split(":")
-        ts = day.timestamp() + int(hh) * 3600 + int(mm) * 60 + float(ss)
-        last = max(last, ts)
-        for a in det.update({"code": r["code"], "ts": ts, "cumvol": num(r["cum_vol"]), "last_vol": num(r["last_vol"]),
-                             "tick_type": int(r["tick_type"] or 0), "price": num(r["price"])}):
-            print(hms(a["ts"]), a["code"], a["detail"])
+    last = [0]
+
+    def show(a):
+        print(hms(a["ts"]), a["code"], a["detail"])
+    replay_into(det, path, codes or None, show)
+    last = max((p["last"] for ps in det.pats.values() for p in ps), default=0)
     print(f"\n== 到 {hms(last)} 各組 ==")
     for c in sorted(det.pats):
         for p in det.summary(c, last):

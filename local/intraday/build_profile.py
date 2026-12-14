@@ -50,12 +50,22 @@ def build(src=None, quiet=False):
     minutes = [f"{h:02d}:{m:02d}" for h in range(9, 14) for m in range(60) if h * 60 + m <= 13 * 60 + 30]
     curves = []
     for fp in files:
-        df = pd.read_parquet(fp, columns=["stock_id", "deal_price", "volume", "Time"])
+        df = pd.read_parquet(fp)
+        # 兩種格式：local/tick 併檔（ts, stock_id, price, volume, tick_type）或 FinMind 原始（deal_price, Time）
+        px = "price" if "price" in df.columns else "deal_price"
         df = df[df["stock_id"].astype(str).isin(codes)]
         if df.empty:
             continue
-        df["val"] = df["deal_price"].astype(float) * df["volume"].astype(float)
-        df["m"] = df["Time"].astype(str).str[:5]
+        df["val"] = df[px].astype(float) * df["volume"].astype(float)
+        if "ts" in df.columns:
+            t = pd.to_datetime(df["ts"])
+            if t.dt.tz is not None:
+                t = t.dt.tz_convert("Asia/Taipei")
+            elif t.dt.hour.min() < 5:                   # 沒時區又是 UTC 的話補 8 小時
+                t = t + pd.Timedelta(hours=8)
+            df["m"] = t.dt.strftime("%H:%M")
+        else:
+            df["m"] = df["Time"].astype(str).str[:5]
         by = df.groupby("m")["val"].sum()
         tot = by.sum()
         if tot <= 0:
