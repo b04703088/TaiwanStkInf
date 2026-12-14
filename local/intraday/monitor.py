@@ -1140,6 +1140,28 @@ def ui_state(ctx, status, since):
             "etf_bp": [cfg["etf_create_bp"], cfg["etf_redeem_bp"], cfg["etf_unit_size"]]}
 
 
+def seed_detector(det, path, cfg):
+    """盤中重開：用逐秒紀錄最近幾分鐘的價量補回急拉／爆量要用的視窗（只有 TWAP 名單的股票有紀錄），不發警示"""
+    base = now().replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    since = time.time() - max(cfg["surge_minutes"], cfg["vol_minutes"]) * 60 - 30
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for r in csv.DictReader(f):
+            try:
+                hh, mm, ss = r["time"].split(":")
+                ts = base + int(hh) * 3600 + int(mm) * 60 + float(ss)
+                if ts < since:
+                    continue
+                q = {"code": r["code"], "ts": ts, "price": num(r["price"]), "cumvol": num(r["cum_vol"]),
+                     "bid1": num(r["bid1"]), "ask1": num(r["ask1"]), "bidq": None, "askq": None,
+                     "up": None, "down": None, "ref": None}
+            except (KeyError, ValueError):
+                continue
+            det.update(q)
+    det.last_alert.clear()                     # 回放不算冷卻；漲跌停狀態等真報價再判斷
+    det.limit_state.clear()
+    det.recent.clear()
+
+
 def calibrate_now(cfg):
     """晚上跑：抓證交所最新已發行單位數，比對今天（和之前）的估申贖組數。python monitor.py --calibrate"""
     data = json.loads(fetch(EtfNav.URL + "?_=%d" % (time.time() * 1000), headers={"Referer": MIS + "etf_nav.jsp?ex=tse"}))
@@ -1233,6 +1255,7 @@ def main():
         try:
             n = twap.replay_into(tw, tape)
             say(f"已回放今天的逐秒紀錄 {n:,} 筆，TWAP 目前 {sum(len(v) for v in tw.pats.values())} 組。")
+            seed_detector(det, tape, cfg)
         except Exception as e:
             say(f"回放今天的逐秒紀錄失敗（{e}），TWAP 從現在開始算。")
     etf = EtfNav(cfg, info)
