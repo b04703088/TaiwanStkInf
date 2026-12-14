@@ -63,6 +63,11 @@ jobs:
         continue-on-error: true  # 規模資料失敗不影響持股資料
         run: python fetch_etf_aum.py
 
+      - name: Build ETF exposure (純台股／含海外)
+        if: always()
+        continue-on-error: true  # 盤中偵測 App 的 ETF 價差分頁用（不連外）
+        run: python build_etf_exposure.py
+
       - name: Fetch TIP index review schedule
         if: always()
         continue-on-error: true  # 行事曆失敗不影響持股資料

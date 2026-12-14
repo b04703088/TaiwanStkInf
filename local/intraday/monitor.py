@@ -611,6 +611,36 @@ class EtfNav:
         self.rows = []
         self.hist = defaultdict(list)           # code -> [(ts, 折溢價%)]，畫面畫今天的走勢
         self.day = now().date()
+        self.expo = self.load_exposure()
+
+    # 曝險：純台股／含海外個股／債券商品。潮汐每天用持股算好 data/etf/exposure.csv（build_etf_exposure.py），
+    # 名單外的新 ETF 用名稱判斷。
+    FOREIGN_WORDS = ("美", "日本", "日經", "東證", "中國", "滬深", "上証", "上證", "深証", "恒生", "香港", "標普", "S&P",
+                     "納斯達克", "NASDAQ", "費城", "全球", "國際", "亞洲", "亞太", "印度", "越南", "韓", "歐", "德國", "英國",
+                     "新興", "MAG7", "FANG", "ARK", "中概", "陸股", "A股", "道瓊")
+    NON_STOCK_WORDS = ("債", "原油", "黃金", "白銀", "黃豆", "商品", "VIX", "美元", "日圓", "非投", "投等", "入息", "布蘭特")
+
+    @staticmethod
+    def load_exposure():
+        try:
+            raw = cached("etf_exposure.csv", RAW + "data/etf/exposure.csv").decode("utf-8-sig")
+        except RuntimeError as e:
+            say(f"ETF 曝險分類下載失敗，改用名稱判斷：{e}")
+            return {}
+        out = {}
+        for r in csv.DictReader(io.StringIO(raw)):
+            out[r["etf"]] = (r["region"], num(r.get("foreign_pct")))
+        return out
+
+    def region(self, code, name):
+        """回傳 (曝險, 海外權重%或None)"""
+        if code in self.expo:
+            return self.expo[code]
+        if code[-1:] in ("B", "D", "U") or any(w in name for w in self.NON_STOCK_WORDS):
+            return "債券商品", None
+        if any(w in name for w in self.FOREIGN_WORDS):
+            return "含海外", None
+        return "台股", None
 
     @staticmethod
     def kind(code, name):
@@ -659,7 +689,8 @@ class EtfNav:
                     continue
                 x = self.info.get(code, {})
                 name = x.get("name") or str(m.get("b") or "").strip()
-                rows[code] = {"code": code, "name": name, "kind": self.kind(code, name),
+                reg, fpct = self.region(code, name)
+                rows[code] = {"code": code, "name": name, "kind": self.kind(code, name), "reg": reg, "fpct": fpct,
                               "px": px, "nav": nav, "prem": prem, "liq": x.get("avg_val", 0)}
         if now().date() != self.day:
             self.hist.clear()
