@@ -64,6 +64,8 @@ main[hidden]{display:none}
 #etfTable th.sorted.asc::after{content:" ▴"}
 #etfTable tr.over td{background:rgba(201,164,92,.07)}
 .kind{font-size:11px;color:var(--ink3);border:1px solid var(--line2);border-radius:4px;padding:0 5px;margin-left:6px}
+.kind.reg-f{color:#7fb2e5;border-color:#2c4a66}
+.seg .c{font-family:var(--mono);color:var(--ink3);font-size:11px}.seg .on .c{color:var(--brass)}
 .spark{display:block}
 .thin{display:inline-flex;align-items:center;gap:6px;color:var(--ink3);font-size:12px}
 .thin input{width:58px;height:26px;border-radius:7px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:12px var(--mono);padding:0 6px}
@@ -429,22 +431,27 @@ $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => showPage(b.d
 
 // ---- ETF 價差分頁
 const KINDS = ["全部", "股票", "主動", "債券", "槓反", "期貨商品"];
+const REGS = [["全部", "全部"], ["台股", "純台股"], ["含海外", "含海外個股"], ["債券商品", "債券商品"]];
+let ereg = store("ereg") || "全部";
 let ekind = store("ekind") || "全部", eliq = store("eliq") ?? 1, eth = store("eth") ?? null, eover = !!store("eover"), eq = "";
 let esort = store("esort") || ["absprem", -1], hist = {};
 const ethv = () => eth ?? ((st.th && st.th.etf) || 1);
 function etfFiltered() {
-  return etfRows.filter(r => (ekind === "全部" || r.kind === ekind) && r.liq >= eliq
+  return etfRows.filter(r => (ekind === "全部" || r.kind === ekind) && (ereg === "全部" || r.reg === ereg) && r.liq >= eliq
     && (!eover || Math.abs(r.prem) >= ethv()) && (!eq || r.code.includes(eq) || r.name.includes(eq)));
 }
 function renderEtfFilters() {
-  const base = etfRows.filter(r => r.liq >= eliq), cnt = {};
+  const base = etfRows.filter(r => r.liq >= eliq), cnt = {}, rc = {};
   for (const r of base) { cnt[r.kind] = (cnt[r.kind] || 0) + 1; cnt["全部"] = (cnt["全部"] || 0) + 1; }
-  $("etfFilters").innerHTML = KINDS.map(k => `<button class="chip ${ekind === k ? "on" : ""}" data-k="${k}">${k}<span class="c">${cnt[k] || 0}</span></button>`).join("")
+  for (const r of base.filter(r => ekind === "全部" || r.kind === ekind)) { rc[r.reg] = (rc[r.reg] || 0) + 1; rc["全部"] = (rc["全部"] || 0) + 1; }
+  $("etfFilters").innerHTML = `<span class="seg" style="margin-left:0" title="純台股：持股全是台股（海外權重 <1%）；含海外個股：持有美日韓等海外股票，盤中預估淨值可能用前一天的海外收盤價"><button disabled style="color:var(--ink3);cursor:default">曝險</button>${REGS.map(([v, t]) => `<button data-r="${v}" class="${ereg === v ? "on" : ""}">${t} <span class="c">${rc[v] || 0}</span></button>`).join("")}</span><span style="flex-basis:100%;height:0"></span>`
+    + KINDS.map(k => `<button class="chip ${ekind === k ? "on" : ""}" data-k="${k}">${k}<span class="c">${cnt[k] || 0}</span></button>`).join("")
     + `<span class="seg" style="margin-left:8px" title="近5日均成交值"><button disabled style="color:var(--ink3);cursor:default">流動性</button>${[["不限",0],["≥1億",1],["≥5億",5],["≥20億",20]].map(o => `<button data-l="${o[1]}" class="${eliq === o[1] ? "on" : ""}">${o[0]}</button>`).join("")}</span>`
     + `<label class="thin" style="margin-left:12px">門檻 ±<input id="eth" type="number" step="0.1" min="0" value="${ethv()}">%</label>`
     + `<button class="chip ${eover ? "on" : ""}" id="eover">只看超過門檻</button>`
     + `<input class="search" id="eq" placeholder="代號 / 名稱" value="${esc(eq)}">`;
   $("etfFilters").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { ekind = b.dataset.k; store("ekind", ekind); renderEtfFilters(); renderEtfAll(); });
+  $("etfFilters").querySelectorAll("[data-r]").forEach(b => b.onclick = () => { ereg = b.dataset.r; store("ereg", ereg); renderEtfFilters(); renderEtfAll(); });
   $("etfFilters").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { eliq = +b.dataset.l; store("eliq", eliq); renderEtfFilters(); renderEtfAll(); });
   $("eth").onchange = () => { const v = parseFloat($("eth").value); eth = isNaN(v) ? null : v; store("eth", eth); renderEtfAll(); };
   $("eover").onclick = () => { eover = !eover; store("eover", eover); renderEtfFilters(); renderEtfAll(); };
@@ -460,6 +467,10 @@ function spark(code, th) {
     + `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#313942" stroke-dasharray="2 3"/>`
     + `<polyline fill="none" stroke="${col}" stroke-width="1.4" points="${h.map(p => X(p[0]) + "," + Y(p[1])).join(" ")}"/></svg>`;
 }
+function regTag(r) {
+  if (r.reg === "含海外") return `<span class="kind reg-f" title="持股的海外股票權重">海外${r.fpct != null ? " " + Math.round(r.fpct) + "%" : ""}</span>`;
+  return "";
+}
 function renderEtfAll() {
   if (page !== "etf") return;
   const th = ethv(), [k, dir] = esort;
@@ -469,7 +480,7 @@ function renderEtfAll() {
   $("etfAllEmpty").style.display = rows.length ? "none" : "";
   const over = rows.filter(r => Math.abs(r.prem) >= th).length;
   $("etfPageSub").textContent = `${rows.length} 檔，超過 ±${th}% 的 ${over} 檔 · 市價對證交所盤中預估淨值，每 15 秒更新`;
-  $("etfAll").innerHTML = rows.map(r => `<tr class="${Math.abs(r.prem) >= th ? "over" : ""}"><td>${stk(r.code, r.name)}<span class="kind">${esc(r.kind)}</span></td>`
+  $("etfAll").innerHTML = rows.map(r => `<tr class="${Math.abs(r.prem) >= th ? "over" : ""}"><td>${stk(r.code, r.name)}<span class="kind">${esc(r.kind)}</span>${regTag(r)}</td>`
     + `<td class="r num">${pxf(r.px)}</td><td class="r num mute">${pxf(r.nav)}</td>`
     + `<td class="r num ${cls(r.prem)}" style="${Math.abs(r.prem) >= th ? "font-weight:600" : ""}">${r.prem > 0 ? "+" : ""}${fmt(r.prem)}%</td>`
     + `<td class="r num ${cls(r.d5)}">${r.d5 == null ? "—" : (r.d5 > 0 ? "+" : "") + fmt(r.d5)}</td>`
