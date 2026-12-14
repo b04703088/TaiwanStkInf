@@ -155,7 +155,7 @@ tr.fresh td{animation:fresh 2.4s ease-out}
     <div><b>盤中偵測</b> <span>Leo's Desk</span></div>
   </div>
   <div class="clock num" id="clock">--:--:--</div>
-  <nav class="tabs" id="tabs"><button data-p="main" class="on">總覽</button><button data-p="grp">族群漲跌</button><button data-p="etf">ETF 價差</button></nav>
+  <nav class="tabs" id="tabs"><button data-p="main" class="on">總覽</button><button data-p="grp">族群漲跌</button><button data-p="etf">ETF 價差</button><button data-p="auc">尾盤利差</button></nav>
   <span class="pill"><span class="dot" id="phaseDot"></span><span id="phase">連線中</span></span>
   <span class="pill" id="src">—</span>
   <div class="spacer"></div>
@@ -234,6 +234,20 @@ tr.fresh td{animation:fresh 2.4s ease-out}
         <th>今日走勢</th><th class="r" data-s="liq">日均值(億)</th></tr></thead>
       <tbody id="etfAll"></tbody></table>
       <div class="empty" id="etfAllEmpty"><b>還沒有資料</b>盤中每 15 秒從證交所抓一次預估淨值</div>
+    </div>
+  </div>
+</section>
+<section class="etfpage" id="pageAuc" hidden>
+  <div class="card" style="flex:1">
+    <div class="card-h"><h2>尾盤利差</h2><span class="sub" id="aucSub">13:25 前最後成交價 vs 收盤競價試撮價</span></div>
+    <div class="filters" id="aucFilters"></div>
+    <div class="scroll">
+      <table id="aucTable"><thead><tr>
+        <th data-s="code">股票</th><th class="r" data-s="pre">13:25 前最後價</th><th class="r" data-s="trial">試撮價</th><th>來源</th>
+        <th class="r" data-s="spread">利差</th><th class="r" data-s="tvol">試撮量</th><th class="r" data-s="close">收盤價</th><th class="r" data-s="actual">實際利差</th>
+        <th class="r" data-s="liq">日均值(億)</th></tr></thead>
+      <tbody id="aucAll"></tbody></table>
+      <div class="empty" id="aucEmpty"><b>13:25 收盤競價開始後才有資料</b>13:24–13:25 最後一筆成交價對收盤試撮價，利差超過門檻的列出來；13:30 收盤後補上實際收盤價</div>
     </div>
   </div>
 </section>
@@ -338,6 +352,45 @@ function renderAlerts(freshFrom = Infinity) {
   $("alertSub").textContent = alerts.length ? `今天 ${alerts.length} 則，最新 ${last}` : "今天 0 則";
 }
 
+// ---- 尾盤利差
+let aucRows = [], aucDef = 1.5, auLiq = store("auLiq") ?? 1, ath = store("ath") ?? null, aover = store("aover") ?? true, asort = store("asort") || ["absspread", -1];
+const athv = () => ath ?? aucDef;
+function renderAucFilters() {
+  $("aucFilters").innerHTML = `<span class="seg" style="margin-left:0" title="近5日均成交值"><button disabled style="color:var(--ink3);cursor:default">流動性</button>${[["不限",0],["≥1億",1],["≥5億",5],["≥20億",20]].map(o => `<button data-l="${o[1]}" class="${auLiq === o[1] ? "on" : ""}">${o[0]}</button>`).join("")}</span>`
+    + `<label class="thin" style="margin-left:12px">門檻 ±<input id="ath" type="number" step="0.1" min="0" value="${athv()}">%</label>`
+    + `<button class="chip ${aover ? "on" : ""}" id="aover">只看超過門檻</button>`;
+  $("aucFilters").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { auLiq = +b.dataset.l; store("auLiq", auLiq); renderAucFilters(); renderAuc(); });
+  $("ath").onchange = () => { const v = parseFloat($("ath").value); ath = isNaN(v) ? null : v; store("ath", ath); renderAuc(); };
+  $("aover").onclick = () => { aover = !aover; store("aover", aover); renderAucFilters(); renderAuc(); };
+}
+function renderAuc() {
+  if (page !== "auc") return;
+  const th = athv(), [k, dir] = asort;
+  const val = {absspread: r => Math.abs(r.spread ?? 0), spread: r => r.spread ?? -1e9, actual: r => r.actual ?? -1e9, code: r => r.code,
+               pre: r => r.pre, trial: r => r.trial ?? 0, close: r => r.close ?? 0, tvol: r => r.tvol ?? 0, liq: r => r.liq}[k] || (r => Math.abs(r.spread ?? 0));
+  const base = aucRows.filter(r => r.liq >= auLiq);
+  const rows = base.filter(r => !aover || (r.spread != null && Math.abs(r.spread) >= th) || (r.actual != null && Math.abs(r.actual) >= th))
+    .sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
+  const up = base.filter(r => r.spread >= th).length, dn = base.filter(r => r.spread <= -th).length;
+  $("aucSub").textContent = base.length ? `${base.length} 檔有試撮價，利差 ≥ +${th}% ${up} 檔、≤ −${th}% ${dn} 檔 · 試撮價：MIS 優先，沒有就用 FinMind 快照` : "13:25 前最後成交價 vs 收盤競價試撮價";
+  $("aucEmpty").style.display = rows.length ? "none" : "";
+  const pct = v => v == null ? '<span class="mute">—</span>' : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${fmt(v)}%</span>`;
+  $("aucAll").innerHTML = rows.map(r => `<tr class="${r.spread != null && Math.abs(r.spread) >= th ? "over" : ""}"><td>${stk(r.code, r.name, watch.has(r.code))}</td>`
+    + `<td class="r num">${pxf(r.pre)}</td><td class="r num">${pxf(r.trial)}</td><td class="mute">${esc(r.src)}${r.ts ? " " + hms(r.ts).slice(3) : ""}</td>`
+    + `<td class="r num" style="font-weight:600">${pct(r.spread)}</td><td class="r num mute">${r.tvol ? pxf(r.tvol) : "—"}</td>`
+    + `<td class="r num">${pxf(r.close)}</td><td class="r num">${pct(r.actual)}</td><td class="r num mute">${fmt(r.liq)}</td></tr>`).join("");
+  document.querySelectorAll("#aucTable th[data-s]").forEach(h => {
+    const on = h.dataset.s === k || (k === "absspread" && h.dataset.s === "spread");
+    h.classList.toggle("sorted", on); h.classList.toggle("asc", on && dir > 0);
+  });
+}
+document.querySelectorAll("#aucTable th[data-s]").forEach(h => h.onclick = () => {
+  const s = h.dataset.s, [k, dir] = asort;
+  asort = s === "spread" ? (k === "absspread" ? ["spread", -1] : k === "spread" && dir < 0 ? ["spread", 1] : ["absspread", -1])
+        : (k === s ? [s, -dir] : [s, ["code"].includes(s) ? 1 : -1]);
+  store("asort", asort); renderAuc();
+});
+
 // ---- 大盤預估量
 function renderMkt(m) {
   if (!m || !m.est) { $("mkt").innerHTML = ""; return; }
@@ -435,9 +488,10 @@ async function tick() {
       }
     }
     n = d.n;
-    twRows = d.twap || []; etfRows = d.etf || []; st.th = d.th; etfCheck = d.etf_check || {}; mktState = d.mkt; etfBp = d.etf_bp || [40, 60, 500000]; watch = new Set(d.watch || []);
+    aucRows = d.auction || []; aucDef = d.auction_pct || 1.5; twRows = d.twap || []; etfRows = d.etf || []; st.th = d.th; etfCheck = d.etf_check || {}; mktState = d.mkt; etfBp = d.etf_bp || [40, 60, 500000]; watch = new Set(d.watch || []);
     if (first || (d.alerts && d.alerts.length)) { renderFilters(); renderAlerts(first ? Infinity : fresh); }
     renderTwap(); renderEtf(); renderStatus(true);
+    if (page === "auc") { if (!$("aucFilters").contains(document.activeElement)) renderAucFilters(); renderAuc(); }
     if (page === "etf" && (first || etfStamp !== JSON.stringify(etfRows.slice(0, 3)))) { etfStamp = JSON.stringify(etfRows.slice(0, 3)); if (!$("etfFilters").contains(document.activeElement)) renderEtfFilters(); renderEtfAll(); }
     first = false;
   } catch (e) { renderStatus(false); }
@@ -447,10 +501,11 @@ async function tick() {
 let page = store("page") || "main";
 function showPage(p) {
   page = p; store("page", p);
-  $("pageMain").hidden = p !== "main"; $("pageEtf").hidden = p !== "etf"; $("pageGrp").hidden = p !== "grp";
+  $("pageMain").hidden = p !== "main"; $("pageEtf").hidden = p !== "etf"; $("pageGrp").hidden = p !== "grp"; $("pageAuc").hidden = p !== "auc";
   $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
   if (p === "etf") { renderEtfFilters(); renderEtfAll(); loadHist(); }
   if (p === "grp") { renderGrpFilters(); loadGroups(); }
+  if (p === "auc") { renderAucFilters(); renderAuc(); }
 }
 $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => showPage(b.dataset.p));
 

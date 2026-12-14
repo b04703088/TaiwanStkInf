@@ -79,6 +79,7 @@ ETF 跨過 ±1% 會警示（`etf_premium_pct` 可改）。
   - **估申購／估贖回／估淨(組)**：ETF 每筆快照新增的成交量，當下市價對預估淨值溢價 ≥ `etf_create_bp`（40bp）算可能申購、折價 ≥ `etf_redeem_bp`（60bp）算可能贖回，除以每組 `etf_unit_size`（50 萬單位＝500 張）。累計存 `logs/etf_flow_日期.csv`，重開程式接著算（關掉期間的量不算）。ETF 也一起抓報價（≥1億每 5 秒、其他 30 秒），但不發急拉／爆量警示。
   - **前日 估→實際**：實際＝證交所 all_etf.txt 已發行單位數的變動（盤中記一次存 `logs/etf_units.csv`；當天實際＝隔天盤中單位數−當天盤中單位數，晚上排程「盤中偵測申贖校正」平日 19:30 跑 `python monitor.py --calibrate` 先用當晚數字比）。明細 `logs/etf_flow_check.csv`，標題列顯示前一天方向對幾檔、合計估 vs 實際。
   - 上方狀態列「**上市預估／上櫃預估**」：掃到的上市櫃股票＋ETF 累積成交值（FinMind total_amount；MIS 用量×價概算）÷ 這個時間通常已成交全天的比例，並跟昨天、近5日均比。比例來自 `volume_profile.csv`（`python build_profile.py` 用 桌面\tick 逐筆近 20 天算，每晚 `--calibrate` 也會重算），沒有就用內建大概值。每分鐘存 `logs/mkt_日期.csv`。
+  - 「**尾盤利差**」分頁：13:24–13:25 最後成交價 vs 13:25–13:30 收盤競價試撮價，利差超過 ±`auction_pct`（1.5%）列出來（可切流動性、改門檻）。試撮價：證交所 MIS（pz，日均值 ≥ `auction_mis_min_yi` 億的股票另外問）優先，沒有就用 FinMind 快照（價格變了但量沒變）。13:30 後補實際收盤價；每分鐘存 logs/auction_日期.csv，晚上對收盤價 → logs/auction_check.csv。
   - 「**曝險**」切換：純台股／含海外個股／債券商品。依潮汐每天的 ETF 持股算（`data/etf/exposure.csv`，`build_etf_exposure.py`）：海外股票權重 ≥1% 就算含海外，表上標「海外 78%」；沒有持股資料的用官方類型＋名稱判斷（只標「海外」）。名稱看不出來的主動式（例如 00986A 台新龍頭成長、00990A 元大AI新經濟）也會分對。含海外的 ETF 盤中預估淨值可能用前一天的海外收盤價，折溢價參考性較低。
 - TWAP、同步大單、自選股的警示會跳右下角提示；開「通知」還會跳 Windows 通知。
 - 關掉視窗程式照跑（Telegram 照推），收盤自動停；再雙擊捷徑會直接打開正在跑的畫面，不會開第二份。按右上「結束」才會真的停。
@@ -126,4 +127,5 @@ powershell -ExecutionPolicy Bypass -File $env:TEMP\tide_setup.ps1 -NoRun
 | ETF 估申贖組數 | logs/etf_flow_日期.csv | 證交所已發行單位數變動 | logs/etf_flow_check.csv |
 | 大盤預估量 | logs/mkt_日期.csv（每分鐘） | 潮汐收盤檔同一批股票＋ETF 成交值加總 | logs/mkt_check.csv（09:05、09:30、10、11、12、13、13:20 各時點誤差%） |
 | TWAP 估全天張數 | logs/twap_est_日期.csv（每 30 分鐘＋13:24） | 晚上用逐秒紀錄重算，這組當天真的做到收盤的張數 | logs/twap_check.csv |
+| 尾盤利差 | logs/auction_日期.csv（13:26～13:31 每分鐘） | 潮汐收盤檔收盤價 | logs/auction_check.csv |
 | TWAP 實際張數（每檔買／賣） | 逐秒紀錄 | 內資總公司分點淨買賣（桌面\broker\data\agg，代號前 3 碼＋0、排除外資與自營）＋潮汐 ETF 每日持股變化 | logs/twap_answer.csv |
