@@ -118,7 +118,7 @@ powershell -ExecutionPolicy Bypass -File $env:TEMP\tide_setup.ps1 -NoRun
 2. 手機裝 **ntfy** App → 右下「+」→ 輸入那個頻道名稱 → Subscribe。
 3. 回電腦按 Enter，手機會收到一則測試通知。盤中偵測正在跑的話要重開才會開始推。
 
-推播規則跟下面 Telegram 一樣（`telegram_types`、`telegram_min_yi`）；自選股與同步大單／TWAP 用高優先級。
+推播規則跟下面 Telegram 一樣（`telegram_types`、`telegram_min_yi`；爆量預設不推）；自選股與同步大單／TWAP 用高優先級。
 
 ## 手機推播（選用，Telegram）
 
