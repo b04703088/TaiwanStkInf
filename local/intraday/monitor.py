@@ -76,6 +76,7 @@ DEFAULT_CONFIG = {
     "vol_minutes": 5,           # 爆量看幾分鐘
     "vol_mult": 4,              # N 分鐘量 >= 平常的幾倍
     "vol_min_lots": 0,          # N 分鐘量至少幾張（0＝不限，千元股量少也要能報）
+    "vol_min_wan": 1000,        # N 分鐘成交金額至少幾萬元（用金額不用張數：千元股 10 張就到，冷門股 1 張不會報）
     "vol_skip_open_min": 5,     # 開盤前幾分鐘量本來就大，不報 N 分鐘爆量
     "day_vol_mult": 1.5,        # 今日累積量 >= 近5日均量幾倍（觸發一次）
     "group_alerts": False,      # 族群同步急拉／急殺警示（先關掉，看「族群漲跌」分頁）
@@ -106,12 +107,15 @@ DEFAULT_CONFIG = {
     "beep": True,               # 畫面沒開時用電腦嗶聲（畫面開著由畫面自己出聲）
     "ui_port": 8520,            # 本機畫面 http://127.0.0.1:8520
     "open_window": True,        # 開程式自動開畫面（Edge／Chrome App 視窗）
+    "fut_every_sec": 20,        # 個股期價差：幾秒向期交所 MIS 問一次（太頻繁會被擋）
+    "fut_alert_pct": 2.0,       # 近月期現價差 ±幾 % 發警示（0＝不發）
+    "fut_alert_min_vol": 100,   # 期貨今天至少成交幾口才發警示
     "ntfy_topic": "",           # 選用：手機 ntfy App 訂閱的頻道名（ntfy.bat 會產生）
     "ntfy_server": "https://ntfy.sh",
     "telegram_token": "",       # 選用：Telegram bot token
     "telegram_chat_id": "",     # 選用：你的 chat id
     "telegram_types": ["急拉", "急殺", "爆量", "漲停打開", "鎖漲停", "再鎖回", "跌停打開", "族群急拉", "族群急殺", "ETF溢價", "ETF折價",
-                       "同步大單", "TWAP規律單", "投信開始TWAP"],
+                       "同步大單", "TWAP規律單", "投信開始TWAP", "期現價差"],
 }
 
 
@@ -133,7 +137,9 @@ def say(msg):
 
 
 # 舊版的預設值：使用者 config.json 裡還是這個值就換成新預設（2026-12-14 TWAP 改 1 張以上、間隔 10～90 秒）
-OLD_DEFAULTS = {"twap_min_lots": 5, "twap_gap_range": [15, 65], "vol_min_lots": 300}
+OLD_DEFAULTS = {"telegram_types": ["急拉", "急殺", "爆量", "漲停打開", "鎖漲停", "再鎖回", "跌停打開", "族群急拉", "族群急殺",
+                                   "ETF溢價", "ETF折價", "同步大單", "TWAP規律單", "投信開始TWAP"],
+                "twap_min_lots": 5, "twap_gap_range": [15, 65], "vol_min_lots": 300}
 OBSOLETE = ("twap_regular_ratio",)
 
 
@@ -575,8 +581,10 @@ class Detector:
                 dv = vw[-1][1] - vw[0][1]
                 normal = x["avg_vol"] / 270 * span / 60
                 mult = self.th(code, self.cfg["vol_mult"])
-                if dv >= max(normal * mult, self.cfg["vol_min_lots"]) and self.cool(code, "爆量", ts):
-                    out.append({**base, "type": "爆量", "detail": f"{span/60:.0f}分鐘 {dv:,.0f} 張，平常約 {normal:,.0f} 張（{dv/normal:.1f} 倍）"})
+                amt = dv * 1000 * (price or 0) / 1e4          # 萬元
+                if (dv >= max(normal * mult, self.cfg["vol_min_lots"]) and amt >= self.cfg["vol_min_wan"]
+                        and self.cool(code, "爆量", ts)):
+                    out.append({**base, "type": "爆量", "detail": f"{span/60:.0f}分鐘 {dv:,.0f} 張（約 {amt/1e4:,.2f} 億），平常約 {normal:,.0f} 張（{dv/normal:.1f} 倍）"})
             if code not in self.day_vol_done and cumvol >= x["avg_vol"] * self.cfg["day_vol_mult"]:
                 self.day_vol_done.add(code)
                 if len(h) > 1:                  # 程式開起來時早就超過的不報
@@ -1137,6 +1145,228 @@ class EtfNav:
 
 # ---------- 輸出 ----------
 
+# ---------- 個股期價差（2026-12-15 Leo：「盤中監控 增加個股期價差」） ----------
+# 期交所 MIS getQuoteList：KindID=4 股票期貨、5 ETF 期貨，一次拿全部；每個商品有現貨（-S）和各月份（-F）。
+# SymbolID＝3 碼商品＋月份字母（A＝1 月…L＝12 月）＋年尾碼＋-F，例如 CDFL6-F＝台積電 2026/12。
+# 商品代碼對股票代號用潮汐 data/futures/stk_list.csv。現貨價優先用盤中偵測自己的即時報價，沒有才用 MIS 的 -S。
+
+TAIFEX_MIS = "https://mis.taifex.com.tw/futures/api/getQuoteList"
+
+
+def third_wed(y, m):
+    d = dt.date(y, m, 15)
+    return d + dt.timedelta(days=(2 - d.weekday()) % 7)
+
+
+class StockFut:
+    KINDS = ("4", "5")
+
+    def __init__(self, cfg, info):
+        self.cfg, self.info = cfg, info
+        self.map = self.load_map()               # 商品根碼（CD）-> (股票代號, 名稱, 每口股數)
+        self.rows, self.spot_live = [], {}
+        self.err, self.backoff, self.last_ok = "", 0, 0
+        self.fired = {}
+        self.logged = set()
+        self.day = now().strftime("%Y%m%d")
+        self.thread = None
+        self.pending = []                        # 背景抓到的新警示，主迴圈 drain() 拿去發
+
+    def start(self):
+        """背景線：盤中每 fut_every_sec 秒抓一次（期交所慢或斷線不卡住每秒報價）"""
+        if self.thread:
+            return
+        def run():
+            while True:
+                t = now()
+                if in_session(t):
+                    try:
+                        self.pending += self.poll()
+                    except Exception as e:
+                        self.err = f"{t:%H:%M:%S} 個股期價差處理失敗（{e}）"
+                        say(self.err)
+                elif t.hour * 100 + t.minute > 1335:
+                    return
+                time.sleep(1)
+        self.thread = threading.Thread(target=run, daemon=True)
+        self.thread.start()
+
+    def drain(self):
+        out, self.pending = self.pending, []
+        return out
+
+    @staticmethod
+    def load_map():
+        try:
+            raw = cached("stk_list.csv", RAW + "data/futures/stk_list.csv", max_age_h=24).decode("utf-8-sig")
+        except RuntimeError as e:
+            say(f"股期清單下載失敗：{e}")
+            return {}
+        return {r["product"]: (r["code"], r["name"], num(r["size"]) or 2000) for r in csv.DictReader(io.StringIO(raw))}
+
+    def on_quote(self, q):
+        if q.get("price"):
+            self.spot_live[q["code"]] = (q["price"], q["ts"])
+
+    @staticmethod
+    def quote_list(data):
+        """回應格式不寫死：找出含 SymbolID 的那串"""
+        if isinstance(data, list):
+            if data and isinstance(data[0], dict) and "SymbolID" in data[0]:
+                return data
+            for v in data:
+                r = StockFut.quote_list(v)
+                if r:
+                    return r
+        elif isinstance(data, dict):
+            for v in data.values():
+                r = StockFut.quote_list(v)
+                if r:
+                    return r
+        return []
+
+    def fetch(self, kind):
+        body = json.dumps({"MarketType": "0", "SymbolType": "F", "KindID": kind, "CID": "", "ExpireMonth": "",
+                           "RowSize": "全部", "PageNo": "", "SortColumn": "", "AscDesc": "A"}).encode()
+        req = urllib.request.Request(TAIFEX_MIS, body, headers={
+            "Content-Type": "application/json", "User-Agent": "Mozilla/5.0",
+            "Referer": "https://mis.taifex.com.tw/futures/RegularSession/EquityIndices/FuturesDomestic/"})
+        with urllib.request.urlopen(req, timeout=15, context=SSL_CTX) as r:
+            return self.quote_list(json.loads(r.read()))
+
+    def build(self, quotes):
+        spot, futs = {}, defaultdict(list)
+        for x in quotes:
+            sid = str(x.get("SymbolID") or "")
+            root, tail = sid[:3], sid[3:]
+            if not root.endswith("F"):
+                continue
+            if tail == "-S":
+                spot[root] = num(x.get("CLastPrice")) or num(x.get("CRefPrice"))
+            elif tail.endswith("-F") and len(tail) == 4 and tail[0].isalpha() and tail[1].isdigit():
+                futs[root].append((tail[:2], x))
+        today = now().date()
+        rows = []
+        for root, lst in futs.items():
+            m = self.map.get(root[:2])
+            if not m:
+                continue
+            code, name, size = m
+            lst.sort(key=lambda t: (int(t[0][1]), t[0][0]))      # 年尾碼、月份字母
+            for rank, (ym, x) in enumerate(lst[:2]):
+                y = today.year - today.year % 10 + int(ym[1])
+                if y < today.year - 1:
+                    y += 10
+                mon = ord(ym[0]) - 64
+                settle = third_wed(y, mon)
+                last, vol = num(x.get("CLastPrice")), num(x.get("CTotalVolume")) or 0
+                bid, ask = num(x.get("CBidPrice1")), num(x.get("CAskPrice1"))
+                ref = num(x.get("CRefPrice"))
+                px, kind = (last, "成交") if last and vol else ((bid + ask) / 2, "買賣中價") if bid and ask else (None, "")
+                live = self.spot_live.get(code)
+                sp = live[0] if live and time.time() - live[1] < 120 else spot.get(root)
+                days = (settle - today).days
+                basis = (px / sp - 1) * 100 if px and sp else None
+                rows.append({"code": code, "name": name, "sym": root + ym, "month": f"{y % 100:02d}/{mon:02d}", "near": rank == 0,
+                             "fut": px, "kind": kind, "bid": bid, "ask": ask, "vol": vol, "ref": ref,
+                             "fchg": (px / ref - 1) * 100 if px and ref else None,
+                             "spot": sp, "basis": basis, "pts": px - sp if px and sp else None, "days": days,
+                             "ann": basis * 365 / days if basis is not None and days >= 7 else None,   # 快結算時年化沒意義
+                             "time": x.get("CTime") or "", "size": size, "etf": code.startswith("00"),
+                             "liq": self.info.get(code, {}).get("avg_val", 0)})
+        return rows
+
+    def alerts(self, rows):
+        th, out = self.cfg["fut_alert_pct"], []
+        if not th:
+            return out
+        for r in rows:
+            if not r["near"] or r["basis"] is None or r["kind"] != "成交" or r["vol"] < self.cfg["fut_alert_min_vol"]:
+                continue
+            side = "正價差" if r["basis"] >= th else "逆價差" if r["basis"] <= -th else None
+            if not side or self.fired.get(r["code"]) == side:
+                continue
+            self.fired[r["code"]] = side
+            out.append({"code": r["code"], "name": r["name"], "price": r["spot"], "chg": None, "ts": time.time(), "type": "期現價差",
+                        "detail": f"{r['month']} 期貨 {r['fut']:g} vs 現貨 {r['spot']:g}，{side} {r['basis']:+.2f}%"
+                                  f"（{r['pts']:+g}，距結算 {r['days']} 天，期貨量 {r['vol']:,.0f} 口）"})
+        return out
+
+    def poll(self):
+        """主迴圈每輪呼叫；回傳新警示"""
+        if time.time() - self.last_ok < self.cfg["fut_every_sec"] + self.backoff:
+            return []
+        self.last_ok = time.time()
+        try:
+            quotes = []
+            for k in self.KINDS:
+                quotes += self.fetch(k)
+                time.sleep(0.3)
+            self.backoff, self.err = 0, ""
+        except Exception as e:
+            self.backoff = min(max(self.backoff * 2, 30), 300)
+            self.err = f"{now():%H:%M:%S} 期交所報價失敗（{e}），{self.cfg['fut_every_sec'] + self.backoff:.0f} 秒後再試"
+            say(self.err)
+            return []
+        rows = self.build(quotes)
+        if rows:
+            self.rows = rows
+        self.log()
+        return self.alerts(rows)
+
+    def log(self):
+        """每 5 分鐘、13:30 後一次存近月價差，晚上跟期交所收盤對"""
+        t = now()
+        key = t.strftime("%H:%M")
+        slot = key if key >= "13:30" else f"{t.hour:02d}:{t.minute // 5 * 5:02d}"
+        if slot in self.logged or not self.rows or (key >= "13:30" and "close" in self.logged):
+            return
+        self.logged.add(slot)
+        if key >= "13:30":
+            self.logged.add("close")
+            slot = "收盤"
+        path = os.path.join(LOGS, f"fut_{self.day}.csv")
+        new = not os.path.exists(path)
+        with open(path, "a", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            if new:
+                w.writerow(["時點", "代號", "名稱", "契約", "月份", "期貨價", "價格來源", "期貨量", "現貨價", "價差%", "距結算天"])
+            for r in self.rows:
+                if r["near"] and r["fut"]:
+                    w.writerow([slot, r["code"], r["name"], r["sym"], r["month"], r["fut"], r["kind"], r["vol"], r["spot"] or "",
+                                round(r["basis"], 3) if r["basis"] is not None else "", r["days"]])
+
+
+def check_fut(days):
+    """個股期價差對答案：收盤後記下的近月期貨價、價差 vs 期交所官方收盤（潮汐 data/futures/stk_px）＋證交所收盤"""
+    out = []
+    for ds in days:
+        path = os.path.join(LOGS, f"fut_{ds}.csv")
+        try:
+            px = cached(f"stk_px_{ds[:4]}.csv", f"{RAW}data/futures/stk_px/{ds[:4]}.csv", max_age_h=1).decode("utf-8-sig")
+            daily = cached("daily_" + ds + ".csv", f"{RAW}data/{ds[:4]}/{ds}.csv", max_age_h=1).decode("utf-8-sig")
+        except RuntimeError:
+            continue
+        d = f"{ds[:4]}-{ds[4:6]}-{ds[6:]}"
+        fclose = {r["contract"][:3]: num(r["close"]) for r in csv.DictReader(io.StringIO(px)) if r["date"] == d}
+        sclose = {r["code"]: num(r["close"]) for r in csv.DictReader(io.StringIO(daily))}
+        if not fclose:
+            continue
+        with open(path, encoding="utf-8-sig", errors="replace") as f:
+            rows = [r for r in csv.DictReader(f) if r["時點"] == "收盤"]
+        for r in rows:
+            root, c = r["契約"][:3], r["代號"]
+            fo, so = fclose.get(root), sclose.get(c)
+            if not fo or not so:
+                continue
+            mine = num(r["價差%"])
+            off = (fo / so - 1) * 100
+            out.append([ds, c, r["名稱"], r["月份"], num(r["期貨價"]), fo, num(r["現貨價"]) or "", so,
+                        mine if mine is not None else "", round(off, 3), round(mine - off, 3) if mine is not None else ""])
+    return out
+
+
+
 class Output:
     def __init__(self, cfg, watch):
         self.cfg, self.watch = cfg, watch
@@ -1244,15 +1474,22 @@ def ntfy_setup():
     print(f"      {topic}\n")
     print("   伺服器用預設的 ntfy.sh 就好，按 Subscribe。")
     print("   （頻道名稱等於密碼，知道的人就能看到你的通知，不要給別人。）")
-    if tty:
-        input("\n3. 訂閱好之後按 Enter，送一則測試通知…")
+    ask = lambda p: input(p) if tty else ""
+    try:
+        ask("\n3. 訂閱好之後按 Enter，送一則測試通知…")
+    except EOFError:
+        tty, ask = False, (lambda p: "")
     while True:
         try:
             ntfy_send(cfg, topic, "盤中偵測", "✅ 推播設定完成，之後盤中警示會推到這裡。", high=True)
             print("已送出。手機有收到就完成了；盤中偵測正在跑的話要重開才會開始推。")
         except Exception as e:
             print(f"送出失敗：{e}")
-        if not tty or input("沒收到想再送一次就輸入 y，否則直接按 Enter 結束：").strip().lower() != "y":
+        try:
+            again = ask("沒收到想再送一次就輸入 y，否則直接按 Enter 結束：").strip().lower() == "y"
+        except EOFError:
+            again = False
+        if not again:
             break
 
 
@@ -1382,6 +1619,8 @@ def ui_state(ctx, status, since):
             "mkt": ctx["mkt"].state() if ctx.get("mkt") else None,
             "auction": ctx["auc"].rows() if ctx.get("auc") else [],
             "auction_pct": cfg["auction_pct"],
+            "fut": ctx["fut"].rows if ctx.get("fut") else [], "fut_err": ctx["fut"].err if ctx.get("fut") else "",
+            "fut_pct": cfg["fut_alert_pct"],
             "etf_bp": [cfg["etf_create_bp"], cfg["etf_redeem_bp"], cfg["etf_unit_size"]]}
 
 
@@ -1663,6 +1902,18 @@ def calibrate_now(cfg):
         same = [r for r in last if abs(r[10]) < 0.01]
         say(f"尾盤利差對答案（{crows[-1][0]}，13:29 試撮）：{len(last)} 檔有試撮價，收盤＝試撮價 {len(same)} 檔；"
             f"利差超過 ±{th}% 的 {len(hit)} 檔，收盤後還在 ±{th}% 外 {len(ok)} 檔。明細 logs/auction_check.csv")
+    fdays = sorted({os.path.basename(p)[4:12] for p in glob.glob(os.path.join(LOGS, "fut_[0-9]*.csv"))})[-10:]
+    frows = check_fut(fdays)
+    if frows:
+        with open(os.path.join(LOGS, "fut_check.csv"), "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["日期", "代號", "名稱", "月份", "程式期貨價", "官方期貨收盤", "程式現貨價", "官方現貨收盤", "程式價差%", "官方價差%", "差距%"])
+            w.writerows(frows)
+        last = [r for r in frows if r[0] == frows[-1][0] and r[10] != ""]
+        bad = [r for r in last if abs(r[10]) >= 0.3]
+        say(f"個股期價差對答案（{frows[-1][0]}）：{len(last)} 檔，收盤價差跟官方差距平均 {sum(abs(r[10]) for r in last) / max(len(last), 1):.2f}%，"
+            f"差 ≥0.3% 的 {len(bad)} 檔" + ("（" + "、".join(f"{r[1]}{r[2]} {r[10]:+.2f}" for r in bad[:8]) + "）" if bad else "")
+            + "。明細 logs/fut_check.csv")
     arows = check_twap_answers(tdays[-5:], cfg)
     if arows:
         with open(os.path.join(LOGS, "twap_answer.csv"), "w", encoding="utf-8-sig", newline="") as f:
@@ -1765,12 +2016,13 @@ def main():
     etf = EtfNav(cfg, info)
     mkt = MarketVol(info, scan)
     auc = AuctionSpread(cfg, info)
+    fut = StockFut(cfg, info)
     out = Output(cfg, watch)
     out.ui, out.info = server, info
     src = open_source(cfg, info)
     say(f"資料來源：{src.name}")
     last_q = {}
-    ctx.update(info=info, sides=sides, watch=watch, out=out, etf=etf, tw=tw, last_q=last_q, cfg=cfg, mkt=mkt, auc=auc,
+    ctx.update(info=info, sides=sides, watch=watch, out=out, etf=etf, tw=tw, last_q=last_q, cfg=cfg, mkt=mkt, auc=auc, fut=fut,
                groups=groups, all_q=lambda: all_q)
     status.update(source=src.name, scan=len(scan), phase="等待開盤")
     if "--check" in sys.argv:
@@ -1787,6 +2039,7 @@ def main():
             if not q.get("code"):
                 continue
             mkt.update(q)
+            fut.on_quote(q)
             if q["code"] in etfs:
                 etf.on_quote(q)
                 continue
@@ -1821,6 +2074,8 @@ def main():
                 out.emit(alerts)
         except Exception as e:
             say(f"{now():%H:%M:%S} ETF 預估淨值抓取失敗（{e}）")
+        fut.start()
+        out.emit(fut.drain())
         try:                                    # 預估數字都存下來，晚上 --calibrate 對答案
             auc.tick()
             mkt.state()

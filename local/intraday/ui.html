@@ -155,7 +155,7 @@ tr.fresh td{animation:fresh 2.4s ease-out}
     <div><b>盤中偵測</b> <span>Leo's Desk</span></div>
   </div>
   <div class="clock num" id="clock">--:--:--</div>
-  <nav class="tabs" id="tabs"><button data-p="main" class="on">總覽</button><button data-p="grp">族群漲跌</button><button data-p="etf">ETF 價差</button><button data-p="auc">尾盤利差</button></nav>
+  <nav class="tabs" id="tabs"><button data-p="main" class="on">總覽</button><button data-p="grp">族群漲跌</button><button data-p="etf">ETF 價差</button><button data-p="auc">尾盤利差</button><button data-p="fut">期現價差</button></nav>
   <span class="pill"><span class="dot" id="phaseDot"></span><span id="phase">連線中</span></span>
   <span class="pill" id="src">—</span>
   <div class="spacer"></div>
@@ -251,6 +251,20 @@ tr.fresh td{animation:fresh 2.4s ease-out}
     </div>
   </div>
 </section>
+<section class="etfpage" id="pageFut" hidden>
+  <div class="card" style="flex:1">
+    <div class="card-h"><h2>個股期現價差</h2><span class="sub" id="futSub">股票期貨／ETF 期貨 vs 現貨（期交所 MIS，約 20 秒更新）</span></div>
+    <div class="filters" id="futFilters"></div>
+    <div class="scroll">
+      <table id="futTable"><thead><tr>
+        <th data-s="code">股票</th><th data-s="month">月份</th><th class="r" data-s="fut">期貨價</th><th class="r" data-s="fchg">期貨漲跌</th><th class="r" data-s="spot">現貨價</th>
+        <th class="r" data-s="pts">價差</th><th class="r" data-s="basis">價差%</th><th class="r" data-s="ann">年化%</th><th class="r" data-s="days">距結算</th>
+        <th class="r" data-s="vol">期貨量(口)</th><th class="r" data-s="liq">現股日均值(億)</th></tr></thead>
+      <tbody id="futAll"></tbody></table>
+      <div class="empty" id="futEmpty"><b>還沒有資料</b>盤中約每 20 秒向期交所抓一次股期報價</div>
+    </div>
+  </div>
+</section>
 <div class="toast" id="toast"></div>
 <script>
 const SITE = "https://leochuang-desk.pages.dev/";
@@ -260,6 +274,7 @@ const TYPES = [
   ["漲跌停", ["鎖漲停", "再鎖回", "漲停打開", "跌停打開"], "#f5a524"],
 ["ETF", ["ETF溢價", "ETF折價"], "#7fb6c9"],
   ["投信", ["同步大單", "TWAP規律單", "投信開始TWAP"], "#c9a45c"],
+  ["期現", ["期現價差"], "#6e9ce0"],
 ];
 const COLOR = {"急拉":"#e5484d","鎖漲停":"#e5484d","再鎖回":"#e5484d","族群急拉":"#e5484d","ETF溢價":"#e5484d",
   "急殺":"#30a46c","族群急殺":"#30a46c","ETF折價":"#30a46c","漲停打開":"#f5a524","跌停打開":"#4c9be8","爆量":"#a98bf0",
@@ -391,6 +406,56 @@ document.querySelectorAll("#aucTable th[data-s]").forEach(h => h.onclick = () =>
   store("asort", asort); renderAuc();
 });
 
+// ---- 個股期現價差
+let futRows = [], futDef = 2, futErr = "", fuLiq = store("fuLiq") ?? 0, fth = store("fth") ?? null, fover = store("fover") ?? false,
+    fnext = store("fnext") ?? false, ftraded = store("ftraded") ?? true, fkind = store("fkind") || "全部", fsort = store("fsort") || ["absbasis", -1];
+const fthv = () => fth ?? futDef;
+function renderFutFilters() {
+  $("futFilters").innerHTML = `<span class="seg" style="margin-left:0">${["全部", "個股", "ETF"].map(k => `<button data-k="${k}" class="${fkind === k ? "on" : ""}">${k}</button>`).join("")}</span>`
+    + `<span class="seg" title="現股近5日均成交值"><button disabled style="color:var(--ink3);cursor:default">流動性</button>${[["不限",0],["≥1億",1],["≥5億",5],["≥20億",20]].map(o => `<button data-l="${o[1]}" class="${fuLiq === o[1] ? "on" : ""}">${o[0]}</button>`).join("")}</span>`
+    + `<label class="thin" style="margin-left:12px">門檻 ±<input id="fth" type="number" step="0.1" min="0" value="${fthv()}">%</label>`
+    + `<button class="chip ${fover ? "on" : ""}" id="fover">只看超過門檻</button>`
+    + `<button class="chip ${ftraded ? "on" : ""}" id="ftraded">只看期貨有成交</button>`
+    + `<button class="chip ${fnext ? "on" : ""}" id="fnext">含次月</button>`;
+  $("futFilters").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { fkind = b.dataset.k; store("fkind", fkind); renderFutFilters(); renderFut(); });
+  $("futFilters").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { fuLiq = +b.dataset.l; store("fuLiq", fuLiq); renderFutFilters(); renderFut(); });
+  $("fth").onchange = () => { const v = parseFloat($("fth").value); fth = isNaN(v) ? null : v; store("fth", fth); renderFut(); };
+  for (const [id, get, set] of [["fover", () => fover, v => fover = v], ["ftraded", () => ftraded, v => ftraded = v], ["fnext", () => fnext, v => fnext = v]])
+    $(id).onclick = () => { set(!get()); store(id, get()); renderFutFilters(); renderFut(); };
+}
+function renderFut() {
+  if (page !== "fut") return;
+  const th = fthv(), [k, dir] = fsort;
+  const val = {absbasis: r => Math.abs(r.basis ?? 0), basis: r => r.basis ?? -1e9, ann: r => r.ann ?? -1e9, code: r => r.code, month: r => r.month,
+               fut: r => r.fut ?? 0, fchg: r => r.fchg ?? -1e9, spot: r => r.spot ?? 0, pts: r => r.pts ?? -1e9, days: r => r.days, vol: r => r.vol, liq: r => r.liq}[k] || (r => Math.abs(r.basis ?? 0));
+  const base = futRows.filter(r => (fnext || r.near) && r.liq >= fuLiq && (fkind === "全部" || (fkind === "ETF") === r.etf) && (!ftraded || r.vol > 0));
+  const rows = base.filter(r => !fover || (r.basis != null && Math.abs(r.basis) >= th))
+    .sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
+  const near = base.filter(r => r.near && r.basis != null);
+  const up = near.filter(r => r.basis >= th).length, dn = near.filter(r => r.basis <= -th).length;
+  $("futSub").textContent = futErr ? futErr : near.length
+    ? `${near.length} 檔近月，正價差 ≥ +${th}% ${up} 檔、逆價差 ≤ −${th}% ${dn} 檔 · 價差＝期貨÷現貨−1；期貨沒成交用買賣中價（灰字）；除權息前的逆價差多半是股利`
+    : "股票期貨／ETF 期貨 vs 現貨（期交所 MIS，約 20 秒更新）";
+  $("futEmpty").style.display = rows.length ? "none" : "";
+  const pct = v => v == null ? '<span class="mute">—</span>' : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${fmt(v)}%</span>`;
+  $("futAll").innerHTML = rows.slice(0, 400).map(r => `<tr class="${r.basis != null && Math.abs(r.basis) >= th ? "over" : ""}"><td>${stk(r.code, r.name, watch.has(r.code))}</td>`
+    + `<td class="mute">${esc(r.month)}${r.near ? "" : " 次月"}</td>`
+    + `<td class="r num ${r.kind === "成交" ? "" : "mute"}" title="${esc(r.kind)} ${esc(r.time)}">${pxf(r.fut)}</td><td class="r num">${pct(r.fchg)}</td>`
+    + `<td class="r num">${pxf(r.spot)}</td><td class="r num">${r.pts == null ? "—" : `<span class="${cls(r.pts)}">${r.pts > 0 ? "+" : ""}${+r.pts.toFixed(2)}</span>`}</td>`
+    + `<td class="r num" style="font-weight:600">${pct(r.basis)}</td><td class="r num">${pct(r.ann)}</td><td class="r num mute">${r.days} 天</td>`
+    + `<td class="r num">${r.vol ? Math.round(r.vol).toLocaleString() : '<span class="mute">0</span>'}</td><td class="r num mute">${fmt(r.liq)}</td></tr>`).join("");
+  document.querySelectorAll("#futTable th[data-s]").forEach(h => {
+    const on = h.dataset.s === k || (k === "absbasis" && h.dataset.s === "basis");
+    h.classList.toggle("sorted", on); h.classList.toggle("asc", on && dir > 0);
+  });
+}
+document.querySelectorAll("#futTable th[data-s]").forEach(h => h.onclick = () => {
+  const s = h.dataset.s, [k, dir] = fsort;
+  fsort = s === "basis" ? (k === "absbasis" ? ["basis", -1] : k === "basis" && dir < 0 ? ["basis", 1] : ["absbasis", -1])
+        : (k === s ? [s, -dir] : [s, ["code", "month", "days"].includes(s) ? 1 : -1]);
+  store("fsort", fsort); renderFut();
+});
+
 // ---- 大盤預估量
 function renderMkt(m) {
   if (!m || !m.est) { $("mkt").innerHTML = ""; return; }
@@ -488,10 +553,11 @@ async function tick() {
       }
     }
     n = d.n;
-    aucRows = d.auction || []; aucDef = d.auction_pct || 1.5; twRows = d.twap || []; etfRows = d.etf || []; st.th = d.th; etfCheck = d.etf_check || {}; mktState = d.mkt; etfBp = d.etf_bp || [40, 60, 500000]; watch = new Set(d.watch || []);
+    aucRows = d.auction || []; aucDef = d.auction_pct || 1.5; futRows = d.fut || []; futDef = d.fut_pct || 2; futErr = d.fut_err || ""; twRows = d.twap || []; etfRows = d.etf || []; st.th = d.th; etfCheck = d.etf_check || {}; mktState = d.mkt; etfBp = d.etf_bp || [40, 60, 500000]; watch = new Set(d.watch || []);
     if (first || (d.alerts && d.alerts.length)) { renderFilters(); renderAlerts(first ? Infinity : fresh); }
     renderTwap(); renderEtf(); renderStatus(true);
     if (page === "auc") { if (!$("aucFilters").contains(document.activeElement)) renderAucFilters(); renderAuc(); }
+    if (page === "fut") { if (!$("futFilters").contains(document.activeElement)) renderFutFilters(); renderFut(); }
     if (page === "etf" && (first || etfStamp !== JSON.stringify(etfRows.slice(0, 3)))) { etfStamp = JSON.stringify(etfRows.slice(0, 3)); if (!$("etfFilters").contains(document.activeElement)) renderEtfFilters(); renderEtfAll(); }
     first = false;
   } catch (e) { renderStatus(false); }
@@ -501,11 +567,12 @@ async function tick() {
 let page = store("page") || "main";
 function showPage(p) {
   page = p; store("page", p);
-  $("pageMain").hidden = p !== "main"; $("pageEtf").hidden = p !== "etf"; $("pageGrp").hidden = p !== "grp"; $("pageAuc").hidden = p !== "auc";
+  $("pageMain").hidden = p !== "main"; $("pageEtf").hidden = p !== "etf"; $("pageGrp").hidden = p !== "grp"; $("pageAuc").hidden = p !== "auc"; $("pageFut").hidden = p !== "fut";
   $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
   if (p === "etf") { renderEtfFilters(); renderEtfAll(); loadHist(); }
   if (p === "grp") { renderGrpFilters(); loadGroups(); }
   if (p === "auc") { renderAucFilters(); renderAuc(); }
+  if (p === "fut") { renderFutFilters(); renderFut(); }
 }
 $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => showPage(b.dataset.p));
 
