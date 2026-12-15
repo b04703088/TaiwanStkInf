@@ -1195,10 +1195,58 @@ class Output:
         def send():                             # 背景送，不卡住每秒的報價
             try:
                 body = urllib.parse.urlencode({"chat_id": chat, "text": text}).encode()
-                urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/sendMessage", body, timeout=10)
+                tg_call(tok, "sendMessage", body)
             except Exception as e:
                 say(f"Telegram 送出失敗：{e}")
         threading.Thread(target=send, daemon=True).start()
+
+
+def tg_call(tok, method, body=None):
+    req = urllib.request.Request(f"https://api.telegram.org/bot{tok}/{method}", body)
+    with urllib.request.urlopen(req, timeout=40, context=SSL_CTX) as r:
+        return json.loads(r.read())
+
+
+def telegram_setup():
+    """手機推播設定精靈（telegram.bat）：貼 token → 對 bot 傳一句話 → 自動抓 chat id、寫進 config.json、送測試訊息"""
+    cfg = load_config()
+    path = os.path.join(HERE, "config.json")
+    tok = (cfg.get("telegram_token") or "").strip()
+    while True:
+        if not tok:
+            tok = input("請貼上 BotFather 給你的 token（像 123456789:AAH...），按 Enter：").strip()
+        try:
+            me = tg_call(tok, "getMe")["result"]
+            break
+        except Exception as e:
+            print(f"這個 token 不能用（{e}），請再貼一次。")
+            tok = ""
+    name = me.get("username", "")
+    print(f"\nbot：@{name}")
+    print(f"請在手機 Telegram 打開 https://t.me/{name} ，按「開始」(Start) 或傳任何一句話給它。等候中（最多 5 分鐘）…")
+    chat, off, end = None, None, time.time() + 300
+    while time.time() < end and not chat:
+        try:
+            q = urllib.parse.urlencode({"timeout": 25, **({"offset": off} if off else {})})
+            for u in tg_call(tok, "getUpdates?" + q).get("result", []):
+                off = u["update_id"] + 1
+                m = u.get("message") or u.get("edited_message") or {}
+                if m.get("chat", {}).get("id"):
+                    chat = m["chat"]["id"]
+        except Exception as e:
+            print(f"查詢失敗（{e}），重試…")
+            time.sleep(3)
+    if not chat:
+        print("5 分鐘內沒收到訊息，請重新執行 telegram.bat。")
+        return
+    with open(path, encoding="utf-8") as f:
+        mine = json.load(f)
+    mine.update(telegram_token=tok, telegram_chat_id=str(chat))
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(mine, f, ensure_ascii=False, indent=2)
+    tg_call(tok, "sendMessage", urllib.parse.urlencode(
+        {"chat_id": chat, "text": "✅ 盤中偵測推播設定完成。之後盤中警示會推到這裡。"}).encode())
+    print(f"完成：chat id {chat} 已寫進 config.json，手機應該收到一則測試訊息。盤中偵測正在跑的話要重開才會開始推。")
 
 
 # ---------- 主程式 ----------
@@ -1603,6 +1651,9 @@ def main():
     for a in sys.argv:
         if a.startswith("--source="):
             cfg["source"] = a.split("=", 1)[1]
+    if "--telegram" in sys.argv:
+        telegram_setup()
+        return
     if "--calibrate" in sys.argv:
         calibrate_now(cfg)
         return
