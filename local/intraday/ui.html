@@ -155,7 +155,7 @@ tr.fresh td{animation:fresh 2.4s ease-out}
     <div><b>盤中偵測</b> <span>Leo's Desk</span></div>
   </div>
   <div class="clock num" id="clock">--:--:--</div>
-  <nav class="tabs" id="tabs"><button data-p="main" class="on">總覽</button><button data-p="grp">族群漲跌</button><button data-p="etf">ETF 價差</button><button data-p="auc">尾盤利差</button><button data-p="fut">期現價差</button></nav>
+  <nav class="tabs" id="tabs"><button data-p="main" class="on">總覽</button><button data-p="grp">族群漲跌</button><button data-p="etf">ETF 價差</button><button data-p="auc">尾盤利差</button><button data-p="fut">期現價差</button><button data-p="tw">TWAP 全部</button></nav>
   <span class="pill"><span class="dot" id="phaseDot"></span><span id="phase">連線中</span></span>
   <span class="pill" id="src">—</span>
   <div class="spacer"></div>
@@ -183,8 +183,7 @@ tr.fresh td{animation:fresh 2.4s ease-out}
   </section>
   <div class="right">
     <section class="card">
-      <div class="card-h"><h2>TWAP 規律單</h2><span class="sub" id="twSub">名單＋每秒掃的股票</span>
-        <div class="seg" id="twScope"><button data-k="all">全部</button><button data-k="list">只看名單</button><button data-k="other">名單外</button></div>
+      <div class="card-h"><h2>投信 TWAP 名單</h2><span class="sub" id="twSub">twap_list.txt</span>
         <div class="seg" id="twSort"><button data-k="side" class="on">分邊</button><button data-k="chg">漲跌</button><button data-k="vol">量比</button></div>
       </div>
       <div class="basket">
@@ -263,6 +262,20 @@ tr.fresh td{animation:fresh 2.4s ease-out}
         <th class="r" data-s="vol">期貨量(口)</th><th class="r" data-s="liq">現股日均值(億)</th></tr></thead>
       <tbody id="futAll"></tbody></table>
       <div class="empty" id="futEmpty"><b>還沒有資料</b>盤中約每 20 秒向期交所抓一次股期報價</div>
+    </div>
+  </div>
+</section>
+<section class="etfpage" id="pageTw" hidden>
+  <div class="card" style="flex:1">
+    <div class="card-h"><h2>TWAP 規律單（每秒掃的股票）</h2><span class="sub" id="twaSub">同一張數、固定間隔的規律單；估全天＝已成交＋照節奏做到 13:25</span></div>
+    <div class="filters" id="twaFilters"></div>
+    <div class="scroll">
+      <table id="twaTable"><thead><tr>
+        <th data-s="code">股票</th><th data-s="side">類別</th><th class="r" data-s="price">價格</th><th class="r" data-s="chg">漲跌</th><th class="r" data-s="ratio">量/均量</th>
+        <th>規律單（間隔×張數 開始 · 已／估）</th><th class="r" data-s="done">已成交(張)</th><th class="r" data-s="est">估全天(張)</th><th class="r" data-s="left">剩(張)</th>
+        <th class="r" data-s="amt">估全天(億)</th><th class="r" data-s="pctv">估全天/均量</th><th class="r" data-s="liq">日均值(億)</th></tr></thead>
+      <tbody id="twaAll"></tbody></table>
+      <div class="empty" id="twaEmpty"><b>還沒有偵測到規律單</b>每秒掃的股票（名單＋成交值前幾百大）出現同張數、固定間隔的成交就會列出來</div>
     </div>
   </div>
 </section>
@@ -388,7 +401,7 @@ function renderAuc() {
   const rows = base.filter(r => !aover || (r.spread != null && Math.abs(r.spread) >= th) || (r.actual != null && Math.abs(r.actual) >= th))
     .sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
   const up = base.filter(r => r.spread >= th).length, dn = base.filter(r => r.spread <= -th).length;
-  $("aucSub").textContent = base.length ? `${base.length} 檔有試撮價，利差 ≥ +${th}% ${up} 檔、≤ −${th}% ${dn} 檔 · 試撮價：MIS 優先，沒有就用 FinMind 快照` : "13:25 前最後成交價 vs 收盤競價試撮價";
+  $("aucSub").textContent = base.length ? `${base.length} 檔有試撮價，利差 ≥ +${th}% ${up} 檔、≤ −${th}% ${dn} 檔 · 試撮價：證交所 MIS（約 13:26 起有，每 15 秒更新）` : "13:25 前最後成交價 vs 收盤競價試撮價（證交所 MIS 約 13:26 起才有試撮價）";
   $("aucEmpty").style.display = rows.length ? "none" : "";
   const pct = v => v == null ? '<span class="mute">—</span>' : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${fmt(v)}%</span>`;
   $("aucAll").innerHTML = rows.map(r => `<tr class="${r.spread != null && Math.abs(r.spread) >= th ? "over" : ""}"><td>${stk(r.code, r.name, watch.has(r.code))}</td>`
@@ -457,6 +470,54 @@ document.querySelectorAll("#futTable th[data-s]").forEach(h => h.onclick = () =>
   store("fsort", fsort); renderFut();
 });
 
+// ---- TWAP 全部
+let twaScope = store("twaScope") || "all", twaAct = store("twaAct") ?? false, twaDir = store("twaDir") || "all", twaLiq = store("twaLiq") ?? 0,
+    twaSort = store("twaSort") || ["amt", -1];
+function twaRow(r) {
+  const ps = r.pats || [], act = ps.filter(p => p.active);
+  const sum = k => ps.reduce((x, p) => x + p[k], 0);
+  const est = sum("est"), ext = ps.filter(p => p.dir === 1).length, ins = ps.filter(p => p.dir === 2).length;
+  return {...r, done: sum("done"), est, left: sum("left"), act: act.length, amt: r.price ? est * r.price * 1000 / 1e8 : null,
+          ratio: r.vol && r.avg_vol ? r.vol / r.avg_vol : null, pctv: r.avg_vol ? est / r.avg_vol : null, dir: ext > ins ? 1 : ins > ext ? 2 : 0};
+}
+function renderTwaFilters() {
+  const seg = (id, opts, cur) => `<span class="seg" id="${id}" style="margin-left:0">${opts.map(([v, t]) => `<button data-v="${v}" class="${String(cur) === String(v) ? "on" : ""}">${t}</button>`).join("")}</span>`;
+  $("twaFilters").innerHTML = seg("twaS", [["all", "全部"], ["list", "名單"], ["other", "名單外"]], twaScope)
+    + seg("twaD", [["all", "內外盤"], ["1", "外盤為主"], ["2", "內盤為主"]], twaDir)
+    + `<span class="seg" title="近5日均成交值"><button disabled style="color:var(--ink3);cursor:default">流動性</button>${[["不限",0],["≥5億",5],["≥20億",20],["≥50億",50]].map(o => `<button data-l="${o[1]}" class="${twaLiq === o[1] ? "on" : ""}">${o[0]}</button>`).join("")}</span>`
+    + `<button class="chip ${twaAct ? "on" : ""}" id="twaA">只看還在做的</button>`;
+  $("twaS").querySelectorAll("button").forEach(b => b.onclick = () => { twaScope = b.dataset.v; store("twaScope", twaScope); renderTwaFilters(); renderTwa(); });
+  $("twaD").querySelectorAll("button").forEach(b => b.onclick = () => { twaDir = b.dataset.v; store("twaDir", twaDir); renderTwaFilters(); renderTwa(); });
+  $("twaFilters").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { twaLiq = +b.dataset.l; store("twaLiq", twaLiq); renderTwaFilters(); renderTwa(); });
+  $("twaA").onclick = () => { twaAct = !twaAct; store("twaAct", twaAct); renderTwaFilters(); renderTwa(); };
+}
+function renderTwa() {
+  if (page !== "tw") return;
+  const [k, d] = twaSort;
+  const all = twRows.filter(r => (r.pats || []).length).map(twaRow);
+  const rows = all.filter(r => (twaScope === "all" || (twaScope === "list") === !!r.listed) && (!twaAct || r.act)
+      && (twaDir === "all" || String(r.dir) === twaDir) && (r.liq ?? 0) >= twaLiq)
+    .sort((a, b) => { const g = r => k === "code" ? r.code : k === "side" ? (r.side || "z") : (r[k] ?? -1e18); const x = g(a), y = g(b); return (x > y ? 1 : x < y ? -1 : 0) * d; });
+  const nl = all.filter(r => r.listed).length;
+  $("twaSub").textContent = `${all.length} 檔有規律單（名單 ${nl}、名單外 ${all.length - nl}），還在做 ${all.filter(r => r.act).length} 檔 · 估全天＝已成交＋照節奏做到 13:25；方向看規律單成交在外盤或內盤`;
+  $("twaEmpty").style.display = rows.length ? "none" : "";
+  $("twaAll").innerHTML = rows.map(r => {
+    const tw = r.pats.map(p => `<div class="twp ${p.active ? "" : "off"}" title="${hms(p.start)}～${hms(p.last)} ${p.n} 筆${p.active ? "，做到 13:25" : "（已停）"}">`
+      + `<span class="${p.dir === 1 ? "up" : p.dir === 2 ? "dn" : ""}">${Math.round(p.gap)}s×${pxf(p.size)}張</span> <span class="mute num">${hms(p.start).slice(0, 5)}</span> <span class="num twn">已 ${pxf(p.done)}／估 ${pxf(p.est)}</span></div>`).join("");
+    const tag = r.side === "add" ? "納入" : r.side === "del" ? "剔除" : r.listed ? "名單" : "其他";
+    return `<tr><td>${stk(r.code, r.name, watch.has(r.code))}</td><td><span class="side ${r.side}">${tag}</span></td>`
+      + `<td class="r num">${pxf(r.price)}</td><td class="r num ${cls(r.chg)}">${r.chg == null ? "—" : (r.chg > 0 ? "+" : "") + fmt(r.chg) + "%"}</td>`
+      + `<td class="r num">${r.ratio == null ? "—" : fmt(r.ratio * 100, 0) + "%"}</td><td>${tw}</td>`
+      + `<td class="r num">${pxf(r.done)}</td><td class="r num" style="font-weight:600">${pxf(r.est)}</td><td class="r num mute">${pxf(r.left)}</td>`
+      + `<td class="r num">${r.amt == null ? "—" : fmt(r.amt)}</td><td class="r num mute">${r.pctv == null ? "—" : fmt(r.pctv * 100, 1) + "%"}</td><td class="r num mute">${fmt(r.liq)}</td></tr>`;
+  }).join("");
+  document.querySelectorAll("#twaTable th[data-s]").forEach(h => { const on = h.dataset.s === k; h.classList.toggle("sorted", on); h.classList.toggle("asc", on && d > 0); });
+}
+document.querySelectorAll("#twaTable th[data-s]").forEach(h => h.onclick = () => {
+  const s = h.dataset.s, [k, d] = twaSort;
+  twaSort = k === s ? [s, -d] : [s, ["code", "side"].includes(s) ? 1 : -1]; store("twaSort", twaSort); renderTwa();
+});
+
 // ---- 大盤預估量
 function renderMkt(m) {
   if (!m || !m.est) { $("mkt").innerHTML = ""; return; }
@@ -471,14 +532,13 @@ function renderMkt(m) {
 }
 
 // ---- TWAP 名單
-let twScope = store("twScope") || "all";
 function renderTwap() {
-  const listed = twRows.filter(r => r.side === "add" || r.side === "del"), others = twRows.filter(r => !(r.side === "add" || r.side === "del"));
-  $("twSub").textContent = `名單 ${listed.length} 檔＋名單外出現規律單 ${others.length} 檔`;
-  $("twEmpty").style.display = twRows.length ? "none" : "";
+  const listed = twRows.filter(r => r.listed), others = twRows.filter(r => !r.listed);
+  $("twSub").textContent = `twap_list.txt ${listed.length} 檔` + (others.length ? ` · 名單外 ${others.length} 檔有規律單 → 看「TWAP 全部」分頁` : "");
+  $("twEmpty").style.display = listed.length ? "none" : "";
   const now = st.now || Date.now() / 1000;
   for (const [id, side] of [["bkAdd", "add"], ["bkDel", "del"]]) {
-    const all = twRows.filter(r => r.side === side), on = all.filter(r => r.twap);
+    const all = listed.filter(r => r.side === side), on = all.filter(r => r.twap);
     const el = $(id); el.classList.toggle("hot", on.length >= 3);
     el.querySelector(".v").innerHTML = `${on.length}<small> / ${all.length} 檔</small>`;
     const firstStart = on.length ? Math.min(...on.map(r => r.twap.start)) : null;
@@ -487,7 +547,7 @@ function renderTwap() {
   }
   const key = {side: r => (r.side === "add" ? 0 : r.side === "del" ? 1 : 2) * 1e6 - (r.twap ? 1e5 : 0) + +r.code / 1e4,
                chg: r => -(r.chg ?? -1e9), vol: r => -((r.vol || 0) / (r.avg_vol || 1))}[twSort];
-  const rows = (twScope === "list" ? listed : twScope === "other" ? others : twRows).slice().sort((a, b) => key(a) - key(b));
+  const rows = listed.slice().sort((a, b) => key(a) - key(b));
   $("twap").innerHTML = rows.map(r => {
     const ratio = r.vol && r.avg_vol ? r.vol / r.avg_vol : null;
     const pats = r.pats || [];
@@ -503,7 +563,6 @@ function renderTwap() {
       + `<td>${tw}</td><td>${big}</td></tr>`;
   }).join("");
 }
-$("twScope").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.k === twScope); b.onclick = () => { twScope = b.dataset.k; store("twScope", twScope); $("twScope").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderTwap(); }; });
 $("twSort").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.k === twSort); b.onclick = () => { twSort = b.dataset.k; store("twSort", twSort); $("twSort").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderTwap(); }; });
 
 // ---- ETF
@@ -563,6 +622,7 @@ async function tick() {
     renderTwap(); renderEtf(); renderStatus(true);
     if (page === "auc") { if (!$("aucFilters").contains(document.activeElement)) renderAucFilters(); renderAuc(); }
     if (page === "fut") { if (!$("futFilters").contains(document.activeElement)) renderFutFilters(); renderFut(); }
+    if (page === "tw") { if (!$("twaFilters").innerHTML) renderTwaFilters(); renderTwa(); }
     if (page === "etf" && (first || etfStamp !== JSON.stringify(etfRows.slice(0, 3)))) { etfStamp = JSON.stringify(etfRows.slice(0, 3)); if (!$("etfFilters").contains(document.activeElement)) renderEtfFilters(); renderEtfAll(); }
     first = false;
   } catch (e) { renderStatus(false); }
@@ -572,12 +632,13 @@ async function tick() {
 let page = store("page") || "main";
 function showPage(p) {
   page = p; store("page", p);
-  $("pageMain").hidden = p !== "main"; $("pageEtf").hidden = p !== "etf"; $("pageGrp").hidden = p !== "grp"; $("pageAuc").hidden = p !== "auc"; $("pageFut").hidden = p !== "fut";
+  $("pageMain").hidden = p !== "main"; $("pageEtf").hidden = p !== "etf"; $("pageGrp").hidden = p !== "grp"; $("pageAuc").hidden = p !== "auc"; $("pageFut").hidden = p !== "fut"; $("pageTw").hidden = p !== "tw";
   $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
   if (p === "etf") { renderEtfFilters(); renderEtfAll(); loadHist(); }
   if (p === "grp") { renderGrpFilters(); loadGroups(); }
   if (p === "auc") { renderAucFilters(); renderAuc(); }
   if (p === "fut") { renderFutFilters(); renderFut(); }
+  if (p === "tw") { renderTwaFilters(); renderTwa(); }
 }
 $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => showPage(b.dataset.p));
 
