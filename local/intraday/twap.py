@@ -116,7 +116,8 @@ class TwapDetector:
         known = self.extend(code, ts, size, tt)      # 接上已知的組
         if (dv >= max(self.cfg["big_min_lots"], avg * self.cfg["big_pct_avg_vol"] / 100)
                 and not (want and tt and tt != want)        # 大單要是 ETF 方向（納入外盤、剔除內盤）
-                and not known):                             # 已知的 TWAP 單不算
+                and not known                               # 已知的 TWAP 單不算
+                and want):                                  # 同步大單只看名單（納入／剔除）；其他股票大單太常見
             self.big.append((ts, code, dv, tt, q.get("price")))
             self.last_big[code] = (ts, dv, tt)
         if not known and size >= self.cfg["twap_min_lots"]:
@@ -259,7 +260,8 @@ class TwapDetector:
         by_side = defaultdict(list)
         for code, (size, gap, start) in self.state.items():   # 每檔最早的那組
             if ts - start <= win * 3:
-                by_side[self.sides.get(code, "")].append((start, code, size, gap))
+                if self.sides.get(code) in SIDE_TICK:          # 投信一籃子只看名單；其他股票的規律單各自報
+                    by_side[self.sides[code]].append((start, code, size, gap))
         for side, lst in by_side.items():
             lst.sort()
             # 開始時間落在同一個 10 分鐘內的最多幾檔
