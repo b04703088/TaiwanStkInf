@@ -66,7 +66,9 @@ DEFAULT_CONFIG = {
     "fm_slow_sec": 30,          # 全市場那層幾秒一輪（不夠用會自動放慢，慢過 2 分鐘就先不掃）
     "fm_parallel": 4,           # 同時送幾個請求（一輪掃得快、各檔時間比較一致）
     "fm_batch": 50,             # 每次請求幾檔（FinMind 2027-02-01 起上限 50）
-    "fm_max_per_hour": 18000,   # 每小時請求上限保護（Pro 20,000；Sponsor 會自動改 5,500）
+    "fm_max_per_hour": 23000,   # 每小時請求上限保護（開程式會用 FinMind 回報的實際上限 ×0.9 再壓一次；Sponsor 會自動改 5,500）
+    "twap_scan_n": 150,         # 每秒掃、做 TWAP 偵測的股票數：twap_list＋自選，不夠用成交值最大的補滿（50 的倍數，每 50 檔每小時 3,600 次）
+    "twap_push_unlisted": False,  # 名單外股票的 TWAP 規律單要不要推手機（畫面照常顯示）
     "liq_min_yi": 1,            # 近5日均成交值門檻（億）：以上每 5 秒掃；以下的歸「全市場」慢掃（scan_all 關掉就不掃）
     "telegram_min_yi": 0.5,     # 近5日均成交值低於幾億的股票不推 Telegram（自選、投信類照推）
     "batch_size": 80,           # 每次向 MIS 問幾檔
@@ -137,7 +139,8 @@ def say(msg):
 
 
 # 舊版的預設值：使用者 config.json 裡還是這個值就換成新預設（2026-12-14 TWAP 改 1 張以上、間隔 10～90 秒）
-OLD_DEFAULTS = {"telegram_types": ["急拉", "急殺", "爆量", "漲停打開", "鎖漲停", "再鎖回", "跌停打開", "族群急拉", "族群急殺",
+OLD_DEFAULTS = {"fm_max_per_hour": 18000,
+                "telegram_types": ["急拉", "急殺", "爆量", "漲停打開", "鎖漲停", "再鎖回", "跌停打開", "族群急拉", "族群急殺",
                                    "ETF溢價", "ETF折價", "同步大單", "TWAP規律單", "投信開始TWAP", "期現價差"],
                 "twap_min_lots": 5, "twap_gap_range": [15, 65], "vol_min_lots": 300}
 OBSOLETE = ("twap_regular_ratio",)
@@ -1428,6 +1431,7 @@ class Output:
         self.day = now().strftime("%Y%m%d")
         self.csv = os.path.join(LOGS, self.day + ".csv")
         self.ui = None                          # 畫面開著就由畫面嗶聲
+        self.sides = {}                         # twap_list 名單（推播用）
         self.info = {}
         self.rows = []
         if os.path.exists(self.csv):            # 壞掉的字元／半行不讓程式開不起來
@@ -1453,7 +1457,10 @@ class Output:
             say(f"{t} {head} {a['detail']}")
             liq = self.info.get(a["code"], {}).get("avg_val") if a["code"] else None
             thin = liq is not None and liq < self.cfg["telegram_min_yi"]
-            if (a["type"] in self.cfg["telegram_types"] and not thin) or (star and a["type"] != "爆量") or a["type"] in twap.TYPES:
+            listed = a["code"] == "" or a["code"] in self.sides
+            if a["type"] == "TWAP規律單" and not listed and not star and not self.cfg["twap_push_unlisted"]:
+                pass                                    # 名單外的規律單只顯示、不推手機
+            elif (a["type"] in self.cfg["telegram_types"] and not thin) or (star and a["type"] != "爆量") or a["type"] in twap.TYPES:
                 self.telegram(f"{head}\n{a['detail']}")
                 self.ntfy(head, a["detail"], high=bool(star) or a["type"] in twap.TYPES)
         if self.cfg["beep"] and sys.platform == "win32" and not (self.ui and self.ui.watching()):
@@ -1654,11 +1661,13 @@ def ui_state(ctx, status, since):
     for a in alerts:
         a["liq"] = info.get(a["code"], {}).get("avg_val") if a["code"] else None
     tws = []
-    for code, side in ctx["sides"].items():
+    states = tw.state
+    extra = {c: "" for c, ps in tw.pats.items() if ps and c not in ctx["sides"]}   # 名單外、出現規律單的
+    for code, side in {**ctx["sides"], **extra}.items():
         q = ctx["last_q"].get(code) or {}
         x = info.get(code, {})
         px, ref = q.get("price"), q.get("ref")
-        state = tw.state.get(code)
+        state = states.get(code)
         pats = tw.summary(code, time.time())
         big = tw.last_big.get(code)
         tws.append({"code": code, "name": x.get("name", ""), "side": side, "price": px,
@@ -2059,11 +2068,14 @@ def main():
     scanned = lambda c: stock(c) or is_etf(c)
     liquid = {c for c, x in info.items() if scanned(c) and x["avg_val"] >= cfg["liq_min_yi"]}
     rest = {c for c in info if scanned(c)} - liquid if cfg["scan_all"] else set()
-    fast = sorted(set(sides) | watch)[:cfg["fm_batch"]]
+    cap = max(cfg["fm_batch"], cfg["twap_scan_n"] // cfg["fm_batch"] * cfg["fm_batch"]) if src_is_fm(cfg) else cfg["fm_batch"]
+    fast = sorted(set(sides) | watch)[:cap]
     # 每次請求最多 50 檔、算一次：名單不滿 50 檔就用成交值最大的股票補滿，一樣每秒更新、不多花次數
     top = sorted({c for c in liquid if stock(c)} - set(fast), key=lambda c: -info[c]["avg_val"])
     fast_named = len(fast)
-    fast = fast + top[:max(0, cfg["fm_batch"] - len(fast))] if src_is_fm(cfg) else fast
+    fast = fast + top[:max(0, cap - len(fast))] if src_is_fm(cfg) else fast
+    # TWAP 偵測：每秒掃的股票全部都看（名單外的標「其他」，不算投信一籃子、不報同步大單）
+    tw_sides = {**{c: "" for c in fast if stock(c)}, **sides}
     full = sorted(liquid - set(fast))
     slow = sorted(rest - set(fast))
     scan = set(fast) | set(full) | set(slow)
@@ -2071,7 +2083,7 @@ def main():
         + (f"、其餘全市場 {len(slow)} 檔" if slow else "") + f"，族群 {len(groups)} 個。")
 
     det = Detector(cfg, info, {g: v["codes"] for g, v in groups.items()}, watch)
-    tw = twap.TwapDetector(cfg, info, sides)
+    tw = twap.TwapDetector(cfg, info, tw_sides)
     tape = os.path.join(LOGS, f"tape_{now():%Y%m%d}.csv")
     if os.path.exists(tape):                    # 盤中重開：先回放今天的逐秒紀錄，TWAP 各組和已成交張數接著算
         try:
@@ -2085,11 +2097,11 @@ def main():
     auc = AuctionSpread(cfg, info)
     fut = StockFut(cfg, info)
     out = Output(cfg, watch)
-    out.ui, out.info = server, info
+    out.ui, out.info, out.sides = server, info, sides
     src = open_source(cfg, info)
     say(f"資料來源：{src.name}")
     last_q = {}
-    ctx.update(info=info, sides=sides, watch=watch, out=out, etf=etf, tw=tw, last_q=last_q, cfg=cfg, mkt=mkt, auc=auc, fut=fut,
+    ctx.update(info=info, sides=sides, tw_sides=tw_sides, watch=watch, out=out, etf=etf, tw=tw, last_q=last_q, cfg=cfg, mkt=mkt, auc=auc, fut=fut,
                groups=groups, all_q=lambda: all_q)
     status.update(source=src.name, scan=len(scan), phase="等待開盤")
     if "--check" in sys.argv:
@@ -2116,7 +2128,7 @@ def main():
                 all_q[q["code"]] = (q["price"], q["ref"])
             if q["code"] in fast_set:
                 last_q[q["code"]] = q
-            if q["code"] in sides:
+            if q["code"] in tw_sides:
                 alerts += tw.update(q)
                 c0 = last_cum.get(q["code"])
                 if q["cumvol"] is not None and q["cumvol"] != c0:

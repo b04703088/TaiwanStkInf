@@ -183,7 +183,8 @@ tr.fresh td{animation:fresh 2.4s ease-out}
   </section>
   <div class="right">
     <section class="card">
-      <div class="card-h"><h2>投信 TWAP 名單</h2><span class="sub">twap_list.txt</span>
+      <div class="card-h"><h2>TWAP 規律單</h2><span class="sub" id="twSub">名單＋每秒掃的股票</span>
+        <div class="seg" id="twScope"><button data-k="all">全部</button><button data-k="list">只看名單</button><button data-k="other">名單外</button></div>
         <div class="seg" id="twSort"><button data-k="side" class="on">分邊</button><button data-k="chg">漲跌</button><button data-k="vol">量比</button></div>
       </div>
       <div class="basket">
@@ -470,7 +471,10 @@ function renderMkt(m) {
 }
 
 // ---- TWAP 名單
+let twScope = store("twScope") || "all";
 function renderTwap() {
+  const listed = twRows.filter(r => r.side === "add" || r.side === "del"), others = twRows.filter(r => !(r.side === "add" || r.side === "del"));
+  $("twSub").textContent = `名單 ${listed.length} 檔＋名單外出現規律單 ${others.length} 檔`;
   $("twEmpty").style.display = twRows.length ? "none" : "";
   const now = st.now || Date.now() / 1000;
   for (const [id, side] of [["bkAdd", "add"], ["bkDel", "del"]]) {
@@ -481,9 +485,9 @@ function renderTwap() {
     const gaps = on.map(r => r.twap.gap).sort((a, b) => a - b);
     el.querySelector(".s").textContent = on.length ? `最早 ${hms(firstStart)}，間隔約 ${Math.round(gaps[gaps.length >> 1])} 秒` : (all.length ? "還沒出現規律單" : "");
   }
-  const key = {side: r => (r.side === "add" ? 0 : 1) * 1e6 - (r.twap ? 1e5 : 0) + +r.code / 1e4,
+  const key = {side: r => (r.side === "add" ? 0 : r.side === "del" ? 1 : 2) * 1e6 - (r.twap ? 1e5 : 0) + +r.code / 1e4,
                chg: r => -(r.chg ?? -1e9), vol: r => -((r.vol || 0) / (r.avg_vol || 1))}[twSort];
-  const rows = [...twRows].sort((a, b) => key(a) - key(b));
+  const rows = (twScope === "list" ? listed : twScope === "other" ? others : twRows).slice().sort((a, b) => key(a) - key(b));
   $("twap").innerHTML = rows.map(r => {
     const ratio = r.vol && r.avg_vol ? r.vol / r.avg_vol : null;
     const pats = r.pats || [];
@@ -493,12 +497,13 @@ function renderTwap() {
       + (pats.length > 1 ? `<div class="num twn">合計估 <b>${pxf(pats.reduce((x, p) => x + p.est, 0))}</b> 張</div>` : "")
       : '<span class="mute">—</span>';
     const big = r.big ? `<span class="num ${r.big.tt === 1 ? "up" : r.big.tt === 2 ? "dn" : ""}">${pxf(r.big.dv)}張</span> <span class="mute num">${hms(r.big.ts).slice(0, 5)}</span>` : '<span class="mute">—</span>';
-    return `<tr><td><span class="side ${r.side}">${r.side === "add" ? "納入" : r.side === "del" ? "剔除" : "—"}</span> ${stk(r.code, r.name, watch.has(r.code))}</td>`
+    return `<tr><td><span class="side ${r.side}">${r.side === "add" ? "納入" : r.side === "del" ? "剔除" : "其他"}</span> ${stk(r.code, r.name, watch.has(r.code))}</td>`
       + `<td class="r num">${pxf(r.price)}</td><td class="r num ${cls(r.chg)}">${r.chg == null ? "—" : (r.chg > 0 ? "+" : "") + fmt(r.chg) + "%"}</td>`
       + `<td class="r num">${ratio == null ? "—" : fmt(ratio * 100, 0) + "%"}<span class="bar"><b class="${ratio >= 1 ? "hi" : ""}" style="width:${Math.min(100, (ratio || 0) * 100)}%"></b></span></td>`
       + `<td>${tw}</td><td>${big}</td></tr>`;
   }).join("");
 }
+$("twScope").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.k === twScope); b.onclick = () => { twScope = b.dataset.k; store("twScope", twScope); $("twScope").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderTwap(); }; });
 $("twSort").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.k === twSort); b.onclick = () => { twSort = b.dataset.k; store("twSort", twSort); $("twSort").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderTwap(); }; });
 
 // ---- ETF
