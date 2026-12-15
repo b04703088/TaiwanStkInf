@@ -327,6 +327,14 @@ def num(s):
         return None
 
 
+def snum(s):
+    """有正負號的數字（num 只收正數）"""
+    try:
+        return float(str(s).replace(",", ""))
+    except (TypeError, ValueError):
+        return None
+
+
 def first(s):
     return num((s or "").split("_")[0])
 
@@ -953,6 +961,23 @@ def calibrate(cfg):
             rows.append([day, c, f.get("name", ""), round(est_sub, 1), round(est_red, 1),
                          round(est_sub - est_red, 1), round(act, 1), "隔天盤中" if nxt else "當晚"])
         latest = day
+    full = []                                   # 盤中各時點「估全天」vs 實際
+    for path in sorted(glob.glob(os.path.join(LOGS, "etf_full_[0-9]*.csv"))):
+        ds = os.path.basename(path)[9:17]
+        day = f"{ds[:4]}-{ds[4:6]}-{ds[6:]}"
+        act = {r[1]: r[6] for r in rows if r[0] == day}
+        if not act:
+            continue
+        with open(path, encoding="utf-8-sig", errors="replace") as f:
+            for r in csv.DictReader(f):
+                a = act.get(r["代號"], 0.0)
+                e = snum(r["估全天淨組"]) or 0.0
+                full.append([day, r["時點"], r["代號"], r["名稱"], e, a, round(e - a, 1)])
+    if full:
+        with open(os.path.join(LOGS, "etf_full_check.csv"), "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["日期", "估的時點", "代號", "名稱", "估全天淨組", "實際組", "誤差組"])
+            w.writerows(full)
     if not rows:
         return {}
     os.makedirs(LOGS, exist_ok=True)
@@ -984,6 +1009,8 @@ class EtfNav:
         self.cum = {}                           # code -> 上一筆累計量
         self.flow_saved = time.time()
         self.check = calibrate(cfg)             # 前一交易日估計 vs 實際
+        self.profile = load_profile()[0]        # 推全天：目前累計 ÷ 這時間通常已成交的比例（大盤成交值分布）
+        self.full_logged = set()
         self.checked = False                    # 今天盤中單位數記下後再比一次（才有昨天的實際值）
 
     # 曝險：純台股／含海外個股／債券商品。潮汐每天用持股算好 data/etf/exposure.csv（build_etf_exposure.py），
@@ -1064,6 +1091,24 @@ class EtfNav:
         except OSError as e:
             say(f"ETF 申贖估計存檔失敗：{e}")
 
+    def log_full(self, rows, frac):
+        """估全天申贖組數在各檢查時點存下來（logs/etf_full_日期.csv），晚上 --calibrate 對實際單位數變動"""
+        key = now().strftime("%H:%M")
+        due = [ct for ct in CHECK_TIMES if ct <= key < ct[:3] + f"{int(ct[3:]) + 10:02d}" and ct not in self.full_logged]
+        if not due or not frac:
+            return
+        self.full_logged.add(due[0])
+        path = os.path.join(LOGS, "etf_full_" + self.day.strftime("%Y%m%d") + ".csv")
+        new = not os.path.exists(path)
+        with open(path, "a", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            if new:
+                w.writerow(["時點", "代號", "名稱", "已成交比例", "目前淨組", "估全天申購組", "估全天贖回組", "估全天淨組", "估全天淨金額億"])
+            for c, r in sorted(rows.items()):
+                if r["sub"] or r["red"]:
+                    w.writerow([due[0], c, r["name"], round(frac, 3), round(r["net"], 2), round(r["sub_f"], 1), round(r["red_f"], 1),
+                                round(r["net_f"], 1), round(r["net_amt"], 2)])
+
     def history(self, codes=None, points=120):
         """今天的折溢價走勢，每檔最多 points 點（太多就抽樣）"""
         out = {}
@@ -1113,12 +1158,20 @@ class EtfNav:
             self.day = now().date()
             self.flow, self.cum = {}, {}
         unit = self.cfg["etf_unit_size"] / 1000          # 一組幾張
+        t = now()
+        frac = 1.0 if t.hour * 100 + t.minute >= 1330 else profile_frac(self.profile, t)
+        frac = frac if frac and frac >= 0.05 else None
         for c, r in rows.items():
             f = self.flow.get(c) or {}
             r["sub"] = f.get("sub", 0) / unit
             r["red"] = f.get("red", 0) / unit
             r["net"] = r["sub"] - r["red"]
             r["tot"] = f.get("tot", 0) / unit
+            # 估全天（組）＝目前累計 ÷ 已成交比例；金額＝組數 × 每組單位數 × 預估淨值
+            yi = self.cfg["etf_unit_size"] * r["nav"] / 1e8
+            for k in ("sub", "red", "net"):
+                r[k + "_f"] = r[k] / frac if frac else None
+                r[k + "_amt"] = r[k + "_f"] * yi if frac else None
             ck = self.check.get("rows", {}).get(c)
             r["chk"] = ck                                  # 前一交易日 [估淨組數, 實際組數]
         for c, r in rows.items():
@@ -1132,6 +1185,7 @@ class EtfNav:
         self.rows = sorted(rows.values(), key=lambda r: -abs(r["prem"]))
         if time.time() - self.flow_saved >= 60:
             self.save_flow()
+        self.log_full(rows, frac)
         th = self.cfg["etf_premium_pct"]
         for r in self.rows:
             side = "溢價" if r["prem"] >= th else "折價" if r["prem"] <= -th else None
@@ -1359,7 +1413,7 @@ def check_fut(days):
             fo, so = fclose.get(root), sclose.get(c)
             if not fo or not so:
                 continue
-            mine = num(r["價差%"])
+            mine = snum(r["價差%"])
             off = (fo / so - 1) * 100
             out.append([ds, c, r["名稱"], r["月份"], num(r["期貨價"]), fo, num(r["現貨價"]) or "", so,
                         mine if mine is not None else "", round(off, 3), round(mine - off, 3) if mine is not None else ""])
@@ -1934,6 +1988,19 @@ def calibrate_now(cfg):
         f"合計估淨 {ck['est']:+g} 組、實際 {ck['act']:+g} 組。明細 logs/etf_flow_check.csv")
     for c, (e, a) in sorted(ck["rows"].items(), key=lambda x: -abs(x[1][1]))[:15]:
         say(f"  {c}  估 {e:+.1f}  實際 {a:+.1f}")
+    fp = os.path.join(LOGS, "etf_full_check.csv")
+    if os.path.exists(fp):
+        with open(fp, encoding="utf-8-sig") as f:
+            fr = [r for r in csv.DictReader(f) if r["日期"] == ck["date"]]
+        by = defaultdict(list)
+        for r in fr:
+            by[r["估的時點"]].append(r)
+        if by:
+            say(f"{ck['date']} 盤中估全天淨組數 vs 實際：" + "、".join(
+                f"{t} 估合計 {sum(float(r['估全天淨組']) for r in v):+.0f} 組（方向對 "
+                f"{sum(1 for r in v if float(r['實際組']) and (float(r['估全天淨組']) > 0) == (float(r['實際組']) > 0))}/"
+                f"{sum(1 for r in v if float(r['實際組']))} 檔）" for t, v in sorted(by.items()))
+                + f"，實際合計 {ck['act']:+g} 組。明細 logs/etf_full_check.csv")
 
 
 def open_source(cfg, info):
