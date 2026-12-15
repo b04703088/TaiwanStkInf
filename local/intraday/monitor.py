@@ -1399,7 +1399,7 @@ class Output:
             say(f"{t} {head} {a['detail']}")
             liq = self.info.get(a["code"], {}).get("avg_val") if a["code"] else None
             thin = liq is not None and liq < self.cfg["telegram_min_yi"]
-            if (a["type"] in self.cfg["telegram_types"] and not thin) or star or a["type"] in twap.TYPES:
+            if (a["type"] in self.cfg["telegram_types"] and not thin) or (star and a["type"] != "爆量") or a["type"] in twap.TYPES:
                 self.telegram(f"{head}\n{a['detail']}")
                 self.ntfy(head, a["detail"], high=bool(star) or a["type"] in twap.TYPES)
         if self.cfg["beep"] and sys.platform == "win32" and not (self.ui and self.ui.watching()):
