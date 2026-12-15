@@ -103,6 +103,14 @@ powershell -ExecutionPolicy Bypass -File $env:TEMP\tide_setup.ps1 -NoRun
 - 每天的警示會存在 `logs\YYYYMMDD.csv`（可以拿來回測哪種警示後續有沒有賺）。
 - 第一次開會產生 `config.json`（門檻）、`watchlist.txt`（自選，一行一檔代號）和 `twap_list.txt`。升級時這三個檔不會被蓋掉，`config.json` 會自動補上新設定。
 
+## 手機推播（選用，ntfy App，免帳號）
+
+1. 雙擊 `ntfy.bat`，畫面會給你一個頻道名稱（像 `leodesk-xxxxxxxx`，等於密碼，不要給別人），存進 `config.json` 的 `ntfy_topic`。
+2. 手機裝 **ntfy** App → 右下「+」→ 輸入那個頻道名稱 → Subscribe。
+3. 回電腦按 Enter，手機會收到一則測試通知。盤中偵測正在跑的話要重開才會開始推。
+
+推播規則跟下面 Telegram 一樣（`telegram_types`、`telegram_min_yi`）；自選股與同步大單／TWAP 用高優先級。
+
 ## 手機推播（選用，Telegram）
 
 1. 手機裝 Telegram，搜尋 **@BotFather** → 傳 `/newbot` → 照指示取名字（名稱隨便、帳號要以 bot 結尾），會拿到一串 token。

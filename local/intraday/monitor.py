@@ -106,6 +106,8 @@ DEFAULT_CONFIG = {
     "beep": True,               # 畫面沒開時用電腦嗶聲（畫面開著由畫面自己出聲）
     "ui_port": 8520,            # 本機畫面 http://127.0.0.1:8520
     "open_window": True,        # 開程式自動開畫面（Edge／Chrome App 視窗）
+    "ntfy_topic": "",           # 選用：手機 ntfy App 訂閱的頻道名（ntfy.bat 會產生）
+    "ntfy_server": "https://ntfy.sh",
     "telegram_token": "",       # 選用：Telegram bot token
     "telegram_chat_id": "",     # 選用：你的 chat id
     "telegram_types": ["急拉", "急殺", "爆量", "漲停打開", "鎖漲停", "再鎖回", "跌停打開", "族群急拉", "族群急殺", "ETF溢價", "ETF折價",
@@ -1169,6 +1171,7 @@ class Output:
             thin = liq is not None and liq < self.cfg["telegram_min_yi"]
             if (a["type"] in self.cfg["telegram_types"] and not thin) or star or a["type"] in twap.TYPES:
                 self.telegram(f"{head}\n{a['detail']}")
+                self.ntfy(head, a["detail"], high=bool(star) or a["type"] in twap.TYPES)
         if self.cfg["beep"] and sys.platform == "win32" and not (self.ui and self.ui.watching()):
             try:
                 import winsound
@@ -1188,6 +1191,17 @@ class Output:
                 w.writerow(["time", "code", "price", "cum_vol", "dv", "last_vol", "tick_type", "bid1", "ask1"])
             w.writerows(rows)
 
+    def ntfy(self, title, text, high=False):
+        topic = self.cfg.get("ntfy_topic")
+        if not topic:
+            return
+        def send():
+            try:
+                ntfy_send(self.cfg, topic, title, text, high)
+            except Exception as e:
+                say(f"ntfy 送出失敗：{e}")
+        threading.Thread(target=send, daemon=True).start()
+
     def telegram(self, text):
         tok, chat = self.cfg.get("telegram_token"), self.cfg.get("telegram_chat_id")
         if not (tok and chat):
@@ -1199,6 +1213,47 @@ class Output:
             except Exception as e:
                 say(f"Telegram 送出失敗：{e}")
         threading.Thread(target=send, daemon=True).start()
+
+
+def ntfy_send(cfg, topic, title, text, high=False):
+    """ntfy 用 JSON 發佈（標題放 header 會遇到中文編碼問題）"""
+    body = json.dumps({"topic": topic, "title": title, "message": text or title, "priority": 4 if high else 3},
+                      ensure_ascii=False).encode()
+    req = urllib.request.Request(cfg.get("ntfy_server") or "https://ntfy.sh", body,
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=10, context=SSL_CTX) as r:
+        return r.status
+
+
+def ntfy_setup():
+    """手機推播（ntfy）設定：產生難猜的頻道名、寫進 config.json、送測試訊息。ntfy.bat"""
+    import secrets
+    cfg = load_config()
+    path = os.path.join(HERE, "config.json")
+    topic = (cfg.get("ntfy_topic") or "").strip()
+    if not topic:
+        topic = "leodesk-" + secrets.token_hex(8)
+        with open(path, encoding="utf-8") as f:
+            mine = json.load(f)
+        mine["ntfy_topic"] = topic
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(mine, f, ensure_ascii=False, indent=2)
+    tty = sys.stdin is not None and sys.stdin.isatty()
+    print("\n1. 手機到 App Store／Google Play 裝「ntfy」。")
+    print("2. 打開 ntfy → 右下「+」訂閱頻道（Subscribe to topic）→ 頻道名稱輸入：\n")
+    print(f"      {topic}\n")
+    print("   伺服器用預設的 ntfy.sh 就好，按 Subscribe。")
+    print("   （頻道名稱等於密碼，知道的人就能看到你的通知，不要給別人。）")
+    if tty:
+        input("\n3. 訂閱好之後按 Enter，送一則測試通知…")
+    while True:
+        try:
+            ntfy_send(cfg, topic, "盤中偵測", "✅ 推播設定完成，之後盤中警示會推到這裡。", high=True)
+            print("已送出。手機有收到就完成了；盤中偵測正在跑的話要重開才會開始推。")
+        except Exception as e:
+            print(f"送出失敗：{e}")
+        if not tty or input("沒收到想再送一次就輸入 y，否則直接按 Enter 結束：").strip().lower() != "y":
+            break
 
 
 def tg_call(tok, method, body=None):
@@ -1651,6 +1706,9 @@ def main():
     for a in sys.argv:
         if a.startswith("--source="):
             cfg["source"] = a.split("=", 1)[1]
+    if "--ntfy" in sys.argv:
+        ntfy_setup()
+        return
     if "--telegram" in sys.argv:
         telegram_setup()
         return
