@@ -3292,7 +3292,9 @@ date,series,value,source
 2026-12-14,us10y,4.859,yahoo:^TNX
 2026-12-14,usdtwd,33.0444,yahoo:TWD=X
 2026-12-14,vix,24.61,yahoo:^VIX
-2026-12-15,dxy,106.03,yahoo:DX-Y.NYB
-2026-12-15,us10y,4.867,yahoo:^TNX
-2026-12-15,usdtwd,33.091,yahoo:TWD=X
-2026-12-15,vix,23.28,yahoo:^VIX
+2026-12-15,dxy,105.932,yahoo:DX-Y.NYB
+2026-12-15,hyg,76.05,yahoo:HYG
+2026-12-15,ief,91.9551,yahoo:IEF
+2026-12-15,us10y,4.851,yahoo:^TNX
+2026-12-15,usdtwd,33.1,yahoo:TWD=X
+2026-12-15,vix,25.26,yahoo:^VIX
