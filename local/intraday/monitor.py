@@ -114,7 +114,7 @@ DEFAULT_CONFIG = {
     "ntfy_server": "https://ntfy.sh",
     "telegram_token": "",       # 選用：Telegram bot token
     "telegram_chat_id": "",     # 選用：你的 chat id
-    "telegram_types": ["急拉", "急殺", "爆量", "漲停打開", "鎖漲停", "再鎖回", "跌停打開", "族群急拉", "族群急殺", "ETF溢價", "ETF折價",
+    "telegram_types": ["急拉", "急殺", "漲停打開", "鎖漲停", "再鎖回", "跌停打開", "族群急拉", "族群急殺", "ETF溢價", "ETF折價",
                        "同步大單", "TWAP規律單", "投信開始TWAP", "期現價差"],
 }
 
@@ -138,7 +138,7 @@ def say(msg):
 
 # 舊版的預設值：使用者 config.json 裡還是這個值就換成新預設（2026-12-14 TWAP 改 1 張以上、間隔 10～90 秒）
 OLD_DEFAULTS = {"telegram_types": ["急拉", "急殺", "爆量", "漲停打開", "鎖漲停", "再鎖回", "跌停打開", "族群急拉", "族群急殺",
-                                   "ETF溢價", "ETF折價", "同步大單", "TWAP規律單", "投信開始TWAP"],
+                                   "ETF溢價", "ETF折價", "同步大單", "TWAP規律單", "投信開始TWAP", "期現價差"],
                 "twap_min_lots": 5, "twap_gap_range": [15, 65], "vol_min_lots": 300}
 OBSOLETE = ("twap_regular_ratio",)
 
