@@ -856,6 +856,7 @@ class MarketVol:
         self.hist = day_totals(scanned)
         self.n_scan = len(scanned)
         self.logged = 0
+        self.bias = load_json(os.path.join(LOGS, "mkt_bias.json"))   # 晚上對答案算的：各時點 實際÷原始預估
 
     def update(self, q):
         v = q.get("cumval")
@@ -871,10 +872,16 @@ class MarketVol:
             cur["tse" if self.info.get(c, {}).get("mkt") == "tse" else "otc"] += v / 1e8
         f = profile_frac(self.profile, t)
         ready = len(self.val) >= 0.9 * self.n_scan       # 重開後全市場還沒掃完一輪：加總偏低，先不估也不記
-        est = {k: (v / f if ready and f and f > 0.02 else None) for k, v in cur.items()}
+        raw = {k: (v / f if ready and f and f > 0.02 else None) for k, v in cur.items()}
+        key = t.strftime("%H:%M")
+        def fac(k):                                   # 用「已過的最近一個時點」的係數，09:05 前用 09:05 的
+            b = self.bias.get("上市" if k == "tse" else "上櫃", {})
+            past = [ct for ct in sorted(b) if ct <= key]
+            return b[past[-1]] if past else (b[min(b)] if b else 1.0)
+        est = {k: (v * fac(k) if v else None) for k, v in raw.items()}
         y = self.hist[0][1] if self.hist else None
         avg = ({k: sum(h[1][k] for h in self.hist) / len(self.hist) for k in ("tse", "otc")} if self.hist else None)
-        out = {"cur": cur, "est": est, "frac": f, "src": self.psrc, "y": y, "avg5": avg,
+        out = {"cur": cur, "est": est, "raw": raw, "frac": f, "src": self.psrc + ("＋對答案校正" if self.bias else ""), "y": y, "avg5": avg,
                "y_date": self.hist[0][0] if self.hist else ""}
         if ready and time.time() - self.logged >= 60 and any(cur.values()):
             self.logged = time.time()
@@ -883,9 +890,10 @@ class MarketVol:
             with open(path, "a", encoding="utf-8-sig", newline="") as fp:
                 w = csv.writer(fp)
                 if new:
-                    w.writerow(["時間", "上市累積億", "上櫃累積億", "上市預估億", "上櫃預估億"])
+                    w.writerow(["時間", "上市累積億", "上櫃累積億", "上市預估億", "上櫃預估億", "上市原始預估億", "上櫃原始預估億"])
+                r1 = lambda v: round(v, 1) if v else ""
                 w.writerow([t.strftime("%H:%M:%S"), round(cur["tse"], 1), round(cur["otc"], 1),
-                            round(est["tse"], 1) if est["tse"] else "", round(est["otc"], 1) if est["otc"] else ""])
+                            r1(est["tse"]), r1(est["otc"]), r1(raw["tse"]), r1(raw["otc"])])
         return out
 
 
@@ -970,6 +978,8 @@ def calibrate(cfg):
             act = (after[c] - before[c]) / unit
             if not f and not act:
                 continue
+            if not nxt and not act:
+                continue        # 當晚單位數沒變：有些 ETF（如 00919、00406A）隔天早上才更新，明晚用隔天盤中再對
             rows.append([day, c, f.get("name", ""), round(est_sub, 1), round(est_red, 1),
                          round(est_sub - est_red, 1), round(act, 1), "隔天盤中" if nxt else "當晚"])
         latest = day
@@ -1245,13 +1255,14 @@ class StockFut:
         def run():
             while True:
                 t = now()
-                if in_session(t):
+                hm = t.hour * 100 + t.minute
+                if in_session(t) or (t.weekday() < 5 and 1335 < hm <= 1346):   # 股期 13:45 才收盤
                     try:
                         self.pending += self.poll()
                     except Exception as e:
                         self.err = f"{t:%H:%M:%S} 個股期價差處理失敗（{e}）"
                         say(self.err)
-                elif t.hour * 100 + t.minute > 1335:
+                elif hm > 1346:
                     return
                 time.sleep(1)
         self.thread = threading.Thread(target=run, daemon=True)
@@ -1384,13 +1395,12 @@ class StockFut:
         """每 5 分鐘、13:30 後一次存近月價差，晚上跟期交所收盤對"""
         t = now()
         key = t.strftime("%H:%M")
-        slot = key if key >= "13:30" else f"{t.hour:02d}:{t.minute // 5 * 5:02d}"
-        if slot in self.logged or not self.rows or (key >= "13:30" and "close" in self.logged):
+        slot = f"{t.hour:02d}:{t.minute // 5 * 5:02d}"
+        if key >= "13:45":                       # 股期收盤 13:45（現貨 13:30 收盤，用期交所現貨價）
+            slot = "收盤"
+        if slot in self.logged or not self.rows:
             return
         self.logged.add(slot)
-        if key >= "13:30":
-            self.logged.add("close")
-            slot = "收盤"
         path = os.path.join(LOGS, f"fut_{self.day}.csv")
         new = not os.path.exists(path)
         with open(path, "a", encoding="utf-8-sig", newline="") as f:
@@ -1731,7 +1741,7 @@ def seed_detector(det, path, cfg):
 def log_twap_est(tw, t):
     """TWAP 每組此刻的估全天張數存 logs/twap_est_日期.csv（每 30 分鐘＋13:24）"""
     rows = [[t.strftime("%H:%M:%S"), c, f"{p['size']:g}", round(p["gap"], 1), twap.hms(p["start"]), p["n"],
-             round(p["done"]), round(p["est"]), round(p["left"]), "做" if p["active"] else "停"]
+             round(p["done"]), round(p["est"]), round(p["left"]), "做" if p["active"] else "停", round(p["left_raw"])]
             for c in sorted(tw.pats) for p in tw.summary(c, t.timestamp())]
     if not rows:
         return
@@ -1740,11 +1750,38 @@ def log_twap_est(tw, t):
     with open(path, "a", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         if new:
-            w.writerow(["時間", "代號", "每筆張數", "間隔秒", "開始", "筆數", "已成交", "估全天", "剩", "狀態"])
+            w.writerow(["時間", "代號", "每筆張數", "間隔秒", "開始", "筆數", "已成交", "估全天", "剩", "狀態", "剩原始"])
         w.writerows(rows)
 
 
 CHECK_TIMES = ("09:05", "09:30", "10:00", "11:00", "12:00", "13:00", "13:20")
+
+
+def load_json(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_json(path, obj):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+
+
+def mkt_bias(rows):
+    """大盤預估量校正係數：最近幾天各時點 實際÷原始預估 的平均，{市場: {時點: 係數}}"""
+    by = defaultdict(list)
+    for r in rows:
+        raw = r[6] if len(r) > 6 and r[6] else r[3]
+        if raw:
+            by[(r[2], r[1])].append(r[4] / raw)
+    out = defaultdict(dict)
+    for (m, ct), v in by.items():
+        if len(v) >= 2:
+            out[m][ct] = round(sum(v[-5:]) / len(v[-5:]), 4)
+    return dict(out)
 
 
 def check_mkt(days):
@@ -1772,13 +1809,18 @@ def check_mkt(days):
             if not got:
                 continue
             r = got[-1]
-            for k, i in (("tse", 3), ("otc", 4)):
+            for k, i, j in (("tse", 3, 5), ("otc", 4, 6)):
                 try:
                     est = float(r[i])
                 except (IndexError, ValueError):
                     continue
+                try:
+                    raw_est = float(r[j])
+                except (IndexError, ValueError):
+                    raw_est = est                     # 舊紀錄沒有校正，預估＝原始
                 if act[k]:
-                    out.append([ds, ct, "上市" if k == "tse" else "上櫃", round(est), round(act[k]), round((est / act[k] - 1) * 100, 1)])
+                    out.append([ds, ct, "上市" if k == "tse" else "上櫃", round(est), round(act[k]), round((est / act[k] - 1) * 100, 1),
+                                round(raw_est), round((raw_est / act[k] - 1) * 100, 1)])
     return out
 
 
@@ -1805,9 +1847,22 @@ def check_twap(days, cfg):
                 continue
             act = fin[0]["n"] * size
             est = float(r["估全天"])
+            done = float(r.get("已成交") or 0)
+            left_raw = float(r.get("剩原始") or r.get("剩") or 0)
+            real_left = max(0.0, act - done)
             out.append([ds, r["時間"][:5], r["代號"], f"{size:g}", gap, round(est), round(act),
-                        round((est / act - 1) * 100, 1) if act else ""])
+                        round((est / act - 1) * 100, 1) if act else "", round(done), round(left_raw), round(real_left),
+                        round(min(real_left / left_raw, 1.5), 3) if left_raw else ""])
     return out
+
+
+def twap_left_factor(rows):
+    """check_twap 的結果：估的當下「照節奏還剩幾張」實際做到幾成（依估的小時），給盤中估全天打折；樣本 < 10 筆的小時不打折"""
+    by = defaultdict(list)
+    for r in rows:
+        if len(r) > 11 and r[11] != "" and r[9] > 0:
+            by[int(r[1][:2])].append(r[11])
+    return {h: round(sum(v) / len(v), 3) for h, v in by.items() if len(v) >= 10}
 
 
 FOREIGN_BROKER = ("摩根", "高盛", "美林", "瑞銀", "花旗", "匯豐", "野村", "麥格理", "巴黎", "大和", "德意志", "瑞士", "巴克萊",
@@ -1952,8 +2007,13 @@ def calibrate_now(cfg):
     if rows:
         with open(os.path.join(LOGS, "mkt_check.csv"), "w", encoding="utf-8-sig", newline="") as f:
             w = csv.writer(f)
-            w.writerow(["日期", "時點", "市場", "預估億", "實際億", "誤差%"])
+            w.writerow(["日期", "時點", "市場", "預估億", "實際億", "誤差%", "原始預估億", "原始誤差%"])
             w.writerows(rows)
+        bias = mkt_bias(rows)
+        if bias:
+            save_json(os.path.join(LOGS, "mkt_bias.json"), bias)
+            say("大盤預估量校正係數（明天起用，實際÷原始預估）：" + "；".join(
+                f"{m} " + "、".join(f"{ct} {v:.3f}" for ct, v in sorted(d.items())) for m, d in bias.items()))
         last = [r for r in rows if r[0] == rows[-1][0]]
         say(f"大盤預估量對答案（{last[0][0]}）：" + "、".join(f"{r[1]}{r[2]} {r[5]:+g}%" for r in last if r[2] == "上市")
             + "。明細 logs/mkt_check.csv")
@@ -1962,12 +2022,16 @@ def calibrate_now(cfg):
     if trows:
         with open(os.path.join(LOGS, "twap_check.csv"), "w", encoding="utf-8-sig", newline="") as f:
             w = csv.writer(f)
-            w.writerow(["日期", "估的時點", "代號", "每筆張數", "間隔秒", "估全天", "實際做到收盤", "誤差%"])
+            w.writerow(["日期", "估的時點", "代號", "每筆張數", "間隔秒", "估全天", "實際做到收盤", "誤差%", "當時已成交", "當時照節奏剩", "實際剩", "剩實現率"])
             w.writerows(trows)
         last = [r for r in trows if r[0] == trows[-1][0] and r[7] != ""]
         by = defaultdict(list)
         for r in last:
             by[r[1][:2]].append(abs(r[7]))
+        fac = twap_left_factor(trows)
+        if fac:
+            save_json(os.path.join(LOGS, "twap_factor.json"), fac)
+            say("TWAP 剩餘張數實現率（明天起估全天打折）：" + "、".join(f"{h} 點 {v:.0%}" for h, v in sorted(fac.items())))
         say(f"TWAP 估全天對答案（{trows[-1][0]}，{len(last)} 筆）：" + "、".join(
             f"{h} 點估的平均誤差 {sum(v)/len(v):.0f}%" for h, v in sorted(by.items())) + "。明細 logs/twap_check.csv")
     adays = sorted({os.path.basename(p)[8:16] for p in glob.glob(os.path.join(LOGS, "auction_[0-9]*.csv"))})[-10:]
@@ -2105,6 +2169,9 @@ def main():
 
     det = Detector(cfg, info, {g: v["codes"] for g, v in groups.items()}, watch)
     tw = twap.TwapDetector(cfg, info, tw_sides)
+    tw.left_factor = {int(k): v for k, v in load_json(os.path.join(LOGS, "twap_factor.json")).items()}
+    if tw.left_factor:
+        say("TWAP 估全天剩餘張數打折（過去實際做到的比例）：" + "、".join(f"{h} 點 {f:.0%}" for h, f in sorted(tw.left_factor.items())))
     tape = os.path.join(LOGS, f"tape_{now():%Y%m%d}.csv")
     if os.path.exists(tape):                    # 盤中重開：先回放今天的逐秒紀錄，TWAP 各組和已成交張數接著算
         try:

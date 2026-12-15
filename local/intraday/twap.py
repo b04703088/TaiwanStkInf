@@ -57,6 +57,7 @@ class TwapDetector:
         self.last_big = {}                          # code -> (ts, dv, tick_type)
         self.sync_last = 0
         self.basket_done = defaultdict(int)         # side -> 已報到幾檔
+        self.left_factor = {}                       # 估的小時 -> 剩餘張數實現率（沒有歷史就 1）
 
     def name(self, code):
         return self.info.get(code, {}).get("name", "")
@@ -82,9 +83,12 @@ class TwapDetector:
         done = p["n"] * p["size"]
         active = ts - p["last"] <= 3 * p["gap"] + 3
         left_n = max(0, int((self.end_ts(ts) - p["last"]) // p["gap"])) if active else 0
-        left = left_n * p["size"]
+        left_raw = left_n * p["size"]
+        # 很多組會提早停：剩下的張數乘上「過去這個時段估的剩餘實際做到幾成」（monitor 晚上對答案算出來）
+        f = self.left_factor.get(dt.datetime.fromtimestamp(ts, TZ).hour, 1.0) if left_raw else 1.0
+        left = left_raw * f
         return {"size": p["size"], "gap": p["gap"], "start": p["start"], "last": p["last"], "n": p["n"],
-                "done": done, "left": left, "est": done + left, "active": active,
+                "done": done, "left": left, "left_raw": left_raw, "est": done + left, "active": active,
                 "dir": 1 if p["ext"] > p["ins"] else 2 if p["ins"] > p["ext"] else 0}
 
     def summary(self, code, ts):
