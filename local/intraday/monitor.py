@@ -67,7 +67,8 @@ DEFAULT_CONFIG = {
     "fm_parallel": 4,           # 同時送幾個請求（一輪掃得快、各檔時間比較一致）
     "fm_batch": 50,             # 每次請求幾檔（FinMind 2027-02-01 起上限 50）
     "fm_max_per_hour": 23000,   # 每小時請求上限保護（開程式會用 FinMind 回報的實際上限 ×0.9 再壓一次；Sponsor 會自動改 5,500）
-    "twap_scan_n": 150,         # 每秒掃、做 TWAP 偵測的股票數：twap_list＋自選，不夠用成交值最大的補滿（50 的倍數，每 50 檔每小時 3,600 次）
+    "twap_scan_n": 250,         # 每秒掃、做 TWAP 偵測的股票數：twap_list＋自選，不夠用成交值最大的補滿（50 的倍數，每 50 檔每小時 3,600 次）
+    "merge_main_tier": True,    # True：每秒層以外的股票（含 >=1 億）併成一層、用剩下額度輪流掃（約 35 秒）；False：>=1 億另外每 5 秒
     "twap_push_unlisted": False,  # 名單外股票的 TWAP 規律單要不要推手機（畫面照常顯示）
     "liq_min_yi": 1,            # 近5日均成交值門檻（億）：以上每 5 秒掃；以下的歸「全市場」慢掃（scan_all 關掉就不掃）
     "telegram_min_yi": 0.5,     # 近5日均成交值低於幾億的股票不推 Telegram（自選、投信類照推）
@@ -139,7 +140,7 @@ def say(msg):
 
 
 # 舊版的預設值：使用者 config.json 裡還是這個值就換成新預設（2026-12-14 TWAP 改 1 張以上、間隔 10～90 秒）
-OLD_DEFAULTS = {"fm_max_per_hour": 18000,
+OLD_DEFAULTS = {"fm_max_per_hour": 18000, "twap_scan_n": 150,
                 "telegram_types": ["急拉", "急殺", "爆量", "漲停打開", "鎖漲停", "再鎖回", "跌停打開", "族群急拉", "族群急殺",
                                    "ETF溢價", "ETF折價", "同步大單", "TWAP規律單", "投信開始TWAP", "期現價差"],
                 "twap_min_lots": 5, "twap_gap_range": [15, 65], "vol_min_lots": 300}
@@ -655,6 +656,7 @@ class AuctionSpread:
         self.pre, self.cum0 = {}, {}             # code -> (13:25 前最後成交價, ts)、13:25 時累積量
         self.fm, self.mis, self.close = {}, {}, {}
         self.mis_thread = None
+        self.mis_err = ""
         self.logged_keys = False
         self.logged = set()
         self.day = now().date()
@@ -687,31 +689,37 @@ class AuctionSpread:
         codes = sorted((c for c in self.pre if self.info.get(c, {}).get("avg_val", 0) >= self.cfg["auction_mis_min_yi"]),
                        key=lambda c: -self.info[c]["avg_val"])
         def run():
+            # MIS 試撮：13:25 後約 1 分鐘才有。ts="1" 表示試撮中，pz＝試撮價、ps＝試撮量（張），z 會變 "-"。
+            # 每批 80 檔、間隔 request_gap_sec（太快會被 MIS 擋），一輪約 15 秒，一直問到 13:30:30。
+            fails, rounds = 0, 0
             while self.hm(time.time()) < 13 * 3600 + 30 * 60 + 30:
+                rounds += 1
                 for i in range(0, len(codes), 80):
                     keys = Mis.keys(codes[i:i + 80], self.info)
                     url = (MIS + "api/getStockInfo.jsp?json=1&delay=0&_=%d&ex_ch=" % (time.time() * 1000)
                            + urllib.parse.quote("|".join(keys), safe="|_."))
                     try:
                         data = json.loads(fetch(url, headers={"Referer": MIS + "index"}))
-                    except Exception:
-                        time.sleep(3)
+                    except Exception as e:
+                        fails += 1
+                        self.mis_err = f"{now():%H:%M:%S} MIS 試撮價失敗 {fails} 次（{e}）"
+                        if fails in (1, 5, 20):
+                            say(self.mis_err)
+                        time.sleep(min(3 * fails, 10))
                         continue
                     arr = data.get("msgArray", [])
-                    if arr and not self.logged_keys:        # 第一次：記下 MIS 競價期間給了哪些欄位，之後對照用
-                        self.logged_keys = True
-                        x = arr[0]
-                        say("收盤競價 MIS 欄位：" + json.dumps({k: x.get(k) for k in ("c", "z", "pz", "ps", "b", "a", "tlong") if k in x}, ensure_ascii=False))
                     for m in arr:
                         pz = num(m.get("pz"))
-                        if not pz:                       # 沒有 pz 欄位時：買一＝賣一的價格就是試撮價
-                            b, a = first(m.get("b")), first(m.get("a"))
-                            pz = b if b and b == a else None
-                        if pz:
-                            self.mis[m.get("c")] = (pz, time.time(), num(m.get("ps")))
-                    time.sleep(1.5)
+                        if not pz or str(m.get("ts")) != "1":
+                            continue
+                        if not self.logged_keys:           # 第一次拿到試撮價：記下欄位，之後對照用
+                            self.logged_keys = True
+                            say("收盤競價 MIS 試撮欄位：" + json.dumps({k: m.get(k) for k in ("c", "t", "z", "pz", "ps", "ts", "trade") if k in m}, ensure_ascii=False))
+                        self.mis[m.get("c")] = (pz, time.time(), num(m.get("ps")))
+                    time.sleep(self.cfg["request_gap_sec"])
                     if self.hm(time.time()) >= 13 * 3600 + 30 * 60 + 30:
                         break
+            say(f"收盤競價：MIS 問了 {rounds} 輪，拿到 {len(self.mis)} 檔試撮價" + (f"，失敗 {fails} 次" if fails else ""))
         self.mis_thread = threading.Thread(target=run, daemon=True)
         self.mis_thread.start()
         say(f"收盤競價：另外向 MIS 問 {len(codes)} 檔試撮價")
@@ -720,7 +728,8 @@ class AuctionSpread:
         out = []
         for c, (pre, _) in self.pre.items():
             m, f = self.mis.get(c), self.fm.get(c)
-            trial, src, tts, tvol = (m[0], "MIS", m[1], m[2]) if m else (f[0], "FM", f[1], None) if f else (None, "", None, None)
+            # FinMind 快照在競價期間只有最後成交價、不是試撮價，所以只用 MIS（f 只拿來看價格有沒有動）
+            trial, src, tts, tvol = (m[0], "MIS", m[1], m[2]) if m else (None, "", None, None)
             cl = self.close.get(c)
             if trial is None and cl is None:
                 continue
@@ -1619,6 +1628,15 @@ def plan_tiers(cfg, fast, full, slow, old=None):
     mk = lambda name, codes, sec: {"name": name, "codes": codes, "sec": sec, "i": 0, "next": 0.0, "start": 0.0,
                                    "round_sec": 0.0, "batches": [codes[i:i + bsz] for i in range(0, len(codes), bsz)]}
     budget = cfg["fm_max_per_hour"] * 0.95
+    # 額度不夠時先縮每秒層（從成交值最小的補位股砍），讓其餘全市場至少 60 秒掃一輪
+    rest_batches = -(-(len(full) + len(slow)) // bsz)
+    while len(fast) > bsz:
+        need = -(-len(fast) // bsz) * 3600 / cfg["fm_fast_sec"] + rest_batches * 3600 / 60
+        if need <= budget:
+            break
+        keep = fast[:-bsz] if len(fast) % bsz == 0 else fast[:len(fast) // bsz * bsz]
+        slow = fast[len(keep):] + list(slow)          # 砍下來的改去慢掃
+        fast = keep
     tiers = []
     if fast:
         tiers.append(mk("名單", fast, cfg["fm_fast_sec"]))
@@ -1670,7 +1688,8 @@ def ui_state(ctx, status, since):
         state = states.get(code)
         pats = tw.summary(code, time.time())
         big = tw.last_big.get(code)
-        tws.append({"code": code, "name": x.get("name", ""), "side": side, "price": px,
+        tws.append({"code": code, "name": x.get("name", ""), "side": side, "listed": code in ctx["sides"], "price": px,
+                    "liq": x.get("avg_val", 0),
                     "chg": (px / ref - 1) * 100 if px and ref else None,
                     "vol": q.get("cumvol"), "avg_vol": x.get("avg_vol"),
                     "twap": {"size": state[0], "gap": state[1], "start": state[2]} if state else None,
@@ -2078,6 +2097,8 @@ def main():
     tw_sides = {**{c: "" for c in fast if stock(c)}, **sides}
     full = sorted(liquid - set(fast))
     slow = sorted(rest - set(fast))
+    if cfg["merge_main_tier"] and src_is_fm(cfg) and len(fast) > cfg["fm_batch"]:
+        slow, full = sorted(set(full) | set(slow), key=lambda c: -info[c]["avg_val"]), []   # 每秒層已含成交值前幾百大
     scan = set(fast) | set(full) | set(slow)
     say(f"監控 {len(scan)} 檔：自選＋TWAP 名單 {fast_named} 檔（補成交值前 {len(fast) - fast_named} 大到 {len(fast)} 檔每秒）、近5日均成交值 >= {cfg['liq_min_yi']} 億 {len(full)} 檔"
         + (f"、其餘全市場 {len(slow)} 檔" if slow else "") + f"，族群 {len(groups)} 個。")
@@ -2145,6 +2166,7 @@ def main():
         return len(qs)
 
     twap_logged = [0.0]
+    last_beat = [0.0]
 
     def etf_poll():
         try:
@@ -2228,7 +2250,10 @@ def main():
                         t["i"], t["next"] = 0, t["start"] + t["sec"]
                         t["round_sec"] = time.time() - t["start"]
                         status["tiers"] = [[x["name"], len(x["codes"]), x["sec"], x["round_sec"]] for x in tiers]
-                    if t["name"] == "主要" and t["i"] == 0:   # 主要層掃完一輪
+                    has_main = any(x["name"] == "主要" for x in tiers)
+                    beat = t["name"] == "主要" if has_main else (t is tiers[0] and time.time() - last_beat[0] >= 4.5)
+                    if beat and t["i"] == 0:   # 主要層掃完一輪（沒有主要層時：每秒層約每 5 秒算一輪）
+                        last_beat[0] = time.time()
                         rounds += 1
                         etf_poll()
                         out.emit(det.group_check(time.time()))
