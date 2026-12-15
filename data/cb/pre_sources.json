@@ -5,13 +5,13 @@
  "mops": {
   "fetched_days": 7,
   "left_days": 0,
-  "events": 797,
+  "events": 798,
   "details": {
    "fetched": 0,
    "left": 0
   }
  },
- "generated": "2026-12-15 16:04",
+ "generated": "2026-12-15 18:30",
  "errors": [
   "證期局申報案件：找不到 115 年度彙總表（可能改了檔名）"
  ]
