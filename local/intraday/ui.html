@@ -229,8 +229,8 @@ tr.fresh td{animation:fresh 2.4s ease-out}
       <table id="etfTable"><thead><tr>
         <th data-s="code">ETF</th><th class="r" data-s="px">市價</th><th class="r" data-s="nav">預估淨值</th>
         <th class="r" data-s="prem">折溢價</th><th class="r" data-s="d5">5 分鐘變化</th><th class="r" data-s="range">今日區間</th>
-        <th class="r" data-s="sub" title="溢價達申購門檻時的成交量 ÷ 每組單位數">估申購</th><th class="r" data-s="red" title="折價達贖回門檻時的成交量 ÷ 每組單位數">估贖回</th>
-        <th class="r" data-s="net">估淨(組)</th><th class="r" data-s="chk" title="前一交易日：估淨組數 → 實際受益權單位數變動換算組數">前日 估→實際</th>
+        <th class="r" data-s="sub" title="估全天：溢價達申購門檻的累計量 ÷ 每組單位數 ÷ 目前已成交比例">估全天申購</th><th class="r" data-s="red" title="估全天：折價達贖回門檻的累計量 ÷ 每組單位數 ÷ 目前已成交比例">估全天贖回</th>
+        <th class="r" data-s="net">估全天淨(組)</th><th class="r" data-s="amt" title="估全天淨組數 × 每組單位數 × 預估淨值">淨金額(億)</th><th class="r" data-s="chk" title="前一交易日：估淨組數 → 實際受益權單位數變動換算組數">前日 估→實際</th>
         <th>今日走勢</th><th class="r" data-s="liq">日均值(億)</th></tr></thead>
       <tbody id="etfAll"></tbody></table>
       <div class="empty" id="etfAllEmpty"><b>還沒有資料</b>盤中每 15 秒從證交所抓一次預估淨值</div>
@@ -628,19 +628,21 @@ function renderEtfAll() {
   const th = ethv(), [k, dir] = esort;
   const val = {absprem: r => Math.abs(r.prem), prem: r => r.prem, d5: r => r.d5 ?? -1e9, range: r => r.hi - r.lo,
                code: r => r.code, px: r => r.px, nav: r => r.nav, liq: r => r.liq,
-               sub: r => r.sub || 0, red: r => r.red || 0, net: r => r.net || 0, chk: r => r.chk ? Math.abs(r.chk[1]) : -1}[k] || (r => Math.abs(r.prem));
+               sub: r => r.sub_f ?? r.sub ?? 0, red: r => r.red_f ?? r.red ?? 0, net: r => r.net_f ?? r.net ?? 0, amt: r => r.net_amt ?? 0, chk: r => r.chk ? Math.abs(r.chk[1]) : -1}[k] || (r => Math.abs(r.prem));
   const rows = etfFiltered().sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
   $("etfAllEmpty").style.display = rows.length ? "none" : "";
   const over = rows.filter(r => Math.abs(r.prem) >= th).length;
   const ck = etfCheck.date ? ` · 前日 ${etfCheck.date.slice(5)} 估申贖：${etfCheck.n} 檔有申贖，方向對 ${etfCheck.hit} 檔，合計估 ${etfCheck.est > 0 ? "+" : ""}${etfCheck.est} 組／實際 ${etfCheck.act > 0 ? "+" : ""}${etfCheck.act} 組` : "";
-  $("etfPageSub").textContent = `${rows.length} 檔，超過 ±${th}% 的 ${over} 檔 · 估申贖：溢價 ≥${etfBp[0]}bp 的量算申購、折價 ≥${etfBp[1]}bp 算贖回，一組 ${etfBp[2] / 1e4} 萬單位` + ck;
+  $("etfPageSub").textContent = `${rows.length} 檔，超過 ±${th}% 的 ${over} 檔 · 估申贖：溢價 ≥${etfBp[0]}bp 的量算申購、折價 ≥${etfBp[1]}bp 算贖回，一組 ${etfBp[2] / 1e4} 萬單位，目前累計 ÷ 這時間通常已成交的比例＝估全天（滑過數字看目前累計）` + ck;
   $("etfAll").innerHTML = rows.map(r => `<tr class="${Math.abs(r.prem) >= th ? "over" : ""}"><td>${stk(r.code, r.name)}<span class="kind">${esc(r.kind)}</span>${regTag(r)}</td>`
     + `<td class="r num">${pxf(r.px)}</td><td class="r num mute">${pxf(r.nav)}</td>`
     + `<td class="r num ${cls(r.prem)}" style="${Math.abs(r.prem) >= th ? "font-weight:600" : ""}">${r.prem > 0 ? "+" : ""}${fmt(r.prem)}%</td>`
     + `<td class="r num ${cls(r.d5)}">${r.d5 == null ? "—" : (r.d5 > 0 ? "+" : "") + fmt(r.d5)}</td>`
     + `<td class="r num mute">${r.lo == null ? "—" : fmt(r.lo) + " ~ " + fmt(r.hi)}</td>`
-    + `<td class="r num">${sets(r.sub)}</td><td class="r num">${sets(r.red)}</td>`
-    + `<td class="r num ${cls(r.net)}" style="font-weight:500">${sets(r.net, true)}</td>`
+    + `<td class="r num" title="目前累計 ${fmt(r.sub)} 組${r.sub_amt != null ? "，全天約 " + fmt(r.sub_amt) + " 億" : ""}">${sets(r.sub_f ?? r.sub)}</td>`
+    + `<td class="r num" title="目前累計 ${fmt(r.red)} 組${r.red_amt != null ? "，全天約 " + fmt(r.red_amt) + " 億" : ""}">${sets(r.red_f ?? r.red)}</td>`
+    + `<td class="r num ${cls(r.net_f ?? r.net)}" style="font-weight:500" title="目前累計 ${fmt(r.net)} 組">${sets(r.net_f ?? r.net, true)}</td>`
+    + `<td class="r num ${cls(r.net_amt)}">${r.net_amt == null || Math.abs(r.net_amt) < 0.005 ? '<span class="mute">—</span>' : (r.net_amt > 0 ? "+" : "") + fmt(r.net_amt)}</td>`
     + `<td class="r num mute">${r.chk ? sets(r.chk[0], true) + " → " + `<span class="${cls(r.chk[1])}">${sets(r.chk[1], true)}</span>` : "—"}</td>`
     + `<td>${spark(r.code, th)}</td><td class="r num mute">${fmt(r.liq)}</td></tr>`).join("");
   document.querySelectorAll("#etfTable th[data-s]").forEach(h => {
