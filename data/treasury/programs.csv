@@ -1,4 +1,5 @@
 market,code,name,board_date,purpose,cap_amount,plan_shares,price_lo,price_hi,start,end,done,bought_shares,cancelled_shares,exec_pct,bought_amount,avg_price,issued_pct,reason
+otc,7704,明遠精密,2026-12-15,3,849703098,1000000,38.00,95.00,2026-12-16,2027-02-15,N,,,,,,,
 otc,4716,大立,2026-12-11,1,18310884,1000000,10.00,18.00,2026-12-14,2027-02-13,N,,,,,,,
 sii,1437,勤益控,2026-12-11,1,3510572630,750000,21.00,36.00,2026-12-14,2027-02-10,N,,,,,,,
 sii,7710,東擎科技,2026-12-10,1,668168048,1500000,90.00,140.00,2026-12-11,2027-02-01,N,,,,,,,
