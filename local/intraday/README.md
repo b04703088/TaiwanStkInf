@@ -105,11 +105,11 @@ powershell -ExecutionPolicy Bypass -File $env:TEMP\tide_setup.ps1 -NoRun
 
 ## 手機推播（選用，Telegram）
 
-1. Telegram 搜尋 **@BotFather** → 傳 `/newbot` → 照指示取名，會拿到一串 token。
-2. 對你剛建的 bot 傳任一訊息，然後用瀏覽器開
-   `https://api.telegram.org/bot<token>/getUpdates`，找 `"chat":{"id":` 後面的數字。
-3. 把 token 和數字填進 `config.json` 的 `telegram_token`、`telegram_chat_id`，重開程式。
-   哪些類型要推播在 `telegram_types` 設定；自選股的警示一律推播。
+1. 手機裝 Telegram，搜尋 **@BotFather** → 傳 `/newbot` → 照指示取名字（名稱隨便、帳號要以 bot 結尾），會拿到一串 token。
+2. 雙擊 `telegram.bat` → 貼上 token → 照畫面指示在手機打開你的 bot、按「開始」→ 程式自動抓 chat id、寫進 `config.json`，並推一則測試訊息。
+3. 盤中偵測正在跑的話要重開才會開始推。
+
+token 只存在本機 `config.json`。哪些類型要推播在 `telegram_types` 設定；近5日均成交值 < `telegram_min_yi` 億的不推；自選股、同步大單／TWAP 一律推。
 
 ## 注意
 
