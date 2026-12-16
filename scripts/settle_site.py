@@ -35,10 +35,13 @@ import futures_site
 
 COLS = ["code", "name", "market", "etf", "close", "chg", "v5", "oi",
         "s10", "l10", "s_r", "ns_r", "l_r", "nl_r", "s_d", "l_d", "d_cum", "d_r",
-        "basis", "pos_days", "neg_days", "d_buy_pos", "d_buy", "d_sell_neg", "d_sell", "s_add_pos", "s_add", "l_add_neg", "l_add", "k"]
+        "basis", "pos_days", "neg_days", "d_buy_pos", "d_buy", "d_sell_neg", "d_sell", "s_add_pos", "s_add", "l_add_neg", "l_add", "k",
+        "sbl_d", "sbl_sell_neg", "sbl_sell"]
 # k＝各契約口數明細 [[期貨代號, 每口股數, 特法空單口數, 特法多單口數, 全市場未平倉口數], ...]（一般、小型分開，網頁標「口數 × 每口張數」）
 # 每檔每天的明細（點列展開）：日期、價差%、自營商買賣超（張）、特法空單增減、特法多單增減
-DCOLS = ["date", "basis", "d_net", "s_chg", "l_chg"]
+# 借券：逆價差套利的現貨端多半是「借券賣出＋買期貨」（不一定記在自營商買賣超），結算日要買回還券
+#   sbl_d＝借券賣出餘額從上次結算日到今天的增減（張）；sbl_sell_neg／sbl_sell＝週期內借券賣出張數裡，發生在逆價差日的／全部
+DCOLS = ["date", "basis", "d_net", "s_chg", "l_chg", "sbl"]
 
 
 def _read(p):
@@ -124,12 +127,18 @@ def build(data_dir, holidays=()):
             px[r["code"]] = r
         for r in _read(_day_file(data_dir, d, "chips")):
             dt[r["code"]] = dt.get(r["code"], 0) + (_f(r["dt_vol"]) or 0)
-    dday, spot = {}, {}
+    dday, spot, sday, sbal0, sbal1 = {}, {}, {}, {}, {}
+    if last_settle and asof != last_settle:
+        for r in _read(_day_file(data_dir, last_settle, "chips")):
+            sbal0[r["code"]] = _f(r.get("sbl_bal"))
     for d in cycle:
         for r in _read(_day_file(data_dir, d, "chips")):
             v = _f(r["d_net"]) or 0
             dnet[r["code"]] = dnet.get(r["code"], 0) + v
             dday[(d, r["code"])] = v
+            sday[(d, r["code"])] = _f(r.get("sbl_sell"))
+            if _f(r.get("sbl_bal")) is not None:
+                sbal1[r["code"]] = _f(r.get("sbl_bal"))
         for r in _read(_day_file(data_dir, d)):
             spot[(d, r["code"])] = _f(r["close"])
     pos_by_day = {d: agg(d) for d in cycle if d in by_date}
@@ -151,17 +160,21 @@ def build(data_dir, holidays=()):
         r4 = lambda x: round(x, 3)  # noqa: E731
         det, prev_o = [], pre.get(code)
         st = dict(pos_days=0, neg_days=0, d_buy_pos=0.0, d_buy=0.0, d_sell_neg=0.0, d_sell=0.0,
-                  s_add_pos=0.0, s_add=0.0, l_add_neg=0.0, l_add=0.0)
+                  s_add_pos=0.0, s_add=0.0, l_add_neg=0.0, l_add=0.0, sbl_sell_neg=0.0, sbl_sell=0.0)
         for d in cycle:
-            bz, dn = basis(d, code), dday.get((d, code))
+            bz, dn, sb = basis(d, code), dday.get((d, code)), sday.get((d, code))
             cur = pos_by_day.get(d, {}).get(code)
             sc = (cur["s"] - prev_o["s"]) if cur and prev_o else None
             lc = (cur["l"] - prev_o["l"]) if cur and prev_o else None
             prev_o = cur or prev_o
             det.append([d, bz, round(dn / 1000) if dn is not None else None,
-                        round(sc / 1000) if sc is not None else None, round(lc / 1000) if lc is not None else None])
+                        round(sc / 1000) if sc is not None else None, round(lc / 1000) if lc is not None else None,
+                        round(sb / 1000) if sb is not None else None])
             if bz is None:
                 continue
+            if sb:
+                st["sbl_sell"] += sb
+                st["sbl_sell_neg"] += sb if bz < 0 else 0
             st["pos_days"] += bz > 0
             st["neg_days"] += bz < 0
             if dn:
@@ -189,6 +202,8 @@ def build(data_dir, holidays=()):
             basis(asof, code), st["pos_days"], st["neg_days"],
             *[round(st[k] / 1000) for k in ("d_buy_pos", "d_buy", "d_sell_neg", "d_sell", "s_add_pos", "s_add", "l_add_neg", "l_add")],
             sorted(o["k"], key=lambda x: -x[1]),
+            round((sbal1[code] - (sbal0.get(code) or 0)) / 1000) if code in sbal1 and (code in sbal0 or not sbal0) else None,
+            round(st["sbl_sell_neg"] / 1000), round(st["sbl_sell"] / 1000),
         ])
     rows.sort(key=lambda r: -r[10])
     return {"date": asof, "month": month, "next_settle": nxt, "last_settle": last_settle,
