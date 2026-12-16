@@ -116,6 +116,7 @@ DEFAULT_CONFIG = {
     "fut_fresh_sec": 60,        # 期貨最後成交超過幾秒算「舊價」：改用買賣中價、不算盤中極值、不發警示
     "ntfy_topic": "",           # 選用：手機 ntfy App 訂閱的頻道名（ntfy.bat 會產生）
     "ntfy_server": "https://ntfy.sh",
+    "ntfy_every_sec": 60,       # 手機推播最快幾秒一則（期間的警示合併成一則；ntfy.sh 送太密會被 429 擋）
     "telegram_token": "",       # 選用：Telegram bot token
     "telegram_chat_id": "",     # 選用：你的 chat id
     "telegram_types": ["急拉", "急殺", "漲停打開", "鎖漲停", "再鎖回", "跌停打開", "族群急拉", "族群急殺", "ETF溢價", "ETF折價",
@@ -1513,6 +1514,7 @@ class Output:
         self.csv = os.path.join(LOGS, self.day + ".csv")
         self.ui = None                          # 畫面開著就由畫面嗶聲
         self.sides = {}                         # twap_list 名單（推播用）
+        self.nq, self.nlock, self.nthread = [], threading.Lock(), None   # ntfy 排隊
         self.info = {}
         self.rows = []
         if os.path.exists(self.csv):            # 壞掉的字元／半行不讓程式開不起來
@@ -1564,15 +1566,48 @@ class Output:
             w.writerows(rows)
 
     def ntfy(self, title, text, high=False):
-        topic = self.cfg.get("ntfy_topic")
-        if not topic:
+        """ntfy.sh 會限流（今天一則一則送被 429 擋掉幾百次）→ 排隊，每 ntfy_every_sec 秒合併成一則送；被擋就拉長間隔、不丟訊息"""
+        if not self.cfg.get("ntfy_topic"):
             return
-        def send():
+        with self.nlock:
+            self.nq.append((title, text, high))
+            if self.nthread:
+                return
+            self.nthread = threading.Thread(target=self.ntfy_loop, daemon=True)
+            self.nthread.start()
+
+    def ntfy_loop(self):
+        gap, last = self.cfg["ntfy_every_sec"], 0
+        while True:
+            time.sleep(1)
+            if not self.nq or time.time() - last < gap:
+                continue
+            with self.nlock:
+                batch, self.nq = self.nq, []
+            last = time.time()
+            high = any(h for _, _, h in batch)
+            if len(batch) == 1:
+                title, text = batch[0][0], batch[0][1]
+            else:
+                title = f"盤中偵測 {len(batch)} 則：" + "、".join(dict.fromkeys(t.split("】")[0].lstrip("★【") for t, _, _ in batch))
+                lines, size = [], 0
+                for i, (t, d, _) in enumerate(sorted(batch, key=lambda b: not b[2])):     # 自選／TWAP 排前面
+                    ln = f"{t}\n  {d}" if d else t
+                    if size + len(ln.encode()) > 3500:
+                        lines.append(f"…還有 {len(batch) - i} 則，看電腦畫面")
+                        break
+                    lines.append(ln)
+                    size += len(ln.encode()) + 1
+                text = "\n".join(lines)
             try:
-                ntfy_send(self.cfg, topic, title, text, high)
+                ntfy_send(self.cfg, self.cfg["ntfy_topic"], title, text, high)
+                gap = self.cfg["ntfy_every_sec"]
             except Exception as e:
-                say(f"ntfy 送出失敗：{e}")
-        threading.Thread(target=send, daemon=True).start()
+                if "429" in str(e):
+                    gap = min(gap * 2, 600)
+                say(f"ntfy 送出失敗：{e}（{len(batch)} 則留著，{gap:.0f} 秒後再送）")
+                with self.nlock:
+                    self.nq = batch + self.nq
 
     def telegram(self, text):
         tok, chat = self.cfg.get("telegram_token"), self.cfg.get("telegram_chat_id")
