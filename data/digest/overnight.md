@@ -1,6 +1,6 @@
 # 隔夜美股 2026-12-15
 
-美股交易日 12/15（二）（美東）・產生於台北 2026-12-16 17:32・資料：Yahoo Finance（data/us、data/macro）、原物料頁（data/commod）。
+美股交易日 12/15（二）（美東）・產生於台北 2026-12-16 17:59・資料：Yahoo Finance（data/us、data/macro）、原物料頁（data/commod）。
 
 ## 指數與台積電 ADR
 
