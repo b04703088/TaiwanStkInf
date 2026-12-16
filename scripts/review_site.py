@@ -5,10 +5,10 @@
             發行股數：內部人持股月報 issued（data/insider/irb110）→ 集保總股數 → 季報股本÷10
   流動性    日平均成交金額指標＝min(近 1 個月, 近 6 個月日均成交值)；> 8,000 萬（既有成分股 > 6,000 萬），不足 150 檔依指標補齊
   獲利      近四季稅後淨利（歸屬母公司，單季加總）> 0 且權益 > 0（＝ROE 為正）
-  股利率    近四季現金股利 ÷ 審核資料截止日收盤
+  股利率    近四季現金股利（不含資本公積配發）÷ 審核資料截止日收盤
             近四季現金股利：取最近 f 次，f 依觀測站 t05sb12 公告的盈餘分派頻率（每年 1／每半會計年度 2／每季 4，
-            data/dividend/freq.csv）；查不到才用近一年除息次數猜；除息事件（data/adjust/events.csv，含截止日後
-            50 天內已預告的除息）＋重訊「董事會決議股利分派」還沒除息的（data/mops/news），取最近 f 次加總
+            data/dividend/freq.csv）；查不到才用近一年除息次數猜；除息事件（data/adjust/events.csv，只算截止日前已除息；
+            2026/12 對答案改的）＋重訊「董事會決議股利分派」還沒除息的（data/mops/news），取最近 f 次加總
   預估股利率（12 月定審）＝股利率 ×（1＋前三季累計 EPS 年成長率）
   選股      前 20 名納入；既有成分股排名 61 名後刪除；21～60 名既有優先；發行市值前 50 大至少 7 檔、前 150 大至少 20 檔；
             12 月定審至多換 8 檔（超過時取預估股利率前 32 檔既有＋非既有補滿 40 檔）
@@ -266,7 +266,7 @@ def load_freq(root):
 
 def dividend_4q(code, cutoff, events, decls, fq=None):
     """近四季現金股利：(合計, 明細文字, 次數)。fq＝公司公告的分派頻率（1／2／4），沒有就看近一年除息次數"""
-    evs = sorted(e for e in events.get(code, []) if e[0] <= cutoff + timedelta(50))
+    evs = sorted(e for e in events.get(code, []) if e[0] <= cutoff)  # 2026/12 對答案：截止日後才除息的不算（群聯 12/15 除息不該算進去）
     past = [e for e in evs if cutoff - timedelta(365) < e[0] <= cutoff]
     items = [(e[0], e[1], f"{e[0]:%m/%d}除息") for e in evs if e[0] > cutoff - timedelta(400)]
     for d, per, cash in sorted(decls.get(code, [])):
@@ -379,6 +379,7 @@ def compute(root, today=None, cutoff=None):
         r["capres"], r["div_src"] = 0.0, "除息紀錄"
         if dd:
             div, det, freq, r["capres"], lastp = dd
+            div -= r["capres"]  # 2026/12 對答案：資本公積配發的現金不算股利（長華* 因此不該納入）
             r["div_src"] = "股利分派"
         else:
             div, det, freq = dividend_4q(c, cutoff, events, decls, freqs.get(c))
