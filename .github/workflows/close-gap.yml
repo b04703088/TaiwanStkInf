@@ -2,22 +2,35 @@ name: close-gap research
 on:
   push:
     branches: [claude/project-thread-la52j1]
-    paths: ['research/close_gap/**', '.github/workflows/close-gap.yml']
+    paths: ['research/close_gap/*.py', '.github/workflows/close-gap.yml']
 permissions:
   contents: write
 jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: {year: [2020, 2021, 2022, 2023, 2024, 2025, 2026]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -q pandas pyarrow requests
-      - name: probe
-        env: {FINMIND_TOKEN: '${{ secrets.FINMIND_TOKEN }}'}
-        run: python research/close_gap/probe.py 2026-12-16 2021-06-01 2>&1 | tee research/close_gap/probe.log
-      - name: save
-        run: |
+      - env: {FINMIND_TOKEN: '${{ secrets.FINMIND_TOKEN }}'}
+        run: python research/close_gap/extract.py ${{ matrix.year }} out
+      - uses: actions/upload-artifact@v4
+        with: {name: 'out-${{ matrix.year }}', path: out}
+  save:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: dl}
+      - run: |
+          mkdir -p research/close_gap/out; cp dl/*/* research/close_gap/out/ || true
           git config user.name github-actions; git config user.email actions@github.com
-          git add research/close_gap/*.log; git commit -m "close-gap probe log" || true; git push
+          git add research/close_gap/out; git commit -m "close-gap: 事件與 T+1 分K" || true
+          git pull --rebase -q origin claude/project-thread-la52j1 || true; git push
