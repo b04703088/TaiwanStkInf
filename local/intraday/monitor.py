@@ -116,7 +116,7 @@ DEFAULT_CONFIG = {
     "fut_fresh_sec": 60,        # 期貨最後成交超過幾秒算「舊價」：改用買賣中價、不算盤中極值、不發警示
     "ntfy_topic": "",           # 選用：手機 ntfy App 訂閱的頻道名（ntfy.bat 會產生）
     "ntfy_server": "https://ntfy.sh",
-    "ntfy_every_sec": 60,       # 手機推播最快幾秒一則（期間的警示合併成一則；ntfy.sh 送太密會被 429 擋）
+    "ntfy_every_sec": 120,      # 手機推播最快幾秒一則（期間的警示合併成一則；ntfy.sh 免費每天約 250 則，太密會被 429 擋）
     "telegram_token": "",       # 選用：Telegram bot token
     "telegram_chat_id": "",     # 選用：你的 chat id
     "telegram_types": ["急拉", "急殺", "漲停打開", "鎖漲停", "再鎖回", "跌停打開", "族群急拉", "族群急殺", "ETF溢價", "ETF折價",
@@ -145,7 +145,7 @@ def say(msg):
 OLD_DEFAULTS = {"fm_max_per_hour": 18000, "twap_scan_n": 150,
                 "telegram_types": ["急拉", "急殺", "爆量", "漲停打開", "鎖漲停", "再鎖回", "跌停打開", "族群急拉", "族群急殺",
                                    "ETF溢價", "ETF折價", "同步大單", "TWAP規律單", "投信開始TWAP", "期現價差"],
-                "twap_min_lots": 5, "twap_gap_range": [15, 65], "vol_min_lots": 300}
+                "twap_min_lots": 5, "twap_gap_range": [15, 65], "vol_min_lots": 300, "ntfy_every_sec": 60}
 OBSOLETE = ("twap_regular_ratio",)
 
 
