@@ -12,6 +12,8 @@ def get_day(d):
         try:
             r = s.get("https://api.finmindtrade.com/api/v4/storage_objects",
                       params={"dataset": "TaiwanStockPriceTick", "date": d.isoformat()}, timeout=180)
+            if r.status_code == 404:
+                return None
             if r.status_code != 200:
                 raise RuntimeError(f"{r.status_code} {r.text[:200]}")
             body = r.content
