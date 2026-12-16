@@ -53,6 +53,7 @@ PAGES = {
     "news.html": ["data/mops/mops.json"],
     "ranking.html": ["data/days.json", "{daily}", "data/industry/industry.json"],
     "review.html": ["data/review.json"],
+    "review713.html": ["data/review713.json"],
     "rotation.html": ["data/rotation.json"],
     "screen.html": ["data/screen/screen.json"],
     "settle.html": ["data/settle.json"],
