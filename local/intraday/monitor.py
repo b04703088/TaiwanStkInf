@@ -44,7 +44,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import twap  # noqa: E402
@@ -787,8 +787,43 @@ class AuctionSpread:
                                 "Y" if r["delay"] else ("可能" if r["maybe_delay"] else ""), r["dtrial"] or ""])
 
 
+def tick_last(ds, codes):
+    """逐筆資料庫（桌面\\tick，每晚 19:00 下載）：每檔 13:25 前最後一筆成交價、最後一筆成交時間（看有沒有延緩收盤）"""
+    try:
+        import build_profile
+        import pandas as pd
+        src = build_profile.tick_dir()
+        fp = src and os.path.join(src, ds + ".parquet")
+        if not fp or not os.path.exists(fp):
+            return None
+        df = pd.read_parquet(fp)
+        df = df[df["stock_id"].astype(str).isin(codes)]
+        px = "price" if "price" in df.columns else "deal_price"
+        if "ts" in df.columns:
+            t = pd.to_datetime(df["ts"])
+            if t.dt.tz is not None:
+                t = t.dt.tz_convert("Asia/Taipei")
+            elif len(t) and t.dt.hour.min() < 5:
+                t = t + pd.Timedelta(hours=8)
+            df = df.assign(hms=t.dt.strftime("%H:%M:%S"))
+        else:
+            df = df.assign(hms=df["Time"].astype(str).str[:8])
+        out = {}
+        for c, g in df.sort_values("hms").groupby(df["stock_id"].astype(str)):
+            before = g[g["hms"] < "13:25:00"]
+            out[c] = (float(before[px].iloc[-1]) if len(before) else None, g["hms"].iloc[-1])
+        return out
+    except Exception as e:
+        say(f"尾盤利差檢核：讀逐筆失敗（{e}）")
+        return None
+
+
 def check_auction(days, cfg):
-    """尾盤利差對答案：試撮價 vs 實際收盤價（潮汐收盤檔）"""
+    """尾盤利差對答案＋資料檢核（2026-12-16 Leo：8299 收盤記錯、2301 延緩收盤沒追到 →「要怎麼避免再次發生」）
+    每檔一天的最後一列：
+      - 收盤價：程式記的 vs 潮汐收盤檔（官方）→ 收盤記錯／沒記到
+      - 13:25 前最後價：程式記的 vs 逐筆資料庫 13:25 前最後一筆 → 最後價錯（實際利差改用逐筆的算）
+      - 延緩收盤：逐筆最後一筆 ≥13:30:30 ＝延緩；程式沒標 → 延緩沒標"""
     out = []
     for ds in days:
         path = os.path.join(LOGS, f"auction_{ds}.csv")
@@ -803,14 +838,35 @@ def check_auction(days, cfg):
             except ValueError:
                 pass
         with open(path, encoding="utf-8-sig", errors="replace") as f:
-            for r in csv.DictReader(f):
-                c = r["代號"]
-                if c not in close:
-                    continue
-                pre, trial = float(r["13:25前最後價"]), float(r["試撮價"])
-                act = (close[c] / pre - 1) * 100
-                out.append([ds, r["時間"], c, r["名稱"], pre, trial, r["來源"], float(r["利差%"]), close[c], round(act, 2),
-                            round((close[c] / trial - 1) * 100, 2)])
+            rows = [r for r in csv.DictReader(f) if r.get("代號") in close]
+        lastrow = {}
+        for r in rows:
+            lastrow[r["代號"]] = r
+        ticks = tick_last(ds, set(lastrow)) or {}
+        for r in rows:
+            c = r["代號"]
+            pre, trial = float(r["13:25前最後價"]), float(r["試撮價"])
+            tk = ticks.get(c)
+            tpre = tk[0] if tk and tk[0] else None
+            truepre = tpre or pre
+            act = (close[c] / truepre - 1) * 100
+            prob = []
+            final = lastrow[c] is r
+            mine_close = num(r.get("收盤價"))
+            delay_mine = (r.get("延緩收盤") or "") == "Y"
+            delay_tick = bool(tk and tk[1] >= "13:30:30")
+            if final:
+                if not mine_close:
+                    prob.append("沒記到收盤")
+                elif abs(mine_close - close[c]) > 1e-6:
+                    prob.append("收盤記錯")
+                if tpre and abs(tpre - pre) > 1e-6:
+                    prob.append("最後價錯")
+                if delay_tick and not delay_mine:
+                    prob.append("延緩沒標")
+            out.append([ds, r["時間"], c, r["名稱"], pre, trial, r["來源"], float(r["利差%"]), close[c], round(act, 2),
+                        round((close[c] / trial - 1) * 100, 2), mine_close or "", tpre or "",
+                        round((trial / truepre - 1) * 100, 2), "Y" if delay_tick else ("" if tk else "?"), "、".join(prob)])
     return out
 
 
@@ -2160,7 +2216,8 @@ def calibrate_now(cfg):
     if crows:
         with open(os.path.join(LOGS, "auction_check.csv"), "w", encoding="utf-8-sig", newline="") as f:
             w = csv.writer(f)
-            w.writerow(["日期", "時點", "代號", "名稱", "13:25前最後價", "試撮價", "來源", "試撮利差%", "收盤價", "實際利差%", "收盤對試撮%"])
+            w.writerow(["日期", "時點", "代號", "名稱", "13:25前最後價", "試撮價", "來源", "試撮利差%", "收盤價", "實際利差%", "收盤對試撮%",
+                        "程式收盤價", "逐筆13:25前最後價", "正確試撮利差%", "延緩收盤(逐筆)", "資料問題"])
             w.writerows(crows)
         th = cfg["auction_pct"]
         last = [r for r in crows if r[0] == crows[-1][0] and r[1] == "13:29"]
@@ -2169,6 +2226,15 @@ def calibrate_now(cfg):
         same = [r for r in last if abs(r[10]) < 0.01]
         say(f"尾盤利差對答案（{crows[-1][0]}，13:29 試撮）：{len(last)} 檔有試撮價，收盤＝試撮價 {len(same)} 檔；"
             f"利差超過 ±{th}% 的 {len(hit)} 檔，收盤後還在 ±{th}% 外 {len(ok)} 檔。明細 logs/auction_check.csv")
+        day = [r for r in crows if r[0] == crows[-1][0]]
+        bad = [r for r in day if r[15]]
+        cnt = Counter(p for r in bad for p in r[15].split("、"))
+        has_tick = any(r[14] != "?" for r in day)
+        delayed = sorted({r[2] for r in day if r[14] == "Y"})
+        say(f"尾盤利差資料檢核（{crows[-1][0]}）：" + ("全部正確" if not bad else "、".join(f"{k} {v} 檔" for k, v in cnt.most_common())
+            + "，例如 " + "、".join(f"{r[2]} {r[3]}（{r[15]}）" for r in bad[:5]))
+            + ("" if has_tick else "；逐筆資料還沒下載，最後價／延緩收盤沒檢查")
+            + (f"；延緩收盤 {len(delayed)} 檔" if delayed else "") + "。問題列看 logs/auction_check.csv 的「資料問題」欄")
     fdays = sorted({os.path.basename(p)[4:12] for p in glob.glob(os.path.join(LOGS, "fut_[0-9]*.csv"))})[-10:]
     frows = check_fut(fdays)
     if frows:
