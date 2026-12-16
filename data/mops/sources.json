@@ -1,26 +1,26 @@
 {
- "generated": "2026-12-16 08:31",
+ "generated": "2026-12-16 12:53",
  "fetched_days": 2,
  "left_days": 0,
- "news": 368,
+ "news": 377,
  "cats": {
-  "div": 8,
+  "div": 9,
   "ma": 39,
   "capital": 48,
-  "other": 79,
+  "other": 80,
   "board": 36,
-  "call": 61,
+  "call": 63,
   "hr": 41,
   "shm": 11,
   "fin": 22,
   "legal": 7,
   "buyback": 6,
-  "attn": 8,
-  "clarify": 2
+  "clarify": 7,
+  "attn": 8
  },
  "exright": 370,
- "calls": 1607,
- "events": 60,
+ "calls": 1614,
+ "events": 62,
  "unparsed": [],
  "errors": []
 }
