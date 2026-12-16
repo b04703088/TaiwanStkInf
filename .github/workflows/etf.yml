@@ -56,6 +56,7 @@ jobs:
       - name: Fetch
         env:
           IN_ETFS: ${{ inputs.etfs }}
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}  # 主動式 ETF 官網失敗／有缺日時用 FinMind 補
         run: python fetch_etf.py $IN_ETFS
 
       - name: Fetch AUM (all ETFs)
