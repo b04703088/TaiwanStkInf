@@ -1,0 +1,47 @@
+2026-12-16 200 binary/octet-stream 25334654 
+bytes 25334654 rows 2148377 sec 2.6
+date              str
+Time              str
+stock_id          str
+deal_price    float64
+volume          int64
+TickType          str
+dtype: object
+         date             Time stock_id  deal_price  volume TickType
+0  2026-12-16  09:02:07.901281   00400A        9.96     133        2
+1  2026-12-16  09:02:07.949136   00400A        9.96       1        1
+2  2026-12-16  09:02:07.953734   00400A        9.95      33        2
+               date             Time stock_id  deal_price  volume TickType
+2035262  2026-12-16  13:24:00.502344     7769      2630.0       1        2
+2035263  2026-12-16  13:24:08.337176     7769      2630.0       1        2
+2035264  2026-12-16  13:24:08.590921     7769      2635.0       1        1
+2035265  2026-12-16  13:24:23.419703     7769      2630.0       1        2
+2035266  2026-12-16  13:24:30.425075     7769      2630.0       1        2
+2035267  2026-12-16  13:24:33.029389     7769      2630.0       1        1
+2035268  2026-12-16  13:30:00.000000     7769      2840.0     203        1
+2035269  2026-12-16  14:30:00.000000     7769      2840.0       6        1
+               date             Time stock_id  deal_price  volume TickType
+2034394  2026-12-16  09:00:02.702172     7769      2620.0      16        1
+2034395  2026-12-16  09:00:02.751650     7769      2620.0       1        2
+2034396  2026-12-16  09:00:02.921807     7769      2620.0       1        1
+2034397  2026-12-16  09:00:03.863701     7769      2585.0       1        2
+2034398  2026-12-16  09:00:03.876194     7769      2585.0       2        2
+2021-06-01 200 binary/octet-stream 19070289 
+bytes 19070289 rows 1618926 sec 0.8
+date              str
+Time              str
+stock_id          str
+deal_price    float64
+volume          int64
+TickType          str
+dtype: object
+         date             Time stock_id  deal_price  volume TickType
+0  2021-06-01  09:00:03.320824     0050       137.2      34        1
+1  2021-06-01  09:00:03.603731     0050       137.3       4        1
+2  2021-06-01  09:00:09.986038     0050       137.4       2        1
+Empty DataFrame
+Columns: [date, Time, stock_id, deal_price, volume, TickType]
+Index: []
+Empty DataFrame
+Columns: [date, Time, stock_id, deal_price, volume, TickType]
+Index: []
