@@ -811,7 +811,8 @@ def tick_last(ds, codes):
         out = {}
         for c, g in df.sort_values("hms").groupby(df["stock_id"].astype(str)):
             before = g[g["hms"] < "13:25:00"]
-            out[c] = (float(before[px].iloc[-1]) if len(before) else None, g["hms"].iloc[-1])
+            day = g[g["hms"] < "14:00:00"]          # 14:30 盤後定價交易不算（12/16 誤把 412 檔當延緩）
+            out[c] = (float(before[px].iloc[-1]) if len(before) else None, day["hms"].iloc[-1] if len(day) else "")
         return out
     except Exception as e:
         say(f"尾盤利差檢核：讀逐筆失敗（{e}）")
@@ -854,7 +855,7 @@ def check_auction(days, cfg):
             final = lastrow[c] is r
             mine_close = num(r.get("收盤價"))
             delay_mine = (r.get("延緩收盤") or "") == "Y"
-            delay_tick = bool(tk and tk[1] >= "13:30:30")
+            delay_tick = bool(tk and "13:30:00" < tk[1] < "14:00:00")     # 正常 13:30:00 整點收盤；延緩約 13:33
             if final:
                 if not mine_close:
                     prob.append("沒記到收盤")
@@ -1074,7 +1075,9 @@ def calibrate(cfg):
             continue
         with open(path, encoding="utf-8-sig", errors="replace") as f:
             for r in csv.DictReader(f):
-                a = act.get(r["代號"], 0.0)
+                if r["代號"] not in act:        # 還沒有實際值（00919、00406A 隔天早上才更新）：先不對，不要當成實際 0
+                    continue
+                a = act[r["代號"]]
                 e = snum(r["估全天淨組"]) or 0.0
                 full.append([day, r["時點"], r["代號"], r["名稱"], e, a, round(e - a, 1)])
     if full:
