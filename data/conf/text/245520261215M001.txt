@@ -1,0 +1,168 @@
+[p.1]
+  公司簡介
+MOCVD創造世界級之競爭力
+  1
+
+[p.2]
+  核心技術
+MOCVD（有機金屬氣相沉積法）
+- Metal Organic Chemical Vapor Deposition
+  2
+
+[p.3]
+  核心技術
+生產  MOCVD有機金屬化學氣相沉積法
+機台  Metal Organic Chemical Vapor Deposition
+  透過有機金屬化學氣相沉積法，在基板上生
+生產  長半導體薄膜的方式，同時透過機台即時監
+方式  控，精確控制磊晶層，完成砷化鎵、磷化銦、
+  氮化鎵等不同產品磊晶片生產。
+生產  磊晶層是由MOCVD在腔體中加熱基板，一
+原理  個原子層，層層堆疊，行成磊晶層。
+  3
+
+[p.4]
+  半導體分類（依使用材料）
+  Element Si ,Ge
+Semiconductor  IV-IV
+  SiC, SiGe
+  III-V
+  GaAs, InP, GaN, GaP, GaSb...
+  Compound
+  II-VI
+  ZnSe, ZnS, CdS, etc.
+ Period  Column II  III  IV  V  VI
+  Be 鈹  B硼  C碳  N氮  O氧
+  2
+  Beryllium  Boron  Carbon  Nitrogen  Oxygen  二元化合物 Binary : GaAs, InP, GaP,GaN, etc.
+  Mg 鎂  Al 鋁  Si 矽  P磷  S硫
+  3
+  Magnesium Aluminum  Silicon Phosphorus  Sulfur  三元化合物 Ternary : InGaAs, InGaP, AlGaAs, etc.
+  Zn 鋅  Ga 鎵  Ge 鍺  As 砷  Se 硒  四元化合物 Quaternary : AlGaInP, InGaAsP, etc.
+  4
+  Zinc  Gallium Germanium Arsenic  Selenium
+  Cd 鎘  In 銦  Sn 錫  Sb 銻  Te 碲  五元化合物 Pentanary : AlGaInAsN, etc.
+  5
+  Cadmium  Indium  Tin  Antimony Tellurium
+  Hg 汞  Tl 鉈  Pb 鉛
+  6
+  Mercury  Thallium  Lead
+  4
+
+[p.5]
+  磊晶過程中之化學反應
+  化學反應式：
+  主要原物料:
+  MO Source  + Hydride + Carrier Gas：H2
+  AsH3 : Arsine
+TEAl : Tri-ethyl-Aluminum ( C2H5 )3Al  PH3 : Phosphine
+TMGa : Tri-Methyl-Gallium ( CH3 )3 Ga  SiH4 : Silane
+TMIn : Tri-Methyl-Indium ( CH3 )3In  Si2H6 : Disiline
+DETe : Di-ethyl-Tellurium ( C2H5 )2Te  H2Se : Hydrogen Selenide
+DEZn : Di-ethyl-Zinc ( C2H5 )2Zn  CBr4 : Carbon Tetrabromide
+CP2Mg : Bis (cyclo-penta-dienyl ) Magnesium 環戊二烯鎂
+  TMAl  Tri - Methyl - Aluminum ( CH3 )3Al  CH3  Al  CH3
+  三  甲基  鋁  5
+  CH3
+
+[p.6]
+  化合物半導體材料特性
+1. High Electron Mobility高電子移動速率(5.7x higher than
+  CM0S)
+2. High Frequency Response高頻率響應
+3. Wide Band Width 寬幅之頻寬
+4. High Linearity高線性度
+5. High Power高功率
+6. Alternative Choice of Material材料選擇多元性
+7. 抗輻射
+適用於微電子產品－HBT、pHEMT、BiHEMT、GaN on XX
+  光電子產品－ PIN（PD、APD）、VCSEL、LD、SC、
+  CW-Laser、 GaN on XX
+  6
+
+[p.7]
+  微電子產品 產業供應鏈
+  IDM：Qorvo, Skyworks
+Freiberger, Sumitomo, AXT
+  Fabless ：Avago,
+ 6 ”GaAs Substrate  Qualcomm, Richwave,
+  GaAs Epi- Wafer  Microelectronics
+  磊晶片  IC Process
+  Wireless
+  Communication
+  Substrate
+  VPEC is a Pure
+  Foundry：
+ MOCVD Reactor  Epi Provider
+  WIN, AWSC
+  IC Package & Testing
+  7
+
+[p.8]
+  光電子產品 產業供應鏈
+AXT, Freiberger, JX
+ 2~6 ”InP Substrate
+  InP Epi- Wafer  Optoelectronics
+  磊晶片  IC Process
+  AI Data center
+  Substrate
+ MOCVD Reactor  Optical Transceiver
+  VPEC is a Pure Epi Provider
+  8
+
+[p.9]
+  2023年-2026年前三季損益情形
+  2026 Q1-Q3  %  2025  %  2024  %  2023  %
+Revenue  3,266,757 100%  3,380,143 100%  3,241,217 100%  2,694,104 100%
+Gross margin  1,340,849  41%  1,219,726  36%  1,278,964  39%  1,108,914  41%
+Operating
+  869,955  27%  669,263  20%  721,214  22%  542,069  20%
+Profit
+Non-
+operating
+  33,347  1%  -1,912  0%  96,460  3%  -347  0%
+income &
+expense
+Tax  -156,452  -5%  -119,409  -4%  -146,619  -5%  -91,490  -3%
+Net income  746,850  23%  547,942  16%  671,055  21%  450,232  17%
+EPS  4.01  2.97  3.63  2.43
+  9
+
+[p.10]
+2027 Outlook
+  的内容入您的内容输入您的内
+  容输入您的内容输入您的内容
+  5G Mobile
+  01  Penetration
+  内容输入您的内容.
+  WiFi 7
+  02
+ 微電子
+  03  V2X
+  04  IoT Smart Link
+  (4G PA)
+  VPEC Proprietary and Confidential  10
+
+[p.11]
+2027 Outlook
+  Data Center
+  01  High Speed Connectivity
+  PD for 800G
+  VCSEL for 400G & 800G
+  02  3D-sening  VCSEL / PD
+ 光電子  VCSEL
+  03  AR/VR
+  機器視覺  低軌道衛星
+  Future Driving Engines
+  04
+  P-sensor、3D Sensing 、 ToF  車用光達(LD/PD)
+無人機
+  AI glass
+  11
+  HAMR
+  VPEC  HDD
+  Proprietary and Confidential
+
+[p.12]
+AI終端覺醒：感知 × 運算 × 機動
+Source：Copilot  VPEC Proprietary and Confidential  12
