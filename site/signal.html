@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101419">
+<title>策略名單｜Leo's Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#101419; --panel:#171C22; --panel-2:#1E242B;
+    --line:rgba(232,237,242,0.09); --line-strong:rgba(232,237,242,0.16);
+    --text:#E8EDF2; --text-muted:#A9B2BC; --text-faint:#8B95A0;
+    --brass:#C6A15B; --brass-soft:rgba(198,161,91,0.14); --rise:#E1594F; --fall:#3FAE72;
+    --radius-s:3px; --radius-m:6px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--ink); color:var(--text);
+    font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased;}
+  h1,h2{font-family:'Noto Sans TC',sans-serif; margin:0; font-weight:700;}
+  h2{font-size:20px;}
+  .mono{font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums;}
+  a{color:inherit;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 28px;}
+  header.site{position:sticky; top:0; z-index:40; background:#101419; border-bottom:1px solid var(--line);}
+  .nav-row{display:flex; align-items:center; justify-content:space-between; padding:16px 28px;}
+  .brand{display:flex; align-items:baseline; gap:10px; text-decoration:none;}
+  .brand-mark{font-family:'Noto Sans TC',sans-serif; font-size:22px; font-weight:700;}
+  .brand-sub{font-size:12px; color:var(--text-faint);}
+  .page-head{padding:56px 0 8px;}
+  h1{font-size:32px;}
+  .desc{color:var(--text-muted); font-size:14.5px; margin:12px 0 0; max-width:52em;}
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius-m); overflow:hidden; margin-top:28px;}
+  .stat{background:var(--panel); padding:16px 20px;}
+  .stat .k{font-size:12.5px; color:var(--text-muted);}
+  .stat .v{font-size:26px; margin-top:2px;}
+  .stat .s{font-size:12px; color:var(--text-faint);}
+  section.block{margin-top:48px;}
+  .block-head{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:14px; flex-wrap:wrap;}
+  .hint{font-size:12.5px; color:var(--text-faint);}
+  .up{color:var(--rise);} .down{color:var(--fall);} .flat{color:var(--text-muted);}
+  .faint{color:var(--text-faint);} .muted{color:var(--text-muted);}
+
+  .tbl-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius-m);}
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  th, td{padding:9px 12px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap;}
+  th{font-size:12px; color:var(--text-muted); font-weight:500; background:var(--panel); position:sticky; top:0;}
+  td.n, th.n{text-align:right;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr.click{cursor:pointer;}
+  tbody tr.click:hover td{background:var(--panel);}
+  tbody tr.on td{background:var(--brass-soft);}
+  th[data-k]{cursor:pointer; user-select:none;} th[data-k]:hover{color:var(--text);} th.sorted{color:var(--text);}
+  .sname{font-weight:500;}
+  .sname a{text-decoration:none;} .sname a:hover{color:var(--text);}
+  .sname .mono{font-size:11.5px; color:var(--text-faint); margin-left:6px; font-weight:500;}
+  .tag{display:inline-block; font-size:11px; padding:0 5px; border-radius:var(--radius-s); border:1px solid var(--line-strong); color:var(--text-muted); margin-left:6px;}
+  .tag.ath{border-color:var(--rise); color:var(--rise);}
+  .star{color:var(--brass); margin-left:4px; font-size:12px;}
+  .gpath{display:block; font-size:11.5px; color:var(--text-faint);}
+  .show-s{display:none;}
+  .leaders{white-space:normal; min-width:14em; font-size:12.5px; color:var(--text-muted);}
+  .bar{display:inline-block; width:64px; height:6px; background:var(--line); border-radius:2px; vertical-align:middle; margin-right:8px; overflow:hidden;}
+  .bar i{display:block; height:100%; background:var(--rise);}
+  .dots{display:inline-flex; gap:2px; vertical-align:middle;}
+  .dots i{display:block; width:5px; height:12px; border-radius:1px; background:var(--line);}
+  .dots i.h{background:var(--rise);} .dots i.a{background:var(--rise); box-shadow:inset 0 -4px 0 var(--brass);}
+
+  .toolbar{display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-top:28px;}
+  .chips{display:flex; flex-wrap:wrap; gap:6px;}
+  .chips button{background:none; border:1px solid var(--line-strong); color:var(--text-muted); padding:5px 11px; border-radius:var(--radius-s); cursor:pointer; font:inherit; font-size:13px;}
+  .chips button[aria-pressed="true"]{border-color:var(--text-faint); color:var(--text);}
+  .chk-in{font-size:13px; color:var(--text-muted); display:flex; align-items:center; gap:6px;}
+  .filter{background:var(--panel); border:1px solid var(--line-strong); color:var(--text); padding:6px 11px; border-radius:var(--radius-s); font:inherit; font-size:13px; width:12em;}
+  .filter:focus{outline:none; border-color:var(--text-faint);}
+  .pick{display:inline-flex; align-items:center; gap:8px; font-size:13px; background:var(--brass-soft); color:var(--text); padding:4px 10px; border-radius:var(--radius-s);}
+  .pick button{background:none; border:none; color:var(--text-muted); cursor:pointer; font:inherit; padding:0;}
+  .more{display:block; margin:14px auto 0; background:none; border:1px solid var(--line-strong); color:var(--text-muted); padding:7px 18px; border-radius:var(--radius-s); cursor:pointer; font:inherit; font-size:13px;}
+  .more:hover{color:var(--text); border-color:var(--text-faint);}
+  .empty{padding:20px 12px; color:var(--text-faint); font-size:13.5px;}
+  .note{font-size:12.5px; color:var(--text-faint); margin-top:18px; line-height:1.8;}
+
+  .chart{position:relative; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-m); padding:14px 16px 6px;}
+  .chart svg{display:block; width:100%; height:180px;}
+  .chart .axis{font-size:10.5px; fill:var(--text-faint); font-family:'IBM Plex Mono',monospace;}
+  .legend{display:flex; gap:16px; font-size:12px; color:var(--text-muted); margin-bottom:6px; flex-wrap:wrap;}
+  .legend i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px;}
+  .tip{position:absolute; pointer-events:none; background:var(--ink); border:1px solid var(--line-strong); border-radius:var(--radius-s); padding:8px 10px; font-size:12px; min-width:130px; box-shadow:0 4px 16px rgba(0,0,0,.4); display:none; z-index:5;}
+  .tip .d{color:var(--text-muted); margin-bottom:4px;}
+  .tip .r{display:flex; gap:12px; justify-content:space-between; white-space:nowrap;}
+  .tip .r b{font-weight:500; font-family:'IBM Plex Mono',monospace;}
+  footer.site{padding:48px 0; margin-top:64px; border-top:1px solid var(--line);}
+  @media (max-width:860px){
+    .nav-row{padding:14px 16px; flex-wrap:wrap; row-gap:10px;}
+    .wrap{padding:0 16px;}
+    .stats{grid-template-columns:repeat(2,1fr);} h1{font-size:26px;}
+    .hide-s{display:none;}
+    .chart svg{height:150px;}
+    .show-s{display:block;}
+  }
+  .days{display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:thin;}
+  .days button{flex:none; background:none; border:1px solid var(--line-strong); color:var(--text-muted); padding:5px 10px; border-radius:var(--radius-s); cursor:pointer; font:inherit; font-size:12.5px; line-height:1.3; text-align:center;}
+  .days button small{display:block; font-size:11px; font-family:'IBM Plex Mono',monospace; color:var(--text-faint);}
+  .days button[aria-pressed="true"]{border-color:var(--text-faint); color:var(--text); background:var(--panel);}
+  .st{display:inline-block; font-size:11.5px; padding:0 6px; border-radius:var(--radius-s); border:1px solid var(--line-strong); color:var(--text-muted);}
+  .st.lock{border-color:var(--rise); color:var(--rise);}
+  .st.ok{border-color:var(--brass); color:var(--brass);}
+  .rule{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-m); padding:14px 18px; margin-top:22px; font-size:13.5px; color:var(--text-muted); line-height:1.9;}
+  .rule b{color:var(--text); font-weight:500;}
+  .rule ol{margin:0; padding-left:1.3em;}
+  .band{color:var(--brass);}
+  @media (max-width:860px){ th, td{padding:8px 8px;} .rule{font-size:13px;} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="nav-row">
+    <a href="index.html" class="brand"><span class="brand-mark">Leo's Desk</span><span class="brand-sub">交易桌</span></a>
+    <nav class="gnav"></nav>
+  </div>
+</header>
+<script src="nav.js"></script>
+<main class="wrap">
+  <section class="page-head">
+    <h1>弱勢股異常上漲：隔天開盤空</h1>
+    <p class="desc" id="sub">載入中…</p>
+    <div class="rule">
+      <b>收盤後選出（T 日）</b>
+      <ol>
+        <li>成交金額 &gt; 5,000 萬</li>
+        <li>本來就弱：過去 20 天平均日報酬低於同組（成交金額 &gt; 5,000 萬的股票）平均，alpha &lt; 0</li>
+        <li>今天突然強：上漲，且漲幅比同組平均高 1 個標準差以上，z &gt; 1</li>
+      </ol>
+      <b>隔天開盤確認（T+1）</b>：可現股當沖，而且開盤位階在 −3%～+7% 之間（表上的「明天開盤區間」）→ 開盤空、收盤回補。
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="block" style="margin-top:32px">
+    <div class="block-head"><h2>日期</h2><span class="hint">數字＝候選檔數／開盤成立檔數</span></div>
+    <div class="days" id="days"></div>
+  </section>
+
+  <section class="block" style="margin-top:32px">
+    <div class="block-head"><h2 id="ttl">名單</h2><span class="hint" id="hint"></span></div>
+    <div class="toolbar" style="margin:0 0 12px">
+      <label class="chk-in"><input type="checkbox" id="dtonly"> 只看可當沖</label>
+      <label class="chk-in" id="okwrap"><input type="checkbox" id="okonly"> 只看開盤成立</label>
+      <label class="chk-in"><input type="checkbox" id="mine"> 只看自選</label>
+      <input class="filter" id="q" type="search" placeholder="代號或名稱" autocomplete="off" aria-label="搜尋">
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead id="head"></thead>
+      <tbody id="body"></tbody>
+    </table></div>
+    <p class="note">
+      日報酬用還原收盤價計算（除權息不算漲跌）；alpha＝過去 20 個交易日平均日報酬減同組平均（%）；z＝今天漲幅在同組的標準分數。
+      「可當沖」＝今天在證交所／櫃買當沖標的名單內（明天的名單通常一樣，少數暫停先賣後買的會不準）。
+      「明天開盤區間」＝今天收盤 ×0.97～×1.07 換成可成交的檔位價，明天開在這個區間（不含端點）才成立；明天除權息的話參考價會變，以實際開盤位階為準。
+      過去日期的「報酬」＝隔天開盤空、收盤回補的漲跌（未扣成本），「平均」有扣來回成本 0.3%。
+      回測（2023/1～2026/12，開盤價成交）：27,145 筆、勝率 56.8%、平均每筆 +0.19%、最大回撤 −20%；實際要等開盤確認後才能下單，成交價會比回測差。資料僅供參考，不構成投資建議。
+    </p>
+  </section>
+</main>
+<footer class="site"><div class="wrap"><p class="note" style="margin:0">資料僅供參考。</p></div></footer>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fx = (v, d = 1) => v == null ? "–" : (+v).toLocaleString("zh-TW", {minimumFractionDigits: d, maximumFractionDigits: d});
+const cls = v => v == null ? "faint" : v > 0 ? "up" : v < 0 ? "down" : "flat";
+const pct = (v, d = 2) => `<span class="${cls(v)}">${v == null ? "–" : `${v > 0 ? "+" : ""}${(+v).toFixed(d)}%`}</span>`;
+const dTxt = d => d ? `${String(d).slice(4, 6)}/${String(d).slice(6)}` : "–";
+const px = v => v == null ? "–" : fx(v, v >= 1000 ? 0 : v >= 100 ? 1 : 2);
+const Watch = window.TideWatch || {list: () => []};
+const S = {day: null, dt: false, ok: false, mine: false, q: ""};
+let D, ROWS = [];
+
+function load(){
+  ROWS = (D.rows[S.day] || []).map(r => Object.fromEntries(D.cols.map((k, j) => [k, r[j]])));
+  const isLast = S.day === String(D.date), sm = D.summary[S.day] || [];
+  $("sub").textContent = isLast
+    ? `${String(S.day).slice(0, 4)}/${dTxt(S.day)} 收盤後的候選，明天（下個交易日）開盤確認後放空、收盤回補。每天晚上更新。`
+    : `${String(S.day).slice(0, 4)}/${dTxt(S.day)} 收盤後的候選，以及隔天開盤是否成立、開盤空收盤補的結果。`;
+  $("ttl").textContent = isLast ? "明天的候選" : `${dTxt(S.day)} 的候選與隔天結果`;
+  $("okwrap").style.display = isLast ? "none" : "";
+  const past = D.days.filter(d => String(d) !== String(D.date)).map(d => D.summary[d]);
+  const n = past.reduce((a, x) => a + (x[1] || 0), 0);
+  const all = D.days.filter(d => String(d) !== String(D.date)).flatMap(d => (D.rows[d] || []).filter(r => r[14] === 1 && r[15] != null).map(r => r[15]));
+  const avg = all.length ? all.reduce((a, b) => a + b, 0) / all.length - D.cost : null;
+  const win = all.length ? all.filter(x => x - D.cost > 0).length / all.length * 100 : null;
+  const dt = ROWS.filter(r => r.dt).length;
+  $("stats").innerHTML = [
+    [isLast ? "明天候選" : "當天候選", ROWS.length, `可當沖 ${dt} 檔・收漲停 ${ROWS.filter(r => r.lu).length} 檔`],
+    isLast ? ["明天開盤區間", "−3%～+7%", "開在區間內才空"] : ["隔天開盤成立", sm[1] ?? "–", sm[2] != null ? `平均 ${sm[2] > 0 ? "+" : ""}${sm[2]}%（扣成本）` : "沒有成立"],
+    [`近 ${past.length} 日成立`, n, `${past.filter(x => x[1]).length} 天有部位`],
+    ["近期平均每筆", avg == null ? "–" : `${avg > 0 ? "+" : ""}${avg.toFixed(2)}%`, win == null ? "" : `勝率 ${win.toFixed(0)}%（扣 ${D.cost}%）`],
+  ].map(([k, v, s]) => `<div class="stat"><div class="k">${k}</div><div class="v mono">${v}</div><div class="s">${s}</div></div>`).join("");
+  $("days").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === String(S.day)));
+}
+
+function render(){
+  const isLast = S.day === String(D.date), mine = new Set(Watch.list()), q = S.q.trim().toLowerCase();
+  const rows = ROWS.filter(r => (!S.dt || r.dt) && (isLast || !S.ok || r.ok === 1) && (!S.mine || mine.has(r.code))
+    && (!q || r.code.startsWith(q) || r.name.toLowerCase().includes(q)));
+  const band = ["明天開盤區間", r => `<span class="band mono">${px(r.lo)}～${px(r.hi)}</span>`, r => r.lo, 0, 1];
+  const cols = [
+    ["收盤", r => px(r.close), r => r.close],
+    ...(isLast ? [band] : []),
+    ["漲跌", r => pct(r.chg), r => r.chg],
+    ["成交值（億）", r => fx(r.value, 2), r => r.value],
+    ["alpha", r => pct(r.alpha, 2), r => r.alpha, 1],
+    ["z", r => fx(r.z, 2), r => r.z, 1],
+    ["狀態", r => (r.lu ? `<span class="st lock">收漲停</span> ` : "") + (r.dt ? "" : `<span class="st">不可當沖</span>`), r => r.lu * 2 + r.dt, 0, 1],
+  ].concat(isLast ? [] : [
+    ["隔天開盤", r => px(r.open), r => r.open],
+    ["開盤位階", r => pct(r.lvl), r => r.lvl],
+    ["成立", r => r.ok ? `<span class="st ok">成立</span>` : `<span class="faint">–</span>`, r => r.ok, 0, 1],
+    ["報酬（空）", r => pct(r.ret), r => r.ret],
+  ]);
+  const ok = rows.filter(r => r.ok === 1 && r.ret != null);
+  $("hint").textContent = `${rows.length} 檔` + (!isLast && ok.length ? `・成立 ${ok.length} 檔、賺 ${ok.filter(r => r.ret - D.cost > 0).length} 檔` : "") + "・依成交值排序";
+  $("head").innerHTML = `<tr><th>股票</th><th class="hide-s">產業鏈</th>${cols.map(c => `<th class="${c[4] ? "" : "n"}${c[3] ? " hide-s" : ""}">${c[0]}</th>`).join("")}</tr>`;
+  $("body").innerHTML = rows.map(r => { const t = D.tags[r.code] || []; return `<tr>
+    <td><span class="sname"><a href="kline.html#s=${encodeURIComponent(r.code)}">${esc(r.name)}</a><span class="mono">${esc(r.code)}</span></span>${mine.has(r.code) ? `<span class="star" title="自選">★</span>` : ""}<span class="gpath show-s">${esc(r.market)}${t.length ? "・" + esc(t[0]) : ""}</span></td>
+    <td class="hide-s muted" title="${esc(t.join("、"))}">${esc(t.slice(0, 2).join("、") + (t.length > 2 ? "…" : "")) || "–"}</td>
+    ${cols.map(c => `<td class="${c[4] ? "" : "n mono"}${c[3] ? " hide-s" : ""}" data-v="${c[2](r) ?? ""}">${c[1](r)}</td>`).join("")}</tr>`; }).join("")
+    || `<tr><td colspan="${cols.length + 2}" class="empty">${ROWS.length ? "沒有符合條件的股票" : "這天沒有候選"}</td></tr>`;
+}
+
+function pick(d){
+  S.day = String(d);
+  if (location.hash !== `#d=${S.day}`) history.replaceState(null, "", `#d=${S.day}`);
+  load(); render();
+}
+
+fetch("data/signal.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
+  D = d;
+  $("days").innerHTML = [...d.days].reverse().map(x => { const s = d.summary[x] || []; return `<button data-v="${x}" aria-pressed="false">${dTxt(x)}<small>${s[0] ?? 0}${s[1] != null ? "／" + s[1] : ""}</small></button>`; }).join("");
+  $("days").querySelectorAll("button").forEach(b => b.onclick = () => pick(b.dataset.v));
+  $("dtonly").onchange = e => { S.dt = e.target.checked; render(); };
+  $("okonly").onchange = e => { S.ok = e.target.checked; render(); };
+  $("mine").onchange = e => { S.mine = e.target.checked; render(); };
+  $("q").oninput = e => { S.q = e.target.value; render(); };
+  document.addEventListener("tide:watch", render);
+  const h = (location.hash.match(/d=(\d{8})/) || [])[1];
+  pick(h && d.rows[h] ? h : d.date);
+}).catch(e => { $("sub").textContent = "資料載入失敗"; console.error(e); });
+</script>
+</body>
+</html>
