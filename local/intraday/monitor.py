@@ -92,6 +92,7 @@ DEFAULT_CONFIG = {
     "etf_every_sec": 15,        # ETF 預估淨值多久問一次
     "auction_pct": 1.5,         # 尾盤利差：試撮價對 13:25 前最後成交價 |%| 超過多少列進名單（畫面可改）
     "auction_mis_min_yi": 0.3,  # 收盤競價期間另外向證交所 MIS 問試撮價的股票：近5日均成交值 >= 幾億
+    "auction_delay_pct": 3.5,   # 試撮偏離 13:25 前成交 ≥ 幾 % 標「可能延緩收盤」（證交所延緩收盤約 3.5%，延到約 13:33）
     "etf_create_bp": 40,        # 估申購：溢價 >= 幾 bp 時的成交量算「可能申購」
     "etf_redeem_bp": 60,        # 估贖回：折價 >= 幾 bp 時的成交量算「可能贖回」
     "etf_unit_size": 500000,    # 一組幾個受益權單位（股）
@@ -656,7 +657,7 @@ class AuctionSpread:
     def __init__(self, cfg, info):
         self.cfg, self.info = cfg, info
         self.pre, self.cum0 = {}, {}             # code -> (13:25 前最後成交價, ts)、13:25 時累積量
-        self.fm, self.mis, self.close = {}, {}, {}
+        self.fm, self.mis, self.close, self.delay = {}, {}, {}, {}
         self.mis_thread = None
         self.mis_err = ""
         self.logged_keys = False
@@ -672,32 +673,40 @@ class AuctionSpread:
         c, px, cum = q["code"], q.get("price"), q.get("cumvol")
         if not px:
             return
-        ts = time.time()                         # 用收到的時間分段（競價期間快照的時間可能還停在最後一筆成交）
+        ts = time.time()                         # 收到的時間（競價期間快照的時間可能還停在最後一筆成交）
         sec = self.hm(ts)
-        if 13 * 3600 <= sec < 13 * 3600 + 25 * 60:
-            self.pre[c] = (px, ts)
-            self.cum0[c] = cum
-        elif sec < 13 * 3600 + 30 * 60:
+        qts = q.get("ts") or ts                  # 成交時間：13:24:59 那筆可能 13:25 後才收到，要用成交時間判斷
+        qsec = self.hm(qts)
+        if 13 * 3600 <= qsec < 13 * 3600 + 25 * 60 and sec < 13 * 3600 + 31 * 60:
+            old = self.pre.get(c)
+            if not old or qts >= old[1]:
+                self.pre[c] = (px, qts)
+                self.cum0[c] = cum
+        elif 13 * 3600 + 25 * 60 <= sec < 13 * 3600 + 30 * 60:
             if c in self.pre and (cum is None or cum == self.cum0.get(c)):
                 self.fm[c] = (px, ts)
-        elif sec < 13 * 3600 + 40 * 60 and c in self.pre and c not in self.close:
-            if cum is not None and self.cum0.get(c) is not None and cum > self.cum0[c]:
-                self.close[c] = px
+        # 收盤價只用 MIS（ts=0 且成交時間 ≥13:30）；FinMind 快照收盤前後會拿到 13:25 前的舊成交（12/16 8299 記成 1500）
 
     def start_mis(self):
-        """13:25 起開一條線問 MIS 試撮價，到 13:30:30 停"""
+        """13:25 起開一條線問 MIS：13:30 前拿試撮價；13:30 後追收盤價，延緩收盤（約 13:33）也追到，最晚 13:36"""
         if self.mis_thread or not self.pre:
             return
         codes = sorted((c for c in self.pre if self.info.get(c, {}).get("avg_val", 0) >= self.cfg["auction_mis_min_yi"]),
                        key=lambda c: -self.info[c]["avg_val"])
+        end = 13 * 3600 + 36 * 60
         def run():
             # MIS 試撮：13:25 後約 1 分鐘才有。ts="1" 表示試撮中，pz＝試撮價、ps＝試撮量（張），z 會變 "-"。
-            # 每批 80 檔、間隔 request_gap_sec（太快會被 MIS 擋），一輪約 15 秒，一直問到 13:30:30。
+            # 收盤後 ts="0"、z＝收盤價、t＝收盤成交時間。13:30 後還是 ts="1" 的＝延緩收盤（試撮偏離大，延到約 13:33）。
+            # 每批 80 檔、間隔 request_gap_sec（太快會被 MIS 擋），一輪約 15 秒。
             fails, rounds = 0, 0
-            while self.hm(time.time()) < 13 * 3600 + 30 * 60 + 30:
+            while self.hm(time.time()) < end:
                 rounds += 1
-                for i in range(0, len(codes), 80):
-                    keys = Mis.keys(codes[i:i + 80], self.info)
+                after = self.hm(time.time()) >= 13 * 3600 + 30 * 60
+                todo = [c for c in codes if c not in self.close] if after else codes
+                if after and not todo:
+                    break
+                for i in range(0, len(todo), 80):
+                    keys = Mis.keys(todo[i:i + 80], self.info)
                     url = (MIS + "api/getStockInfo.jsp?json=1&delay=0&_=%d&ex_ch=" % (time.time() * 1000)
                            + urllib.parse.quote("|".join(keys), safe="|_."))
                     try:
@@ -709,19 +718,29 @@ class AuctionSpread:
                             say(self.mis_err)
                         time.sleep(min(3 * fails, 10))
                         continue
-                    arr = data.get("msgArray", [])
-                    for m in arr:
+                    nsec = self.hm(time.time())
+                    for m in data.get("msgArray", []):
+                        c, st = m.get("c"), str(m.get("ts"))
                         pz = num(m.get("pz"))
-                        if not pz or str(m.get("ts")) != "1":
-                            continue
-                        if not self.logged_keys:           # 第一次拿到試撮價：記下欄位，之後對照用
-                            self.logged_keys = True
-                            say("收盤競價 MIS 試撮欄位：" + json.dumps({k: m.get(k) for k in ("c", "t", "z", "pz", "ps", "ts", "trade") if k in m}, ensure_ascii=False))
-                        self.mis[m.get("c")] = (pz, time.time(), num(m.get("ps")))
+                        if st == "1" and pz:
+                            if not self.logged_keys:           # 第一次拿到試撮價：記下欄位，之後對照用
+                                self.logged_keys = True
+                                say("收盤競價 MIS 試撮欄位：" + json.dumps({k: m.get(k) for k in ("c", "t", "z", "pz", "ps", "ts", "trade") if k in m}, ensure_ascii=False))
+                            if nsec < 13 * 3600 + 30 * 60:
+                                self.mis[c] = (pz, time.time(), num(m.get("ps")))
+                            else:
+                                self.delay[c] = (pz, time.time())   # 延緩收盤中的試撮
+                        elif st == "0" and nsec >= 13 * 3600 + 30 * 60 and str(m.get("t") or "") >= "13:30:00" and num(m.get("z")):
+                            self.close[c] = num(m.get("z"))
+                            if str(m.get("t")) >= "13:30:30":
+                                self.delay.setdefault(c, (None, time.time()))
                     time.sleep(self.cfg["request_gap_sec"])
-                    if self.hm(time.time()) >= 13 * 3600 + 30 * 60 + 30:
+                    if self.hm(time.time()) >= end:
                         break
-            say(f"收盤競價：MIS 問了 {rounds} 輪，拿到 {len(self.mis)} 檔試撮價" + (f"，失敗 {fails} 次" if fails else ""))
+                if after:
+                    time.sleep(3)
+            say(f"收盤競價：MIS 問了 {rounds} 輪，試撮價 {len(self.mis)} 檔、收盤價 {len(self.close)} 檔、延緩收盤 {len(self.delay)} 檔"
+                + (f"，失敗 {fails} 次" if fails else ""))
         self.mis_thread = threading.Thread(target=run, daemon=True)
         self.mis_thread.start()
         say(f"收盤競價：另外向 MIS 問 {len(codes)} 檔試撮價")
@@ -729,26 +748,30 @@ class AuctionSpread:
     def rows(self):
         out = []
         for c, (pre, _) in self.pre.items():
-            m, f = self.mis.get(c), self.fm.get(c)
-            # FinMind 快照在競價期間只有最後成交價、不是試撮價，所以只用 MIS（f 只拿來看價格有沒有動）
+            m = self.mis.get(c)
+            # FinMind 快照在競價期間只有最後成交價、不是試撮價，所以只用 MIS
             trial, src, tts, tvol = (m[0], "MIS", m[1], m[2]) if m else (None, "", None, None)
             cl = self.close.get(c)
             if trial is None and cl is None:
                 continue
             x = self.info.get(c, {})
+            spread = (trial / pre - 1) * 100 if trial else None
+            d = self.delay.get(c)
             out.append({"code": c, "name": x.get("name", ""), "pre": pre, "trial": trial, "src": src, "ts": tts, "tvol": tvol,
-                        "spread": (trial / pre - 1) * 100 if trial else None, "close": cl,
-                        "actual": (cl / pre - 1) * 100 if cl else None, "liq": x.get("avg_val", 0)})
+                        "spread": spread, "close": cl, "actual": (cl / pre - 1) * 100 if cl else None, "liq": x.get("avg_val", 0),
+                        "delay": bool(d), "dtrial": d[0] if d else None,
+                        # 試撮偏離 13:25 前成交 ≥3.5% 很可能觸發延緩收盤（延到約 13:33，最後常被打回來）
+                        "maybe_delay": spread is not None and abs(spread) >= self.cfg["auction_delay_pct"]})
         return out
 
     def tick(self):
-        """主迴圈每輪呼叫：13:25 開 MIS 線、13:26～13:30 每分鐘存一次"""
+        """主迴圈每輪呼叫：13:25 開 MIS 線、13:26～13:36 每分鐘存一次"""
         t = now()
         sec = t.hour * 3600 + t.minute * 60 + t.second
         if 13 * 3600 + 25 * 60 <= sec < 13 * 3600 + 30 * 60:
             self.start_mis()
         key = t.strftime("%H:%M")
-        if "13:26" <= key <= "13:31" and key not in self.logged:
+        if "13:26" <= key <= "13:36" and key not in self.logged:
             self.logged.add(key)
             rows = [r for r in self.rows() if r["trial"]]
             if not rows:
@@ -758,9 +781,10 @@ class AuctionSpread:
             with open(path, "a", encoding="utf-8-sig", newline="") as f:
                 w = csv.writer(f)
                 if new:
-                    w.writerow(["時間", "代號", "名稱", "13:25前最後價", "試撮價", "來源", "利差%", "收盤價"])
+                    w.writerow(["時間", "代號", "名稱", "13:25前最後價", "試撮價", "來源", "利差%", "收盤價", "延緩收盤", "延緩試撮價"])
                 for r in rows:
-                    w.writerow([key, r["code"], r["name"], r["pre"], r["trial"], r["src"], round(r["spread"], 2), r["close"] or ""])
+                    w.writerow([key, r["code"], r["name"], r["pre"], r["trial"], r["src"], round(r["spread"], 2), r["close"] or "",
+                                "Y" if r["delay"] else ("可能" if r["maybe_delay"] else ""), r["dtrial"] or ""])
 
 
 def check_auction(days, cfg):
