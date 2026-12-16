@@ -113,6 +113,7 @@ DEFAULT_CONFIG = {
     "fut_every_sec": 20,        # 個股期價差：幾秒向期交所 MIS 問一次（太頻繁會被擋）
     "fut_alert_pct": 2.0,       # 近月期現價差 ±幾 % 發警示（0＝不發）
     "fut_alert_min_vol": 100,   # 期貨今天至少成交幾口才發警示
+    "fut_fresh_sec": 60,        # 期貨最後成交超過幾秒算「舊價」：改用買賣中價、不算盤中極值、不發警示
     "ntfy_topic": "",           # 選用：手機 ntfy App 訂閱的頻道名（ntfy.bat 會產生）
     "ntfy_server": "https://ntfy.sh",
     "telegram_token": "",       # 選用：Telegram bot token
@@ -1245,6 +1246,8 @@ class StockFut:
         self.fired = {}
         self.logged = set()
         self.day = now().strftime("%Y%m%d")
+        self.ext = self.load_ext()               # 契約 -> 今日價差最低/最高（只算新鮮成交價），重開接續
+        self.ext_saved = 0
         self.thread = None
         self.pending = []                        # 背景抓到的新警示，主迴圈 drain() 拿去發
 
@@ -1271,6 +1274,47 @@ class StockFut:
     def drain(self):
         out, self.pending = self.pending, []
         return out
+
+    def ext_path(self):
+        return os.path.join(LOGS, f"fut_ext_{self.day}.json")
+
+    def load_ext(self):
+        try:
+            with open(self.ext_path(), encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            return {}
+
+    def save_ext(self):
+        if time.time() - self.ext_saved < 60:
+            return
+        self.ext_saved = time.time()
+        try:
+            os.makedirs(LOGS, exist_ok=True)
+            with open(self.ext_path(), "w", encoding="utf-8") as f:
+                json.dump(self.ext, f, ensure_ascii=False)
+        except OSError:
+            pass
+
+    @staticmethod
+    def age_sec(ctime, t):
+        """期交所 CTime（HHMMSS 或 HH:MM:SS）距現在幾秒；看不懂回 None"""
+        d = str(ctime or "").replace(":", "").strip()[:6]
+        if len(d) != 6 or not d.isdigit():
+            return None
+        sec = int(d[:2]) * 3600 + int(d[2:4]) * 60 + int(d[4:])
+        return t.hour * 3600 + t.minute * 60 + t.second - sec
+
+    def track(self, r):
+        """價差盤中最低/最高：期貨成交 ≤ fut_fresh_sec 秒內＋現貨即時價才算（舊成交價對新現貨會造成假價差）"""
+        if not r["fresh"] or r["basis"] is None:
+            return
+        e = self.ext.setdefault(r["sym"], {})
+        hm = now().strftime("%H:%M:%S")
+        for k, better in (("lo", lambda a, b: a < b), ("hi", lambda a, b: a > b)):
+            if k not in e or better(r["basis"], e[k][0]):
+                e[k] = [round(r["basis"], 3), hm, r["fut"], r["spot"]]
+        r["lo"], r["lo_t"], r["hi"], r["hi_t"] = e["lo"][0], e["lo"][1], e["hi"][0], e["hi"][1]
 
     @staticmethod
     def load_map():
@@ -1322,7 +1366,8 @@ class StockFut:
                 spot[root] = num(x.get("CLastPrice")) or num(x.get("CRefPrice"))
             elif tail.endswith("-F") and len(tail) == 4 and tail[0].isalpha() and tail[1].isdigit():
                 futs[root].append((tail[:2], x))
-        today = now().date()
+        t = now()
+        today = t.date()
         rows = []
         for root, lst in futs.items():
             m = self.map.get(root[:2])
@@ -1339,18 +1384,33 @@ class StockFut:
                 last, vol = num(x.get("CLastPrice")), num(x.get("CTotalVolume")) or 0
                 bid, ask = num(x.get("CBidPrice1")), num(x.get("CAskPrice1"))
                 ref = num(x.get("CRefPrice"))
-                px, kind = (last, "成交") if last and vol else ((bid + ask) / 2, "買賣中價") if bid and ask else (None, "")
+                age = self.age_sec(x.get("CTime"), t)
+                stale = last and vol and age is not None and age > self.cfg["fut_fresh_sec"]
+                if last and vol and not (stale and bid and ask):
+                    px, kind = last, "成交"
+                elif bid and ask:              # 最後成交太舊：用買賣中價比較接近現在
+                    px, kind = (bid + ask) / 2, "買賣中價"
+                else:
+                    px, kind = None, ""
                 live = self.spot_live.get(code)
-                sp = live[0] if live and time.time() - live[1] < 120 else spot.get(root)
+                spot_fresh = bool(live and time.time() - live[1] < 120)
+                sp = live[0] if spot_fresh else spot.get(root)
                 days = (settle - today).days
                 basis = (px / sp - 1) * 100 if px and sp else None
+                fresh = kind == "成交" and not stale and spot_fresh
                 rows.append({"code": code, "name": name, "sym": root + ym, "month": f"{y % 100:02d}/{mon:02d}", "near": rank == 0,
                              "fut": px, "kind": kind, "bid": bid, "ask": ask, "vol": vol, "ref": ref,
                              "fchg": (px / ref - 1) * 100 if px and ref else None,
                              "spot": sp, "basis": basis, "pts": px - sp if px and sp else None, "days": days,
                              "ann": basis * 365 / days if basis is not None and days >= 7 else None,   # 快結算時年化沒意義
                              "time": x.get("CTime") or "", "size": size, "etf": code.startswith("00"),
-                             "liq": self.info.get(code, {}).get("avg_val", 0)})
+                             "liq": self.info.get(code, {}).get("avg_val", 0), "fresh": fresh, "age": age,
+                             "lo": None, "lo_t": "", "hi": None, "hi_t": ""})
+                e = self.ext.get(rows[-1]["sym"])
+                if e:
+                    rows[-1].update(lo=e["lo"][0], lo_t=e["lo"][1], hi=e["hi"][0], hi_t=e["hi"][1])
+                self.track(rows[-1])
+        self.save_ext()
         return rows
 
     def alerts(self, rows):
@@ -1358,7 +1418,7 @@ class StockFut:
         if not th:
             return out
         for r in rows:
-            if not r["near"] or r["basis"] is None or r["kind"] != "成交" or r["vol"] < self.cfg["fut_alert_min_vol"]:
+            if not r["near"] or r["basis"] is None or not r["fresh"] or r["vol"] < self.cfg["fut_alert_min_vol"]:
                 continue
             side = "正價差" if r["basis"] >= th else "逆價差" if r["basis"] <= -th else None
             if not side or self.fired.get(r["code"]) == side:
@@ -1406,11 +1466,13 @@ class StockFut:
         with open(path, "a", encoding="utf-8-sig", newline="") as f:
             w = csv.writer(f)
             if new:
-                w.writerow(["時點", "代號", "名稱", "契約", "月份", "期貨價", "價格來源", "期貨量", "現貨價", "價差%", "距結算天"])
+                w.writerow(["時點", "代號", "名稱", "契約", "月份", "期貨價", "價格來源", "期貨量", "現貨價", "價差%", "距結算天",
+                            "即時", "今日最低%", "最低時間", "今日最高%", "最高時間"])
             for r in self.rows:
                 if r["near"] and r["fut"]:
                     w.writerow([slot, r["code"], r["name"], r["sym"], r["month"], r["fut"], r["kind"], r["vol"], r["spot"] or "",
-                                round(r["basis"], 3) if r["basis"] is not None else "", r["days"]])
+                                round(r["basis"], 3) if r["basis"] is not None else "", r["days"], "Y" if r["fresh"] else "",
+                                "" if r["lo"] is None else r["lo"], r["lo_t"], "" if r["hi"] is None else r["hi"], r["hi_t"]])
 
 
 def check_fut(days):
