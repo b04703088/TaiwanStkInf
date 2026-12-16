@@ -401,12 +401,12 @@ function renderAuc() {
   const rows = base.filter(r => !aover || (r.spread != null && Math.abs(r.spread) >= th) || (r.actual != null && Math.abs(r.actual) >= th))
     .sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
   const up = base.filter(r => r.spread >= th).length, dn = base.filter(r => r.spread <= -th).length;
-  $("aucSub").textContent = base.length ? `${base.length} 檔有試撮價，利差 ≥ +${th}% ${up} 檔、≤ −${th}% ${dn} 檔 · 試撮價：證交所 MIS（約 13:26 起有，每 15 秒更新）` : "13:25 前最後成交價 vs 收盤競價試撮價（證交所 MIS 約 13:26 起才有試撮價）";
+  $("aucSub").textContent = base.length ? `${base.length} 檔有試撮價，利差 ≥ +${th}% ${up} 檔、≤ −${th}% ${dn} 檔 · 試撮價：證交所 MIS（約 13:26 起有，每 15 秒更新）；收盤價也用 MIS（延緩收盤追到約 13:33）；「延緩」＝延緩收盤，利差常被打回來` : "13:25 前最後成交價 vs 收盤競價試撮價（證交所 MIS 約 13:26 起才有試撮價）";
   $("aucEmpty").style.display = rows.length ? "none" : "";
   const pct = v => v == null ? '<span class="mute">—</span>' : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${fmt(v)}%</span>`;
   $("aucAll").innerHTML = rows.map(r => `<tr class="${r.spread != null && Math.abs(r.spread) >= th ? "over" : ""}"><td>${stk(r.code, r.name, watch.has(r.code))}</td>`
     + `<td class="r num">${pxf(r.pre)}</td><td class="r num">${pxf(r.trial)}</td><td class="mute">${esc(r.src)}${r.ts ? " " + hms(r.ts).slice(3) : ""}</td>`
-    + `<td class="r num" style="font-weight:600">${pct(r.spread)}</td><td class="r num mute">${r.tvol ? pxf(r.tvol) : "—"}</td>`
+    + `<td class="r num" style="font-weight:600">${r.delay ? `<span class="tag" style="color:var(--warn,#c80);font-weight:500" title="13:30 還在試撮、延到約 13:33 才收盤${r.dtrial ? "，延緩中試撮 " + r.dtrial : ""}（最後常被打回來，不算有效利差）">延緩</span> ` : r.maybe_delay && r.close == null ? `<span class="tag mute" style="font-weight:500" title="試撮偏離 ≥3.5%，可能觸發延緩收盤">可能延緩</span> ` : ""}${pct(r.spread)}</td><td class="r num mute">${r.tvol ? pxf(r.tvol) : "—"}</td>`
     + `<td class="r num">${pxf(r.close)}</td><td class="r num">${pct(r.actual)}</td><td class="r num mute">${fmt(r.liq)}</td></tr>`).join("");
   document.querySelectorAll("#aucTable th[data-s]").forEach(h => {
     const on = h.dataset.s === k || (k === "absspread" && h.dataset.s === "spread");
