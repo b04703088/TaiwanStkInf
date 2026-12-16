@@ -1,0 +1,175 @@
+[p.1]
+  宏致電子股份有限公司
+  ACES ELECTRONICS CO., LTD.
+  股票代號 3605.TW
+法人說明會簡報
+DEC, 2026
+  CONFIDENTIAL ｜ Copyright©2023 ACES Electronics Co., Ltd. and its Affiliates. All Rights Reserved.
+
+[p.3]
+會議議程
+  1 2026年財務說明
+  2 市場說明
+  3 產品發展
+  4 問答交流
+CONFIDENTIAL ｜ Copyright©2023 ACES Electronics Co., Ltd. and its Affiliates. All Rights Reserved.
+  3
+
+[p.4]
+四大產業佈局
+  工業產業  雲端通訊  汽車產業  電腦周邊
+ 不斷電系統  AI伺服器  輔助駕駛系統 消費性電子產品
+智能工業設備  資料中心  智能座艙  筆記型電腦
+  工業電腦  網路設備  車聯網  與周邊
+  機上盒
+  數據機
+ CONFIDENTIAL ｜ Copyright©2023 ACES Electronics Co., Ltd. and its Affiliates. All Rights Reserved.
+  4
+
+[p.5]
+2026年第三季摘要：營收 34.3億元（QoQ +2.5%）、毛利率 26.1%（QoQ
++0.5 pp）、費用率18.3% （QoQ 0.1 pp） 、營業利益率 7.9%（QoQ +0.6 pp）
+  CONFIDENTIAL ｜ Copyright©2023 ACES Electronics Co., Ltd. and its Affiliates. All Rights Reserved.
+  5
+
+[p.6]
+  合併綜合損益表-季度
+  3Q'26  2Q'26  QoQ  3Q'25  YoY
+營業收入(a)  3,432,722  100%  3,350,348  100%  2%  2,788,110  100%  23%
+營業成本  (2,535,331)  (73.9%)  (2,491,357)  (74.4%)  2%  (2,058,675)  (73.8%)  23%
+營業毛利  897,391  26.1%  858,991  25.6%  4%  729,435  26.2%  23%
+營業費用  (627,555)  (18.3%)  (612,991)  (18.3%)  2%  (582,561)  (20.9%)  8%
+營業利益  269,836  7.9%  246,000  7.3%  10%  146,874  5.3%  84%
+營業外利益(損失)  (231)  (0.0%)  12,659  0.4%  (102%)  122,556  4.4%  (100%)
+稅前淨利  269,605  7.9%  258,659  7.7%  4%  269,430  9.7%  0%
+所得稅利益(費用)  (25,518)  (0.7%)  (57,884)  (1.7%)  (56%)  (45,518)  (1.6%)  (44%)
+稅後淨利  244,087  7.1%  200,775  6.0%  22%  223,912  8.0%  9%
+每股盈餘 (新台幣元)(b)  NT$1.42  NT$1.22  NT$1.47
+(a) 營業收入係包括銷貨收入及其他營業收入
+(b) 每股盈餘為財務報告基本每股盈餘
+(c) 單位 :新台幣仟元(除EPS以外)
+  CONFIDENTIAL ｜ Copyright©2023 ACES Electronics Co., Ltd. and its Affiliates. All Rights Reserved.
+  6
+
+[p.7]
+市場應用分布
+  工業  網路  AI  汽車  電腦周邊/
+Industry  通訊  消費性電子
+2026Q3  21%  11%  26%  5%  37%
+2026 Q2  21%  15%  20%  4%  40%
+2026 Q1  23%  16%  14%  5%  42%
+ 2025  23%  13%  10%  5%  49%
+ 2024  22%  14%
+  CONFIDENTIAL ｜ Copyright©2023 ACES Electronics Co., Ltd. and its Affiliates. All Rights Reserved.  4%  6%  54%  7
+
+[p.8]
+AI 成長動能～三大產品併進
+ 算力方面：加速導入CSP ASIC平台，提升機內高速連接器及機內
+  高速傳輸線之單台導入價值
+ 電力方面：導入Bloom Energy電力能源之大功率電源線
+  CONFIDENTIAL ｜ Copyright©2023 ACES Electronics Co., Ltd. and its Affiliates. All Rights Reserved.
+  8
+
+[p.9]
+高速連接器應用在伺服器之示意圖
+ 2024年開始，參考NVIDIA GB200/GB300，宏致高速連接器導入平台
+ 2026年開始，參考AWS T3機種，宏致高速連接器開始出貨到CSP之ASIC 平台，
+  導入產品數量擴大，成為宏致高速連接器之主要成長動能
+  MCIO
+  Power (Fan)
+  MCIO / (Gen
+  MCIO
+  Z)
+  Edge
+  card  MCIO / (Gen Z)
+  MCIO
+  BTB
+  Power
+  High Speed Connector  High Speed Connector
+  CONFIDENTIAL ｜ Copyright©2023 ACES Electronics Co., Ltd. and its Affiliates. All Rights Reserved.
+  9
+
+[p.10]
+AI 算力產品圖
+  CONFIDENTIAL ｜ Copyright©2023 ACES Electronics Co., Ltd. and its Affiliates. All Rights Reserved.
+  10
+
+[p.11]
+ AI 算力產品線的拓展計劃
+  2025  2026  2027
+  MCIO Conn (multiple  MCIO Conn  MCIO Conn
+  usage)  Edge card  Edge card
+高速連接器  Edge card (Addin card)  Gen Z  Gen Z
+High-speed  Gen Z (NIC, Storage)  Multitrak  Multitrak
+Conn
+  E.3  E.3 (PCIe Gen6)
+  Backplane (112G/224G
+  development)
+  5.0  5.0  6.0  6.0
+  開發 MCIO 7.0 樣品
+  MCIO Cable  MCIO Cable  MCIO Cable
+高速連接線  Riser Card Cable (extension)  Riser Card Cable  Riser Card Cable
+High-speed  E.3 Cable
+Cable  Multitrack Cable
+  5.0  5.0  6.0  6.0
+  開發 MCIO 7.0 樣品
+  CONFIDENTIAL ｜ Copyright©2023 ACES Electronics Co., Ltd. and its Affiliates. All Rights Reserved.
+  11
+
+[p.12]
+ AI 電力產品~與BE共同發展
+  BE 發電廠示意圖
+資料來源： Power Generation - Bloom Energy (https://www.bloomenergy.com/category-power-generation/)
+  CONFIDENTIAL ｜ Copyright©2023 ACES Electronics Co., Ltd. and its Affiliates. All Rights Reserved.
+  12
+
+[p.13]
+SOFC (固態氧化物燃料電池) Energy Server 示意圖
+  Hot Box (高溫反應模組) * 6  Power Conditioning System
+  電力控制與轉換模組系統
+  Hot Box Cable
+  發電區電纜 (耐高溫)
+宏致目前已提供電纜:
+• 高溫反應盒的耐高溫電纜
+• 電力控制與轉換模組
+  (PCS)內的電纜
+• System Cable 電力系統  Power System Control
+  管理與電力傳輸的電纜  電力管理系統線纜
+資料來源: https://www.bloomenergy.com/category-power-generation/) / 以及其他網路資訊
+  CONFIDENTIAL ｜ Copyright©2023 ACES Electronics Co., Ltd. and its Affiliates. All Rights Reserved.
+
+[p.14]
+  Energy Server Cable – 線纜設計依其客戶的實際需求而調整
+客人的布局配置不盡相同, 因此線的單價不
+是固定的, 隨機種設計而調整。
+系統出廠前即完成預先連接、配線及測試
+我們已經完成數百個料號的樣品與測試, 已
+陸續投入量產
+資料來源: Power Generation - Bloom Energy (https://www.bloomenergy.com/category-power-generation/)
+  CONFIDENTIAL ｜ Copyright©2023 ACES Electronics Co., Ltd. and its Affiliates. All Rights Reserved.
+
+[p.15]
+AI 電力事業發展 (2025年-2027年)
+— 2025年：技術導入期
+  正式導入 Bloom Energy 固態氧化物燃料電池 (SOFC) 系統，
+  啟動初期供貨
+— 2026年：出貨放量期
+  Bloom Energy 系統供電預計達 1.5GW 以上 (1Q 200 MW、
+  2Q 300 MW、3Q 500 MW、4Q 750 MW)；上半年出貨約新
+  台幣 2 億元；下半年預估出貨金額將佔整體營收10%以上
+— 2027年： 規模倍增期
+  配合 Bloom Energy 供電目標倍增至 3.5GW ~4GW，宏致相
+  關電力業績將展現同步倍數成長
+  CONFIDENTIAL ｜ Copyright©2023 ACES Electronics Co., Ltd. and its Affiliates. All Rights Reserved.
+  15
+
+[p.16]
+AI 成長動能趨勢圖
+  CONFIDENTIAL ｜ Copyright©2023 ACES Electronics Co., Ltd. and its Affiliates. All Rights Reserved.
+  16
+
+[p.17]
+  Q &A
+  宏致集團  ACES GROUP
+  連接無限可能的未來與願景 MORE SOLUTIONS FOR RELEVANT CONNECTIONS
+CONFIDENTIAL ｜ Copyright©2023 ACES Electronics Co., Ltd. and its Affiliates. All Rights Reserved.

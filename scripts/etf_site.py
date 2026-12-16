@@ -406,7 +406,38 @@ def build_active(data_dir, max_n=20, exclude=(), fund=True):
     vdays, vol, dt = active_volumes(data_dir, names, first, max(days) if days else None)
     return {"etfs": etfs, "names": names, "cols": ACTIVE_COLS, "rows": rows, "latest": max(days) if days else None,
             "days": vdays, "vol": vol, "dt": dt, "dt_days": [d for d, ok in zip(vdays, dt.pop("_ok", [])) if ok],
-            "inkind": sorted(exclude)}
+            "inkind": sorted(exclude), "tr": intraday_excess(data_dir, names)}
+
+
+INTRADAY_TIMES = ["10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00"]
+
+
+def intraday_excess(data_dir, codes, n=5):
+    """fetch_etf_intraday.py 的時點價格 → 各時點到收盤「個股漲跌 − 加權指數漲跌」（%）。
+    回傳 {"times": [...], "days": {日期: {"idx": [指數各時點到收盤 %], "s": {代號: [超額 %，缺為 null]}}}}，只留最近 n 天。"""
+    d = Path(data_dir) / "etf" / "intraday"
+    out = {"times": INTRADAY_TIMES, "days": {}}
+    cols = ["p" + t.replace(":", "") for t in INTRADAY_TIMES]
+    for f in sorted(d.glob("[0-9]*.csv"))[-n:]:
+        with f.open(encoding="utf-8") as fp:
+            rows = {r["code"]: r for r in csv.DictReader(fp)}
+        ix = rows.get("TAIEX")
+        if not ix or not _num(ix.get("close")):
+            continue
+        ic = _num(ix["close"])
+        iret = [(ic / _num(ix[c]) - 1) * 100 if _num(ix.get(c)) else None for c in cols]
+        s = {}
+        for code, r in rows.items():
+            close = _num(r.get("close"))
+            if code == "TAIEX" or code not in codes or not close:
+                continue
+            v = [None if not _num(r.get(c)) or ir is None else round((close / _num(r[c]) - 1) * 100 - ir, 2)
+                 for c, ir in zip(cols, iret)]
+            if any(x is not None for x in v):
+                s[code] = v
+        day = f"{f.stem[:4]}-{f.stem[4:6]}-{f.stem[6:8]}"
+        out["days"][day] = {"idx": [None if x is None else round(x, 2) for x in iret], "s": s}
+    return out
 
 
 FUND_CODE = "非ETF"

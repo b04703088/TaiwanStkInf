@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>盤中偵測 · Leo's Desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101419'/%3E%3Cpath d='M5 21l6-7 5 4 6-9 5 5' fill='none' stroke='%23c9a45c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#101419;--panel:#171c22;--panel2:#1e242b;--line:#262d35;--line2:#313942;
+  --ink:#e6e2da;--ink2:#a7a39b;--ink3:#6f6c66;--brass:#c9a45c;--active:#2a323b;
+  --up:#e5484d;--up-bg:rgba(229,72,77,.13);--dn:#30a46c;--dn-bg:rgba(48,164,108,.13);
+  --amber:#f5a524;--blue:#4c9be8;--violet:#a98bf0;
+  --mono:"IBM Plex Mono",Consolas,"Cascadia Mono",monospace;
+  --sans:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.45 var(--sans);display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.dn{color:var(--dn)}.mute{color:var(--ink3)}
+
+/* 頂列 */
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg);flex:none}
+.brand{display:flex;align-items:center;gap:9px;margin-right:6px}
+.brand svg{width:22px;height:22px}
+.brand b{font-size:15px;font-weight:600;letter-spacing:.2px}
+.brand span{color:var(--ink3);font-size:12px}
+.clock{font:600 20px var(--mono);letter-spacing:.5px}
+.pill b{font-weight:600;color:var(--ink);margin:0 1px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:12px;background:var(--panel2);color:var(--ink2);font-size:12px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ink3)}
+.dot.live{background:var(--dn);box-shadow:0 0 0 3px rgba(48,164,108,.18);animation:pulse 2s infinite}
+.dot.warn{background:var(--amber)}.dot.err{background:var(--up)}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(48,164,108,0)}}
+.spacer{flex:1}
+.meter{display:flex;align-items:center;gap:7px;color:var(--ink3);font-size:12px}
+.meter i{display:block;width:70px;height:5px;border-radius:3px;background:var(--panel2);overflow:hidden}
+.meter i b{display:block;height:100%;background:var(--brass)}
+.ibtn{height:28px;padding:0 11px;border-radius:7px;border:1px solid var(--line2);background:var(--panel);cursor:pointer;color:var(--ink2);font-size:12px}
+.ibtn:hover{background:var(--panel2);color:var(--ink)}
+.ibtn.on{background:var(--active);color:var(--ink);border-color:var(--line2)}
+.ibtn.danger:hover{border-color:var(--up);color:var(--up)}
+header>*{flex:none}header .spacer{flex:1}
+.subbar{display:flex;align-items:center;gap:14px;padding:6px 16px;border-bottom:1px solid var(--line);color:var(--ink3);font-size:12px;flex:none;white-space:nowrap}
+.subbar .sep{width:1px;height:12px;background:var(--line2)}
+#tiers{display:flex;gap:16px}
+#tiers .t b{color:var(--ink2);font-weight:500}
+#tiers .t .num{color:var(--ink2)}
+#tiers .t.slow .num{color:var(--amber)}
+.twp{line-height:1.25;margin:1px 0}.twp.off{opacity:.5}.twn{font-size:11px;color:var(--ink3)}.twn b{color:var(--ink2);font-weight:500}
+#mkt{display:flex;gap:14px;margin-right:16px}#mkt b{color:var(--ink);font-weight:500}#mkt .num{color:var(--ink)}
+.tabs{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;margin-left:4px}
+.tabs button{border:0;background:transparent;color:var(--ink2);padding:5px 14px;cursor:pointer;font-size:13px}
+.tabs button.on{background:var(--active);color:var(--ink)}
+.etfpage{flex:1;display:flex;padding:12px;min-height:0}
+.etfpage[hidden]{display:none}
+main[hidden]{display:none}
+#etfTable th[data-s]{cursor:pointer;user-select:none}
+#etfTable th[data-s]:hover{color:var(--ink2)}
+#etfTable th.sorted{color:var(--ink)}
+#etfTable th.sorted::after{content:" ▾";font-size:10px}
+#etfTable th.sorted.asc::after{content:" ▴"}
+#etfTable tr.over td{background:rgba(201,164,92,.07)}
+.kind{font-size:11px;color:var(--ink3);border:1px solid var(--line2);border-radius:4px;padding:0 5px;margin-left:6px}
+.kind.reg-f{color:#7fb2e5;border-color:#2c4a66}
+.seg .c{font-family:var(--mono);color:var(--ink3);font-size:11px}.seg .on .c{color:var(--brass)}
+.spark{display:block}
+.thin{display:inline-flex;align-items:center;gap:6px;color:var(--ink3);font-size:12px}
+.thin input{width:58px;height:26px;border-radius:7px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:12px var(--mono);padding:0 6px}
+#grpTable th[data-s]{cursor:pointer;user-select:none}
+#grpTable th[data-s]:hover{color:var(--ink2)}
+#grpTable th.sorted{color:var(--ink)}
+#grpTable th.sorted::after{content:" ▾";font-size:10px}
+#grpTable th.sorted.asc::after{content:" ▴"}
+#grpTable tbody tr.g{cursor:pointer}
+#grpTable td:first-child{white-space:normal;min-width:240px}
+#grpTable tr.open td{background:var(--panel2)}
+.breadth{display:inline-flex;width:90px;height:6px;border-radius:3px;overflow:hidden;background:var(--panel2);vertical-align:middle;margin-right:8px}
+.breadth i{display:block;height:100%}
+.mems{display:flex;flex-wrap:wrap;gap:6px 14px;padding:4px 0 6px;white-space:normal}
+.mems span{font-size:12px}
+.errbar{display:none;padding:6px 16px;background:rgba(229,72,77,.1);color:#f19a9d;border-bottom:1px solid rgba(229,72,77,.3);font-size:12px}
+
+/* 主區 */
+main{flex:1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;padding:12px;min-height:0}
+.card{min-width:0;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0}
+.card-h{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);flex:none}
+.card-h h2{margin:0;font-size:14px;font-weight:600}
+.card-h .sub{color:var(--ink3);font-size:12px}
+.right{min-width:0;display:grid;grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);gap:12px;min-height:0}
+
+/* 篩選列 */
+.filters{display:flex;flex-wrap:wrap;gap:6px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--line2);background:transparent;cursor:pointer;color:var(--ink2);font-size:12px}
+.chip:hover{color:var(--ink)}
+.chip.on{background:var(--active);color:var(--ink)}
+.chip .c{font-family:var(--mono);color:var(--ink3);font-size:11px}
+.chip.on .c{color:var(--brass)}
+.chip .sw{width:7px;height:7px;border-radius:2px}
+.filters .seg{margin-left:auto}
+.search{height:26px;width:150px;padding:0 10px;border-radius:13px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:12px var(--sans);outline:none}
+.search:focus{border-color:var(--ink3)}
+
+/* 表格 */
+.scroll{overflow:auto;flex:1;min-height:0}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;background:var(--panel);z-index:1;text-align:left;font-weight:400;color:var(--ink3);font-size:12px;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+th.r,td.r{text-align:right}
+tbody tr:hover td{background:var(--panel2)}
+td.detail{white-space:normal;color:var(--ink2);min-width:220px}
+.code{font-family:var(--mono);color:var(--ink)}
+a.stk{color:inherit;text-decoration:none;display:inline-flex;gap:6px;align-items:baseline}
+a.stk:hover .nm{text-decoration:underline}
+.nm{color:var(--ink2)}
+.star{color:var(--brass);margin-right:2px}
+.tag{display:inline-block;padding:1px 7px;border-radius:4px;font-size:12px;font-weight:500;white-space:nowrap}
+tr.fresh td{animation:fresh 2.4s ease-out}
+@keyframes fresh{0%{background:rgba(201,164,92,.20)}100%{background:transparent}}
+.empty{padding:40px 16px;text-align:center;color:var(--ink3)}
+.empty b{display:block;color:var(--ink2);font-weight:500;margin-bottom:4px;font-size:14px}
+
+/* TWAP */
+.basket{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex:none}
+.bk{background:var(--panel2);border-radius:8px;padding:9px 11px;border:1px solid transparent}
+.bk.hot{border-color:var(--brass)}
+.bk .l{color:var(--ink3);font-size:12px;display:flex;justify-content:space-between}
+.bk .v{font:600 20px var(--mono);margin-top:2px}
+.bk .v small{font-size:12px;color:var(--ink3);font-weight:400}
+.bk .s{color:var(--ink2);font-size:12px;margin-top:2px;min-height:17px}
+.side{font-size:11px;padding:1px 6px;border-radius:4px}
+.side.add{background:var(--up-bg);color:var(--up)}.side.del{background:var(--dn-bg);color:var(--dn)}
+.bar{position:relative;width:40px;height:5px;border-radius:3px;background:var(--panel2);display:inline-block;vertical-align:middle;margin-left:6px;overflow:hidden}
+.bar b{position:absolute;left:0;top:0;bottom:0;background:var(--ink3)}
+.bar b.hi{background:var(--brass)}
+.tw-on{color:var(--brass);font-family:var(--mono)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:7px;overflow:hidden;margin-left:auto}
+.seg button{border:0;background:transparent;color:var(--ink2);padding:3px 9px;cursor:pointer;font-size:12px}
+.seg button.on{background:var(--active);color:var(--ink)}
+.toast{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:9;pointer-events:none}
+.toast div{background:var(--panel2);border:1px solid var(--brass);border-radius:8px;padding:9px 12px;max-width:420px;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:tin .25s ease-out}
+.toast b{color:var(--brass);margin-right:6px}
+@keyframes tin{from{transform:translateY(8px);opacity:0}}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:5px;border:2px solid var(--panel)}::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1e242b"/><path d="M5 21l6-7 5 4 6-9 5 5" fill="none" stroke="#c9a45c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><b>盤中偵測</b> <span>Leo's Desk</span></div>
+  </div>
+  <div class="clock num" id="clock">--:--:--</div>
+  <nav class="tabs" id="tabs"><button data-p="main" class="on">總覽</button><button data-p="grp">族群漲跌</button><button data-p="etf">ETF 價差</button><button data-p="auc">尾盤利差</button><button data-p="fut">期現價差</button><button data-p="tw">TWAP 全部</button></nav>
+  <span class="pill"><span class="dot" id="phaseDot"></span><span id="phase">連線中</span></span>
+  <span class="pill" id="src">—</span>
+  <div class="spacer"></div>
+  <button class="ibtn" id="btnSound" title="新警示出聲">聲音</button>
+  <button class="ibtn" id="btnNotify" title="TWAP、同步大單、自選股跳桌面通知">通知</button>
+  <button class="ibtn danger" id="btnQuit" title="停止抓報價並結束程式">結束</button>
+</header>
+<div class="subbar">
+  <span id="lag">—</span><span class="sep"></span>
+  <span id="tiers"></span>
+  <div class="spacer"></div>
+  <span id="mkt"></span>
+  <div class="meter" id="meterBox" title="FinMind 這一小時已用的請求數"><span>FinMind 請求／小時</span><i><b id="meter" style="width:0"></b></i><span class="num" id="meterTxt">—</span></div>
+</div>
+<div class="errbar" id="err"></div>
+<main id="pageMain">
+  <section class="card">
+    <div class="card-h"><h2>即時警示</h2><span class="sub" id="alertSub">—</span></div>
+    <div class="filters" id="filters"></div>
+    <div class="scroll" id="alertScroll">
+      <table><thead><tr><th>時間</th><th>類型</th><th>股票</th><th class="r">價格</th><th class="r">漲跌</th><th>說明</th></tr></thead>
+      <tbody id="alerts"></tbody></table>
+      <div class="empty" id="alertEmpty"><b>還沒有警示</b>開盤後有急拉急殺、爆量、漲跌停、族群同步、ETF 折溢價、投信 TWAP 都會出現在這裡</div>
+    </div>
+  </section>
+  <div class="right">
+    <section class="card">
+      <div class="card-h"><h2>投信 TWAP 名單</h2><span class="sub" id="twSub">twap_list.txt</span>
+        <div class="seg" id="twSort"><button data-k="side" class="on">分邊</button><button data-k="chg">漲跌</button><button data-k="vol">量比</button></div>
+      </div>
+      <div class="basket">
+        <div class="bk" id="bkAdd"><div class="l"><span>納入 · 規律單</span><span class="side add">外盤</span></div><div class="v num">0<small> / 0 檔</small></div><div class="s"></div></div>
+        <div class="bk" id="bkDel"><div class="l"><span>剔除 · 規律單</span><span class="side del">內盤</span></div><div class="v num">0<small> / 0 檔</small></div><div class="s"></div></div>
+      </div>
+      <div class="scroll">
+        <table><thead><tr><th>股票</th><th class="r">價格</th><th class="r">漲跌</th><th class="r">量/均量</th><th>TWAP 規律單</th><th>最近大單</th></tr></thead>
+        <tbody id="twap"></tbody></table>
+        <div class="empty" id="twEmpty" style="display:none"><b>名單是空的</b>在 twap_list.txt 一行一檔：代號 add 或 del</div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2>ETF 折溢價</h2><span class="sub" id="etfSub">每 15 秒 · <a href="#" id="toEtf" style="color:var(--ink2)">看全部 ›</a></span>
+        <div class="seg" id="etfLiq"><button data-v="0">不限</button><button data-v="1" class="on">≥1億</button><button data-v="5">≥5億</button><button data-v="20">≥20億</button></div>
+      </div>
+      <div class="scroll">
+        <table><thead><tr><th>ETF</th><th class="r">市價</th><th class="r">預估淨值</th><th class="r">折溢價</th><th class="r">日均值(億)</th></tr></thead>
+        <tbody id="etf"></tbody></table>
+        <div class="empty" id="etfEmpty"><b>還沒有資料</b>盤中每 30 秒從證交所抓一次預估淨值</div>
+      </div>
+    </section>
+  </div>
+</main>
+<section class="etfpage" id="pageGrp" hidden>
+  <div class="card" style="flex:1">
+    <div class="card-h"><h2>族群漲跌幅</h2><span class="sub" id="grpSub">AI 供應鏈族群＋產業價值鏈節點，每 5 秒更新</span></div>
+    <div class="filters" id="grpFilters"></div>
+    <div class="scroll">
+      <table id="grpTable"><thead><tr>
+        <th data-s="group">族群</th><th class="r" data-s="n">檔數</th><th class="r" data-s="avg">簡單平均</th><th class="r" data-s="wavg">流動性加權</th>
+        <th class="r" data-s="gap">加權−平均</th><th data-s="breadth">漲 / 跌家數</th><th>領漲</th><th>落後</th><th class="r" data-s="liq">成分股日均值(億)</th></tr></thead>
+      <tbody id="grpAll"></tbody></table>
+      <div class="empty" id="grpEmpty"><b>還沒有資料</b>開盤後有報價就會算</div>
+    </div>
+  </div>
+</section>
+<section class="etfpage" id="pageEtf" hidden>
+  <div class="card" style="flex:1">
+    <div class="card-h"><h2>ETF 盤中價差</h2><span class="sub" id="etfPageSub">市價對證交所盤中預估淨值，每 15 秒更新</span></div>
+    <div class="filters" id="etfFilters"></div>
+    <div class="scroll">
+      <table id="etfTable"><thead><tr>
+        <th data-s="code">ETF</th><th class="r" data-s="px">市價</th><th class="r" data-s="nav">預估淨值</th>
+        <th class="r" data-s="prem">折溢價</th><th class="r" data-s="d5">5 分鐘變化</th><th class="r" data-s="range">今日區間</th>
+        <th class="r" data-s="sub" title="估全天：溢價達申購門檻的累計量 ÷ 每組單位數 ÷ 目前已成交比例">估全天申購</th><th class="r" data-s="red" title="估全天：折價達贖回門檻的累計量 ÷ 每組單位數 ÷ 目前已成交比例">估全天贖回</th>
+        <th class="r" data-s="net">估全天淨(組)</th><th class="r" data-s="amt" title="估全天淨組數 × 每組單位數 × 預估淨值">淨金額(億)</th><th class="r" data-s="chk" title="前一交易日：估淨組數 → 實際受益權單位數變動換算組數">前日 估→實際</th>
+        <th>今日走勢</th><th class="r" data-s="liq">日均值(億)</th></tr></thead>
+      <tbody id="etfAll"></tbody></table>
+      <div class="empty" id="etfAllEmpty"><b>還沒有資料</b>盤中每 15 秒從證交所抓一次預估淨值</div>
+    </div>
+  </div>
+</section>
+<section class="etfpage" id="pageAuc" hidden>
+  <div class="card" style="flex:1">
+    <div class="card-h"><h2>尾盤利差</h2><span class="sub" id="aucSub">13:25 前最後成交價 vs 收盤競價試撮價</span></div>
+    <div class="filters" id="aucFilters"></div>
+    <div class="scroll">
+      <table id="aucTable"><thead><tr>
+        <th data-s="code">股票</th><th class="r" data-s="pre">13:25 前最後價</th><th class="r" data-s="trial">試撮價</th><th>來源</th>
+        <th class="r" data-s="spread">利差</th><th class="r" data-s="tvol">試撮量</th><th class="r" data-s="close">收盤價</th><th class="r" data-s="actual">實際利差</th>
+        <th class="r" data-s="liq">日均值(億)</th></tr></thead>
+      <tbody id="aucAll"></tbody></table>
+      <div class="empty" id="aucEmpty"><b>13:25 收盤競價開始後才有資料</b>13:24–13:25 最後一筆成交價對收盤試撮價，利差超過門檻的列出來；13:30 收盤後補上實際收盤價</div>
+    </div>
+  </div>
+</section>
+<section class="etfpage" id="pageFut" hidden>
+  <div class="card" style="flex:1">
+    <div class="card-h"><h2>個股期現價差</h2><span class="sub" id="futSub">股票期貨／ETF 期貨 vs 現貨（期交所 MIS，約 20 秒更新）</span></div>
+    <div class="filters" id="futFilters"></div>
+    <div class="scroll">
+      <table id="futTable"><thead><tr>
+        <th data-s="code">股票</th><th data-s="month">月份</th><th class="r" data-s="fut">期貨價</th><th class="r" data-s="fchg">期貨漲跌</th><th class="r" data-s="spot">現貨價</th>
+        <th class="r" data-s="pts">價差</th><th class="r" data-s="basis">價差%</th><th class="r" data-s="lo" title="今天程式開著期間，期貨 60 秒內有成交時算到的最低價差">今日最低%</th><th class="r" data-s="hi" title="今天程式開著期間，期貨 60 秒內有成交時算到的最高價差">今日最高%</th><th class="r" data-s="ann">年化%</th><th class="r" data-s="days">距結算</th>
+        <th class="r" data-s="vol">期貨量(口)</th><th class="r" data-s="liq">現股日均值(億)</th></tr></thead>
+      <tbody id="futAll"></tbody></table>
+      <div class="empty" id="futEmpty"><b>還沒有資料</b>盤中約每 20 秒向期交所抓一次股期報價</div>
+    </div>
+  </div>
+</section>
+<section class="etfpage" id="pageTw" hidden>
+  <div class="card" style="flex:1">
+    <div class="card-h"><h2>TWAP 規律單（每秒掃的股票）</h2><span class="sub" id="twaSub">同一張數、固定間隔的規律單；估全天＝已成交＋照節奏做到 13:25</span></div>
+    <div class="filters" id="twaFilters"></div>
+    <div class="scroll">
+      <table id="twaTable"><thead><tr>
+        <th data-s="code">股票</th><th data-s="side">類別</th><th class="r" data-s="price">價格</th><th class="r" data-s="chg">漲跌</th><th class="r" data-s="ratio">量/均量</th>
+        <th>規律單（間隔×張數 開始 · 已／估）</th><th class="r" data-s="done">已成交(張)</th><th class="r" data-s="est">估全天(張)</th><th class="r" data-s="left">剩(張)</th>
+        <th class="r" data-s="amt">估全天(億)</th><th class="r" data-s="pctv">估全天/均量</th><th class="r" data-s="liq">日均值(億)</th></tr></thead>
+      <tbody id="twaAll"></tbody></table>
+      <div class="empty" id="twaEmpty"><b>還沒有偵測到規律單</b>每秒掃的股票（名單＋成交值前幾百大）出現同張數、固定間隔的成交就會列出來</div>
+    </div>
+  </div>
+</section>
+<div class="toast" id="toast"></div>
+<script>
+const SITE = "https://leochuang-desk.pages.dev/";
+const TYPES = [
+  ["全部", null, "#a7a39b"],
+  ["急拉", ["急拉"], "#e5484d"], ["急殺", ["急殺"], "#30a46c"], ["爆量", ["爆量"], "#a98bf0"],
+  ["漲跌停", ["鎖漲停", "再鎖回", "漲停打開", "跌停打開"], "#f5a524"],
+["ETF", ["ETF溢價", "ETF折價"], "#7fb6c9"],
+  ["投信", ["同步大單", "TWAP規律單", "投信開始TWAP"], "#c9a45c"],
+  ["期現", ["期現價差"], "#6e9ce0"],
+];
+const COLOR = {"急拉":"#e5484d","鎖漲停":"#e5484d","再鎖回":"#e5484d","族群急拉":"#e5484d","ETF溢價":"#e5484d",
+  "急殺":"#30a46c","族群急殺":"#30a46c","ETF折價":"#30a46c","漲停打開":"#f5a524","跌停打開":"#4c9be8","爆量":"#a98bf0",
+  "同步大單":"#c9a45c","TWAP規律單":"#c9a45c","投信開始TWAP":"#c9a45c"};
+const LOUD = new Set(["同步大單","投信開始TWAP","TWAP規律單"]);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("intraday." + k)); localStorage.setItem("intraday." + k, JSON.stringify(v)); } catch (e) { return null; } };
+
+let etfStamp = "";
+let mktState = null, etfCheck = {}, etfBp = [40, 60, 500000];
+let alerts = [], n = 0, first = true, st = {}, twRows = [], etfRows = [], watch = new Set();
+let filt = store("filt") || "全部", onlyStar = !!store("star"), q = "";
+let sound = store("sound") ?? true, notify = store("notify") ?? false;
+let liq = store("liq") ?? 1, twSort = store("twSort") || "side", aliq = String(store("aliq") ?? "all");
+const LIQ = [["全部", "all"], ["≥20億", "20"], ["≥5億", "5"], ["≥1億", "1"], ["<1億", "lt1"]];
+const liqOk = v => aliq === "all" || v == null ? true : aliq === "lt1" ? v < 1 : v >= +aliq;
+
+const fmt = (v, d = 2) => v == null || v === "" || isNaN(v) ? "—" : (+v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
+const pxf = v => v == null || v === "" || isNaN(v) ? "—" : (+v).toLocaleString("en-US", {maximumFractionDigits: 2});
+const cls = v => v > 0 ? "up" : v < 0 ? "dn" : "";
+const hms = ts => new Date(ts * 1000).toLocaleTimeString("zh-TW", {hour12: false, timeZone: "Asia/Taipei"});
+const stk = (code, name, star) => code ? `<a class="stk" href="${SITE}stock.html#s=${encodeURIComponent(code)}" target="_blank" title="在 Leo's Desk 看個股">${star ? '<span class="star">★</span>' : ""}<span class="code">${esc(code)}</span><span class="nm">${esc(name)}</span></a>` : `<span class="nm">${esc(name)}</span>`;
+const tag = t => { const c = COLOR[t] || "#a7a39b"; return `<span class="tag" style="color:${c};background:${c}22">${esc(t)}</span>`; };
+
+// ---- 頂列按鈕
+function syncBtns() {
+  $("btnSound").classList.toggle("on", sound); $("btnSound").textContent = sound ? "聲音 開" : "聲音 關";
+  $("btnNotify").classList.toggle("on", notify); $("btnNotify").textContent = notify ? "通知 開" : "通知 關";
+}
+$("btnSound").onclick = () => { sound = !sound; store("sound", sound); syncBtns(); if (sound) beep(880); };
+$("btnNotify").onclick = async () => {
+  if (!notify && "Notification" in window && Notification.permission !== "granted") await Notification.requestPermission();
+  notify = !notify && (!("Notification" in window) || Notification.permission === "granted"); store("notify", notify); syncBtns();
+};
+$("btnQuit").onclick = async () => {
+  if (!confirm("停止抓報價並結束盤中偵測？")) return;
+  try { await fetch("/api/quit", {method: "POST"}); } catch (e) {}
+  document.body.innerHTML = '<div class="empty" style="margin:auto"><b>已結束</b>可以關掉這個視窗了</div>';
+};
+let actx;
+function beep(f = 660, len = .12) {
+  try {
+    actx = actx || new AudioContext();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = f; o.type = "sine"; g.gain.setValueAtTime(.12, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + len);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + len);
+  } catch (e) {}
+}
+function toast(a) {
+  const d = document.createElement("div");
+  d.innerHTML = `<b>${esc(a.type)}</b>${esc(a.code)} ${esc(a.name)}<div class="mute" style="margin-top:2px">${esc(a.detail)}</div>`;
+  $("toast").prepend(d); setTimeout(() => d.remove(), 9000);
+}
+
+// ---- 警示
+function inFilter(a) {
+  const g = TYPES.find(t => t[0] === filt);
+  if (g && g[1] && !g[1].includes(a.type)) return false;
+  if (onlyStar && !a.star) return false;
+  if (q && !(a.code.includes(q) || a.name.includes(q))) return false;
+  if (a.code && !a.star && !liqOk(a.liq)) return false;
+  return true;
+}
+function renderFilters() {
+  const cnt = {};
+  for (const a of alerts) if (!a.code || liqOk(a.liq)) for (const t of TYPES) if (!t[1] || t[1].includes(a.type)) cnt[t[0]] = (cnt[t[0]] || 0) + 1;
+  $("filters").innerHTML = TYPES.map(t => `<button class="chip ${filt === t[0] ? "on" : ""}" data-f="${t[0]}"><span class="sw" style="background:${t[2]}"></span>${t[0]}<span class="c">${cnt[t[0]] || 0}</span></button>`).join("")
+    + `<button class="chip ${onlyStar ? "on" : ""}" data-star="1">★ 自選</button>`
+    + `<span class="seg" title="依近5日均成交值切換股票群組（族群、同步大單這類多檔警示不受影響）"><button disabled style="color:var(--ink3);cursor:default">流動性</button>${LIQ.map(o => `<button data-l="${o[1]}" class="${aliq === o[1] ? "on" : ""}">${o[0]}</button>`).join("")}</span>`
+    + `<input class="search" id="q" placeholder="代號 / 名稱" value="${esc(q)}">`;
+  $("filters").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filt = b.dataset.f; store("filt", filt); renderFilters(); renderAlerts(); });
+  $("filters").querySelector("[data-star]").onclick = () => { onlyStar = !onlyStar; store("star", onlyStar); renderFilters(); renderAlerts(); };
+  $("filters").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { aliq = b.dataset.l; store("aliq", aliq); renderFilters(); renderAlerts(); });
+  const qi = $("q"); qi.oninput = () => { q = qi.value.trim(); renderAlerts(); };
+}
+function alertRow(a, fresh) {
+  const chg = a.chg === "" ? null : +a.chg;
+  return `<tr class="${fresh ? "fresh" : ""}"><td class="num mute">${esc(a.t)}</td><td>${tag(a.type)}</td><td>${stk(a.code, a.name, a.star)}</td>`
+    + `<td class="r num">${a.price === "" ? "" : pxf(a.price)}</td><td class="r num ${cls(chg)}">${chg == null ? "" : (chg > 0 ? "+" : "") + fmt(chg) + "%"}</td>`
+    + `<td class="detail">${esc(a.detail)}</td></tr>`;
+}
+function renderAlerts(freshFrom = Infinity) {
+  const rows = [];
+  for (let i = alerts.length - 1; i >= 0 && rows.length < 600; i--) if (inFilter(alerts[i])) rows.push(alertRow(alerts[i], i >= freshFrom));
+  $("alerts").innerHTML = rows.join("");
+  $("alertEmpty").style.display = rows.length ? "none" : "";
+  const last = alerts.length ? alerts[alerts.length - 1].t : "";
+  $("alertSub").textContent = alerts.length ? `今天 ${alerts.length} 則，最新 ${last}` : "今天 0 則";
+}
+
+// ---- 尾盤利差
+let aucRows = [], aucDef = 1.5, auLiq = store("auLiq") ?? 1, ath = store("ath") ?? null, aover = store("aover") ?? true, asort = store("asort") || ["absspread", -1];
+const athv = () => ath ?? aucDef;
+function renderAucFilters() {
+  $("aucFilters").innerHTML = `<span class="seg" style="margin-left:0" title="近5日均成交值"><button disabled style="color:var(--ink3);cursor:default">流動性</button>${[["不限",0],["≥1億",1],["≥5億",5],["≥20億",20]].map(o => `<button data-l="${o[1]}" class="${auLiq === o[1] ? "on" : ""}">${o[0]}</button>`).join("")}</span>`
+    + `<label class="thin" style="margin-left:12px">門檻 ±<input id="ath" type="number" step="0.1" min="0" value="${athv()}">%</label>`
+    + `<button class="chip ${aover ? "on" : ""}" id="aover">只看超過門檻</button>`;
+  $("aucFilters").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { auLiq = +b.dataset.l; store("auLiq", auLiq); renderAucFilters(); renderAuc(); });
+  $("ath").onchange = () => { const v = parseFloat($("ath").value); ath = isNaN(v) ? null : v; store("ath", ath); renderAuc(); };
+  $("aover").onclick = () => { aover = !aover; store("aover", aover); renderAucFilters(); renderAuc(); };
+}
+function renderAuc() {
+  if (page !== "auc") return;
+  const th = athv(), [k, dir] = asort;
+  const val = {absspread: r => Math.abs(r.spread ?? 0), spread: r => r.spread ?? -1e9, actual: r => r.actual ?? -1e9, code: r => r.code,
+               pre: r => r.pre, trial: r => r.trial ?? 0, close: r => r.close ?? 0, tvol: r => r.tvol ?? 0, liq: r => r.liq}[k] || (r => Math.abs(r.spread ?? 0));
+  const base = aucRows.filter(r => r.liq >= auLiq);
+  const rows = base.filter(r => !aover || (r.spread != null && Math.abs(r.spread) >= th) || (r.actual != null && Math.abs(r.actual) >= th))
+    .sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
+  const up = base.filter(r => r.spread >= th).length, dn = base.filter(r => r.spread <= -th).length;
+  $("aucSub").textContent = base.length ? `${base.length} 檔有試撮價，利差 ≥ +${th}% ${up} 檔、≤ −${th}% ${dn} 檔 · 試撮價：證交所 MIS（約 13:26 起有，每 15 秒更新）；收盤價也用 MIS（延緩收盤追到約 13:33）；「延緩」＝延緩收盤，利差常被打回來` : "13:25 前最後成交價 vs 收盤競價試撮價（證交所 MIS 約 13:26 起才有試撮價）";
+  $("aucEmpty").style.display = rows.length ? "none" : "";
+  const pct = v => v == null ? '<span class="mute">—</span>' : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${fmt(v)}%</span>`;
+  $("aucAll").innerHTML = rows.map(r => `<tr class="${r.spread != null && Math.abs(r.spread) >= th ? "over" : ""}"><td>${stk(r.code, r.name, watch.has(r.code))}</td>`
+    + `<td class="r num">${pxf(r.pre)}</td><td class="r num">${pxf(r.trial)}</td><td class="mute">${esc(r.src)}${r.ts ? " " + hms(r.ts).slice(3) : ""}</td>`
+    + `<td class="r num" style="font-weight:600">${r.delay ? `<span class="tag" style="color:var(--warn,#c80);font-weight:500" title="13:30 還在試撮、延到約 13:33 才收盤${r.dtrial ? "，延緩中試撮 " + r.dtrial : ""}（最後常被打回來，不算有效利差）">延緩</span> ` : r.maybe_delay && r.close == null ? `<span class="tag mute" style="font-weight:500" title="試撮偏離 ≥3.5%，可能觸發延緩收盤">可能延緩</span> ` : ""}${pct(r.spread)}</td><td class="r num mute">${r.tvol ? pxf(r.tvol) : "—"}</td>`
+    + `<td class="r num">${pxf(r.close)}</td><td class="r num">${pct(r.actual)}</td><td class="r num mute">${fmt(r.liq)}</td></tr>`).join("");
+  document.querySelectorAll("#aucTable th[data-s]").forEach(h => {
+    const on = h.dataset.s === k || (k === "absspread" && h.dataset.s === "spread");
+    h.classList.toggle("sorted", on); h.classList.toggle("asc", on && dir > 0);
+  });
+}
+document.querySelectorAll("#aucTable th[data-s]").forEach(h => h.onclick = () => {
+  const s = h.dataset.s, [k, dir] = asort;
+  asort = s === "spread" ? (k === "absspread" ? ["spread", -1] : k === "spread" && dir < 0 ? ["spread", 1] : ["absspread", -1])
+        : (k === s ? [s, -dir] : [s, ["code"].includes(s) ? 1 : -1]);
+  store("asort", asort); renderAuc();
+});
+
+// ---- 個股期現價差
+let futRows = [], futDef = 2, futErr = "", fuLiq = store("fuLiq") ?? 0, fth = store("fth") ?? null, fover = store("fover") ?? false,
+    fnext = store("fnext") ?? false, ftraded = store("ftraded") ?? true, fkind = store("fkind") || "全部", fsort = store("fsort") || ["absbasis", -1];
+const fthv = () => fth ?? futDef;
+function renderFutFilters() {
+  $("futFilters").innerHTML = `<span class="seg" style="margin-left:0">${["全部", "個股", "ETF"].map(k => `<button data-k="${k}" class="${fkind === k ? "on" : ""}">${k}</button>`).join("")}</span>`
+    + `<span class="seg" title="現股近5日均成交值"><button disabled style="color:var(--ink3);cursor:default">流動性</button>${[["不限",0],["≥1億",1],["≥5億",5],["≥20億",20]].map(o => `<button data-l="${o[1]}" class="${fuLiq === o[1] ? "on" : ""}">${o[0]}</button>`).join("")}</span>`
+    + `<label class="thin" style="margin-left:12px">門檻 ±<input id="fth" type="number" step="0.1" min="0" value="${fthv()}">%</label>`
+    + `<button class="chip ${fover ? "on" : ""}" id="fover">只看超過門檻</button>`
+    + `<button class="chip ${ftraded ? "on" : ""}" id="ftraded">只看期貨有成交</button>`
+    + `<button class="chip ${fnext ? "on" : ""}" id="fnext">含次月</button>`;
+  $("futFilters").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { fkind = b.dataset.k; store("fkind", fkind); renderFutFilters(); renderFut(); });
+  $("futFilters").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { fuLiq = +b.dataset.l; store("fuLiq", fuLiq); renderFutFilters(); renderFut(); });
+  $("fth").onchange = () => { const v = parseFloat($("fth").value); fth = isNaN(v) ? null : v; store("fth", fth); renderFut(); };
+  for (const [id, get, set] of [["fover", () => fover, v => fover = v], ["ftraded", () => ftraded, v => ftraded = v], ["fnext", () => fnext, v => fnext = v]])
+    $(id).onclick = () => { set(!get()); store(id, get()); renderFutFilters(); renderFut(); };
+}
+function renderFut() {
+  if (page !== "fut") return;
+  const th = fthv(), [k, dir] = fsort;
+  const val = {absbasis: r => Math.abs(r.basis ?? 0), basis: r => r.basis ?? -1e9, ann: r => r.ann ?? -1e9, code: r => r.code, month: r => r.month,
+               lo: r => r.lo ?? 1e9, hi: r => r.hi ?? -1e9, fut: r => r.fut ?? 0, fchg: r => r.fchg ?? -1e9, spot: r => r.spot ?? 0, pts: r => r.pts ?? -1e9, days: r => r.days, vol: r => r.vol, liq: r => r.liq}[k] || (r => Math.abs(r.basis ?? 0));
+  const base = futRows.filter(r => (fnext || r.near) && r.liq >= fuLiq && (fkind === "全部" || (fkind === "ETF") === r.etf) && (!ftraded || r.vol > 0));
+  const hit = r => (r.basis != null && Math.abs(r.basis) >= th) || (r.lo != null && r.lo <= -th) || (r.hi != null && r.hi >= th);
+  const rows = base.filter(r => !fover || hit(r))
+    .sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
+  const near = base.filter(r => r.near && r.basis != null);
+  const up = near.filter(r => r.basis >= th).length, dn = near.filter(r => r.basis <= -th).length;
+  const upd = near.filter(r => r.hi != null && r.hi >= th).length, dnd = near.filter(r => r.lo != null && r.lo <= -th).length;
+  $("futSub").textContent = futErr ? futErr : near.length
+    ? `${near.length} 檔近月，現在 正價差 ≥ +${th}% ${up} 檔、逆價差 ≤ −${th}% ${dn} 檔；今天曾到 正 ${upd} 檔、逆 ${dnd} 檔 · 價差＝期貨÷現貨−1；期貨 60 秒沒成交改用買賣中價（灰字），不算今日最低/最高；除權息前的逆價差多半是股利`
+    : "股票期貨／ETF 期貨 vs 現貨（期交所 MIS，約 20 秒更新）";
+  $("futEmpty").style.display = rows.length ? "none" : "";
+  const pct = v => v == null ? '<span class="mute">—</span>' : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${fmt(v)}%</span>`;
+  $("futAll").innerHTML = rows.slice(0, 400).map(r => `<tr class="${hit(r) ? "over" : ""}"><td>${stk(r.code, r.name, watch.has(r.code))}</td>`
+    + `<td class="mute">${esc(r.month)}${r.near ? "" : " 次月"}</td>`
+    + `<td class="r num ${r.fresh ? "" : "mute"}" title="${esc(r.kind)} ${esc(r.time)}${r.kind === "成交" && !r.fresh ? "（成交較舊）" : ""}">${pxf(r.fut)}</td><td class="r num">${pct(r.fchg)}</td>`
+    + `<td class="r num">${pxf(r.spot)}</td><td class="r num">${r.pts == null ? "—" : `<span class="${cls(r.pts)}">${r.pts > 0 ? "+" : ""}${+r.pts.toFixed(2)}</span>`}</td>`
+    + `<td class="r num" style="font-weight:600">${pct(r.basis)}</td>`
+    + `<td class="r num" title="${esc(r.lo_t || "")}">${pct(r.lo)}${r.lo_t ? `<span class="mute" style="font-size:11px"> ${esc(r.lo_t.slice(0, 5))}</span>` : ""}</td>`
+    + `<td class="r num" title="${esc(r.hi_t || "")}">${pct(r.hi)}${r.hi_t ? `<span class="mute" style="font-size:11px"> ${esc(r.hi_t.slice(0, 5))}</span>` : ""}</td>`
+    + `<td class="r num">${pct(r.ann)}</td><td class="r num mute">${r.days} 天</td>`
+    + `<td class="r num">${r.vol ? Math.round(r.vol).toLocaleString() : '<span class="mute">0</span>'}</td><td class="r num mute">${fmt(r.liq)}</td></tr>`).join("");
+  document.querySelectorAll("#futTable th[data-s]").forEach(h => {
+    const on = h.dataset.s === k || (k === "absbasis" && h.dataset.s === "basis");
+    h.classList.toggle("sorted", on); h.classList.toggle("asc", on && dir > 0);
+  });
+}
+document.querySelectorAll("#futTable th[data-s]").forEach(h => h.onclick = () => {
+  const s = h.dataset.s, [k, dir] = fsort;
+  fsort = s === "basis" ? (k === "absbasis" ? ["basis", -1] : k === "basis" && dir < 0 ? ["basis", 1] : ["absbasis", -1])
+        : (k === s ? [s, -dir] : [s, ["code", "month", "days", "lo"].includes(s) ? 1 : -1]);
+  store("fsort", fsort); renderFut();
+});
+
+// ---- TWAP 全部
+let twaScope = store("twaScope") || "all", twaAct = store("twaAct") ?? false, twaDir = store("twaDir") || "all", twaLiq = store("twaLiq") ?? 0,
+    twaSort = store("twaSort") || ["amt", -1];
+function twaRow(r) {
+  const ps = r.pats || [], act = ps.filter(p => p.active);
+  const sum = k => ps.reduce((x, p) => x + p[k], 0);
+  const est = sum("est"), ext = ps.filter(p => p.dir === 1).length, ins = ps.filter(p => p.dir === 2).length;
+  return {...r, done: sum("done"), est, left: sum("left"), act: act.length, amt: r.price ? est * r.price * 1000 / 1e8 : null,
+          ratio: r.vol && r.avg_vol ? r.vol / r.avg_vol : null, pctv: r.avg_vol ? est / r.avg_vol : null, dir: ext > ins ? 1 : ins > ext ? 2 : 0};
+}
+function renderTwaFilters() {
+  const seg = (id, opts, cur) => `<span class="seg" id="${id}" style="margin-left:0">${opts.map(([v, t]) => `<button data-v="${v}" class="${String(cur) === String(v) ? "on" : ""}">${t}</button>`).join("")}</span>`;
+  $("twaFilters").innerHTML = seg("twaS", [["all", "全部"], ["list", "名單"], ["other", "名單外"]], twaScope)
+    + seg("twaD", [["all", "內外盤"], ["1", "外盤為主"], ["2", "內盤為主"]], twaDir)
+    + `<span class="seg" title="近5日均成交值"><button disabled style="color:var(--ink3);cursor:default">流動性</button>${[["不限",0],["≥5億",5],["≥20億",20],["≥50億",50]].map(o => `<button data-l="${o[1]}" class="${twaLiq === o[1] ? "on" : ""}">${o[0]}</button>`).join("")}</span>`
+    + `<button class="chip ${twaAct ? "on" : ""}" id="twaA">只看還在做的</button>`;
+  $("twaS").querySelectorAll("button").forEach(b => b.onclick = () => { twaScope = b.dataset.v; store("twaScope", twaScope); renderTwaFilters(); renderTwa(); });
+  $("twaD").querySelectorAll("button").forEach(b => b.onclick = () => { twaDir = b.dataset.v; store("twaDir", twaDir); renderTwaFilters(); renderTwa(); });
+  $("twaFilters").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { twaLiq = +b.dataset.l; store("twaLiq", twaLiq); renderTwaFilters(); renderTwa(); });
+  $("twaA").onclick = () => { twaAct = !twaAct; store("twaAct", twaAct); renderTwaFilters(); renderTwa(); };
+}
+function renderTwa() {
+  if (page !== "tw") return;
+  const [k, d] = twaSort;
+  const all = twRows.filter(r => (r.pats || []).length).map(twaRow);
+  const rows = all.filter(r => (twaScope === "all" || (twaScope === "list") === !!r.listed) && (!twaAct || r.act)
+      && (twaDir === "all" || String(r.dir) === twaDir) && (r.liq ?? 0) >= twaLiq)
+    .sort((a, b) => { const g = r => k === "code" ? r.code : k === "side" ? (r.side || "z") : (r[k] ?? -1e18); const x = g(a), y = g(b); return (x > y ? 1 : x < y ? -1 : 0) * d; });
+  const nl = all.filter(r => r.listed).length;
+  $("twaSub").textContent = `${all.length} 檔有規律單（名單 ${nl}、名單外 ${all.length - nl}），還在做 ${all.filter(r => r.act).length} 檔 · 估全天＝已成交＋照節奏做到 13:25；方向看規律單成交在外盤或內盤`;
+  $("twaEmpty").style.display = rows.length ? "none" : "";
+  $("twaAll").innerHTML = rows.map(r => {
+    const tw = r.pats.map(p => `<div class="twp ${p.active ? "" : "off"}" title="${hms(p.start)}～${hms(p.last)} ${p.n} 筆${p.active ? "，做到 13:25" : "（已停）"}">`
+      + `<span class="${p.dir === 1 ? "up" : p.dir === 2 ? "dn" : ""}">${Math.round(p.gap)}s×${pxf(p.size)}張</span> <span class="mute num">${hms(p.start).slice(0, 5)}</span> <span class="num twn">已 ${pxf(p.done)}／估 ${pxf(p.est)}</span></div>`).join("");
+    const tag = r.side === "add" ? "納入" : r.side === "del" ? "剔除" : r.listed ? "名單" : "其他";
+    return `<tr><td>${stk(r.code, r.name, watch.has(r.code))}</td><td><span class="side ${r.side}">${tag}</span></td>`
+      + `<td class="r num">${pxf(r.price)}</td><td class="r num ${cls(r.chg)}">${r.chg == null ? "—" : (r.chg > 0 ? "+" : "") + fmt(r.chg) + "%"}</td>`
+      + `<td class="r num">${r.ratio == null ? "—" : fmt(r.ratio * 100, 0) + "%"}</td><td>${tw}</td>`
+      + `<td class="r num">${pxf(r.done)}</td><td class="r num" style="font-weight:600">${pxf(r.est)}</td><td class="r num mute">${pxf(r.left)}</td>`
+      + `<td class="r num">${r.amt == null ? "—" : fmt(r.amt)}</td><td class="r num mute">${r.pctv == null ? "—" : fmt(r.pctv * 100, 1) + "%"}</td><td class="r num mute">${fmt(r.liq)}</td></tr>`;
+  }).join("");
+  document.querySelectorAll("#twaTable th[data-s]").forEach(h => { const on = h.dataset.s === k; h.classList.toggle("sorted", on); h.classList.toggle("asc", on && d > 0); });
+}
+document.querySelectorAll("#twaTable th[data-s]").forEach(h => h.onclick = () => {
+  const s = h.dataset.s, [k, d] = twaSort;
+  twaSort = k === s ? [s, -d] : [s, ["code", "side"].includes(s) ? 1 : -1]; store("twaSort", twaSort); renderTwa();
+});
+
+// ---- 大盤預估量
+function renderMkt(m) {
+  if (!m || !m.est) { $("mkt").innerHTML = ""; return; }
+  const one = (k, label) => {
+    const e = m.est[k]; if (!e) return "";
+    const pct = b => b ? `<span class="${cls(e - b)}">${e >= b ? "+" : ""}${fmt((e / b - 1) * 100, 0)}%</span>` : "";
+    const y = m.y && m.y[k], a = m.avg5 && m.avg5[k];
+    return `<span title="目前累積 ${Math.round(m.cur[k]).toLocaleString()} 億，這時間通常已成交全天 ${fmt((m.frac || 0) * 100, 0)}%（${esc(m.src)}）；昨（${esc(m.y_date)}）${y ? Math.round(y).toLocaleString() : "—"} 億、近5日均 ${a ? Math.round(a).toLocaleString() : "—"} 億">`
+      + `<b>${label}預估</b> <span class="num">${Math.round(e).toLocaleString()}</span> 億 <span class="mute">昨</span> ${pct(y)} <span class="mute">5日</span> ${pct(a)}</span>`;
+  };
+  $("mkt").innerHTML = one("tse", "上市") + one("otc", "上櫃");
+}
+
+// ---- TWAP 名單
+function renderTwap() {
+  const listed = twRows.filter(r => r.listed), others = twRows.filter(r => !r.listed);
+  $("twSub").textContent = `twap_list.txt ${listed.length} 檔` + (others.length ? ` · 名單外 ${others.length} 檔有規律單 → 看「TWAP 全部」分頁` : "");
+  $("twEmpty").style.display = listed.length ? "none" : "";
+  const now = st.now || Date.now() / 1000;
+  for (const [id, side] of [["bkAdd", "add"], ["bkDel", "del"]]) {
+    const all = listed.filter(r => r.side === side), on = all.filter(r => r.twap);
+    const el = $(id); el.classList.toggle("hot", on.length >= 3);
+    el.querySelector(".v").innerHTML = `${on.length}<small> / ${all.length} 檔</small>`;
+    const firstStart = on.length ? Math.min(...on.map(r => r.twap.start)) : null;
+    const gaps = on.map(r => r.twap.gap).sort((a, b) => a - b);
+    el.querySelector(".s").textContent = on.length ? `最早 ${hms(firstStart)}，間隔約 ${Math.round(gaps[gaps.length >> 1])} 秒` : (all.length ? "還沒出現規律單" : "");
+  }
+  const key = {side: r => (r.side === "add" ? 0 : r.side === "del" ? 1 : 2) * 1e6 - (r.twap ? 1e5 : 0) + +r.code / 1e4,
+               chg: r => -(r.chg ?? -1e9), vol: r => -((r.vol || 0) / (r.avg_vol || 1))}[twSort];
+  const rows = listed.slice().sort((a, b) => key(a) - key(b));
+  $("twap").innerHTML = rows.map(r => {
+    const ratio = r.vol && r.avg_vol ? r.vol / r.avg_vol : null;
+    const pats = r.pats || [];
+    const tw = pats.length ? pats.map(p => `<div class="twp ${p.active ? "" : "off"}" title="${hms(p.start)}～${hms(p.last)} ${p.n} 筆${p.active ? "，做到 13:25" : "（已停）"}">`
+      + `<span class="tw-on">${Math.round(p.gap)}s×${pxf(p.size)}張</span> <span class="mute num">${hms(p.start).slice(0, 5)}</span>`
+      + `<div class="num twn">已 ${pxf(p.done)} · 估 <b>${pxf(p.est)}</b> · 剩 ${pxf(p.left)}</div></div>`).join("")
+      + (pats.length > 1 ? `<div class="num twn">合計估 <b>${pxf(pats.reduce((x, p) => x + p.est, 0))}</b> 張</div>` : "")
+      : '<span class="mute">—</span>';
+    const big = r.big ? `<span class="num ${r.big.tt === 1 ? "up" : r.big.tt === 2 ? "dn" : ""}">${pxf(r.big.dv)}張</span> <span class="mute num">${hms(r.big.ts).slice(0, 5)}</span>` : '<span class="mute">—</span>';
+    return `<tr><td><span class="side ${r.side}">${r.side === "add" ? "納入" : r.side === "del" ? "剔除" : "其他"}</span> ${stk(r.code, r.name, watch.has(r.code))}</td>`
+      + `<td class="r num">${pxf(r.price)}</td><td class="r num ${cls(r.chg)}">${r.chg == null ? "—" : (r.chg > 0 ? "+" : "") + fmt(r.chg) + "%"}</td>`
+      + `<td class="r num">${ratio == null ? "—" : fmt(ratio * 100, 0) + "%"}<span class="bar"><b class="${ratio >= 1 ? "hi" : ""}" style="width:${Math.min(100, (ratio || 0) * 100)}%"></b></span></td>`
+      + `<td>${tw}</td><td>${big}</td></tr>`;
+  }).join("");
+}
+$("twSort").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.k === twSort); b.onclick = () => { twSort = b.dataset.k; store("twSort", twSort); $("twSort").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderTwap(); }; });
+
+// ---- ETF
+function renderEtf() {
+  const rows = etfRows.filter(r => r.liq >= liq).slice(0, 80);
+  const th = (st.th && st.th.etf) || 1;
+  $("etfEmpty").style.display = rows.length ? "none" : "";
+  $("etf").innerHTML = rows.map(r => `<tr><td>${stk(r.code, r.name)}</td><td class="r num">${pxf(r.px)}</td><td class="r num mute">${pxf(r.nav)}</td>`
+    + `<td class="r num ${cls(r.prem)}" style="${Math.abs(r.prem) >= th ? "font-weight:600" : ""}">${r.prem > 0 ? "+" : ""}${fmt(r.prem)}%</td><td class="r num mute">${fmt(r.liq)}</td></tr>`).join("");
+}
+$("etfLiq").querySelectorAll("button").forEach(b => { b.classList.toggle("on", +b.dataset.v === liq); b.onclick = () => { liq = +b.dataset.v; store("liq", liq); $("etfLiq").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderEtf(); }; });
+
+// ---- 狀態列
+function renderStatus(ok) {
+  const s = st, now = s.now || Date.now() / 1000;
+  const age = s.last_quote ? now - s.last_quote : null;
+  let dot = "", phase = s.phase || "連線中";
+  if (!ok) { dot = "err"; phase = "程式沒有回應"; }
+  else if (phase === "盤中") dot = s.error ? "err" : age != null && age < 15 ? "live" : "warn";
+  else if (phase === "等待開盤" || phase === "載入中") dot = "warn";
+  $("phaseDot").className = "dot " + dot; $("phase").textContent = phase;
+  const speed = s.source === "FinMind" ? "" : s.source === "MIS" ? "約 5 秒" : "";
+  $("tiers").innerHTML = s.source === "FinMind" ? (s.tiers || []).map(t => `<span class="t ${t[3] > t[2] ? "slow" : ""}" title="設定每 ${Math.round(t[2])} 秒一輪；上一輪實際掃完花 ${(+t[3]).toFixed(1)} 秒"><b>${esc(t[0])}</b> ${t[1].toLocaleString()} 檔 · 每 ${Math.round(t[2])} 秒 · 實際 <span class="num">${t[3] ? (+t[3]).toFixed(1) + " 秒" : "—"}</span></span>`).join("") : "";
+  $("src").textContent = s.source ? `${s.source}${s.plan ? " " + s.plan : ""}${speed ? " · " + speed : ""} · 共 ${s.scan || 0} 檔` : "—";
+  $("lag").textContent = age == null ? "還沒有報價" : `最新報價 ${hms(s.last_quote)}`;
+  const lim = s.plan === "Sponsor" ? 6000 : 20000;
+  $("meterBox").style.display = s.source === "FinMind" ? "" : "none";
+  renderMkt(mktState);
+  $("meter").style.width = Math.min(100, (s.calls_hr || 0) / lim * 100) + "%";
+  $("meterTxt").textContent = `${(s.calls_hr || 0).toLocaleString()} / ${lim.toLocaleString()}`;
+  $("err").style.display = s.error ? "block" : "none"; $("err").textContent = s.error || "";
+}
+setInterval(() => { $("clock").textContent = new Date().toLocaleTimeString("zh-TW", {hour12: false, timeZone: "Asia/Taipei"}); }, 250);
+
+// ---- 每秒問一次
+async function tick() {
+  try {
+    const r = await fetch("/api/state?since=" + n, {cache: "no-store"});
+    const d = await r.json();
+    st = d.status || {};
+    if (d.n < n) { alerts = []; n = 0; }
+    const fresh = alerts.length;
+    if (d.alerts && d.alerts.length) {
+      alerts.push(...d.alerts);
+      if (!first) {
+        const loud = d.alerts.filter(a => LOUD.has(a.type) || a.star);
+        if (sound && (loud.length || d.alerts.some(inFilter))) beep(loud.length ? 990 : 660, loud.length ? .25 : .12);
+        for (const a of loud) {
+          toast(a);
+          if (notify && "Notification" in window && Notification.permission === "granted") new Notification(`${a.type} ${a.code} ${a.name}`, {body: a.detail, tag: a.type + a.code});
+        }
+      }
+    }
+    n = d.n;
+    aucRows = d.auction || []; aucDef = d.auction_pct || 1.5; futRows = d.fut || []; futDef = d.fut_pct || 2; futErr = d.fut_err || ""; twRows = d.twap || []; etfRows = d.etf || []; st.th = d.th; etfCheck = d.etf_check || {}; mktState = d.mkt; etfBp = d.etf_bp || [40, 60, 500000]; watch = new Set(d.watch || []);
+    if (first || (d.alerts && d.alerts.length)) { renderFilters(); renderAlerts(first ? Infinity : fresh); }
+    renderTwap(); renderEtf(); renderStatus(true);
+    if (page === "auc") { if (!$("aucFilters").contains(document.activeElement)) renderAucFilters(); renderAuc(); }
+    if (page === "fut") { if (!$("futFilters").contains(document.activeElement)) renderFutFilters(); renderFut(); }
+    if (page === "tw") { if (!$("twaFilters").innerHTML) renderTwaFilters(); renderTwa(); }
+    if (page === "etf" && (first || etfStamp !== JSON.stringify(etfRows.slice(0, 3)))) { etfStamp = JSON.stringify(etfRows.slice(0, 3)); if (!$("etfFilters").contains(document.activeElement)) renderEtfFilters(); renderEtfAll(); }
+    first = false;
+  } catch (e) { renderStatus(false); }
+  setTimeout(tick, 1000);
+}
+// ---- 分頁
+let page = store("page") || "main";
+function showPage(p) {
+  page = p; store("page", p);
+  $("pageMain").hidden = p !== "main"; $("pageEtf").hidden = p !== "etf"; $("pageGrp").hidden = p !== "grp"; $("pageAuc").hidden = p !== "auc"; $("pageFut").hidden = p !== "fut"; $("pageTw").hidden = p !== "tw";
+  $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  if (p === "etf") { renderEtfFilters(); renderEtfAll(); loadHist(); }
+  if (p === "grp") { renderGrpFilters(); loadGroups(); }
+  if (p === "auc") { renderAucFilters(); renderAuc(); }
+  if (p === "fut") { renderFutFilters(); renderFut(); }
+  if (p === "tw") { renderTwaFilters(); renderTwa(); }
+}
+$("tabs").querySelectorAll("button").forEach(b => b.onclick = () => showPage(b.dataset.p));
+
+// ---- ETF 價差分頁
+const KINDS = ["全部", "股票", "主動", "債券", "槓反", "期貨商品"];
+const REGS = [["全部", "全部"], ["台股", "純台股"], ["含海外", "含海外個股"], ["債券商品", "債券商品"]];
+let ereg = store("ereg") || "全部";
+let ekind = store("ekind") || "全部", eliq = store("eliq") ?? 1, eth = store("eth") ?? null, eover = !!store("eover"), eq = "";
+let esort = store("esort") || ["absprem", -1], hist = {};
+const ethv = () => eth ?? ((st.th && st.th.etf) || 1);
+function etfFiltered() {
+  return etfRows.filter(r => (ekind === "全部" || r.kind === ekind) && (ereg === "全部" || r.reg === ereg) && r.liq >= eliq
+    && (!eover || Math.abs(r.prem) >= ethv()) && (!eq || r.code.includes(eq) || r.name.includes(eq)));
+}
+function renderEtfFilters() {
+  const base = etfRows.filter(r => r.liq >= eliq), cnt = {}, rc = {};
+  for (const r of base) { cnt[r.kind] = (cnt[r.kind] || 0) + 1; cnt["全部"] = (cnt["全部"] || 0) + 1; }
+  for (const r of base.filter(r => ekind === "全部" || r.kind === ekind)) { rc[r.reg] = (rc[r.reg] || 0) + 1; rc["全部"] = (rc["全部"] || 0) + 1; }
+  $("etfFilters").innerHTML = `<span class="seg" style="margin-left:0" title="純台股：持股全是台股（海外權重 <1%）；含海外個股：持有美日韓等海外股票，盤中預估淨值可能用前一天的海外收盤價"><button disabled style="color:var(--ink3);cursor:default">曝險</button>${REGS.map(([v, t]) => `<button data-r="${v}" class="${ereg === v ? "on" : ""}">${t} <span class="c">${rc[v] || 0}</span></button>`).join("")}</span><span style="flex-basis:100%;height:0"></span>`
+    + KINDS.map(k => `<button class="chip ${ekind === k ? "on" : ""}" data-k="${k}">${k}<span class="c">${cnt[k] || 0}</span></button>`).join("")
+    + `<span class="seg" style="margin-left:8px" title="近5日均成交值"><button disabled style="color:var(--ink3);cursor:default">流動性</button>${[["不限",0],["≥1億",1],["≥5億",5],["≥20億",20]].map(o => `<button data-l="${o[1]}" class="${eliq === o[1] ? "on" : ""}">${o[0]}</button>`).join("")}</span>`
+    + `<label class="thin" style="margin-left:12px">門檻 ±<input id="eth" type="number" step="0.1" min="0" value="${ethv()}">%</label>`
+    + `<button class="chip ${eover ? "on" : ""}" id="eover">只看超過門檻</button>`
+    + `<input class="search" id="eq" placeholder="代號 / 名稱" value="${esc(eq)}">`;
+  $("etfFilters").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { ekind = b.dataset.k; store("ekind", ekind); renderEtfFilters(); renderEtfAll(); });
+  $("etfFilters").querySelectorAll("[data-r]").forEach(b => b.onclick = () => { ereg = b.dataset.r; store("ereg", ereg); renderEtfFilters(); renderEtfAll(); });
+  $("etfFilters").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { eliq = +b.dataset.l; store("eliq", eliq); renderEtfFilters(); renderEtfAll(); });
+  $("eth").onchange = () => { const v = parseFloat($("eth").value); eth = isNaN(v) ? null : v; store("eth", eth); renderEtfAll(); };
+  $("eover").onclick = () => { eover = !eover; store("eover", eover); renderEtfFilters(); renderEtfAll(); };
+  const qi = $("eq"); qi.oninput = () => { eq = qi.value.trim(); renderEtfAll(); };
+}
+function spark(code, th) {
+  const h = hist[code]; if (!h || h.length < 2) return '<span class="mute">—</span>';
+  const W = 220, H = 28, vs = h.map(p => p[1]);
+  const lo = Math.min(-th, ...vs), hi = Math.max(th, ...vs), t0 = h[0][0], t1 = Math.max(h[h.length - 1][0], t0 + 1);
+  const X = t => ((t - t0) / (t1 - t0) * (W - 2) + 1).toFixed(1), Y = v => (H - 2 - (v - lo) / (hi - lo || 1) * (H - 4)).toFixed(1);
+  const last = vs[vs.length - 1], col = last > 0 ? "#e5484d" : last < 0 ? "#30a46c" : "#a7a39b";
+  return `<svg class="spark" width="${W}" height="${H}"><rect x="0" y="${Y(th)}" width="${W}" height="${Math.max(0, Y(-th) - Y(th))}" fill="#ffffff08"/>`
+    + `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#313942" stroke-dasharray="2 3"/>`
+    + `<polyline fill="none" stroke="${col}" stroke-width="1.4" points="${h.map(p => X(p[0]) + "," + Y(p[1])).join(" ")}"/></svg>`;
+}
+function sets(v, sign) {
+  if (v == null || Math.abs(v) < 0.05) return '<span class="mute">—</span>';
+  const a = Math.abs(v), t = a < 10 ? a.toFixed(1) : Math.round(a).toLocaleString();
+  return (v < 0 ? "−" : sign ? "+" : "") + t;
+}
+function regTag(r) {
+  if (r.reg === "含海外") return `<span class="kind reg-f" title="持股的海外股票權重">海外${r.fpct != null ? " " + Math.round(r.fpct) + "%" : ""}</span>`;
+  return "";
+}
+function renderEtfAll() {
+  if (page !== "etf") return;
+  const th = ethv(), [k, dir] = esort;
+  const val = {absprem: r => Math.abs(r.prem), prem: r => r.prem, d5: r => r.d5 ?? -1e9, range: r => r.hi - r.lo,
+               code: r => r.code, px: r => r.px, nav: r => r.nav, liq: r => r.liq,
+               sub: r => r.sub_f ?? r.sub ?? 0, red: r => r.red_f ?? r.red ?? 0, net: r => r.net_f ?? r.net ?? 0, amt: r => r.net_amt ?? 0, chk: r => r.chk ? Math.abs(r.chk[1]) : -1}[k] || (r => Math.abs(r.prem));
+  const rows = etfFiltered().sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
+  $("etfAllEmpty").style.display = rows.length ? "none" : "";
+  const over = rows.filter(r => Math.abs(r.prem) >= th).length;
+  const ck = etfCheck.date ? ` · 前日 ${etfCheck.date.slice(5)} 估申贖：${etfCheck.n} 檔有申贖，方向對 ${etfCheck.hit} 檔，合計估 ${etfCheck.est > 0 ? "+" : ""}${etfCheck.est} 組／實際 ${etfCheck.act > 0 ? "+" : ""}${etfCheck.act} 組` : "";
+  $("etfPageSub").textContent = `${rows.length} 檔，超過 ±${th}% 的 ${over} 檔 · 估申贖：溢價 ≥${etfBp[0]}bp 的量算申購、折價 ≥${etfBp[1]}bp 算贖回，一組 ${etfBp[2] / 1e4} 萬單位，目前累計 ÷ 這時間通常已成交的比例＝估全天（滑過數字看目前累計）` + ck;
+  $("etfAll").innerHTML = rows.map(r => `<tr class="${Math.abs(r.prem) >= th ? "over" : ""}"><td>${stk(r.code, r.name)}<span class="kind">${esc(r.kind)}</span>${regTag(r)}</td>`
+    + `<td class="r num">${pxf(r.px)}</td><td class="r num mute">${pxf(r.nav)}</td>`
+    + `<td class="r num ${cls(r.prem)}" style="${Math.abs(r.prem) >= th ? "font-weight:600" : ""}">${r.prem > 0 ? "+" : ""}${fmt(r.prem)}%</td>`
+    + `<td class="r num ${cls(r.d5)}">${r.d5 == null ? "—" : (r.d5 > 0 ? "+" : "") + fmt(r.d5)}</td>`
+    + `<td class="r num mute">${r.lo == null ? "—" : fmt(r.lo) + " ~ " + fmt(r.hi)}</td>`
+    + `<td class="r num" title="目前累計 ${fmt(r.sub)} 組${r.sub_amt != null ? "，全天約 " + fmt(r.sub_amt) + " 億" : ""}">${sets(r.sub_f ?? r.sub)}</td>`
+    + `<td class="r num" title="目前累計 ${fmt(r.red)} 組${r.red_amt != null ? "，全天約 " + fmt(r.red_amt) + " 億" : ""}">${sets(r.red_f ?? r.red)}</td>`
+    + `<td class="r num ${cls(r.net_f ?? r.net)}" style="font-weight:500" title="目前累計 ${fmt(r.net)} 組">${sets(r.net_f ?? r.net, true)}</td>`
+    + `<td class="r num ${cls(r.net_amt)}">${r.net_amt == null || Math.abs(r.net_amt) < 0.005 ? '<span class="mute">—</span>' : (r.net_amt > 0 ? "+" : "") + fmt(r.net_amt)}</td>`
+    + `<td class="r num mute">${r.chk ? sets(r.chk[0], true) + " → " + `<span class="${cls(r.chk[1])}">${sets(r.chk[1], true)}</span>` : "—"}</td>`
+    + `<td>${spark(r.code, th)}</td><td class="r num mute">${fmt(r.liq)}</td></tr>`).join("");
+  document.querySelectorAll("#etfTable th[data-s]").forEach(h => {
+    const on = h.dataset.s === k || (k === "absprem" && h.dataset.s === "prem");
+    h.classList.toggle("sorted", on); h.classList.toggle("asc", on && dir > 0);
+  });
+}
+document.querySelectorAll("#etfTable th[data-s]").forEach(h => h.onclick = () => {
+  const s0 = h.dataset.s, [k, dir] = esort;
+  if (s0 === "prem") esort = k === "absprem" ? ["prem", -1] : k === "prem" && dir < 0 ? ["prem", 1] : ["absprem", -1];
+  else esort = k === s0 ? [s0, -dir] : [s0, s0 === "code" ? 1 : -1];
+  store("esort", esort); renderEtfAll();
+});
+async function loadHist() {
+  if (page === "etf") { try { hist = await (await fetch("/api/etf_hist", {cache: "no-store"})).json(); renderEtfAll(); } catch (e) {} }
+}
+setInterval(loadHist, 15000);
+
+// ---- 族群漲跌分頁
+let grows = [], gsrc = store("gsrc") || "全部", gliq = store("gliq") ?? 1, gmin = store("gmin") ?? 3, gq = "", gopen = new Set();
+let gsort = store("gsort") || ["wavg", -1];
+async function loadGroups() {
+  if (page !== "grp") return;
+  try { grows = await (await fetch("/api/groups?min=" + gliq, {cache: "no-store"})).json(); renderGrp(); } catch (e) {}
+}
+setInterval(loadGroups, 5000);
+function renderGrpFilters() {
+  const cnt = {"全部": 0};
+  for (const g of grows) if (g.n >= gmin) { cnt["全部"]++; cnt[g.src] = (cnt[g.src] || 0) + 1; }
+  $("grpFilters").innerHTML = ["全部", "AI供應鏈", "產業鏈"].map(k => `<button class="chip ${gsrc === k ? "on" : ""}" data-k="${k}">${k}<span class="c">${cnt[k] || 0}</span></button>`).join("")
+    + `<span class="seg" style="margin-left:8px" title="成分股只算近5日均成交值達標的"><button disabled style="color:var(--ink3);cursor:default">成分股流動性</button>${[["不限",0],["≥1億",1],["≥5億",5],["≥20億",20]].map(o => `<button data-l="${o[1]}" class="${gliq === o[1] ? "on" : ""}">${o[0]}</button>`).join("")}</span>`
+    + `<span class="seg" style="margin-left:8px"><button disabled style="color:var(--ink3);cursor:default">至少</button>${[1,3,5].map(v => `<button data-m="${v}" class="${gmin === v ? "on" : ""}">${v} 檔</button>`).join("")}</span>`
+    + `<input class="search" id="gq" placeholder="族群 / 股票" value="${esc(gq)}">`;
+  $("grpFilters").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { gsrc = b.dataset.k; store("gsrc", gsrc); renderGrpFilters(); renderGrp(); });
+  $("grpFilters").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { gliq = +b.dataset.l; store("gliq", gliq); renderGrpFilters(); loadGroups(); });
+  $("grpFilters").querySelectorAll("[data-m]").forEach(b => b.onclick = () => { gmin = +b.dataset.m; store("gmin", gmin); renderGrpFilters(); renderGrp(); });
+  const qi = $("gq"); qi.oninput = () => { gq = qi.value.trim(); renderGrp(); };
+}
+const pct = v => v == null ? "—" : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${fmt(v)}%</span>`;
+function renderGrp() {
+  if (page !== "grp") return;
+  if (!$("grpFilters").contains(document.activeElement)) renderGrpFilters();
+  const [k, dir] = gsort;
+  const val = {group: g => g.group, n: g => g.n, avg: g => g.avg, wavg: g => g.wavg ?? -1e9, gap: g => (g.wavg ?? g.avg) - g.avg,
+               breadth: g => (g.up - g.down) / g.n, liq: g => g.liq}[k];
+  const rows = grows.filter(g => g.n >= gmin && (gsrc === "全部" || g.src === gsrc)
+      && (!gq || g.group.includes(gq) || g.members.some(m => m[0].includes(gq) || m[1].includes(gq))))
+    .sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
+  $("grpEmpty").style.display = rows.length ? "none" : "";
+  const up = rows.filter(g => (g.wavg ?? g.avg) > 0).length;
+  $("grpSub").textContent = `${rows.length} 個族群，加權上漲 ${up}、下跌 ${rows.length - up} · AI 供應鏈族群＋產業價值鏈節點，每 5 秒更新，點一列看成分股`;
+  $("grpAll").innerHTML = rows.map(g => {
+    const m = g.members, lead = m[0], lag = m[m.length - 1], open = gopen.has(g.group);
+    const flat = g.n - g.up - g.down;
+    let h = `<tr class="g ${open ? "open" : ""}" data-g="${esc(g.group)}"><td><b style="font-weight:500">${esc(g.group)}</b><span class="kind">${esc(g.src)}${g.stage ? "·" + esc(g.stage) : ""}</span></td>`
+      + `<td class="r num mute">${g.n}${g.n < g.total ? "/" + g.total : ""}</td><td class="r num">${pct(g.avg)}</td><td class="r num" style="font-weight:600">${pct(g.wavg)}</td>`
+      + `<td class="r num mute">${g.wavg == null ? "—" : (g.wavg - g.avg > 0 ? "+" : "") + fmt(g.wavg - g.avg)}</td>`
+      + `<td class="num"><span class="breadth"><i style="width:${g.up / g.n * 100}%;background:var(--up)"></i><i style="width:${flat / g.n * 100}%;background:var(--ink3)"></i><i style="width:${g.down / g.n * 100}%;background:var(--dn)"></i></span><span class="up">${g.up}</span> / <span class="dn">${g.down}</span></td>`
+      + `<td>${stk(lead[0], lead[1])} ${pct(lead[2])}</td><td>${m.length > 1 ? stk(lag[0], lag[1]) + " " + pct(lag[2]) : ""}</td><td class="r num mute">${fmt(g.liq, 1)}</td></tr>`;
+    if (open) h += `<tr class="open"><td colspan="9"><div class="mems">${m.map(x => `<span>${stk(x[0], x[1])} ${pct(x[2])} <span class="mute num">${fmt(x[3], 1)}億</span></span>`).join("")}</div></td></tr>`;
+    return h;
+  }).join("");
+  $("grpAll").querySelectorAll("tr.g").forEach(tr => tr.onclick = e => {
+    if (e.target.closest("a")) return;
+    const g = tr.dataset.g; gopen.has(g) ? gopen.delete(g) : gopen.add(g); renderGrp();
+  });
+  document.querySelectorAll("#grpTable th[data-s]").forEach(h => { const on = h.dataset.s === k; h.classList.toggle("sorted", on); h.classList.toggle("asc", on && dir > 0); });
+}
+document.querySelectorAll("#grpTable th[data-s]").forEach(h => h.onclick = () => {
+  const s0 = h.dataset.s; gsort = gsort[0] === s0 ? [s0, -gsort[1]] : [s0, s0 === "group" ? 1 : -1];
+  store("gsort", gsort); renderGrp();
+});
+
+$("toEtf").onclick = e => { e.preventDefault(); showPage("etf"); };
+syncBtns(); renderFilters(); showPage(page); tick();
+</script>
+</body>
+</html>

@@ -209,6 +209,9 @@ def main():
     ap.add_argument("--start", type=parse_date, help="回補起日")
     ap.add_argument("--end", type=parse_date, help="回補迄日（預設今天）")
     ap.add_argument("--force", action="store_true", help="覆寫已存在的檔案")
+    ap.add_argument("--refresh-days", type=int, default=0,
+                    help="最近 N 天（日曆天）已抓過的也重抓覆寫：15:17 那次抓到的量可能還不是最終值"
+                         "（鉅額、盤後定價等之後才併入），傍晚再抓一次蓋掉")
     ap.add_argument("--max-minutes", type=float, default=0,
                     help="回補時最多執行幾分鐘就停（0 = 不限），沒抓完的下次重跑會接著抓")
     args = ap.parse_args()
@@ -224,6 +227,7 @@ def main():
         days = [args.date or today]
 
     holidays = load_holidays()
+    refresh_from = today - timedelta(days=args.refresh_days) if args.refresh_days else None
     deadline = time.monotonic() + args.max_minutes * 60 if args.max_minutes else None
     failed, counts = [], {SKIPPED: 0, FETCHED: 0, NO_DATA: 0}
     need_sleep = False
@@ -231,10 +235,11 @@ def main():
         if deadline and time.monotonic() > deadline:
             print(f"已達 {args.max_minutes:g} 分鐘上限，停在 {d}；重跑同樣指令會從這裡接著抓")
             break
-        if need_sleep and not should_skip(d, args.force, holidays):
+        force = args.force or bool(refresh_from and d >= refresh_from)
+        if need_sleep and not should_skip(d, force, holidays):
             time.sleep(REQUEST_INTERVAL)  # 只在兩次連線之間等待
         try:
-            result = fetch_day(d, args.force, holidays)
+            result = fetch_day(d, force, holidays)
         except Exception as e:  # noqa: BLE001  單日失敗不中斷整個回補
             print(f"{d}: 失敗 {e!r}", file=sys.stderr)
             failed.append(d)

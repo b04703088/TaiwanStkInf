@@ -1,0 +1,207 @@
+[p.1]
+上詮光纖通信股份有限公司
+  第三季法說會
+  Dec. 2026
+
+[p.3]
+Outline
+1  公司簡介
+2  2026/Q3營運成果
+3  Key Milestones
+4  FAU 產品定位及差異化
+5  FAU 量產規劃
+6  產品路線圖
+  3
+
+[p.4]
+公司簡介
+  業務行銷
+  上海  客戶及技術服務
+  製造生產-Patch cord、Optical com
+USA North
+  CA
+  中山
+業務行銷  台灣新竹
+客戶及技術服務  製造生產-Patch cord、Optical   運營中心
+  com
+   研發中心
+  Thailand   製造生產（高階產品）
+  ⚫Patch cord 、Optical com
+  製造生產(1st stage)  ⚫Siph/CPO packaging-
+  ⚫Patch cord 、Optical  ReLFAConTM
+  com
+  Founded In 1995  33+ Patents Issued(from 2022)
+  Capital：NTD$1,136M  44 under review patents
+  4
+
+[p.5]
+綜合損益表
+  5
+
+[p.6]
+資產負債表
+  6
+
+[p.7]
+現金流量表
+  7
+
+[p.8]
+營收分析- 產品別 & 區域別
+  產品別(NT$M)  區域別(NT$M)
+ 1,892  508  429  600  1,892  508  429  600
+  8
+
+[p.9]
+  Key Milestones for FOCI advanced Development
+  2021
+  2022-24
+  CPO FAU開發及轉型  IP ReLFAConTM : Reflowable+Lens+Fiber Array +Connectors
+  2025  2026 &Beyond(P)
+⚫ 8-64ch SM/PM FA(2022)  ⚫ Best Fiber Optical Component   Next Generation ReLFAConTM
+⚫ CPO ELS interconnect (2022)  Manufacturing of Y2025 APAC  ⚫ Beyond 6.4 T (100+ Channels)
+⚫ Top Photonics solution – FAU with –Standard FAU (Telecom Business  ⚫ Wavelength Division Multiplexing
+  IP ReLFAConTM (2024)  Review)  (WDM)
+ (Semiconductor Review APAC)  ⚫ ReLFAConTM   Automatic production line (in progress)
+⚫ ReLFAConTM FAU (2024)  >3.2T FAU、>6.4T FAU  ⚫ High density FAU auto production
+⚫ 2D ReLFAConTM FAU (2024)  40+、80+ channels FAU  line ramps up (40~80 channels)
+⚫ MMC Cable certificate (2024)  ⚫ Detachable CPO  on going
+  ⚫ MCM Optical Co-Packaging (CPO)  ⚫ FAU/Package Assembling trial
+  production line (have delivered)
+  9
+
+[p.10]
+ 產品定位及差異化
+  1  FAU(高密度高精度光學元件，矽
+  3  光子中重要連接器)：標準及客製
+  Switch
+  OE Optical Co-Packaging  2  2  光學封裝(FAU精準封裝PIC之技術)
+  Fiber Jump in System(機內FAU
+  FAU  1  3
+  to Front Panel光纖)
+4  4  Patchcord(機外光纖自動化 提升
+  品質降低成本)
+  圖片來源：ASE
+MT
+  OE
+  FA
+  Lens 1
+  2
+ >3.2T 、>6.4T FAU
+ 40+、80+ channels
+  Optical Co-Packaging  3  or  1  + 3  4
+  10
+
+[p.11]
+1  FAU產品定位及差異化(80+CH/40+CH FAU for MCM/OOI)
+  Detachable FAU
+  透過Guide pin 結合公座及母座
+  FA
+  母座  公座  ＋
+  >3.2T 、>6.4T FAU
+  40+、80+ channels
+  OE/COUPE
+⚫ 產品定位： 與客戶設計， 製造 Design-in FAU 晶片直接耦合
+⚫ FAU/FA 整合：滿足未來客人所需，上詮提供 Detachable FAU ＋ FA(由上詮、合作伙伴或客戶
+  指定協作供應商供應)
+  11
+
+[p.12]
+Detachable 80+CH/40+CH FAU for MCM/OOI
+ 2025
+  ⚫ 可互配設計
+  ⚫ 同時支援40+、80+ channel
+  ⚫ Guide pin水平互插，高度低
+ 206
+  ⚫ 可授權協作廠提供FA，雙贏合作
+  模式亦滿足客戶量產時所需
+ 2026
+beyond
+  12
+
+[p.13]
+ 光學共封裝 CPO
+ Higher FAU bandwidth for higher power efficiency, data rate & smaller form factor
+ >5 different MCM CPO packages delivered
+ >5 additional Customers to design-in
+  6.4/12.8T
+  3.2/6.4/12.8T
+ Per FAU 3.2T  Double-Fiber/Mulit-λ  Per FAU 6.4/12.8T
+All FAU 3.2T*N  Channels/WDM
+  All FAU 6.4/12.8T*N
+  13
+
+[p.14]
+先進技術進展
+  挑戰  上詮先進技術
+ 高頻寬高密度光纖陣列(40+、80+ch & beyond)  已完成 40+、80+ ch FAU 開發
+  高頻寬FA對Lens之高規格要求
+2025   開發測試用 Optical FAU probe
+ 高頻寬FA對MT之高規格要求   自研黑色高精度接頭，提供低損耗對接
+ FAU 精準封裝PIC之技術   支援 MCM/OOI 共封裝光學
+ FAU 在Co-Packing 高溫失效   ReLFAConTM 專利技術
+206
+ FAU 及精準封裝光檢測之挑戰   自動組裝與檢測生產
+  技術
+  14
+
+[p.15]
+生態系合作及上詮競爭定位
+ Design in (NDA)  供應鏈 (NDA)
+ ⚫  晶片端：晶片耦合設計  ⚫ 設備端：多年合作開發、陸續交機中
+ ⚫  OSA端：FAU與晶片耦合  ⚫ Lens & Prism：多年合作開發(專利保護)
+ ⚫  測試端：Optical Probe FAU  ⚫ MT：多年合作開發(專利保護)
+ ⚫  模組端：FA對接FAU  支援40+、80+芯
+ ⚫  客戶端：＞５客戶  ⚫ FA：上詮自製、合作伙伴供應 、
+  （IC makers, IC designers, Laser  客戶指定供應商供應
+  providers, System integrators)  核心產品
+  ReLFAConTM FAU
+  33 Patents Issued
+ 應用面  44 under review  量產規劃
+ ⚫ Scale out：MCM CPO  ⚫ 2026/3Q：工程機轉量產機
+  (已開始微量交貨40+、80+channels FAU)  ⚫ 2026/4Q：機台逐月/季Pull in
+ ⚫ Scale up ：OOI  ⚫ 2026/11公告資本支出：
+  (已開始微量交貨40+、80+ channels FAU)  2026尚未執行11.4億元加計2027追加21.9
+ ⚫ CPO : 晶片端至FAU assembling  億元，共計33.3億元
+  (2026/12月起微量)
+ ⚫ 系統端應用：依客戶進程已微量交貨
+  15
+
+[p.16]
+  資本支出及矽光FAU量產規劃
+ 無塵室 - CPO FAU  CPO FAU  自動化生產設備自Q4逐月/季到廠
+高精密自動化生產線  高精密自動化生產線
+  2026/02  2026/Q3  2026/Q4  2027 & Beyond
+  2025/Q4  2026/Q2
+  現金增資NTD 31.6億  客戶要求數量交貨  客戶要求數量交貨
+  3.2T(+) FAU  3.2T 、6.4T(+) FAU
+  16
+
+[p.17]
+上詮FAU產能規劃(配合客戶要求達交數量進行產能規劃)
+  ⚫ 新生產廠區預計2028～2029年分階段量產(產能擴增)
+  （取得足夠空間之區規劃以滿足生產量之需求）
+  ⚫ 2027/Q3～2028/Q2 新竹廠6樓機器Pull in(產能增建)
+  ⚫ 新生產廠區無塵室完成建置(尚無產能貢獻)
+  ⚫ 2027/Q1～Q2 新竹廠機器持續Pull in(產能持續提升)
+  ⚫ 2027/Q1～Q2 新竹廠6樓無塵室新增擴建(尚無產能貢獻)
+  ⚫ 新生產廠區取得(尚無產能貢獻)
+  ⚫ 新竹廠：工程機已轉量產機(產能提升)
+  ⚫ 新竹廠：2026/Q4機器Pull in(產能提升)
+ 2025  2026  2027& Onwards
+  17
+
+[p.18]
+產品路線圖
+  2026  2027  2028 & beyond
+⚫ 3.2T、6.4T FAU  ⚫ 3.2T、6.4T(Majority) FAU  ⚫ 6.4T、12.8T+ FAU (>100
+⚫ Assembling FAU &  ⚫ Detachable FAU  Channel & WDM)
+  Detachable FAU  ⚫ Scale out and Scale up  ⚫ Detachable FAU
+⚫ Scale out  ⚫ Scale out and Scale up
+  18
+
+[p.19]
+  Thank you
+https://www.foci.com.tw
+ir@foci-cpo.com
+  19
