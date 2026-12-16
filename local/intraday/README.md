@@ -123,7 +123,7 @@ powershell -ExecutionPolicy Bypass -File $env:TEMP\tide_setup.ps1 -NoRun
 
 推播規則跟下面 Telegram 一樣（`telegram_types`、`telegram_min_yi`；爆量預設不推）；自選股與同步大單／TWAP 用高優先級。
 
-ntfy.sh 送太密會被限流（HTTP 429），所以警示先排隊，最快每 60 秒（`ntfy_every_sec`）合併成一則送（標題寫幾則、哪些類型，自選／TWAP 排前面）；被擋就把間隔加倍（最多 10 分鐘），訊息留著下次一起送。
+ntfy.sh 送太密會被限流（HTTP 429），所以警示先排隊，最快每 120 秒（`ntfy_every_sec`）合併成一則送（ntfy.sh 免費每天約 250 則，盤中約 135 則以內）（標題寫幾則、哪些類型，自選／TWAP 排前面）；被擋就把間隔加倍（最多 10 分鐘），訊息留著下次一起送。
 
 ## 手機推播（選用，Telegram）
 
