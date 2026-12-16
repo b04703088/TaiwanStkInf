@@ -131,13 +131,16 @@ jobs:
               if [ $wk = 1 ]; then on cb; on treasury; on alert; on margin; on etf_intraday; fi ;;
             evening)
               on financials
+              # 00713 定審自算的 FinMind 現金流量＋股利：審核前後每天，其他時間每月 1 日
+              md=$(TZ=Asia/Taipei date +%m%d)
+              if [ $dom = 1 ] || { [ $md -ge 0516 ] && [ $md -le 0605 ]; } || { [ $md -ge 1115 ] && [ $md -le 1205 ]; }; then on r713fetch; fi
               if [ $wk = 1 ]; then on alert; on adjust; on cb; on mops; on chips; on macro; on commod; on dusk_next; fi ;;
             dusk)
               on analyst; on mops; on treasury; on treasury_broker; on cb_broker; on insider_broker
               [ $wk = 1 ] && on conf && on etf_intraday ;;
             night)
               on analyst
-              if [ $wk = 1 ]; then on alert; on margin_wait; on mops; on chips; on digest; on macro; on commod; on etf_intraday; fi ;;
+              if [ $wk = 1 ]; then on alert; on margin_wait; on mops; on chips; on digest; on macro; on commod; on etf_intraday; on r713; fi ;;
           esac
           echo "slot=$slot" >> "$GITHUB_OUTPUT"
           echo "時段 $slot，平日=$wk，日期 $dom"; cat "$GITHUB_OUTPUT"
@@ -289,6 +292,18 @@ jobs:
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
         run: python -u fetch_etf_intraday.py --days 3 --max-minutes 20
+
+      - name: 00713 定審自算資料（FinMind 現金流量＋股利，市值前 300 大）
+        if: always() && steps.s.outputs.r713fetch == '1'
+        continue-on-error: true
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python -u fetch_cashflow.py --top 300 --since "$(date -d '5 years ago' +%Y-01-01)"
+
+      - name: 00713 定審預測紀錄、換股做完後對答案
+        if: always() && steps.s.outputs.r713 == '1'
+        continue-on-error: true
+        run: python -u scripts/review713_site.py --log
 
       - name: Commit data
         if: always()
