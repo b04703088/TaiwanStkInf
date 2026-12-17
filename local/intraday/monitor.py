@@ -935,6 +935,7 @@ class MarketVol:
     def __init__(self, info, scanned):
         self.info = info
         self.val = {}                               # code -> 累積成交值（元）
+        self.seen = set()                           # 這次開程式後拿到過報價的股票
         self.profile, self.psrc = load_profile()
         self.hist = day_totals(scanned)
         self.n_scan = len(scanned)
@@ -947,6 +948,7 @@ class MarketVol:
             v = q["cumvol"] * 1000 * q["price"]     # MIS 沒有成交金額：用量×最新價概算
         if v is not None:
             self.val[q["code"]] = v
+        self.seen.add(q["code"])                    # 還沒成交（num() 把 0 當 None）也算掃過
 
     def state(self):
         t = now()
@@ -954,7 +956,9 @@ class MarketVol:
         for c, v in self.val.items():
             cur["tse" if self.info.get(c, {}).get("mkt") == "tse" else "otc"] += v / 1e8
         f = profile_frac(self.profile, t)
-        ready = len(self.val) >= 0.9 * self.n_scan       # 重開後全市場還沒掃完一輪：加總偏低，先不估也不記
+        # 重開後全市場還沒掃完一輪：加總偏低，先不估也不記。用「掃過」算，不是「有成交」
+        # （12/17 08:40 開程式，冷門股沒成交不進 val，到 09:31 還不到 90%，一直沒估）
+        ready = len(self.seen) >= 0.9 * self.n_scan and t.hour * 60 + t.minute >= 9 * 60 + 1
         raw = {k: (v / f if ready and f and f > 0.02 else None) for k, v in cur.items()}
         key = t.strftime("%H:%M")
         def fac(k):                                   # 用「已過的最近一個時點」的係數，09:05 前用 09:05 的

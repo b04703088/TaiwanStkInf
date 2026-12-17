@@ -526,6 +526,7 @@ document.querySelectorAll("#twaTable th[data-s]").forEach(h => h.onclick = () =>
 // ---- 大盤預估量
 function renderMkt(m) {
   if (!m || !m.est) { $("mkt").innerHTML = ""; return; }
+  if (m.est.tse == null && m.est.otc == null) { $("mkt").innerHTML = `<span class="mute" title="全市場掃完一輪才估（約 40 秒）">大盤預估量計算中…</span>`; return; }
   const one = (k, label) => {
     const e = m.est[k]; if (!e) return "";
     const pct = b => b ? `<span class="${cls(e - b)}">${e >= b ? "+" : ""}${fmt((e / b - 1) * 100, 0)}%</span>` : "";
