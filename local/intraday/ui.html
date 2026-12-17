@@ -51,7 +51,7 @@ header>*{flex:none}header .spacer{flex:1}
 #tiers .t b{color:var(--ink2);font-weight:500}
 #tiers .t .num{color:var(--ink2)}
 #tiers .t.slow .num{color:var(--amber)}
-.twp{line-height:1.25;margin:1px 0}.twp.off{opacity:.5}.twn{font-size:11px;color:var(--ink3)}.twn b{color:var(--ink2);font-weight:500}
+.twp{line-height:1.25;margin:1px 0}.twp.off{opacity:.4;filter:grayscale(1)}.twp.off .up,.twp.off .dn{color:var(--ink3)}tr.stopped>td{opacity:.45;filter:grayscale(1)}.twn{font-size:11px;color:var(--ink3)}.twn b{color:var(--ink2);font-weight:500}
 #mkt{display:flex;gap:14px;margin-right:16px}#mkt b{color:var(--ink);font-weight:500}#mkt .num{color:var(--ink)}
 .tabs{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;margin-left:4px}
 .tabs button{border:0;background:transparent;color:var(--ink2);padding:5px 14px;cursor:pointer;font-size:13px}
@@ -510,7 +510,7 @@ function renderTwa() {
     const tw = r.pats.map(p => `<div class="twp ${p.active ? "" : "off"}" title="${hms(p.start)}～${hms(p.last)} ${p.n} 筆${p.active ? "，做到 13:25" : "（已停）"}">`
       + `<span class="${p.dir === 1 ? "up" : p.dir === 2 ? "dn" : ""}">${Math.round(p.gap)}s×${pxf(p.size)}張</span> <span class="mute num">${hms(p.start).slice(0, 5)}</span> <span class="num twn">已 ${pxf(p.done)}／估 ${pxf(p.est)}</span></div>`).join("");
     const tag = r.side === "add" ? "納入" : r.side === "del" ? "剔除" : r.listed ? "名單" : "其他";
-    return `<tr><td>${stk(r.code, r.name, watch.has(r.code))}</td><td><span class="side ${r.side}">${tag}</span></td>`
+    return `<tr class="${r.pats.length && !r.pats.some(p => p.active) ? "stopped" : ""}"><td>${stk(r.code, r.name, watch.has(r.code))}</td><td><span class="side ${r.side}">${tag}</span></td>`
       + `<td class="r num">${pxf(r.price)}</td><td class="r num ${cls(r.chg)}">${r.chg == null ? "—" : (r.chg > 0 ? "+" : "") + fmt(r.chg) + "%"}</td>`
       + `<td class="r num">${r.ratio == null ? "—" : fmt(r.ratio * 100, 0) + "%"}</td><td>${tw}</td>`
       + `<td class="r num">${pxf(r.done)}</td><td class="r num" style="font-weight:600">${pxf(r.est)}</td><td class="r num mute">${pxf(r.left)}</td>`
@@ -563,7 +563,7 @@ function renderTwap() {
       + (pats.length > 1 ? `<div class="num twn">合計估 <b>${pxf(pats.reduce((x, p) => x + p.est, 0))}</b> 張</div>` : "")
       : '<span class="mute">—</span>';
     const big = r.big ? `<span class="num ${r.big.tt === 1 ? "up" : r.big.tt === 2 ? "dn" : ""}">${pxf(r.big.dv)}張</span> <span class="mute num">${hms(r.big.ts).slice(0, 5)}</span>` : '<span class="mute">—</span>';
-    return `<tr><td><span class="side ${r.side}">${r.side === "add" ? "納入" : r.side === "del" ? "剔除" : "其他"}</span> ${stk(r.code, r.name, watch.has(r.code))}</td>`
+    return `<tr class="${pats.length && !pats.some(p => p.active) ? "stopped" : ""}"><td><span class="side ${r.side}">${r.side === "add" ? "納入" : r.side === "del" ? "剔除" : "其他"}</span> ${stk(r.code, r.name, watch.has(r.code))}</td>`
       + `<td class="r num">${pxf(r.price)}</td><td class="r num ${cls(r.chg)}">${r.chg == null ? "—" : (r.chg > 0 ? "+" : "") + fmt(r.chg) + "%"}</td>`
       + `<td class="r num">${ratio == null ? "—" : fmt(ratio * 100, 0) + "%"}<span class="bar"><b class="${ratio >= 1 ? "hi" : ""}" style="width:${Math.min(100, (ratio || 0) * 100)}%"></b></span></td>`
       + `<td>${tw}</td><td>${big}</td></tr>`;
