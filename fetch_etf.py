@@ -12,15 +12,23 @@
     data/etf/etf_list.csv               追蹤中的 ETF 清單（代號、名稱、投信、類型）
 
 各投信的 adapter 在 etf_adapters.py。重複執行只會覆寫同一天，假日不會產生重複日期。
+
+備援（2026-12-17，國泰官網開始擋 GitHub 主機）：官網失敗時
+  主動式 → FinMind TaiwanStockActiveETFHolding（要 FINMIND_TOKEN；順便補近 GAP_DAYS 個交易日的缺口）
+  被動式 → MoneyDJ 全部持股頁（只有最新一份）
+官網成功的主動式 ETF 若近 GAP_DAYS 個交易日中間有缺日，也用 FinMind 補。
+備援寫入的檔案記在 data/etf/sources.csv（日期、ETF、來源）。
 """
 import argparse
 import csv
 import json
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
 
 import etf_adapters as A
+import etf_finmind as FM
 from etf_common import TPE, AdapterError
 
 ROOT = Path(__file__).resolve().parent
@@ -140,6 +148,20 @@ ETF_LIST = [
 
 
 # ---------------- 檢查 / 補齊 ----------------
+def dedupe(rows):
+    """同一代號出現多列（同股票分不同帳列）就合併：股數、權重相加。"""
+    out = {}
+    for r in rows:
+        o = out.get(r["code"])
+        if o is None:
+            out[r["code"]] = dict(r)
+            continue
+        for k in ("shares", "weight"):
+            if r[k] is not None:
+                o[k] = (o[k] or 0) + r[k]
+    return list(out.values())
+
+
 def validate(code, rows):
     if len(rows) < 5:
         raise AdapterError(f"{code}: 只有 {len(rows)} 檔成分股，資料可能不完整")
@@ -303,6 +325,89 @@ def discover_new():
     return found
 
 
+# ---------------- 備援（FinMind / MoneyDJ）----------------
+GAP_DAYS = int(os.environ.get("ETF_GAP_DAYS") or 10)  # 往回檢查幾個交易日的缺口
+fallback_log = []
+
+
+def trading_days(n=GAP_DAYS):
+    """最近 n 個台股交易日（依日K檔 data/YYYY/YYYYMMDD.csv），'YYYY-MM-DD'。"""
+    files = sorted(p.stem for p in (ROOT / "data").glob("[0-9][0-9][0-9][0-9]/[0-9]*.csv") if len(p.stem) == 8)
+    return [f"{x[:4]}-{x[4:6]}-{x[6:]}" for x in files[-n:]]
+
+
+def existing_days(code):
+    return {f"{p.stem[:4]}-{p.stem[4:6]}-{p.stem[6:]}" for p in (ETF_DIR / code).glob("[0-9]*.csv")}
+
+
+def gaps(have, tdays):
+    """夾在已有資料中間的缺日（最早～最新之間的交易日沒有檔案）。"""
+    if not have:
+        return []
+    lo, hi = min(have), max(have)
+    return [d for d in tdays if lo < d < hi and d not in have]
+
+
+def prepare(code, rows, d, market=None):
+    market = load_market(d) if market is None else market
+    normalize_names(rows, market)
+    derived = fill_weights(rows, market)
+    rows = dedupe(rows)
+    validate(code, rows)
+    return rows, derived
+
+
+def _write_fallback(code, name, d, rows, source, have, now, summary):
+    rows, _ = prepare(code, rows, d)
+    out = write_day(code, d, rows)
+    have.add(d)
+    summary.append({"date": d, "etf": code, "aum": "", "units": "", "nav": "", "holdings": len(rows), "fetched_at": now})
+    fallback_log.append({"date": d, "etf": code, "source": source, "fetched_at": now})
+    print(f"{code} {name}: {d} {len(rows)} 檔（{source} 備援）-> {out.relative_to(ROOT)}")
+
+
+def fill_finmind(code, name, have, tdays, latest_too, now, summary):
+    """用 FinMind 補缺日；latest_too=官網失敗，連比現有更新的日期也寫。回傳是否已有最新一份。"""
+    start = tdays[0] if tdays else datetime.now(TPE).strftime("%Y-%m-%d")
+    days = FM.holdings(code, start, datetime.now(TPE).strftime("%Y-%m-%d"), ETF_DIR / code)
+    if not days:
+        print(f"{code} {name}: FinMind 查無資料（{start} 起）", file=sys.stderr)
+        return False
+    hi = max(have) if have else ""
+    want = set(gaps(have | set(days), tdays)) & set(days)
+    if latest_too:
+        want |= {d for d in days if d > hi}
+    for d in sorted(want - have):
+        try:
+            _write_fallback(code, name, d, days[d], "FinMind", have, now, summary)
+        except Exception as e:  # noqa: BLE001
+            print(f"{code} {name}: FinMind {d} 資料不合格 {e}", file=sys.stderr)
+    # 官網失敗時：FinMind 有比原本更新的一份才算成功（FinMind 也還沒更新 → 仍算失敗，資料健檢會警告）
+    return (bool(have) and max(have) > hi) if latest_too else True
+
+
+def fill_moneydj(code, name, have, now, summary):
+    prev = set(have)
+    d, rows, _meta = A.moneydj(code, name)
+    if d not in have:
+        _write_fallback(code, name, d, rows, "MoneyDJ", have, now, summary)
+    else:
+        print(f"{code} {name}: MoneyDJ 最新是 {d}，已經有了（還沒更新）")
+    return d == max(have) and d not in prev
+
+
+def log_sources(entries):
+    if not entries:
+        return
+    path = ETF_DIR / "sources.csv"
+    new = not path.exists()
+    with path.open("a", newline="", encoding="utf-8") as fp:
+        w = csv.DictWriter(fp, fieldnames=["date", "etf", "source", "fetched_at"])
+        if new:
+            w.writeheader()
+        w.writerows(entries)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("etfs", nargs="*", help="只抓這些 ETF 代號")
@@ -323,7 +428,10 @@ def main(argv=None):
     write_etf_list()
     now = datetime.now(TPE).strftime("%Y-%m-%d %H:%M")
     summary, failed = [], []
+    tdays = trading_days()
     for code, name, issuer, _kind in targets:
+        have = existing_days(code)
+        err = None
         try:
             d, rows, meta = A.ADAPTERS[issuer](code, name)
             market = load_market(d)
@@ -335,17 +443,32 @@ def main(argv=None):
                 ETF_LIST.remove((code, name, issuer, _kind))
                 write_etf_list()
                 continue
-            derived = fill_weights(rows, market)
-            validate(code, rows)
+            rows, derived = prepare(code, rows, d, market)
             out = write_day(code, d, rows)
+            have.add(d)
             summary.append({"date": d, "etf": code, "aum": meta.get("aum") or "", "units": meta.get("units") or "",
                             "nav": meta.get("nav") or "", "holdings": len(rows), "fetched_at": now})
             print(f"{code} {name}: {d} {len(rows)} 檔{'（權重由股數×收盤價換算）' if derived else ''} -> {out.relative_to(ROOT)}")
         except Exception as e:  # noqa: BLE001  一檔失敗不影響其他
-            print(f"{code} {name}: 失敗 {e}", file=sys.stderr)
+            err = e
+            print(f"{code} {name}: 官網失敗 {e}", file=sys.stderr)
+        ok = err is None
+        # ---- 備援 ----
+        if _kind == "active" and FM.available() and (not ok or gaps(have, tdays)):
+            try:
+                ok = fill_finmind(code, name, have, tdays, latest_too=not ok, now=now, summary=summary) or ok
+            except Exception as e:  # noqa: BLE001
+                print(f"{code} {name}: FinMind 失敗 {e}", file=sys.stderr)
+        if not ok and issuer != "schroders":  # 施羅德本來就是 MoneyDJ
+            try:
+                ok = fill_moneydj(code, name, have, now, summary)
+            except Exception as e:  # noqa: BLE001
+                print(f"{code} {name}: MoneyDJ 失敗 {e}", file=sys.stderr)
+        if not ok:
             failed.append(code)
     if summary:
         update_summary(summary)
+    log_sources(fallback_log)
     save_source_ids()
     print(f"完成：成功 {len(summary)}、失敗 {len(failed)}{'：' + ', '.join(failed) if failed else ''}")
     return 1 if failed else 0
