@@ -150,6 +150,6 @@ token 只存在本機 `config.json`。哪些類型要推播在 `telegram_types` 
 | ETF 盤中估全天申贖組數 | logs/etf_full_日期.csv | 證交所已發行單位數變動 | logs/etf_full_check.csv |
 | 個股期現價差（股期 13:45 收盤，收盤列 13:45 後記） | logs/fut_日期.csv | 期交所官方收盤＋證交所收盤 | logs/fut_check.csv |
 | 大盤預估量（每晚算各時點 實際÷原始預估 → logs/mkt_bias.json，隔天自動校正） | logs/mkt_日期.csv（每分鐘） | 潮汐收盤檔同一批股票＋ETF 成交值加總 | logs/mkt_check.csv（09:05、09:30、10、11、12、13、13:20 各時點誤差%） |
-| TWAP 估全天張數（每晚算各小時「照節奏剩下的張數實際做到幾成」→ logs/twap_factor.json，隔天估全天打折） | logs/twap_est_日期.csv（每 30 分鐘＋13:24） | 晚上用逐秒紀錄重算，這組當天真的做到收盤的張數 | logs/twap_check.csv |
+| TWAP 估全天張數（每晚算各小時「照節奏剩下的張數實際做到幾成」→ logs/twap_factor.json，預設不打折＝完全照節奏做到 13:25（Leo 12/17），`twap_discount: true` 才用來打折） | logs/twap_est_日期.csv（每 30 分鐘＋13:24） | 晚上用逐秒紀錄重算，這組當天真的做到收盤的張數 | logs/twap_check.csv |
 | 尾盤利差 | logs/auction_日期.csv（13:26～13:36 每分鐘） | 潮汐收盤檔收盤價＋逐筆資料庫（桌面\tick） | logs/auction_check.csv（「資料問題」欄：收盤記錯／沒記到收盤／最後價錯／延緩沒標） |
 | TWAP 實際張數（每檔買／賣） | 逐秒紀錄 | 內資總公司分點淨買賣（桌面\broker\data\agg，代號前 3 碼＋0、排除外資與自營）＋潮汐 ETF 每日持股變化 | logs/twap_answer.csv |

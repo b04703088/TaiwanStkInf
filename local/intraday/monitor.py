@@ -111,6 +111,7 @@ DEFAULT_CONFIG = {
     "beep": True,               # 畫面沒開時用電腦嗶聲（畫面開著由畫面自己出聲）
     "ui_port": 8520,            # 本機畫面 http://127.0.0.1:8520
     "open_window": True,        # 開程式自動開畫面（Edge／Chrome App 視窗）
+    "twap_discount": False,     # TWAP 估全天剩餘張數要不要用過去實現率打折（Leo 12/17：預設完全不停、不打折）
     "fut_every_sec": 20,        # 個股期價差：幾秒向期交所 MIS 問一次（太頻繁會被擋）
     "fut_alert_pct": 2.0,       # 近月期現價差 ±幾 % 發警示（0＝不發）
     "fut_alert_min_vol": 100,   # 期貨今天至少成交幾口才發警示
@@ -2363,7 +2364,9 @@ def main():
 
     det = Detector(cfg, info, {g: v["codes"] for g, v in groups.items()}, watch)
     tw = twap.TwapDetector(cfg, info, tw_sides)
-    tw.left_factor = {int(k): v for k, v in load_json(os.path.join(LOGS, "twap_factor.json")).items()}
+    # 2026-12-17 Leo：估全天「直接全部都預設完全不停」→ 預設不打折（twap_discount=false）；晚上照樣算實現率、記在 twap_factor.json 供參考
+    tw.left_factor = ({int(k): v for k, v in load_json(os.path.join(LOGS, "twap_factor.json")).items()}
+                      if cfg["twap_discount"] else {})
     if tw.left_factor:
         say("TWAP 估全天剩餘張數打折（過去實際做到的比例）：" + "、".join(f"{h} 點 {f:.0%}" for h, f in sorted(tw.left_factor.items())))
     tape = os.path.join(LOGS, f"tape_{now():%Y%m%d}.csv")
