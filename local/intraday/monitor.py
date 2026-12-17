@@ -961,10 +961,10 @@ class MarketVol:
         ready = len(self.seen) >= 0.9 * self.n_scan and t.hour * 60 + t.minute >= 9 * 60 + 1
         raw = {k: (v / f if ready and f and f > 0.02 else None) for k, v in cur.items()}
         key = t.strftime("%H:%M")
-        def fac(k):                                   # 用「已過的最近一個時點」的係數，09:05 前用 09:05 的
-            b = self.bias.get("上市" if k == "tse" else "上櫃", {})
+        def fac(k):                                   # 用「已過的最近一個時點」的係數；還沒到有係數的時點不校正
+            b = self.bias.get("上市" if k == "tse" else "上櫃", {})   # （12/17 早上套 11:00 的 ×1.15 估太多）
             past = [ct for ct in sorted(b) if ct <= key]
-            return b[past[-1]] if past else (b[min(b)] if b else 1.0)
+            return b[past[-1]] if past else 1.0
         est = {k: (v * fac(k) if v else None) for k, v in raw.items()}
         y = self.hist[0][1] if self.hist else None
         avg = ({k: sum(h[1][k] for h in self.hist) / len(self.hist) for k in ("tse", "otc")} if self.hist else None)

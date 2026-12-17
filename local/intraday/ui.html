@@ -532,7 +532,7 @@ function renderMkt(m) {
     const pct = b => b ? `<span class="${cls(e - b)}">${e >= b ? "+" : ""}${fmt((e / b - 1) * 100, 0)}%</span>` : "";
     const y = m.y && m.y[k], a = m.avg5 && m.avg5[k];
     return `<span title="目前累積 ${Math.round(m.cur[k]).toLocaleString()} 億，這時間通常已成交全天 ${fmt((m.frac || 0) * 100, 0)}%（${esc(m.src)}）；昨（${esc(m.y_date)}）${y ? Math.round(y).toLocaleString() : "—"} 億、近5日均 ${a ? Math.round(a).toLocaleString() : "—"} 億">`
-      + `<b>${label}預估</b> <span class="num">${Math.round(e).toLocaleString()}</span> 億 <span class="mute">昨</span> ${pct(y)} <span class="mute">5日</span> ${pct(a)}</span>`;
+      + `<b>${label}預估</b> <span class="num">${Math.round(e).toLocaleString()}</span> 億${m.raw && m.raw[k] && Math.abs(m.raw[k] / e - 1) > 0.005 ? ` <span class="mute" title="沒校正的原始估計">(原始 ${Math.round(m.raw[k]).toLocaleString()})</span>` : ""} <span class="mute">昨</span> ${pct(y)} <span class="mute">5日</span> ${pct(a)}</span>`;
   };
   $("mkt").innerHTML = one("tse", "上市") + one("otc", "上櫃");
 }
