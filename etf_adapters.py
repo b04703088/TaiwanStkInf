@@ -739,6 +739,8 @@ def moneydj(code, name=""):
         if not cm:
             continue
         sym, mkt = (cm.group(2).rsplit(".", 1) + [""])[:2]
+        if mkt == "TF" or "期貨" in cm.group(1):  # 台指期（國泰被動 ETF 會列「台股期貨 FITXN01.TF」），不是持股
+            continue
         c = sym if mkt in ("TW", "TWO") else f"{sym} {mkt}"
         h = holding(c, cm.group(1), num(tds[2]), num(tds[1]))
         if is_security(h["code"]):
