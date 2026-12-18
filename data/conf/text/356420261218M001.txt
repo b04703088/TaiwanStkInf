@@ -1,0 +1,203 @@
+[p.1]
+其陽科技 (3564)
+2026年第三季營運簡報
+2026年12月18日
+
+[p.2]
+  議程
+  一. 2026年第三季財務結果及業務摘要
+  二. 營運展望
+  三. Q & A
+2
+
+[p.4]
+  一. 2026年第三季財務結果及業務摘要
+4
+
+[p.5]
+  合併綜合損益表摘要
+  單位：新台幣千元
+  2026年第二季  2026年第三季  2025年第三季
+  銷貨淨額  808,497  100%  920,113  100%  576,545  100%
+  營業成本  (598,504)  (639,428)  (445,122)
+  營業毛利  209,993  26%  280,685  31%  131,423  23%
+  營業費用  (176,955)  -22%  (249,023)  -27%  (120,241)  -21%
+  營業淨利  33,038  4%  31,662  3%  11,182  2%
+  營業外收入及支出  (5,408)  1,590  4,682
+  稅前淨利  27,630  3%  33,252  4%  15,864  3%
+  本期淨利  21,310  3%  29,157  3%  11,067  2%
+  本期淨利歸屬於母公司業主  21,310  3%  29,157  3%  11,067  2%
+  基本每股盈餘(NT$)(a)  $0.36  $0.49  $0.18
+  (a)基本每股盈餘以加權平均流通在外股數計算(千股)  59,123  59,383  59,123
+5
+
+[p.6]
+  合併綜合損益表摘要
+  單位：新台幣千元
+  YTD  YTD
+  2026年1-9月  2025年1-9月
+  銷貨淨額  2,288,274  100%  1,762,453  100%
+  營業成本  (1,673,021)  (1,343,155)
+  營業毛利  615,253  27%  419,298  24%
+  營業費用  (571,535)  -25%  (362,382)  -21%
+  營業淨利  43,718  2%  56,916  3%
+  營業外收入及支出  (6,766)  (14,691)
+  稅前淨利  36,952  2%  42,225  2%
+  本期淨利  31,708  1%  30,422  2%
+  本期淨利歸屬於母公司業主  31,708  1%  30,422  2%
+  基本每股盈餘(NT$)(a)  $0.54  $0.51
+  (a)基本每股盈餘以加權平均流通在外股數計算(千股)  59,211  59,123
+6
+
+[p.7]
+  合併資產負債表摘要
+  單位：新台幣千元
+  2026.9.30  2025.12.31  2025.9.30
+  現金及約當現金  474,703  12%  419,804  16%  347,305  13%
+  應收帳款(含關係人)  688,223  19%  621,218  23%  479,952  19%
+  存貨  1,526,248  40%  663,117  25%  746,750  29%
+  不動產、廠房及設備  909,202  24%  861,207  32%  865,939  34%
+  總資產  3,850,678  100%  2,682,385  100%  2,577,787  100%
+  流動負債  2,345,102  61%  788,143  29%  685,998  27%
+  非流動負債  19,260  1%  505,114  19%  518,698  20%
+  權益總計  1,486,316  39%  1,389,128  52%  1,373,091  53%
+  每股淨值(NT$)  $24.77  $23.50  $23.22
+  每股淨值以流通在外股數計算(千股)  60,010  59,123  59,123
+7
+
+[p.8]
+  重要財務指標
+  2026.9.30  2025.12.31  2025.9.30
+  應收帳款週轉天數  78  94  88
+  存貨週轉天數  179  121  139
+  應付帳款週轉天數  78  73  78
+  營運資金週轉天數  179  142  149
+  權益報酬率(年化)(a)  2.9%  2.7%  2.9%
+  流動比率  121%  222%  239%
+  金融負債比率(b)  39%  27%  26%
+  (a)採年化稅後損益/平均權益總額
+  (b)金融負債包含長短期借款、短期票券及公司債
+8
+
+[p.9]
+  2025應用  2026 應用  合併營收 (NT$M)
+  Edge &  Network  Network
+  Edge &  2,400
+  Server  Computing  Computing
+  Server
+  2%
+  12%  22%  6%  2,200
+  1,762  2,288  2,000
+  NT$M  NT$M  1,800
+  Cyber  Cyber
+  Security  Security  1,600
+  86%  72%
+  1,400
+  1,200
+  2025 區域  2026 區域  1,000
+  800
+  亞太  亞太
+  11%  600
+  11%
+  400
+  美洲
+  中國  1,762  48%
+  中國  2,288  美洲
+  53%  200
+  30%
+  32%  NT$M  NT$M
+  0
+  歐洲  歐洲  2025 1-9  2026 1-9
+  9%  6%
+9
+
+[p.10]
+  二. 營運展望
+10
+
+[p.11]
+  AEWIN Core Value
+  Cyber Security  New Generation AI Server  Cooling Solutions
+  NGFW  2PIC
+  SLM
+  2PDLC  Gaming
+  UTM  NIC
+  Inference  HA Storage
+  Edge Data
+  ADC  Center
+  5G  Edge  Deep
+  IoT  Learning
+  Blockchain
+Network Computing  uCPE  Storage  Mining
+  Edge Server
+© AEWIN
+Confidential.
+  Tech.©All
+  BenQ
+  rights
+  Corporation,
+  reserved. all
+  Confidential
+  rights &
+  reserved.
+  Proprietary.
+
+[p.12]
+Full-Spectrum Appliance Portfolio for Enterprise Networking
+  5G & Cloud
+  On Premise  Access Network / Edge  Central Office / Core  DC / Public Cloud
+  uCPE, SD-WAN,  vRAN, MEC, Cloud Gaming,  vEPC, vIMS, vBNG,  General Purpose,
+  Connections…  AR/VR, Low Latency…  vCMTS, vCDN…  Compute & Storage
+  <600mm
+  Fanless option  <600mm  <800mm
+  <450mm w/ limited expansions
+  Network Security & Application-based Computing
+  Value & Entry  Mainstream  Performance  Storage & HPC
+  SD-WAN, Firewall, UTM, DPI, IPS, IDS, Gateway, ADC, Load Balancer…  Proxy, Cache, SIEM, Gen.AI…
+© AEWIN
+Confidential.
+  Tech.©All
+  BenQ
+  rights
+  Corporation,
+  reserved. all
+  Confidential
+  rights &
+  reserved.
+  Proprietary.
+
+[p.13]
+  AEWIN X AMD AI Data Center Architecture
+  Powered by AMD EPYC 9006 Server CPUs
+  AI Server  Computing Server
+  Storage Server
+  General Purpose
+© AEWIN
+Confidential.
+  Tech.©All
+  BenQ
+  rights
+  Corporation,
+  reserved. all
+  Confidential
+  rights &
+  reserved.
+  Proprietary.
+
+[p.14]
+Product Portfolios
+  Core Products
+  Network Appliance  General Purpose Server  Two Phase Cooling Solutions
+  Module/Adaptor  Storage Server
+  Edge Computing Server
+  AI Server
+  Two-Phase Immersion cooling
+  Security, Gateway, SD-WAN, ADC  Backup, Caching, Logging  Two-Phase Direct Liquid Cooling
+  Bypass, PoE, QAT, IPMI…  Neocloud, Enterprise, Sovereign AI  Two-Phase MCL
+© AEWIN Tech. All rights reserved. Confidential & Proprietary.
+
+[p.15]
+  三. Q & A
+15
+
+[p.16]
