@@ -111,6 +111,9 @@ def download(d, token):
             if e.code == 404:
                 raise NotYet("404")
             if e.code in (400, 401, 403):
+                msg = e.read()[:300].decode("utf-8", "replace")
+                if e.code == 400 and "token" not in msg.lower():
+                    raise NotYet(f"400 {msg}")
                 raise
             log(d, "HTTP", e.code, "retry", k)
         except NotYet:
@@ -185,7 +188,9 @@ def main():
             df = download(d, token)
         except NotYet as e:
             log(d, "逐筆還沒有：", e)
-            break
+            if i >= len(todo) - 2:
+                break
+            continue  # 歷史缺漏日跳過
         rows, early = summarize(df)
         if cur is None:
             write(d, rows)
