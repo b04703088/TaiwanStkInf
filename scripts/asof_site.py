@@ -112,6 +112,7 @@ def datasets():
             out[key] = {"label": label, "date": date, "kind": kind, "daily": daily, "note": note}
 
     add("price", "股價", latest_file_date("[0-9][0-9][0-9][0-9]/[0-9]*.csv"), daily=True)
+    add("closegap", "逐筆利差", latest_file_date("closegap/[0-9][0-9][0-9][0-9]/[0-9]*.csv"), daily=True)
     add("broker", "分點", latest_file_date("broker/[0-9][0-9][0-9][0-9]/[0-9]*[0-9].csv"), daily=True)
     add("watch", "重點分點", latest_file_date("broker/watch/*/[0-9]*.csv"), daily=True)
     add("chips", "法人", latest_file_date("chips/*/[0-9]*.csv"), daily=True)
@@ -144,7 +145,7 @@ def datasets():
 
 PAGES = {
     "index": ["price", "broker", "chips", "etf", "alert", "insider_t"],
-    "market": ["price", "margin", "futures", "chips", "mktval"], "daytrade": ["chips", "broker"], "etfcrowd": ["etf", "price"], "capital": ["mops", "price"], "memo": ["mops", "price"], "ranking": ["price"], "flow": ["price"], "rotation": ["price"], "newhigh": ["price"], "limitup": ["price"], "signal": ["price", "chips"],
+    "market": ["price", "margin", "futures", "chips", "mktval"], "daytrade": ["chips", "broker"], "etfcrowd": ["etf", "price"], "capital": ["mops", "price"], "memo": ["mops", "price"], "ranking": ["price"], "flow": ["price"], "rotation": ["price"], "newhigh": ["price"], "limitup": ["price"], "closegap": ["closegap", "etf"], "signal": ["price", "chips"],
     "industry": ["price", "industry"], "kline": ["price", "chips", "broker"],
     "screen": ["price", "chips", "revenue", "quarterly"],
     "chips": ["chips", "sbl", "tdcc"], "chipdiff": ["chips", "margin", "pledge", "tdcc", "broker"], "trust": ["chips", "price"], "futures": ["futures"], "settle": ["futures", "price"], "txo": ["futures"],
