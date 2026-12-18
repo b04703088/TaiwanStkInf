@@ -147,9 +147,20 @@ def fmt(v):
     return "" if v is None or v != v else ("%.4f" % v).rstrip("0").rstrip(".")
 
 
-def summarize(df):
+def listed(d):
+    """當天上市櫃代號（每日收盤行情檔）；逐筆檔也有興櫃（盤中一直交易到 15:00、量是股），要排掉。"""
+    f = DATA / d[:4] / f"{d}.csv"
+    if not f.exists():
+        return None
+    with f.open(encoding="utf-8") as fp:
+        return {r["code"] for r in csv.DictReader(fp)}
+
+
+def summarize(df, codes=None):
     """當天全部代號：收盤利差欄位＋早盤欄位（給前一天的事件當 n_*）。"""
     df = df[(df.sec >= T0900) & (df.sec < T1400) & df.sid.str.match(CODE.pattern)]
+    if codes:
+        df = df[df.sid.isin(codes)]
     cont, auc = df[df.sec < T1325], df[df.sec >= T1325]
     g = cont.groupby("sid", sort=False)
     ga = auc.groupby("sid", sort=False)
@@ -210,7 +221,7 @@ def main():
             if i >= len(todo) - 2:
                 break
             continue  # 歷史缺漏日跳過
-        rows, early = summarize(df)
+        rows, early = summarize(df, listed(d))
         if cur is None:
             write(d, rows)
         if need_prev:
