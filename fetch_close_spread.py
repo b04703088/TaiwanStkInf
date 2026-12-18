@@ -80,6 +80,27 @@ class NotYet(Exception):
     pass
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+
+
+_OPEN = urllib.request.build_opener(_NoRedirect)
+
+
+def _get(url, hdr):
+    """帶 token 打 FinMind；它會 302 轉到 S3 預簽網址，那一跳不能再帶 Authorization（S3 回 400 Only one auth mechanism）。"""
+    try:
+        with _OPEN.open(urllib.request.Request(url, headers=hdr), timeout=180) as r:
+            return r.read(), r.headers.get("Content-Type", "")
+    except urllib.error.HTTPError as e:
+        if e.code not in (301, 302, 303, 307, 308) or not e.headers.get("Location"):
+            raise
+        loc = urllib.parse.urljoin(url, e.headers["Location"])
+    with urllib.request.urlopen(urllib.request.Request(loc, headers={"User-Agent": "Mozilla/5.0"}), timeout=600) as r:
+        return r.read(), r.headers.get("Content-Type", "")
+
+
 def download(d, token):
     """整天逐筆 → pandas DataFrame（sid, sec, tm, p, v）；沒有（休市／還沒出）丟 NotYet。"""
     import pandas as pd
@@ -88,16 +109,14 @@ def download(d, token):
     hdr = {"Authorization": f"Bearer {token}", "User-Agent": "Mozilla/5.0"}
     for k in range(5):
         try:
-            with urllib.request.urlopen(urllib.request.Request(f"{URL}?{q}", headers=hdr), timeout=180) as r:
-                body, ctype = r.read(), r.headers.get("Content-Type", "")
+            body, ctype = _get(f"{URL}?{q}", hdr)
             if "json" in ctype:
                 j = json.loads(body.decode("utf-8"))
                 data = j.get("data")
                 url = data.get("url") if isinstance(data, dict) else j.get("url")
                 if not url:
                     raise NotYet(str(j)[:200])
-                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=600) as r:
-                    body = r.read()
+                body, _ = _get(url, {"User-Agent": "Mozilla/5.0"})
             if not body:
                 raise NotYet("empty")
             df = pd.read_parquet(io.BytesIO(body))

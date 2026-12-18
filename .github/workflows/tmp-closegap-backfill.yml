@@ -19,8 +19,6 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install -q pandas pyarrow
       - env: {FINMIND_TOKEN: '${{ secrets.FINMIND_TOKEN }}'}
-        run: python -u research/closegap/probe.py
-      - env: {FINMIND_TOKEN: '${{ secrets.FINMIND_TOKEN }}'}
         run: python -u fetch_close_spread.py --since ${{ matrix.seg[0] }} --until ${{ matrix.seg[1] }} --max-minutes 280
       - uses: actions/upload-artifact@v4
         with: {name: 'cg-${{ matrix.seg[0] }}', path: data/closegap}
