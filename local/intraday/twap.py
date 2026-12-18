@@ -81,8 +81,7 @@ class TwapDetector:
     def projection(self, p, ts):
         """已成交、預估全天、剩下幾張。還在做的組：剩下次數＝(結束時間−最後一筆)÷間隔"""
         done = p["n"] * p["size"]
-        # 快照會漏筆（同一秒有別的成交蓋掉 last_vol），間隔 3 倍就判停太快（12/18 Leo：還沒停就變灰）
-        active = ts - p["last"] <= max(6 * p["gap"], 120) + 5
+        active = ts - p["last"] <= 3 * p["gap"] + 3
         left_n = max(0, int((self.end_ts(ts) - p["last"]) // p["gap"])) if active else 0
         left_raw = left_n * p["size"]
         # 很多組會提早停：剩下的張數乘上「過去這個時段估的剩餘實際做到幾成」（monitor 晚上對答案算出來）
@@ -118,7 +117,7 @@ class TwapDetector:
         out = []
         avg = self.info.get(code, {}).get("avg_vol", 0)
         want = SIDE_TICK.get(self.sides[code])
-        known = self.extend(code, ts, size, tt, dv)  # 接上已知的組
+        known = self.extend(code, ts, size, tt)      # 接上已知的組
         if (dv >= max(self.cfg["big_min_lots"], avg * self.cfg["big_pct_avg_vol"] / 100)
                 and not (want and tt and tt != want)        # 大單要是 ETF 方向（納入外盤、剔除內盤）
                 and not known                               # 已知的 TWAP 單不算
@@ -131,21 +130,15 @@ class TwapDetector:
                 out.append(a)
         return out
 
-    def extend(self, code, ts, size, tt, dv=None):
-        """這筆是不是某一組的下一筆（間隔 1～8 倍 ±容許秒數）。
-        同一秒還有別筆成交時快照的 last_vol 不是這組的張數，但累積量差 dv 會 ≥ 這組張數 → 也算接上"""
+    def extend(self, code, ts, size, tt):
+        """這筆是不是某一組的下一筆（間隔 1～2 倍 ±容許秒數）"""
         tol = self.cfg["twap_tol_sec"]
         for p in self.pats.get(code, []):
-            exact = p["size"] == size
-            if not exact and not (dv and dv > size and dv >= p["size"]):
+            if p["size"] != size:
                 continue
             x = ts - p["last"]
             k = round(x / p["gap"])
-            if not exact and k > 2:                     # 「可能含」只用在緊接著的下一兩筆，免得散單混進來
-                continue
-            # 暫停一陣子再開（同張數、同節奏）要接回同一組：12/18 2851、4763、2451 停一下就再也接不回來。
-            # 30 分鐘內都接；隔越久節奏誤差累積越多，容許秒數跟著放寬一點
-            if 1 <= k and x <= 1800 and abs(x - k * p["gap"]) <= tol + min(2.0, 0.02 * k):
+            if 1 <= k <= 4 and abs(x - k * p["gap"]) <= tol:
                 p["last"], p["n"] = ts, p["n"] + 1
                 p["ext" if tt == 1 else "ins" if tt == 2 else "unk"] += 1
                 return True
@@ -164,10 +157,9 @@ class TwapDetector:
         mine = [p for p in self.pats.get(code, []) if p["size"] == size]
         times, tts = [], []
         for t, sz, dv, tt, _ in self.obs[code]:
-            # 同一秒多筆成交：last_vol 是最後一筆，dv 比它大時這秒「可能含」一筆 size 張（12/18 Leo：明明有卻沒抓到）
-            if (sz == size or (dv > sz and dv >= size)) and ts - t <= win:
-                if any(t <= p["last"] + tol and abs((t - p["last"]) - round((t - p["last"]) / p["gap"]) * p["gap"]) <= tol for p in mine):
-                    continue                            # 已知那組已收進去的，不再拿來找新組（之後的筆數要能重新組成一段）
+            if sz == size and ts - t <= win:
+                if any(abs((t - p["last"]) - round((t - p["last"]) / p["gap"]) * p["gap"]) <= tol for p in mine):
+                    continue                            # 已知那組的（含漏抓後接上的），不再拿來找新組
                 if times and t - times[-1] <= 2:        # 2 秒內重複的算同一筆
                     continue
                 times.append(t)
@@ -229,12 +221,7 @@ class TwapDetector:
             r = gap / p["gap"]
             harm = any(abs(r - k) <= 0.06 * k or abs(1 / r - k) <= 0.06 * k for k in (1, 2, 3))
             if p["size"] == size and harm:
-                if start > p["last"] + 1:               # 停了又開的新一段：筆數要加上去（原本取 max 會少算）
-                    p.update(last=last, n=p["n"] + n, ext=p["ext"] + ext, ins=p["ins"] + ins, unk=p["unk"] + n - ext - ins)
-                    if gap < p["gap"] * 0.9 or gap > p["gap"] * 1.1:
-                        p["gap"] = gap                  # 節奏改了（例如 31 秒變 61 秒），之後照新節奏估
-                else:
-                    p.update(last=max(p["last"], last), n=max(p["n"], n))
+                p.update(last=max(p["last"], last), n=max(p["n"], n))
                 return None
         p = {"size": size, "gap": gap, "start": start, "last": last, "n": n, "ext": ext, "ins": ins, "unk": n - ext - ins}
         self.pats[code].append(p)
