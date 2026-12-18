@@ -209,12 +209,12 @@ function load(){
   ROWS = (D.rows[S.day] || []).map(r => Object.fromEntries(D.cols.map((k, j) => [k, r[j]])));
   const last = S.day === D.days[D.days.length - 1];
   $("sub").textContent = `${String(S.day).slice(0, 4)}/${dTxt(S.day)}・收盤競價價對 13:25 前最後一筆成交價跳了多少，ETF 有沒有在推，隔天開盤、09:30、收盤收斂多少。` + (last ? "隔天欄位下個交易日晚上更新。" : "");
-  const big = ROWS.filter(r => Math.abs(r.gap) >= 1.5 && !isEtf(r.code));
+  const big = ROWS.filter(r => Math.abs(r.gap) >= 1.5 && !isEtf(r.code) && TideLiq.pass(r.code));
   const up = big.filter(r => r.gap > 0), dn = big.filter(r => r.gap < 0);
   const mx = [...big].sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap))[0];
   const ps = big.filter(pushed), dl = ROWS.filter(r => r.delay);
   $("stats").innerHTML = [
-    ["往上跳 ≥1.5%", up.length, "股票（不含 ETF）"],
+    ["往上跳 ≥1.5%", up.length, `股票（不含 ETF）・${TideLiq.get() ? `日均值 ≥ ${TideLiq.get()} 億` : "不限成交值"}`],
     ["往下跳 ≥1.5%", dn.length, "股票（不含 ETF）"],
     ["利差最大", mx ? `${pct(mx.gap, 1)}` : "–", mx ? `${esc(mx.name)} ${esc(mx.code)}` : ""],
     ["ETF 推的／延緩收盤", `${ps.length}<small class="faint"> / ${dl.length}</small>`, "ETF 同方向 ≥ 競價量 30%"],
@@ -223,7 +223,7 @@ function load(){
 }
 
 const COLS = [
-  ["pre", "13:25 前", r => `${pf(r.pre)}<span class="gpath faint">${esc(String(r.pre_t || "").slice(0, 5))}</span>`, r => r.pre, 1],
+  ["pre", "13:25 前", r => `${String(r.pre_t || "") < "13:20" ? `<small class="faint" title="13:25 前最後一筆成交時間">${esc(String(r.pre_t).slice(0, 5))}</small> ` : ""}${pf(r.pre)}`, r => r.pre, 1],
   ["close", "收盤", r => pf(r.close), r => r.close, 1],
   ["gap", "利差", r => `${pct(r.gap)}${r.delay ? ` <span class="st dl" title="延緩收盤">延</span>` : ""}`, r => r.gap],
   ["auc", "競價量（張）", r => fx(r.auc, 0), r => r.auc],
@@ -311,7 +311,7 @@ fetch("data/closegap.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   $("q").oninput = e => { S.q = e.target.value.toLowerCase(); render(); };
   $("more").onclick = () => { S.n += 200; render(); };
   document.addEventListener("tide:watch", render);
-  TideLiq.mount("liq", () => { if (D) render(); });
+  TideLiq.mount("liq", () => { if (D && S.day) { load(); render(); } });
   const h = (location.hash.match(/d=(\d{8})/) || [])[1];
   pick(h && d.rows[h] ? h : d.days[d.days.length - 1]);
   renderStats();
