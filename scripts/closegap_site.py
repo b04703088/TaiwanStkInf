@@ -117,8 +117,8 @@ def build(data_dir, root=None):
             for r in csv.DictReader(fp):
                 code = r["code"]
                 pre, close, gap = _f(r["pre"]), _f(r["close"]), _f(r["gap"])
-                if not pre or not close or gap is None:
-                    continue
+                if not pre or not close or gap is None or (r.get("auc_t") or "") > "13:40":
+                    continue  # 13:40 後才成交的不是收盤競價（少數怪資料）
                 name, _, vol, _ = today.get(code, ("", None, 0, 0))
                 auc = int(_f(r["auc_lots"]) or 0)
                 e = flows.get((d, code))
