@@ -81,7 +81,8 @@ class TwapDetector:
     def projection(self, p, ts):
         """已成交、預估全天、剩下幾張。還在做的組：剩下次數＝(結束時間−最後一筆)÷間隔"""
         done = p["n"] * p["size"]
-        active = ts - p["last"] <= 3 * p["gap"] + 3
+        # 快照會漏一兩筆，3 倍間隔就判停太快（12/18 Leo：還沒停就變灰）
+        active = ts - p["last"] <= max(6 * p["gap"], 120) + 5
         left_n = max(0, int((self.end_ts(ts) - p["last"]) // p["gap"])) if active else 0
         left_raw = left_n * p["size"]
         # 很多組會提早停：剩下的張數乘上「過去這個時段估的剩餘實際做到幾成」（monitor 晚上對答案算出來）
@@ -158,8 +159,9 @@ class TwapDetector:
         times, tts = [], []
         for t, sz, dv, tt, _ in self.obs[code]:
             if sz == size and ts - t <= win:
-                if any(abs((t - p["last"]) - round((t - p["last"]) / p["gap"]) * p["gap"]) <= tol for p in mine):
-                    continue                            # 已知那組的（含漏抓後接上的），不再拿來找新組
+                if any(t <= p["last"] + tol and abs((t - p["last"]) - round((t - p["last"]) / p["gap"]) * p["gap"]) <= tol for p in mine):
+                    continue                            # 已知那組已收進去的，不再拿來找新組
+                # （12/18：原本連「組停了之後」落在舊節奏上的也排除，extend 又只接 4 倍間隔內 → 停一下再開就永遠接不回來）
                 if times and t - times[-1] <= 2:        # 2 秒內重複的算同一筆
                     continue
                 times.append(t)
@@ -210,18 +212,23 @@ class TwapDetector:
         g = sorted(steps)[len(steps) // 2]
         ext = sum(1 for i in idx if tts[i] == 1)
         ins = sum(1 for i in idx if tts[i] == 2)
-        return n, size, g, pts[0], pts[-1], ext, ins
+        return n, size, g, pts[0], pts[-1], ext, ins, pts
 
     def check_twap(self, code, ts, price, size):
         best = self.find_pattern(code, ts, size)
         if not best:
             return None
-        n, size, gap, start, last, ext, ins = best
+        n, size, gap, start, last, ext, ins, pts = best
         for p in self.pats[code]:                       # 同張數同節奏已經有了（例如斷掉又接上）→ 併回去
             r = gap / p["gap"]
             harm = any(abs(r - k) <= 0.06 * k or abs(1 / r - k) <= 0.06 * k for k in (1, 2, 3))
             if p["size"] == size and harm:
-                p.update(last=max(p["last"], last), n=max(p["n"], n))
+                new = sum(1 for t in pts if t > p["last"] + 2)   # 停了又開：只加舊組之後的筆數（原本取 max 會少算）
+                if new:
+                    p["n"] += new
+                    p["unk"] += new
+                    p["last"] = max(p["last"], last)
+                    p["gap"] = gap                      # 節奏改了（例如 31→61 秒）照新節奏估
                 return None
         p = {"size": size, "gap": gap, "start": start, "last": last, "n": n, "ext": ext, "ins": ins, "unk": n - ext - ins}
         self.pats[code].append(p)
