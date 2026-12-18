@@ -51,6 +51,7 @@
   data/us.json                       美股連動：大廠台灣供應鏈、美股大漲大跌後台股隔日反應、連動排名（見 scripts/us_site.py）
   data/commod.json                   原物料：能源、金屬、農產品、化工、運價、記憶體報價走勢與對應台股族群（見 scripts/commod_site.py）
   data/signal.json                   策略名單：弱勢股異常上漲每天收盤後的隔日放空候選與過去 20 日結果（見 scripts/signal_site.py）
+  data/closegap.json                 收盤利差：收盤競價價對 13:25 前最後一筆的利差、ETF 增減、隔天收斂與歷史統計（見 scripts/closegap_site.py）
   data/limitup.json                  漲停：近 20 日每天收漲停、觸及漲停的個股，連板與隔日表現（見 scripts/limitup_site.py）
   data/screen/screen.json, div.json   選股：技術面、營收財報、籌碼條件；除權息與填息（見 scripts/screen_site.py）
   data/slice/<代號>.json             個股小檔：重訊、內部人、分點、外資報告、CB、處置注意裡這檔的列（見 scripts/preload_site.py）
@@ -138,6 +139,7 @@ import stock_site  # noqa: E402
 import digest_site  # noqa: E402
 import newhigh_site  # noqa: E402
 import limitup_site  # noqa: E402
+import closegap_site  # noqa: E402
 import signal_site  # noqa: E402
 import us_site  # noqa: E402
 import commod_site  # noqa: E402
@@ -242,6 +244,7 @@ def build(out: Path, days: int) -> list[str]:
     digest_site.write_digest(ROOT / "data", out / "data" / "digest")
     newhigh_site.write_newhigh(ROOT / "data", out / "data" / "newhigh.json", prices=prices)
     limitup_site.write_limitup(ROOT / "data", out / "data" / "limitup.json")
+    closegap_site.write(ROOT / "data", out / "data" / "closegap.json", ROOT)  # 收盤利差頁
     signal_site.write_signal(ROOT / "data", out / "data" / "signal.json")  # 策略名單（弱勢股異常上漲）
     us_site.write_us(ROOT / "data", ROOT, out / "data" / "us.json", prices=prices,
                      today=datetime.now(TPE).date().isoformat())

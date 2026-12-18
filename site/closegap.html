@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101419">
+<title>收盤利差｜Leo's Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#101419; --panel:#171C22; --panel-2:#1E242B;
+    --line:rgba(232,237,242,0.09); --line-strong:rgba(232,237,242,0.16);
+    --text:#E8EDF2; --text-muted:#A9B2BC; --text-faint:#8B95A0;
+    --brass:#C6A15B; --brass-soft:rgba(198,161,91,0.14); --rise:#E1594F; --fall:#3FAE72;
+    --radius-s:3px; --radius-m:6px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--ink); color:var(--text);
+    font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased;}
+  h1,h2{font-family:'Noto Sans TC',sans-serif; margin:0; font-weight:700;}
+  h2{font-size:20px;}
+  .mono{font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums;}
+  a{color:inherit;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 28px;}
+  header.site{position:sticky; top:0; z-index:40; background:#101419; border-bottom:1px solid var(--line);}
+  .nav-row{display:flex; align-items:center; justify-content:space-between; padding:16px 28px;}
+  .brand{display:flex; align-items:baseline; gap:10px; text-decoration:none;}
+  .brand-mark{font-family:'Noto Sans TC',sans-serif; font-size:22px; font-weight:700;}
+  .brand-sub{font-size:12px; color:var(--text-faint);}
+  .page-head{padding:56px 0 8px;}
+  h1{font-size:32px;}
+  .desc{color:var(--text-muted); font-size:14.5px; margin:12px 0 0; max-width:52em;}
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius-m); overflow:hidden; margin-top:28px;}
+  .stat{background:var(--panel); padding:16px 20px;}
+  .stat .k{font-size:12.5px; color:var(--text-muted);}
+  .stat .v{font-size:26px; margin-top:2px;}
+  .stat .s{font-size:12px; color:var(--text-faint);}
+  section.block{margin-top:48px;}
+  .block-head{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:14px; flex-wrap:wrap;}
+  .hint{font-size:12.5px; color:var(--text-faint);}
+  .up{color:var(--rise);} .down{color:var(--fall);} .flat{color:var(--text-muted);}
+  .faint{color:var(--text-faint);} .muted{color:var(--text-muted);}
+
+  .tbl-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius-m);}
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  th, td{padding:9px 12px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap;}
+  th{font-size:12px; color:var(--text-muted); font-weight:500; background:var(--panel); position:sticky; top:0;}
+  td.n, th.n{text-align:right;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr.click{cursor:pointer;}
+  tbody tr.click:hover td{background:var(--panel);}
+  tbody tr.on td{background:var(--brass-soft);}
+  th[data-k]{cursor:pointer; user-select:none;} th[data-k]:hover{color:var(--text);} th.sorted{color:var(--text);}
+  .sname{font-weight:500;}
+  .sname a{text-decoration:none;} .sname a:hover{color:var(--text);}
+  .sname .mono{font-size:11.5px; color:var(--text-faint); margin-left:6px; font-weight:500;}
+  .tag{display:inline-block; font-size:11px; padding:0 5px; border-radius:var(--radius-s); border:1px solid var(--line-strong); color:var(--text-muted); margin-left:6px;}
+  .tag.ath{border-color:var(--rise); color:var(--rise);}
+  .star{color:var(--brass); margin-left:4px; font-size:12px;}
+  .gpath{display:block; font-size:11.5px; color:var(--text-faint);}
+  .show-s{display:none;}
+  .leaders{white-space:normal; min-width:14em; font-size:12.5px; color:var(--text-muted);}
+  .bar{display:inline-block; width:64px; height:6px; background:var(--line); border-radius:2px; vertical-align:middle; margin-right:8px; overflow:hidden;}
+  .bar i{display:block; height:100%; background:var(--rise);}
+  .dots{display:inline-flex; gap:2px; vertical-align:middle;}
+  .dots i{display:block; width:5px; height:12px; border-radius:1px; background:var(--line);}
+  .dots i.h{background:var(--rise);} .dots i.a{background:var(--rise); box-shadow:inset 0 -4px 0 var(--brass);}
+
+  .toolbar{display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-top:28px;}
+  .chips{display:flex; flex-wrap:wrap; gap:6px;}
+  .chips button{background:none; border:1px solid var(--line-strong); color:var(--text-muted); padding:5px 11px; border-radius:var(--radius-s); cursor:pointer; font:inherit; font-size:13px;}
+  .chips button[aria-pressed="true"]{border-color:var(--text-faint); color:var(--text);}
+  .chk-in{font-size:13px; color:var(--text-muted); display:flex; align-items:center; gap:6px;}
+  .filter{background:var(--panel); border:1px solid var(--line-strong); color:var(--text); padding:6px 11px; border-radius:var(--radius-s); font:inherit; font-size:13px; width:12em;}
+  .filter:focus{outline:none; border-color:var(--text-faint);}
+  .pick{display:inline-flex; align-items:center; gap:8px; font-size:13px; background:var(--brass-soft); color:var(--text); padding:4px 10px; border-radius:var(--radius-s);}
+  .pick button{background:none; border:none; color:var(--text-muted); cursor:pointer; font:inherit; padding:0;}
+  .more{display:block; margin:14px auto 0; background:none; border:1px solid var(--line-strong); color:var(--text-muted); padding:7px 18px; border-radius:var(--radius-s); cursor:pointer; font:inherit; font-size:13px;}
+  .more:hover{color:var(--text); border-color:var(--text-faint);}
+  .empty{padding:20px 12px; color:var(--text-faint); font-size:13.5px;}
+  .note{font-size:12.5px; color:var(--text-faint); margin-top:18px; line-height:1.8;}
+
+  .chart{position:relative; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-m); padding:14px 16px 6px;}
+  .chart svg{display:block; width:100%; height:180px;}
+  .chart .axis{font-size:10.5px; fill:var(--text-faint); font-family:'IBM Plex Mono',monospace;}
+  .legend{display:flex; gap:16px; font-size:12px; color:var(--text-muted); margin-bottom:6px; flex-wrap:wrap;}
+  .legend i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px;}
+  .tip{position:absolute; pointer-events:none; background:var(--ink); border:1px solid var(--line-strong); border-radius:var(--radius-s); padding:8px 10px; font-size:12px; min-width:130px; box-shadow:0 4px 16px rgba(0,0,0,.4); display:none; z-index:5;}
+  .tip .d{color:var(--text-muted); margin-bottom:4px;}
+  .tip .r{display:flex; gap:12px; justify-content:space-between; white-space:nowrap;}
+  .tip .r b{font-weight:500; font-family:'IBM Plex Mono',monospace;}
+  footer.site{padding:48px 0; margin-top:64px; border-top:1px solid var(--line);}
+  @media (max-width:860px){
+    .nav-row{padding:14px 16px; flex-wrap:wrap; row-gap:10px;}
+    .wrap{padding:0 16px;}
+    .stats{grid-template-columns:repeat(2,1fr);} h1{font-size:26px;}
+    .hide-s{display:none;}
+    .chart svg{height:150px;}
+    .show-s{display:block;}
+  }
+  .days{display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:thin;}
+  .days button{flex:none; background:none; border:1px solid var(--line-strong); color:var(--text-muted); padding:5px 10px; border-radius:var(--radius-s); cursor:pointer; font:inherit; font-size:12.5px; line-height:1.3; text-align:center;}
+  .days button small{display:block; font-size:11px; color:var(--rise); font-family:'IBM Plex Mono',monospace;}
+  .days button[aria-pressed="true"]{border-color:var(--text-faint); color:var(--text); background:var(--panel);}
+  .st{display:inline-block; font-size:11.5px; padding:0 6px; border-radius:var(--radius-s); border:1px solid var(--line-strong); color:var(--text-muted);}
+  .st.lock{border-color:var(--rise); color:var(--rise);}
+  .streak{color:var(--brass); font-weight:600;}
+  .stock-list{white-space:normal; font-size:12.5px; color:var(--text-muted); min-width:16em;}
+  .stock-list a{text-decoration:none;} .stock-list a:hover{color:var(--text);}
+  .stock-list .o{color:var(--text-faint);}
+  @media (max-width:860px){ .stock-list{min-width:0;} th, td{padding:8px 8px;} }
+
+  .stats.s5{grid-template-columns:repeat(4,1fr);}
+  .days button small.dn{color:var(--fall);}
+  .st.dl{border-color:var(--brass); color:var(--brass);}
+  .st.etf{border-color:var(--rise); color:var(--rise);} .st.etf.s{border-color:var(--fall); color:var(--fall);}
+  td.sep, th.sep{border-left:1px solid var(--line-strong);}
+  .grp td{background:var(--panel-2); font-size:12.5px; color:var(--text-muted);}
+  .ctl{display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin:0 0 12px;}
+  .ctl .lbl{font-size:12px; color:var(--text-faint); margin-right:2px;}
+  @media (max-width:860px){ th, td{padding:8px 8px;} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="nav-row">
+    <a href="index.html" class="brand"><span class="brand-mark">Leo's Desk</span><span class="brand-sub">交易桌</span></a>
+    <nav class="gnav"></nav>
+  </div>
+</header>
+<script src="nav.js"></script>
+<main class="wrap">
+  <section class="page-head">
+    <h1>收盤利差：尾盤競價跳多少、隔天收不收得回來</h1>
+    <p class="desc" id="sub">載入中…</p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="block" style="margin-top:32px">
+    <div class="block-head"><h2>日期</h2><span class="hint">上紅＝收盤往上跳 ≥1.5% 家數、下綠＝往下跳</span></div>
+    <div class="days" id="days"></div>
+  </section>
+
+  <section class="block" style="margin-top:32px">
+    <div class="block-head"><h2>當天利差個股</h2><span class="hint" id="hint"></span></div>
+    <div class="ctl">
+      <div class="chips" id="dir"><button data-v="0" aria-pressed="true">全部</button><button data-v="1" aria-pressed="false">往上跳</button><button data-v="-1" aria-pressed="false">往下跳</button></div>
+      <div class="chips" id="th"><span class="lbl">|利差| ≥</span><button data-v="1" aria-pressed="false">1%</button><button data-v="1.5" aria-pressed="true">1.5%</button><button data-v="3" aria-pressed="false">3%</button><button data-v="5" aria-pressed="false">5%</button></div>
+      <div class="chips" id="kind"><button data-v="all" aria-pressed="true">股票＋ETF</button><button data-v="s" aria-pressed="false">股票</button><button data-v="e" aria-pressed="false">ETF</button></div>
+    </div>
+    <div class="ctl">
+      <div id="liq"></div>
+      <label class="chk-in"><input type="checkbox" id="push"> 只看 ETF 推的</label>
+      <label class="chk-in"><input type="checkbox" id="mine"> 只看自選</label>
+      <input class="filter" id="q" type="search" placeholder="代號或名稱" autocomplete="off" aria-label="搜尋">
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead id="head"></thead>
+      <tbody id="body"></tbody>
+    </table></div>
+    <button class="more" id="more" hidden>顯示更多</button>
+  </section>
+
+  <section class="block">
+    <div class="block-head"><h2>歷史：隔天收斂多少</h2><span class="hint" id="shint"></span></div>
+    <div class="ctl">
+      <div class="chips" id="slq"><span class="lbl">當時日均成交值</span><button data-v="0" aria-pressed="false">不限</button><button data-v="1" aria-pressed="true">≥ 1 億</button><button data-v="2" aria-pressed="false">≥ 5 億</button><button data-v="3" aria-pressed="false">≥ 20 億</button></div>
+      <div class="chips" id="skind"><button data-v="0" aria-pressed="true">股票</button><button data-v="1" aria-pressed="false">ETF</button></div>
+    </div>
+    <div class="tbl-wrap"><table data-nosort>
+      <thead><tr><th>情境</th><th class="n">次數</th><th class="n sep">隔天開盤</th><th class="n">反向賺</th><th class="n sep">09:30</th><th class="n">反向賺</th><th class="n sep">隔天收盤</th><th class="n">反向賺</th><th class="n sep">開盤回吐</th></tr></thead>
+      <tbody id="sbody"></tbody>
+    </table></div>
+    <p class="note">
+      報酬＝相對今天收盤價；「反向賺」＝收盤往上跳的隔天比收盤低（往下跳的隔天比收盤高）的機率，也就是收盤反向做（上跳空、下跳買）在那個時點出場會賺的比例（未扣成本）。
+      「開盤回吐」＝隔天開盤價吃回利差幾成，100% 表示開回 13:25 前的價格、負的表示繼續往利差方向開。
+      「ETF 推的」＝ETF 當天持股同方向增減 ≥ 收盤競價量 30%。ETF 持股歷史：0050、0056、00713、00878、00918、00919、00929 與主動式 ETF 有 2023 年起（主動式從上市起），其他被動 ETF 從 2026/09 底才開始抓，所以更早的「非 ETF」裡可能混有其他 ETF 推的。
+    </p>
+  </section>
+
+  <p class="note">
+    利差＝收盤競價成交價 ÷ 13:25 前最後一筆成交價 − 1，跟盤中偵測 App「尾盤利差」分頁同一個定義；這裡是盤後用整天逐筆資料算全市場，14:30 盤後定價不算。
+    「延」＝延緩收盤（競價成交時間晚於 13:30:30，證交所試撮偏離約 3.5% 會延到約 13:33）。競價量單位是張，佔量＝佔當天總成交量。
+    「ETF 增減」＝主動式與現金申贖被動式 ETF 當天公布的持股增減合計（張，實物申贖 ETF 不算）；ETF 隔天才公布的，晚上會先空著。
+    隔天欄位：開盤＝第一筆成交、09:05／09:30＝該時點前最後一筆、高／低＝09:30 前最高與最低，都相對今天收盤；隔天收盤遇除權息會失真。
+    每天約 19:30～21:40 更新（FinMind 逐筆資料出來後）。資料僅供參考，不構成投資建議。
+  </p>
+</main>
+<footer class="site"><div class="wrap"><p class="note" style="margin:0">資料僅供參考。</p></div></footer>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fx = (v, d = 1) => v == null ? "–" : (+v).toLocaleString("zh-TW", {minimumFractionDigits: d, maximumFractionDigits: d});
+const cls = v => v == null ? "faint" : v > 0 ? "up" : v < 0 ? "down" : "flat";
+const pct = (v, d = 2) => `<span class="${cls(v)}">${v == null ? "–" : `${v > 0 ? "+" : ""}${(+v).toFixed(d)}%`}</span>`;
+const dTxt = d => d ? `${String(d).slice(4, 6)}/${String(d).slice(6)}` : "–";
+const pf = p => p == null ? "–" : fx(p, p >= 1000 ? 0 : p >= 100 ? 1 : 2);
+const dv = v => v == null ? "" : ` data-v="${v}"`;
+const Watch = window.TideWatch || {list: () => []};
+
+const S = {day: null, dir: 0, th: 1.5, kind: "all", push: false, mine: false, q: "", n: 100, slq: 1, skind: 0};
+let D, ROWS = [];
+const isEtf = c => c.startsWith("00");
+const pushed = r => r.etf != null && r.auc > 0 && r.etf * Math.sign(r.gap) >= r.auc * D.etf_push;
+
+function load(){
+  ROWS = (D.rows[S.day] || []).map(r => Object.fromEntries(D.cols.map((k, j) => [k, r[j]])));
+  const last = S.day === D.days[D.days.length - 1];
+  $("sub").textContent = `${String(S.day).slice(0, 4)}/${dTxt(S.day)}・收盤競價價對 13:25 前最後一筆成交價跳了多少，ETF 有沒有在推，隔天開盤、09:30、收盤收斂多少。` + (last ? "隔天欄位下個交易日晚上更新。" : "");
+  const big = ROWS.filter(r => Math.abs(r.gap) >= 1.5 && !isEtf(r.code) && TideLiq.pass(r.code));
+  const up = big.filter(r => r.gap > 0), dn = big.filter(r => r.gap < 0);
+  const mx = [...big].sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap))[0];
+  const ps = big.filter(pushed), dl = ROWS.filter(r => r.delay);
+  $("stats").innerHTML = [
+    ["往上跳 ≥1.5%", up.length, `股票（不含 ETF）・${TideLiq.get() ? `日均值 ≥ ${TideLiq.get()} 億` : "不限成交值"}`],
+    ["往下跳 ≥1.5%", dn.length, "股票（不含 ETF）"],
+    ["利差最大", mx ? `${pct(mx.gap, 1)}` : "–", mx ? `${esc(mx.name)} ${esc(mx.code)}` : ""],
+    ["ETF 推的／延緩收盤", `${ps.length}<small class="faint"> / ${dl.length}</small>`, "ETF 同方向 ≥ 競價量 30%"],
+  ].map(([k, v, s]) => `<div class="stat"><div class="k">${k}</div><div class="v mono">${v}</div><div class="s">${s}</div></div>`).join("");
+  $("days").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === S.day));
+}
+
+const COLS = [
+  ["pre", "13:25 前", r => `${String(r.pre_t || "") < "13:20" ? `<small class="faint" title="13:25 前最後一筆成交時間">${esc(String(r.pre_t).slice(0, 5))}</small> ` : ""}${pf(r.pre)}`, r => r.pre, 1],
+  ["close", "收盤", r => pf(r.close), r => r.close, 1],
+  ["gap", "利差", r => `${pct(r.gap)}${r.delay ? ` <span class="st dl" title="延緩收盤">延</span>` : ""}`, r => r.gap],
+  ["auc", "競價量（張）", r => fx(r.auc, 0), r => r.auc],
+  ["auc_pct", "佔量", r => r.auc_pct == null ? "–" : `${fx(r.auc_pct, 1)}%`, r => r.auc_pct, 1],
+  ["etf", "ETF 增減（張）", r => r.etf == null ? `<span class="faint" title="ETF 還沒公布">…</span>` : r.etf ? `<span class="${cls(r.etf)}">${r.etf > 0 ? "+" : ""}${fx(r.etf, 0)}</span>${pushed(r) ? ` <span class="st etf${r.gap < 0 ? " s" : ""}" title="ETF 同方向 ≥ 競價量 30%">推</span>` : ""}` : "0", r => r.etf],
+  ["liq", "日均值（億）", r => fx(r.liq, 1), r => r.liq, 1],
+  ["o", "隔天開盤", r => pct(r.o), r => r.o, 0, 1],
+  ["o5", "09:05", r => pct(r.o5), r => r.o5, 1, 1],
+  ["o30", "09:30", r => pct(r.o30), r => r.o30, 0, 1],
+  ["hl", "09:30 前高／低", r => r.hi == null ? "–" : `${pct(r.hi, 1)} / ${pct(r.lo, 1)}`, r => r.gap > 0 ? r.lo : r.hi, 1, 1],
+  ["c", "隔天收盤", r => pct(r.c), r => r.c, 0, 1],
+  ["back", "開盤回吐", r => r.back == null ? "–" : `${r.back}%`, r => r.back, 1, 1],
+];
+
+function render(){
+  const mine = new Set(Watch.list()), q = S.q.trim().toLowerCase();
+  const last = S.day === D.days[D.days.length - 1];
+  let rows = ROWS.filter(r => Math.abs(r.gap) >= S.th && (!S.dir || Math.sign(r.gap) === S.dir)
+    && (S.kind === "all" || (S.kind === "e") === isEtf(r.code)) && (!S.push || pushed(r)) && (!S.mine || mine.has(r.code))
+    && (q ? (r.code.startsWith(q) || r.name.toLowerCase().includes(q)) : TideLiq.pass(r.code)));
+  rows.sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap));
+  const nx = rows.filter(r => r.o != null), win = nx.filter(r => r.o * Math.sign(r.gap) < 0).length;
+  $("hint").textContent = `${rows.length} 檔` + (nx.length ? `・隔天開盤反向 ${win}/${nx.length}` : "");
+  const cols = COLS.filter(c => !(last && c[5]));
+  $("head").innerHTML = `<tr><th>股票</th>${cols.map(([k, t, , , hs]) => `<th class="n${hs ? " hide-s" : ""}${k === "o" ? " sep" : ""}">${t}</th>`).join("")}</tr>`;
+  $("body").innerHTML = rows.slice(0, S.n).map(r => `<tr>
+    <td><span class="sname"><a href="kline.html#s=${encodeURIComponent(r.code)}">${esc(r.name || r.code)}</a><span class="mono">${esc(r.code)}</span></span>${mine.has(r.code) ? `<span class="star" title="自選">★</span>` : ""}</td>
+    ${cols.map(([k, , f, v, hs]) => `<td class="n mono${hs ? " hide-s" : ""}${k === "o" ? " sep" : ""}"${dv(v(r))}>${f(r)}</td>`).join("")}</tr>`).join("")
+    || `<tr><td colspan="${cols.length + 1}" class="empty">沒有符合條件的股票</td></tr>`;
+  $("more").hidden = rows.length <= S.n;
+}
+
+function renderStats(){
+  const cells = D.stats.filter(s => s[3] >= S.slq && s[4] === S.skind);
+  const gb = D.gb, lab = i => i < gb.length - 1 ? `${gb[i]}～${gb[i + 1]}%` : `≥ ${gb[i]}%`;
+  const out = [];
+  [[0, "收盤往上跳", 1], [1, "收盤往下跳", -1]].forEach(([dir, title, sg]) => {
+    out.push(`<tr class="grp"><td colspan="9">${title}</td></tr>`);
+    [[null, "全部"], [1, "ETF 推的"], [0, "非 ETF"]].forEach(([eb, et]) => {
+      for (let g = -1; g < gb.length; g++) {
+        if (eb === null && g >= 0) continue;
+        if (eb !== null && g < 0) continue;
+        const cs = cells.filter(s => s[0] === dir && (eb === null || s[2] === eb) && (g < 0 || s[1] === g) && (g >= 0 || s[1] >= 1));
+        const t = cs.reduce((a, s) => a.map((x, i) => x + s[5 + i]), [0, 0, 0, 0, 0, 0, 0, 0]);
+        const n = t[0];
+        if (!n) continue;
+        const name = eb === null ? `全部（|利差| ≥ ${gb[1]}%）` : `${et}・${lab(g)}`;
+        const w = k => `${fx(t[k] / n * 100, 0)}%`;
+        out.push(`<tr${eb === null ? ' class="sum"' : ""}><td>${name}</td><td class="n mono">${fx(n, 0)}</td>
+          <td class="n mono sep">${pct(t[1] / n)}</td><td class="n mono">${w(4)}</td>
+          <td class="n mono sep">${pct(t[2] / n)}</td><td class="n mono">${w(5)}</td>
+          <td class="n mono sep">${pct(t[3] / n)}</td><td class="n mono">${w(6)}</td>
+          <td class="n mono sep">${fx(t[7] / n, 0)}%</td></tr>`);
+      }
+    });
+  });
+  $("sbody").innerHTML = out.join("") || `<tr><td colspan="9" class="empty">沒有資料</td></tr>`;
+  $("shint").textContent = `${String(D.from).slice(0, 4)}/${dTxt(D.from)}～${String(D.to).slice(0, 4)}/${dTxt(D.to)}・平均報酬`;
+}
+
+function pick(d){
+  S.day = String(d); S.n = 100;
+  if (location.hash !== `#d=${S.day}`) history.replaceState(null, "", `#d=${S.day}`);
+  load(); render();
+}
+
+function chips(id, key, conv = x => x){
+  $(id).querySelectorAll("button").forEach(b => b.onclick = () => {
+    $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    S[key] = conv(b.dataset.v); key[0] === "s" ? renderStats() : render();
+  });
+}
+
+fetch("data/closegap.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
+  D = d;
+  const cnt = x => { const rs = d.rows[x] || []; const big = rs.filter(r => Math.abs(r[5]) >= 1.5 && !r[0].startsWith("00"));
+    return [big.filter(r => r[5] > 0).length, big.filter(r => r[5] < 0).length]; };
+  $("days").innerHTML = [...d.days].reverse().map(x => { const [u, n] = cnt(x);
+    return `<button data-v="${x}" aria-pressed="false">${dTxt(x)}<small>${u}</small><small class="dn">${n}</small></button>`; }).join("");
+  $("days").querySelectorAll("button").forEach(b => b.onclick = () => pick(b.dataset.v));
+  chips("dir", "dir", Number); chips("th", "th", Number); chips("kind", "kind");
+  chips("slq", "slq", Number); chips("skind", "skind", Number);
+  $("push").onchange = e => { S.push = e.target.checked; render(); };
+  $("mine").onchange = e => { S.mine = e.target.checked; render(); };
+  $("q").oninput = e => { S.q = e.target.value.toLowerCase(); render(); };
+  $("more").onclick = () => { S.n += 200; render(); };
+  document.addEventListener("tide:watch", render);
+  TideLiq.mount("liq", () => { if (D && S.day) { load(); render(); } });
+  const h = (location.hash.match(/d=(\d{8})/) || [])[1];
+  pick(h && d.rows[h] ? h : d.days[d.days.length - 1]);
+  renderStats();
+}).catch(e => { $("sub").textContent = "資料載入失敗"; console.error(e); });
+</script>
+</body>
+</html>
