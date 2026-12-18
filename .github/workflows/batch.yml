@@ -128,7 +128,7 @@ jobs:
               [ $wk = 0 ] && on tdcc
               [ $wk = 1 ] && on macro
               on commod
-              if [ $wk = 1 ]; then on cb; on treasury; on alert; on margin; on etf_intraday; fi ;;
+              if [ $wk = 1 ]; then on cb; on treasury; on alert; on margin; on etf_intraday; on closegap; fi ;;
             evening)
               on financials
               # 00713 定審自算的 FinMind 現金流量＋股利：審核前後每天，其他時間每月 1 日
@@ -137,10 +137,10 @@ jobs:
               if [ $wk = 1 ]; then on alert; on adjust; on cb; on mops; on chips; on macro; on commod; on dusk_next; fi ;;
             dusk)
               on analyst; on mops; on treasury; on treasury_broker; on cb_broker; on insider_broker
-              [ $wk = 1 ] && on conf && on etf_intraday ;;
+              [ $wk = 1 ] && on conf && on etf_intraday && on closegap ;;
             night)
               on analyst
-              if [ $wk = 1 ]; then on alert; on margin_wait; on mops; on chips; on digest; on macro; on commod; on etf_intraday; on r713; fi ;;
+              if [ $wk = 1 ]; then on alert; on margin_wait; on mops; on chips; on digest; on macro; on commod; on etf_intraday; on closegap; on r713; fi ;;
           esac
           echo "slot=$slot" >> "$GITHUB_OUTPUT"
           echo "時段 $slot，平日=$wk，日期 $dom"; cat "$GITHUB_OUTPUT"
@@ -292,6 +292,16 @@ jobs:
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
         run: python -u fetch_etf_intraday.py --days 3 --max-minutes 20
+
+      - name: 收盤利差（13:25 前最後價 vs 收盤競價，隔天收斂）
+        if: always() && steps.s.outputs.closegap == '1'
+        continue-on-error: true
+        # FinMind 整天全市場逐筆（storage_objects，一天一次請求約 3 秒）；當天檔還沒出來就下一個時段再抓
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: |
+          pip install -q pandas pyarrow
+          python -u fetch_close_spread.py --days 5 --max-minutes 10
 
       - name: 00713 定審自算資料（FinMind 現金流量＋股利，市值前 300 大）
         if: always() && steps.s.outputs.r713fetch == '1'
