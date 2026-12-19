@@ -90072,7 +90072,13 @@ date,key,close,source
 2026-12-17,wti,81.51,yahoo
 2026-12-17,zinc,3525.0,sinag
 2026-12-18,aluminum,2740.5,sinag
+2026-12-18,bci,5045.0,cnyes
+2026-12-18,bcti,2750.0,cnyes
+2026-12-18,bdi,3172.0,cnyes
+2026-12-18,bdti,4351.0,cnyes
+2026-12-18,bpi,2289.0,cnyes
 2026-12-18,brent,88.23,yahoo
+2026-12-18,bsi,1908.0,cnyes
 2026-12-18,ccfi,1889.1,sse
 2026-12-18,ccfi_eu,1981.18,sse
 2026-12-18,ccfi_usw,1517.37,sse
