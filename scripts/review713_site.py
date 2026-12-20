@@ -295,7 +295,7 @@ def compute(root, today=None, cutoff=None):
 
 
 KEEP = int(os.environ.get("R713_KEEP", "35"))      # 既有成分股留幾檔（Leo 表：35；新增 15）
-TOP100 = int(os.environ.get("R713_TOP100", "25"))  # 市值前 100 大至少幾檔（Leo 表：25）
+TOP100 = int(os.environ.get("R713_TOP100", "25"))  # 市值前 100 大至少幾檔（Leo 2026-12-20 確認 25）
 
 
 def select(s, cutoff):
