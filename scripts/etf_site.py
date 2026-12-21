@@ -325,7 +325,9 @@ def write_tip(data_dir, root, out_path):
 
 
 # ---------------- ETF 買賣超（主動式＋現金申贖的被動式） ----------------
-ACTIVE_COLS = ["e", "n", "date", "code", "d", "da", "px", "u"]  # u：只有「投信非ETF」列有，當天未公布 ETF 對該股的持股
+ACTIVE_COLS = ["e", "n", "date", "code", "d", "da", "px", "u", "t"]
+# u、t 只有「投信非ETF」列有：u＝當天未公布 ETF 對該股的持股；t＝當天投信買賣超總數（證交所，股）。
+# 非ETF 推估值 |d| < 1000 股時 d 記 0（只為了帶 t，網頁會把投信總數顯示出來）
 
 
 def _units_book(data_dir):
@@ -494,9 +496,11 @@ def _add_fund(data_dir, etfs, rows, names, held, prices, until, max_n):
                 continue
             r = t - etf_sum.get((d, c), 0)
             if abs(r) < 1000:
-                continue
+                if not t:
+                    continue
+                r = 0
             names.setdefault(c, nm or c)
-            rows.append([fe, d, d, c, round(r), round(r), px.get(c), round(unk.get(c, 0))])
+            rows.append([fe, d, d, c, round(r), round(r), px.get(c), round(unk.get(c, 0)), round(t)])
     if not out_days:
         return
     order = {d: len(out_days) - 1 - i for i, d in enumerate(out_days)}
