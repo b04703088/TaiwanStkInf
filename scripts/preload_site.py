@@ -44,6 +44,7 @@ PAGES = {
     "insider.html": ["data/insider/insider.json", "data/days.json", "data/insider/brokers.json", "{daily}"],
     "limitup.html": ["data/limitup.json"],
     "closegap.html": ["data/closegap.json"],
+    "rebaltrack.html": ["data/rebaltrack.json"],
     "signal.html": ["data/signal.json"],
     "local.html": ["data/broker/local.json"],
     "margin.html": ["data/margin/market.json", "data/margin/stocks.json", "data/margin/delev.json",
