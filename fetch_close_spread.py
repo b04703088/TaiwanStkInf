@@ -13,10 +13,13 @@
   code, pre, pre_t, close, auc_t, auc_lots, day_lots, gap   當天
   n_open, n_0905, n_0930, n_hi30, n_lo30                    隔天：開盤第一筆、09:05／09:30 前最後一筆、09:30 前最高／最低
 抓隔天時順便把前一個交易日檔的 n_* 欄補上。
+另存 data/closegap/all/<YYYY>/<YYYYMMDD>.csv：全部上市櫃股票（4 碼）的 code, gap(%), auc_lots，
+給 ETF 調整進度頁算成分股逐日累積利差（≥1% 檔沒有的小利差也要算進去）。
 
 用法:
     python fetch_close_spread.py                      # 最近 5 個交易日沒抓過的
     python fetch_close_spread.py --since 2025-01-01   # 回補
+    python fetch_close_spread.py --all-since 2025-01-01  # 只補 all/ 全市場利差檔
 需要 pandas、pyarrow（讀 parquet）。
 """
 import argparse
@@ -63,6 +66,21 @@ def read(d):
         return None
     with p.open(encoding="utf-8") as fp:
         return list(csv.DictReader(fp))
+
+
+def path_all(d):
+    return OUT / "all" / d[:4] / f"{d}.csv"
+
+
+def write_all(d, rows):
+    p = path_all(d)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(".tmp")
+    with tmp.open("w", encoding="utf-8", newline="") as fp:
+        w = csv.writer(fp)
+        w.writerow(["code", "gap", "auc_lots"])
+        w.writerows(sorted(rows))
+    os.replace(tmp, p)
 
 
 def write(d, rows):
@@ -180,7 +198,9 @@ def summarize(df, codes=None):
         rows.append({"code": sid, "pre": fmt(r.pre), "pre_t": r.pre_t, "close": fmt(r.close), "auc_t": r.auc_t,
                      "auc_lots": int(r.auc_lots), "day_lots": int(r.day_lots), "gap": "%.4f" % (r.gap * 100)})
     early = {sid: {k: fmt(v) for k, v in r.items()} for sid, r in e.iterrows()}
-    return rows, early
+    allrows = [(sid, "%.2f" % (r.gap * 100), int(r.auc_lots if r.auc_lots == r.auc_lots else 0))
+               for sid, r in x.iterrows() if re.fullmatch(r"\d{4}", sid)]
+    return rows, early, allrows
 
 
 def main():
@@ -188,6 +208,7 @@ def main():
     ap.add_argument("--days", type=int, default=5)
     ap.add_argument("--since", help="回補起日 YYYY-MM-DD")
     ap.add_argument("--until", help="回補迄日 YYYY-MM-DD（含）")
+    ap.add_argument("--all-since", help="只補 all/ 全市場利差檔的起日 YYYY-MM-DD")
     ap.add_argument("--max-minutes", type=float, default=20)
     a = ap.parse_args()
     token = os.environ.get("FINMIND_TOKEN", "").strip()
@@ -196,6 +217,24 @@ def main():
         return
     t_end = time.time() + a.max_minutes * 60
     days = trading_days()
+    if a.all_since:
+        s = a.all_since.replace("-", "")
+        for d in [d for d in days if d >= s and not path_all(d).exists()]:
+            if time.time() > t_end:
+                log("時間到，剩下的下次再抓")
+                break
+            t0 = time.time()
+            try:
+                df = download(d, token)
+            except NotYet as e:
+                log(d, "逐筆還沒有：", e)
+                continue
+            rows, _, allrows = summarize(df, listed(d))
+            write_all(d, allrows)
+            if read(d) is None:
+                write(d, rows)
+            log(d, f"all {len(allrows)} 檔，{time.time() - t0:.0f} 秒")
+        return
     if a.since:
         s = a.since.replace("-", "")
         idx = max(0, next((i for i, d in enumerate(days) if d >= s), len(days)) - 1)
@@ -211,7 +250,7 @@ def main():
         cur = read(d)
         prev = read(todo[i - 1]) if i else None
         need_prev = bool(prev) and all(not r.get("n_open") for r in prev)
-        if cur is not None and not need_prev:
+        if cur is not None and not need_prev and path_all(d).exists():
             continue
         t0 = time.time()
         try:
@@ -221,9 +260,11 @@ def main():
             if i >= len(todo) - 2:
                 break
             continue  # 歷史缺漏日跳過
-        rows, early = summarize(df, listed(d))
+        rows, early, allrows = summarize(df, listed(d))
         if cur is None:
             write(d, rows)
+        if not path_all(d).exists():
+            write_all(d, allrows)
         if need_prev:
             for r in prev:
                 r.update(early.get(r["code"], {}))

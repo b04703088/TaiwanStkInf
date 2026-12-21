@@ -1,0 +1,57 @@
+name: Backfill closegap all
+
+# 一次性回補 data/closegap/all（全市場每檔收盤利差，給 ETF 調整進度頁算累積利差）2025-01 起。
+# 用本分支的 fetch_close_spread.py（--all-since），資料直接 commit 到 main（只加 data/closegap/all）。已有的日期跳過，可重跑續補。
+on:
+  push:
+    branches: [claude/project-thread-miz0f8]
+    paths: [.github/workflows/backfill-closegap-all.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backfill-closegap-all
+  cancel-in-progress: true
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Backfill
+        timeout-minutes: 170
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: |
+          pip install -q pandas pyarrow
+          git fetch -q origin claude/project-thread-miz0f8
+          git show FETCH_HEAD:fetch_close_spread.py > fetch_close_spread.py
+          python -u fetch_close_spread.py --all-since 2025-01-01 --max-minutes 160
+
+      - name: Commit data
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/keep && cp -r data/closegap/all /tmp/keep/ 2>/dev/null || { echo "No data"; exit 0; }
+          for i in 1 2 3 4 5; do
+            git checkout -q -- . 2>/dev/null; git fetch -q origin main && git reset -q --hard origin/main
+            mkdir -p data/closegap && cp -r /tmp/keep/all data/closegap/
+            git add data/closegap/all
+            if git diff --cached --quiet; then echo "No new data"; exit 0; fi
+            git commit -q -m "data: 回補全市場收盤利差 data/closegap/all"
+            git push origin HEAD:main && exit 0
+            sleep $((10 * i))
+          done
+          exit 1
