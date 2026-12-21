@@ -3317,5 +3317,6 @@ date,series,value,source
 2026-12-18,usdtwd,33.0989,yahoo:TWD=X
 2026-12-18,vix,17.39,yahoo:^VIX
 2026-12-19,usdtwd,33.071,yahoo:TWD=X
-2026-12-21,dxy,106.32,yahoo:DX-Y.NYB
-2026-12-21,usdtwd,33.044,yahoo:TWD=X
+2026-12-21,dxy,106.205,yahoo:DX-Y.NYB
+2026-12-21,usdtwd,33.024,yahoo:TWD=X
+2026-12-21,vix,17.73,yahoo:^VIX
