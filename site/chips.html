@@ -310,7 +310,7 @@ fetch("data/chips/chips.json", {cache: "no-cache"}).then(r => r.json()).then(d =
   const m = d.market[d.market.length - 1] || [];
   $("sub").textContent = `${d.date.replaceAll("-", "/")}・三大法人買賣超、借券賣出、現股當沖每天晚上更新；集保大戶每週五更新。點表格的股票看近 20 日明細。`;
   $("stats").innerHTML = [["外資", m[1], "億"], ["投信", m[2], "億"], ["自營商", m[3], "億"], ["當沖占成交量", m[6], "%"]]
-    .map(([k, v, u]) => `<div class="stat"><div class="k">${k}${u === "億" ? "買賣超" : ""}</div><div class="v mono ${u === "億" ? cls(v) : ""}">${v == null ? "–" : (u === "億" && v > 0 ? "+" : "") + fx(v, u === "%" ? 1 : 1)}</div><div class="s">${u === "億" ? "億元（張數 × 收盤估算）" : "現股當沖股數 ÷ 成交股數"}</div></div>`).join("");
+    .map(([k, v, u]) => `<div class="stat"><div class="k">${k}${u === "億" ? "買賣超" : ""}</div><div class="v mono ${u === "億" ? cls(v) : ""}">${v == null ? "–" : (u === "億" && v > 0 ? "+" : "") + fx(v, u === "%" ? 1 : 1)}</div><div class="s">${u === "億" ? (m[7] ? "億元（證交所＋櫃買公布金額）" : "億元（張數 × 收盤估算）") : "現股當沖股數 ÷ 成交股數"}</div></div>`).join("");
   chipBind("mk", "mk"); TideLiq.mount("minv", () => render()); chipBind("mwho", "mwho", v => v, chart);
   $("noetf").onchange = e => { S.noetf = e.target.checked; render(); };
   $("more").onclick = () => { S.n += 50; render(); };

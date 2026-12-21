@@ -99,12 +99,13 @@
     落後＝資料日之後已經過了幾個交易日。多數投信當天晚上公告，凱基、統一等是隔天早上才公告，所以早上看到落後 1 天屬正常；落後 2 天以上就是漏抓。<br>
     權重加總偏低常見於主動式 ETF（持有現金），單獨出現不一定是錯。<br>
     抓完時間＝這一項的爬蟲抓完、資料存檔的時間（台北，到分）；之後若有補抓，會顯示最後一次補抓的時間。<br>
+    交叉驗證＝本來可以互相印證的數字彼此對照：三大法人合計＝各法人加總、融資券餘額＝前日＋買−賣−償還、大盤合計＝個股加總、官方法人金額≈個股張數×收盤，以及網站各頁的數字＝原始資料（收盤利差 ETF 增減、法人籌碼頁＝大盤頁、ETF 持股、投信、融資券、成交值濾網）。「異常」是同一個數字兩邊不一樣，「留意」是定義接近但差太多。<br>
     每天台北 09:10 左右 GitHub 會自動跑一次健檢；有「異常」時該次執行會失敗，GitHub 會寄通知信到帳號信箱。
   </p>
 </main>
 <footer class="site"><div class="wrap"><p class="note" style="margin:0">本頁於每次網站重建時產生。</p></div></footer>
 <script>
-const LABEL = {price:"股價", etf:"ETF", aum:"規模", broker:"分點", watch:"重點分點", tip:"行事曆", msci:"MSCI", cb:"CB詢圈", industry:"產業分類", mops:"重訊", chips:"法人籌碼", futures:"期權", market:"大盤", tdcc:"集保"};
+const LABEL = {price:"股價", etf:"ETF", aum:"規模", broker:"分點", watch:"重點分點", tip:"行事曆", msci:"MSCI", cb:"CB詢圈", industry:"產業分類", mops:"重訊", chips:"法人籌碼", futures:"期權", market:"大盤", tdcc:"集保", xcheck:"交叉驗證"};
 const TXT = {ok:"正常", warn:"留意", error:"異常"};
 let data, mode = "issue";
 // "2026-11-13 18:21" → "11/13 18:21"

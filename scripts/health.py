@@ -6,6 +6,7 @@
   ETF   每檔最新持股落後幾個交易日、成分股數、權重加總、檔數與前一份相比是否暴增暴減、股數是否缺漏
   分點   最新一天是否落後、檔數是否齊全
   規模   data/etf/aum/ 最新一天是否落後
+  交叉驗證 本來可以互相印證的數字（法人合計、融資券餘額、官方法人金額、網站 JSON 對原始資料…），見 scripts/crosscheck.py
 
 等級：ok 正常 / warn 需留意（可能是投信資料本身的狀況）/ error 幾乎可以確定漏抓或抓錯
 
@@ -26,6 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from fetch_broker import MIN_VALUE as BROKER_MIN_VALUE  # noqa: E402  分點全市場只抓成交金額 ≥ 這個數字的股票
+sys.path.insert(0, str(ROOT / "scripts"))
+import crosscheck  # noqa: E402
 TPE = timezone(timedelta(hours=8))
 
 # 門檻
@@ -159,7 +162,8 @@ def commit_times(paths):
     return res
 
 
-def check(data_dir=ROOT / "data", now=None):
+def check(data_dir=ROOT / "data", now=None, site_dir=None):
+    """site_dir：網站輸出資料夾（build_site 跑完各頁才呼叫），給了就連網站 JSON 一起交叉驗證。"""
     data_dir = Path(data_dir)
     now = now or datetime.now(TPE)
     hp = data_dir / "no_trading_days.txt"
@@ -445,6 +449,9 @@ def check(data_dir=ROOT / "data", now=None):
         age = (now.date() - datetime.strptime(d, "%Y-%m-%d").date()).days
         add("tdcc", "tdcc", "集保大戶持股", "warn" if age > 9 else "ok", d,
             f"{len(tdcc)} 週" + (f"，已 {age} 天沒更新（每週六更新）" if age > 9 else ""), rows=len(_read(tdcc[-1])), path=tdcc[-1])
+
+    # ---------- 交叉驗證 ----------
+    items.extend(crosscheck.check(data_dir, site_dir, ROOT))
 
     # 爬蟲完成時間：這一項資料檔最後一次被 commit 的時間（爬蟲抓完就 commit）
     times = commit_times([i["_path"] for i in items if "_path" in i])

@@ -58,15 +58,27 @@ def _read_day(f):
     return m
 
 
-def etf_flows(data_dir, root, n_days):
-    """{(YYYYMMDD, code): ETF 持股增減合計（股）}。"""
+def etf_flows(data_dir, root, n_days, tdays=None):
+    """{(YYYYMMDD, code): ETF 持股增減合計（股）}。
+
+    只算「前一份持股＝前一交易日」的一天期增減（同 ETF 買賣超頁「投信非ETF」、盤後重點）。
+    ETF 漏了幾天才又公布（例：國泰官網擋 12/11～12/15）時，那段跨多天的增減不能全算在公布那一天，略過。"""
     import etf_site
     p = etf_site.build_active(Path(data_dir), max_n=n_days + 5, exclude=etf_site.inkind_etfs(root), fund=False)
+    tdays = sorted(tdays if tdays is not None else daily(data_dir))
+    prev = {d: tdays[i - 1] for i, d in enumerate(tdays) if i}
+    one_day = set()   # (ETF 索引, YYYYMMDD)
+    for i, e in enumerate(p["etfs"]):
+        ds = [d.replace("-", "") for d in e["dates"]]
+        one_day |= {(i, d1) for d0, d1 in zip(ds, ds[1:]) if prev.get(d1) == d0}
     out = {}
     for r in p["rows"]:
-        k = (r[2].replace("-", ""), r[3])
+        d = r[2].replace("-", "")
+        if (r[0], d) not in one_day:
+            continue
+        k = (d, r[3])
         out[k] = out.get(k, 0) + r[4]
-    return out, {d.replace("-", "") for e in p["etfs"] for d in e["dates"][1:]}
+    return out, {d for _, d in one_day}
 
 
 def _bucket(v, cuts):
@@ -93,7 +105,7 @@ def build(data_dir, root=None):
     px = {d: _read_day(dfiles[d]) for d in tdays[i0:]}
     nxt = {d: tdays[i + 1] for i, d in enumerate(tdays[:-1])}
     try:
-        flows, etf_days = etf_flows(data_dir, root, len(cg_days))
+        flows, etf_days = etf_flows(data_dir, root, len(cg_days), tdays)
     except Exception as e:  # noqa: BLE001
         print("closegap: ETF 持股增減算不出來", repr(e))
         flows, etf_days = {}, set()
