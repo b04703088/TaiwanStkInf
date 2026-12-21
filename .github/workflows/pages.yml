@@ -27,6 +27,7 @@ on:
       - "scripts/*_site.py"
       - "scripts/etf_site.py"
       - "scripts/health.py"
+      - "scripts/crosscheck.py"
       - "scripts/broker_site.py"
       - "scripts/cb_site.py"
       - "scripts/industry_site.py"

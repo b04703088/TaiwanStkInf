@@ -258,7 +258,7 @@ def build(out: Path, days: int) -> list[str]:
         shutil.copy(out / "cb.html", out / page)
     stamp_built(out, datetime.now(timezone.utc))
     (out / "data" / "health.json").write_text(
-        json.dumps(health.check(ROOT / "data"), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        json.dumps(health.check(ROOT / "data", site_dir=out), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     preload_site.write_slices(out)  # 個股小檔：讀上面各頁寫好的 JSON
     preload_site.inject(out)        # 每頁 <head> 先抓資料（換頁加速）
     return dates

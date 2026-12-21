@@ -2,7 +2,9 @@
 
   data/chips/chips.json   {date, days, market, cols, rows, tdcc}
       days    最近 MARKET_N 個交易日
-      market  每天 [date, 外資, 投信, 自營商, 三大法人（億元，張數 × 收盤估算）, 借券賣出餘額（億元）, 當沖占成交量 %]
+      market  每天 [date, 外資, 投信, 自營商, 三大法人（億元）, 借券賣出餘額（億元）, 當沖占成交量 %, 官方]
+              法人金額有證交所 BFI82U＋櫃買公布金額（data/market/inst.csv，大盤頁同一份）就用官方的（官方＝1），
+              沒有才用張數 × 收盤估算（官方＝0）。估算的自營商會差很多：官方含權證、櫃買官方不含 ETF。
       rows    最新一天每檔一列（欄位見 ROW_COLS；張數單位：張）
       tdcc    {date, prev}：最新一週與前一週的集保資料日期
   data/chips/s/<代號>.json 個股近 SERIES_N 個交易日 {d, c, f, t, dl, sbl, dt}＋集保週資料 {w, p1000, holders}
@@ -16,6 +18,26 @@ from datetime import date, timedelta
 from pathlib import Path
 
 MARKET_N = 120
+
+
+def official_inst(data_dir):
+    """data/market/inst.csv（證交所 BFI82U＋櫃買法人金額）→ {日期: {f, t, d, i}}（元），上市櫃兩邊都有的日子才算。"""
+    p = Path(data_dir) / "market" / "inst.csv"
+    if not p.exists():
+        return {}
+    acc = {}
+    with p.open(encoding="utf-8") as fp:
+        for r in csv.DictReader(fp):
+            v = [_f(r.get(k)) for k in ("f", "fd", "t", "d_self", "d_hedge")]
+            if any(x is None for x in v):
+                continue
+            a = acc.setdefault(r["date"], {"n": set(), "f": 0.0, "t": 0.0, "d": 0.0})
+            a["n"].add(r["market"])
+            a["f"] += v[0] + v[1]
+            a["t"] += v[2]
+            a["d"] += v[3] + v[4]
+    return {d: {"f": a["f"], "t": a["t"], "d": a["d"], "i": a["f"] + a["t"] + a["d"]}
+            for d, a in acc.items() if a["n"] >= {"TWSE", "TPEx"}}
 SERIES_N = 250          # 個股走勢保留天數（K 線頁副圖也用，約一年）
 LOOK = 60           # 算排行、連買要讀幾天
 ROW_COLS = ["code", "name", "market", "close", "value",
@@ -91,8 +113,8 @@ def tdcc_weeks(data_dir, n=26):
     return [(f.stem, {r["code"]: r for r in _read(f)}) for f in files]
 
 
-def build(days, weeks):
-    """回傳 (chips.json payload, {code: 個股 payload}, {code: 選股欄位})。"""
+def build(days, weeks, official=None):
+    """official：official_inst() 的官方法人金額（沒有就全用張數 × 收盤估算）。回傳 (chips.json payload, {code: 個股 payload}, {code: 選股欄位})。"""
     if not days:
         return None, {}, {}
     look = days[-LOOK:]
@@ -160,6 +182,7 @@ def build(days, weeks):
         screen[code] = {"f5": row["f5"], "fs": row["fs"], "t5": row["t5"], "ts": row["ts"], "i5": row["i5"],
                         "sbl": row["sbl"], "sbl5": row["sbl5"], "dt": row["dt"],
                         "big": p1000, "big_d": big_d, "hold_d": hold_d}
+    official = official or {}
     market = []
     for d, dd, px in days[-MARKET_N:]:
         tot = {"f": 0.0, "t": 0.0, "d": 0.0, "i": 0.0, "sbl": 0.0}
@@ -179,8 +202,11 @@ def build(days, weeks):
             if dv is not None and v:
                 dtv += dv
                 vol += v
+        off = official.get(d)
+        if off:
+            tot.update(off)
         market.append([d] + [round(tot[k] / 1e8, 1) for k in ("f", "t", "d", "i", "sbl")] +
-                      [round(dtv / vol * 100, 2) if vol else None])
+                      [round(dtv / vol * 100, 2) if vol else None, 1 if off else 0])
     per = {}
     for code in last:
         sd = days[-SERIES_N:]
@@ -207,7 +233,7 @@ def build(days, weeks):
 def write_chips(data_dir, out_dir):
     """回傳選股頁用的 (欄位, {code: {欄位: 值}})；沒有資料回傳 None。"""
     days = load(data_dir, max(MARKET_N, SERIES_N, LOOK))
-    payload, per, screen = build(days, tdcc_weeks(data_dir))
+    payload, per, screen = build(days, tdcc_weeks(data_dir), official_inst(data_dir))
     if payload is None:
         return None
     out = Path(out_dir)
