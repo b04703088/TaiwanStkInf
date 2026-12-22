@@ -43,7 +43,8 @@ DEL_EARLY = 0.02         # 而且刪除股當天合計賣掉 ≥ 全部刪除股
 ACT_PEAK = 0.15          # 新增＋刪除股單日調整金額 ≥ 高峰那天 15% 算有在換
 ADJ_MIN = 0.10           # 其他成分股期間累積調整 ≥ 開始前股數 10% 列為「調權重」
 ADJ_TOP = 15
-COLS = ["type", "code", "name", "base", "now", "cum", "prog", "est", "cumgap", "day"]
+COLS = ["type", "code", "name", "base", "now", "cum", "prog", "est", "cumgap", "day", "tgt"]
+# est：0＝實際（刪除股、已換完）；1＝照刪除股進度或天數估；2＝有權重邏輯的目標張數（tgt）算出來的
 
 
 def _f(s):
@@ -137,6 +138,24 @@ def tip_events(root, data_dir):
     return out
 
 
+def load_targets(data_dir):
+    """{(ETF, 生效年月 YYYYMM): (來源說明, 更新日, {代號: 目標張數})}：有權重邏輯的 ETF 才有。
+    00919：data/review919/weights_<YYYYMM>.json（定審頁權重模型，rows.T，剔除 outs＝0）
+    00713：data/review713/weights_<YYYYMM>.json（換股節奏推算，rows.tgt）"""
+    out = {}
+    for f in sorted((Path(data_dir) / "review919").glob("weights_*.json")):
+        j = json.loads(f.read_text(encoding="utf-8"))
+        t = {r["code"]: float(r["T"]) for r in j.get("rows", []) if r.get("T") is not None}
+        t.update({r["code"]: 0.0 for r in j.get("outs", [])})
+        out[("00919", f.stem[-6:])] = ("00919 定審頁權重模型（股利率加權、15%／65% 上限、0.5% 下限）", j.get("updated", ""), t)
+    for f in sorted((Path(data_dir) / "review713").glob("weights_*.json")):
+        j = json.loads(f.read_text(encoding="utf-8"))
+        t = {r["code"]: float(r["tgt"]) for r in j.get("rows", []) if r.get("tgt") is not None}
+        m = j.get("meta", {})
+        out[("00713", f.stem[-6:])] = ("換股前持股＋已做天數平均每天張數 × 8 天（元大固定 8 個交易日換完）", m.get("made", ""), t)
+    return out
+
+
 def detected_events(days, official_anchor_idx):
     """成分股名單變動的群（相隔 ≤ 10 個交易日併成一群）→ [(錨點 index, 新增, 刪除)]。"""
     ch = []
@@ -183,7 +202,7 @@ def ratios(days, lo, hi, skip):
     return r
 
 
-def build_event(days, anchor, adds, dels, prices, adj_ev, past_len, latest):
+def build_event(days, anchor, adds, dels, prices, adj_ev, past_len, latest, targets=None):
     n = len(days)
     lo, hi = max(0, anchor - BACK), min(n - 1, anchor + FWD)
     if lo >= hi:
@@ -215,6 +234,11 @@ def build_event(days, anchor, adds, dels, prices, adj_ev, past_len, latest):
                 any((lambda x, p: p > 0 and -x >= DEL_START * p)(*adj(i, c)) for c in dels):
             start = i
             break
+    # Leo 2026-12-22：有新增股的，起始日＝投信第一天買進新增股（提前零星賣的日子不算進期間）
+    first_buy = next((i for i in range(lo + 1, hi + 1)
+                      if any(days[i][1].get(c, 0) > 0 and days[i - 1][1].get(c, 0) == 0 for c in adds)), None)
+    if first_buy is not None and first_buy <= big[-1]:
+        start = first_buy
     end = big[-1]
     base_i = start - 1
     base = days[base_i][1]
@@ -256,7 +280,15 @@ def build_event(days, anchor, adds, dels, prices, adj_ev, past_len, latest):
         prog = None
         if typ == "del" and b > 0:
             prog = max(0.0, min(1.0, 1 - now / (b * R)))
-        return [typ, c, "", round(b / 1000), round(now / 1000), round(cum), prog, 0, cr, cells]
+        tgt = None
+        if targets is not None and ongoing:
+            tgt = 0 if typ == "del" else targets.get(c)
+        if tgt is not None and typ != "del":
+            b_l = b * R / 1000
+            need = tgt - b_l
+            prog = max(0.0, min(1.0, (now / 1000 - b_l) / need)) if abs(need) >= 1 else 1.0
+        return [typ, c, "", round(b / 1000), round(now / 1000), round(cum), prog, 2 if tgt is not None and typ != "del" else 0,
+                cr, cells, None if tgt is None else round(tgt)]
 
     for typ, cs in (("add", adds), ("del", dels)):
         for c in cs:
@@ -267,7 +299,7 @@ def build_event(days, anchor, adds, dels, prices, adj_ev, past_len, latest):
     del_prog = [x[6] for x in rows if x[0] == "del" and x[6] is not None]
     dp = sum(del_prog) / len(del_prog) if del_prog else None
     for x in rows:
-        if x[0] == "add":
+        if x[0] == "add" and x[7] != 2:
             if not ongoing:
                 x[6] = 1.0
             elif dp is not None:
@@ -284,7 +316,13 @@ def build_event(days, anchor, adds, dels, prices, adj_ev, past_len, latest):
         if b > 0 and abs(tot) >= ADJ_MIN * b:
             px = prices.get(days[end][0]).get(c)
             others.append((abs(tot) * (px[0] if px and px[0] else 0), c))
-    for _, c in sorted(others, reverse=True)[:ADJ_TOP]:
+    picked = [c for _, c in sorted(others, reverse=True)[:ADJ_TOP]]
+    if targets is not None and ongoing:  # 有權重邏輯目標的續留股：目標跟開始前差 ≥ 5% 都列
+        for c, t in targets.items():
+            b = base.get(c, 0) / 1000
+            if c not in skip and c not in picked and b > 0 and abs(t - b) >= 0.05 * b:
+                picked.append(c)
+    for c in picked:
         x = row("adj", c)
         rows.append(x)
     for x in rows:
@@ -327,6 +365,7 @@ def build(root):
         with ip.open(encoding="utf-8") as fp:
             idx_name = {r["etf"]: r["index"] for r in csv.DictReader(fp)}
     tip = tip_events(root, data)
+    tgts = load_targets(data)
     prices = Prices(data)
     sys.path.insert(0, str(root))
     global adjust
@@ -361,13 +400,16 @@ def build(root):
         cands.sort()
         past = []
         for a, ad, dl, kind, ann, eff, idx in cands:
-            ev = build_event(days, a, ad, dl, prices, adj_ev, median(past) if past else 5, latest)
+            tg = tgts.get((etf, (eff or "")[:6]))
+            ev = build_event(days, a, ad, dl, prices, adj_ev, median(past) if past else 5, latest, tg[2] if tg else None)
             if not ev:
                 continue
             if ev["status"] == "done":
                 past.append(len(ev["days"]))
             for x in ev["rows"]:
                 x[2] = prices.names.get(x[1]) or hnames.get(x[1], "")
+            if tg and ev["status"] == "ongoing":
+                ev.update({"tgt_src": tg[0], "tgt_made": tg[1]})
             ev.update({"etf": etf, "name": ename, "index": idx if idx and idx != "不適用" else "",
                        "kind": kind, "ann": ann, "eff": eff})
             events.append(ev)
