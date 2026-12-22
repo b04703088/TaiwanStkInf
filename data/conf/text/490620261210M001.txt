@@ -1,0 +1,501 @@
+[p.1]
+  群益金鼎證券26Q4投資論壇
+  正文科技股份有限公司 (4906)
+  2026 年 12 月 10 日
+  Innovating Today
+  Connecting the Future
+
+[p.3]
+  地緣政治風險與機會
+  • 供應鏈多元化與轉單效應
+  • 「美國製造」
+
+[p.4]
+  破界前行，與 AI 成長
+  AI 產業  非 AI 產業
+  電信  能源
+  數據中心  網通
+  傳統製造
+  硬體  餐飲食
+  AI晶片與
+  品
+  晶圓代工
+  消費性  紡織
+  電子
+  醫療
+  數位  保健
+  媒體
+  金融
+  企業流
+  程委外
+  機器
+  雲端服務  人  汽車
+  供應  零售
+  航太
+
+[p.5]
+  Top 10 光模組供應商
+  公司名稱  國籍  製造地
+  1  Innolight 中際旭創  中國  中國、泰國、馬來西亞
+  2  Coherent  美國  馬來西亞、泰國、中國、美國
+  3  Eoptolink 新易盛  中國  中國、泰國
+  4  Huawei 華為  中國  中國
+  5  Accelink 光迅  中國  中國
+  6  Hisense 海信  中國  中國、美國
+  7  Lumentum  美國  泰國、中國
+  HG Genuine
+  8  中國  中國、泰國
+  華工正源
+  Source Photonics
+  9  中國  中國、臺灣
+  索爾斯光電
+  10  AAOI  美國  中國、臺灣、美國
+  -  臺灣  臺灣、越南、美國
+
+[p.6]
+  November 30, 2026
+
+[p.7]
+  正文事業佈局
+  數據中心網路
+  •  頻外管理（OOBM）
+  •  光收發模組（optical
+  transceiver)
+  •  50G PON  •  AI閘道器  • 用戶終端（User Terminal）
+  寬頻  •  Wi-Fi 8  邊緣AI  •
+  衛星/
+  系統模組（SoM）  • 天線模組
+  •  DOCSIS 4.0  •  軟體  FWA  • 毫米波（mmWave）
+
+[p.8]
+  營運回顧與未來展望
+
+[p.9]
+  合併綜合損益表
+  2026  2026  2026  2026  2025
+  單位：新台幣仟元
+  第一季  第二季  第三季  前三季累計  前三季累計
+  營業收入  3,112,326  3,612,675  4,850,172  11,575,173  12,908,167
+  營業成本  2,790,109  3,173,533  4,199,364  10,163,006  11,138,214
+  322,217  439,142  650,808  1,412,167  1,769,953
+  營業毛利
+  (10.4%)  (12.2%)  (13.4%)  (12.2%)  (13.7%)
+  營業費用  526,984  555,148  567,756  1,649,888  1,654,267
+  營業利益/ 損失  -204,767  -116,006  83,052  -237,721  115,686
+  營業外收入及支出  61,174  61,711  51,958  174,843  -290,041
+  稅前淨利（損）  -143,593  -54,295  135,010  -62,878  -174,355
+  本期淨利（損）  -131,144  -31,365  116,427  -46,082  -200,441
+  每股盈餘/ 損失（新台幣元）  -0.32  -0.10  0.25  -0.15  -0.45
+  單位：新台幣仟元  2026 九月  2026 十月
+  單月營收  1,643,417  1,616,040
+
+[p.10]
+  回顧 2026，展望 2027
+  打造可擴展的營運根基，蓄勢迎接成長
+  1. 營運築底回穩
+  •  商業模式轉型進入尾聲，穩固營收季增成長
+  •  逐步改善毛利率，抵禦原物料成本壓力
+  2. 強化全球產能布局
+  於美國、臺灣、越南、印度及捷克建置具擴展性的製造據點
+  3. 新技術開發與客戶驗證
+  推動客戶送樣與驗證，將新技術投資轉化為可切入市場的產品
+
+[p.11]
+  正文全球據點
+  強化生產韌性、可擴展性與先進技術
+  印度廠
+  與Dixon合資
+  美國廠  光學組件
+  與Starman合資
+  高速光收發模組
+  臺灣湖口廠
+  捷克廠  導入先進生產技術
+  服務歐洲在地市場
+  越南廠
+  大規模生產
+
+[p.12]
+  回顧 2026，展望 2027
+  與在地夥伴合資
+  1.  在地生產與政府補助
+  •  Starman New Photonics 的紐澤西廠區計畫，已獲准最高 3,750 萬美元的
+  紐澤西經濟發展局（NJEDA）稅額抵減。
+  •  Dixon Electroconnect 為印度電子零組件製造方案（ECMS）的受惠企業。
+  2.  資本效率
+  降低先進光模組製造所需的高額資本支出風險。
+  3. 快速擴充產能
+  善用既有可用基礎設施，加快產線建置速度，以滿足強勁的市場需求。
+
+[p.13]
+  回顧 2026，展望 2027
+  高速光模組產能規劃
+  最快 2026 第四季結束前，建置年產 2 百萬支
+  臺灣湖口廠  •  EIC/PIC 整合：已完成，2027 年逐步擴展至年產 4 百萬支
+  •  光學對準/組裝：部分已完成，其他機台陸續交貨、驗收中
+  • 第一階段：年產 1 百萬支
+  美國廠
+  • 第二階段：年產 5 百萬支
+  2027 年第四季完成新光電大樓建置
+  越南廠
+  •  預計規劃未來產能至年產 8 百萬支
+
+[p.14]
+  回顧 2026，展望 2027
+  營收結構
+  2026 Q1-Q3 產品組合  2026 Q1-Q3 市場占比
+  其他, 18%  亞洲與其他國家
+  14%
+  Wi-Fi 模組  整合型產品  歐洲
+  9%  28%  26%
+  電信基礎建設, 3%
+  北美洲
+  家庭聯網
+  60%
+  41%
+
+[p.15]
+  產業趨勢與正文核心技術
+
+[p.16]
+  正文核心技術焦點
+  1. 數據中心網路基礎建設
+  2. 邊緣 AI 整合
+  3. 寬頻接取
+
+[p.17]
+  正文核心技術焦點
+  1. 數據中心基礎建設
+  頻外管理（OOBM）、光模組（optical transceiver）
+
+[p.18]
+  數據中心基礎建設
+  頻外管理（Out-of-Band Management, OOBM）
+  傳統頻外網路  基於被動式光纖網路（PON）的頻外管理
+  伴隨銅纜佈線負擔  採用光纖連接
+  2026 至 2030 年間，數據中心 PON 的年複合
+  成長率預計達 52%。– 根據 Dell’Oro Group
+
+[p.19]
+  光模組產業趨勢
+  高速 800G、1.6T 光模組強勁需求
+  全球出貨量預估
+  800G  1.6T  3.2T
+  250
+  過去以自有產能為主
+  200
+  (百萬單位)
+  150
+  100
+  轉向更高度依賴外包模式
+  50
+  0
+  2026  2027  2028  2029  2030
+  來源：綜合市場預估
+
+[p.20]
+  光模組產業趨勢
+  地緣政治風險與轉單效應
+  光模組供應鏈比重
+  ~90%
+  中國或中資供應鏈  其他
+  • 中國/中資供應鏈主導約 9 成光模組市場
+  • 地緣政治風險與國安疑慮加速供應鏈多元化
+  • 臺灣製造商受惠轉單效應
+
+[p.21]
+  光模組產業趨勢
+  技術迭代時刻，臺灣掌握供應鏈生態系
+  標準化商品  轉向高附加價值能力
+  傳統模組單純組裝  整合前段晶圓製程與先進封裝平台
+  •  新進科技業者切入市場的關鍵門檻
+  •  臺灣具備從晶圓代工、封測代工（OSAT）與
+  先進封裝、光電測試、高精度光學組裝以及
+  伺服器 ODM 等上下游整合能力。
+
+[p.22]
+  光模組
+  正文競爭力與策略布局
+  在 PON 與低速光模組  新竹廠產能升級
+  市場領導地位
+  臺灣新竹廠高規格無塵室建置完成
+  - 被動式光纖網路終端設備出貨量最大  並投資先進製程設備
+  - 預計為 Tier 1 客戶出貨超過 1 百萬支低速光模組
+  高頻訊號處理專家  關係企業綜效
+  800G 以上高速光模組涉及高頻訊號處理技術  轉投資光學解決方案供應商
+  如 威世波 與 Fottu
+  即正文核心強項
+  網羅光電專業人才  多方策略合作
+  延攬光學領域專家加入正文
+  與 NewPhotonics 及其他策略夥伴合
+  組織專業團隊
+  作 800G、1.6T、3.2T 高速光模組開發
+
+[p.23]
+  光模組
+  正文核心技術：光引擎先進封裝
+  光引擎構造
+  Electrical I/O  Optical Fiber
+  Electrical  Photonics
+  Interface  Domain  Array Unit (FAU)
+  Domain  Laser
+  (from ASIC)  Source
+  (Inside/
+  External)
+  TX: Optical  Prism
+  TX Data  Modulator
+  Microlens
+  TIA/ Driver  Array
+  Optical  Optical
+  Integrated
+  amplifiers  Signals
+  Circuit (IC)
+  (To/From
+  RX: Photo-  Fiber Array)
+  RX Data  Optical
+  detector
+  Interface
+  Optical I/O
+  (Fiber)
+  to/from
+  Data Center
+  Control  Control  Passive Components
+  (Mux/DeMux, Waveguide
+  Network
+  & Power  Logic & Bias  Optical Interface
+  Couplers/Splitters etc.)
+  (Waveguide-to-fiber)
+
+[p.24]
+  光模組
+  光學互聯構造演進
+  PO (Pluggable Optics)  LPO (Linear-Drive Pluggable Optics)
+  OE  DSP  OE
+  Data  Data
+  DSP  OE  DSP  Center  OE  Center
+  Network  Network
+  OE  DSP  OE
+  DSP  Switch device  Switch device
+  Pluggable  External  Pluggable  External
+  optical modules  fiber array  optical modules  fiber array
+  OE
+  NPO (Near-Packaged Optics)  CPO (Co-Packaged Optics)
+  Optical Engine
+  External  External  CPO
+  fiber array  fiber array  fiber array
+  ASIC  OE  OE
+  OE  OE
+  Data
+  Center
+  OE
+  Switch ASIC  OE  OE
+  OE
+  Network
+  switch circuit board  CPO assembly on  ELS
+  switch circuit board
+
+[p.25]
+  光模組
+  光模組技術演進
+  光模組
+  可插拔式光學
+  Pluggable Optics
+  近封裝光學  共同封裝光學
+  Near-packaged  Co-packaged
+  PO  LPO  LRO  Optics (NPO)  Optics (CPO)
+  含DSP  線性驅動可插拔式光學  線性接收可插拔式光學
+  可插拔式光學  Linear-drive  Linear receive  •  至 2030 年，可插拔式光模組（Pluggable optics）預計維持主流
+  pluggable optics  pluggable optics
+  •  正文科技的先進封裝製程與精密光學技術，可遞延應用至次世代方案
+
+[p.26]
+  光學連線市場
+  Scale Up 構造
+  於同一個高速運算域內串聯多顆 GPU (XPU)
+  電（銅）  銅或光  光
+  機櫃內 Scale Up  機櫃間 Scale Up
+  （垂直擴展）  （擴展同一運算域）
+  Rack 1  Rack 2  Rack n
+  Multiple  ….
+  Multiple  Multiple  Multiple
+  GPUs
+  GPUs  GPUs  GPUs
+  Switch
+  Switch  Switch  Switch
+  CPU/
+  NIC/DPU  CPU/  NIC/  CPU/  NIC/  CPU/  NIC/
+  memory
+  memory  DPU  memory  DPU  memory  DPU
+
+[p.27]
+  光學連線市場
+  Scale Out 構造
+  跨網路叢集連接多個運算域/ 節點
+  電（銅）  銅或光  光
+  Rack 1  Rack 2  Rack n-1  Rack n
+  Compute Node  Compute Node  Compute Node  Compute Node
+  Multiple  Multiple  Multiple  Multiple
+  GPUs  GPUs  GPUs  GPUs
+  ….
+  Switch  Switch  Switch  Switch
+  CPU/  NIC/  CPU/  NIC/  CPU/  NIC/  CPU/  NIC/
+  memory  DPU  memory  DPU  memory  DPU  memory  DPU
+  Data Center Network (Scale Out Network)
+
+[p.28]
+  光學連線市場
+  Scale Up vs. Scale Out
+  Optical Interconnect Port-Equivalent Deployment Share Forecast
+  100%
+  8%  10%  13%  17%
+  90%
+  22%
+  28%
+  33%  37%  Scale Up (Intra-Rack/
+  80%  40%  42%
+  Port-Equivalent Deployment Share (%)
+  Inter-Rack in the Same
+  70%
+  Compute Domain)
+  60%
+  50%
+  92%  90%  87%  83%
+  40%
+  78%
+  72%
+  67%  63%  Scale Out (Rack-to-Rack
+  30%  60%  58%
+  Interconnect within
+  20%  Multiple Compute
+  10%
+  Domains)
+  0%
+  2026(e) 2027(e) 2028(e) 2029(e) 2030(e) 2031(e) 2032(e) 2033(e) 2034(e) 2035(e)
+  來源：綜合市場預估
+
+[p.29]
+  光學連線市場
+  Scale Up: Copper vs. PO/LPO/NPO vs. CPO
+  Scale Up High-Speed Interconnect Port-Equivalent Deployment Share Forecast
+  100%  0.5%  1%  3%  6%  10%
+  90%  14.5%  16%  17%
+  19%  24%
+  24%  32%
+  Port-Equivalent Deployment Share (%)
+  80%  38%  40%
+  32%  CPO
+  70%
+  36%
+  60%
+  38%
+  50%
+  38%
+  85%  83%  37%
+  40%
+  78%  40%  PO/LPO/NPO
+  70%
+  30%
+  58%
+  47%
+  20%
+  38%
+  30%
+  25%
+  10%  20%  Copper Cable
+  0%
+  2026(e) 2027(e) 2028(e) 2029(e) 2030(e)  2031(e)  2032(e) 2033(e) 2034(e) 2035(e)
+  來源：綜合市場預估
+
+[p.30]
+  光學連線市場
+  Scale Out: PO/LPO/NPO vs. CPO
+  Scale Out Optical Interconnect Port-Equivalent Deployment Share Forecast
+  100%  0.5%  1%  2%  4%  7%  11%
+  90%  16%  20%  23%  25%  CPO
+  80%
+  Port-Equivalent Deployment Share (%)
+  70%
+  60%
+  50%  99.5% 99%  98%  96%  93%  89%
+  40%  84%  80%  77%  75%  PO/LPO/NPO
+  30%
+  •  可插拔式與近封裝解決方
+  20%
+  案維持主流，預計 2030
+  10%  年市佔率仍達 93%。
+  0%
+  2026(e) 2027(e) 2028(e) 2029(e) 2030(e) 2031(e) 2032(e) 2033(e) 2034(e) 2035(e)
+  來源：綜合市場預估
+
+[p.31]
+  正文核心技術焦點
+  2. 邊緣 AI 整合
+  AI 閘道器、AI SoM/Hub/Box
+
+[p.32]
+  每個裝置都將成為 AI 端點
+  雲端 / 數據中心
+  軟體
+  AI
+  邊緣電腦/ 路由器/ 閘道器/ 小型基地台/ 伺服器…
+  即時數據處理  網路流量管理  機器對機器溝通
+  消費性電子  醫療設備  物聯網  智慧城市
+
+[p.33]
+  正文邊緣 AI 解決方案
+  AI 原生 Wi-Fi 8 閘道器
+  Wi-Fi 8  ×  邊緣 AI  ×  軟體
+  代理式 AI
+  處理居家與網路相關任務
+  免 Token 費用
+  裝置端 AI 於本地運行
+  隱私保障
+  於家中本地處理個人資料
+  支援
+  50Gbps 光纖
+  10 種以上 AI 應用情境
+  透過 Genix Home + Genix Insight
+
+[p.34]
+  正文邊緣 AI 解決方案
+  AI SOM, AI Hub, AI Box
+©© 2026
+  2026 Gemtek
+  Gemtek Technology
+  Technology Co.,
+  Co., Ltd
+  Ltd –– Confidential
+  Confidential &
+  & Proprietary
+  Proprietary
+
+[p.35]
+  正文邊緣 AI 解決方案
+  邊緣 AI 應用
+  無人機  智慧家庭  醫療保健
+  無人商店  智慧穿戴裝置  娛樂機台
+
+[p.36]
+  正文核心技術焦點
+  3. 寬頻接取
+  PON、Wi-Fi 8、Wi-Fi 毫米波、衛星
+
+[p.37]
+  正文寬頻解決方案
+  Wi-Fi 8 系列產品
+© 2026 Gemtek Technology Co., Ltd – Confidential & Proprietary  Wi-Fi 8 XGS-PON HGU  Wi-Fi 8 Mesh Bundle
+
+[p.38]
+  Wi-Fi 毫米波技術 (Wi-Fi over mmWave, WoMT)
+  來源：TEC 21150:2026, DOC, Government of India
+
+[p.39]
+  相控陣列天線模組（PAAM）
+  Wi-Fi 毫米波 FWA
+  相控陣列天線模組
+  (Phased array antenna module, PAAM)
+  衛星用戶終端（User Terminal, UT）
+
+[p.40]
+Thank You
+  Innovating Today
+  Connecting the Future
