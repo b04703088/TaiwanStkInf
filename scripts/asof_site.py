@@ -145,7 +145,7 @@ def datasets():
 
 PAGES = {
     "index": ["price", "broker", "chips", "etf", "alert", "insider_t"],
-    "market": ["price", "margin", "futures", "chips", "mktval"], "daytrade": ["chips", "broker"], "etfcrowd": ["etf", "price"], "capital": ["mops", "price"], "memo": ["mops", "price"], "ranking": ["price"], "flow": ["price"], "rotation": ["price"], "newhigh": ["price"], "limitup": ["price"], "closegap": ["closegap", "etf"], "rebaltrack": ["etf", "closegap"], "signal": ["price", "chips"],
+    "market": ["price", "margin", "futures", "chips", "mktval"], "daytrade": ["chips", "broker"], "etfcrowd": ["etf", "price"], "capital": ["mops", "price"], "memo": ["mops", "price"], "ranking": ["price"], "flow": ["price"], "rotation": ["price"], "newhigh": ["price"], "limitup": ["price"], "closegap": ["closegap", "etf"], "rebaltrack": ["etf", "price"], "signal": ["price", "chips"],
     "industry": ["price", "industry"], "kline": ["price", "chips", "broker"],
     "screen": ["price", "chips", "revenue", "quarterly"],
     "chips": ["chips", "sbl", "tdcc"], "chipdiff": ["chips", "margin", "pledge", "tdcc", "broker"], "trust": ["chips", "price"], "futures": ["futures"], "settle": ["futures", "price"], "txo": ["futures"],

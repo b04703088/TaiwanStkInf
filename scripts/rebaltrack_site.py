@@ -18,19 +18,19 @@
   新增股：換完＝100%；進行中目標不知道 → 用刪除股的平均完成度估（同一籃子一起換）；
           沒有刪除股就用天數 ÷ 這檔 ETF 過去換股天數中位數估，標「估」。
 
-利差：收盤競價價 ÷ 13:25 前最後一筆 − 1（%，同收盤利差頁）。累積利差＝期間每天利差相加。
-  data/closegap/all/（全市場每檔）優先；那天只有 |利差| ≥ 1% 的檔（data/closegap/<年>/）時，
-  沒列到的股票當 0 算，事件標 approx。
+累積利差（Leo 2026-12-22 定義）：從調整開始前一天收盤算，每天 還原收盤價 ÷ 基準日還原收盤價 − 1（%）。
+  還原用 adjust.py（data/adjust/events.csv），期間除權息不會被算成下跌。基準日＝期間第一天的前一個交易日（base_day）。
 
   data/rebaltrack.json
     asof   最新持股日
-    cols   rows 欄位；day 是每天 [調整張數, 佔量%, 利差%]
-    events [{etf, name, index, kind, ann, eff, start, end, status, days, approx, n_add, n_del,
+    cols   rows 欄位；day 是每天 [調整張數, 佔量%, 從基準日收盤算的累積漲跌%]
+    events [{etf, name, index, kind, ann, eff, start, end, status, base_day, days, n_add, n_del,
              add_prog, del_prog, add_gap, del_gap, buy, sell, rows}]
 """
 import csv
 import json
 import re
+import sys
 from pathlib import Path
 from statistics import median
 
@@ -39,10 +39,11 @@ SINCE = "20250101"       # 只做這天以後生效／變動的事件
 BACK = 12                # 生效日前最多往回找幾個交易日開始
 FWD = 25                 # 生效日後最多看幾個交易日
 DEL_START = 0.05         # 刪除股一天被賣 ≥ 5% 算開始（提前賣）
+DEL_EARLY = 0.02         # 而且刪除股當天合計賣掉 ≥ 全部刪除股市值 2%（零星賣不算）
 ACT_PEAK = 0.15          # 新增＋刪除股單日調整金額 ≥ 高峰那天 15% 算有在換
 ADJ_MIN = 0.10           # 其他成分股期間累積調整 ≥ 開始前股數 10% 列為「調權重」
 ADJ_TOP = 15
-COLS = ["type", "code", "name", "base", "now", "cum", "prog", "est", "cumgap", "ret", "day"]
+COLS = ["type", "code", "name", "base", "now", "cum", "prog", "est", "cumgap", "day"]
 
 
 def _f(s):
@@ -99,25 +100,6 @@ class Prices:
                         m[r["code"]] = (_f(r["close"]), _f(r["volume"]) or 0)
                         self.names[r["code"]] = r["name"]
             self.cache[d] = m
-        return self.cache[d]
-
-
-class Gaps:
-    def __init__(self, data_dir):
-        self.dir = Path(data_dir) / "closegap"
-        self.cache = {}
-
-    def get(self, d):
-        """({code: 利差%}, 完整與否)；那天沒有任何利差檔回 (None, False)。"""
-        if d not in self.cache:
-            fa = self.dir / "all" / d[:4] / f"{d}.csv"
-            f1 = self.dir / d[:4] / f"{d}.csv"
-            src = fa if fa.exists() else (f1 if f1.exists() else None)
-            if src is None:
-                self.cache[d] = (None, False)
-            else:
-                with src.open(encoding="utf-8") as fp:
-                    self.cache[d] = ({r["code"]: _f(r["gap"]) for r in csv.DictReader(fp)}, src == fa)
         return self.cache[d]
 
 
@@ -201,7 +183,7 @@ def ratios(days, lo, hi, skip):
     return r
 
 
-def build_event(days, anchor, adds, dels, prices, gaps, past_len, latest):
+def build_event(days, anchor, adds, dels, prices, adj_ev, past_len, latest):
     n = len(days)
     lo, hi = max(0, anchor - BACK), min(n - 1, anchor + FWD)
     if lo >= hi:
@@ -223,10 +205,14 @@ def build_event(days, anchor, adds, dels, prices, gaps, past_len, latest):
     if peak <= 0:
         return None
     big = [i for i in act if act[i] >= ACT_PEAK * peak]
-    # 開始：調整金額到高峰的 15%，或更早有刪除股單日被賣 ≥ 5%（提前賣）
+    # 開始：調整金額到高峰的 15%，或更早有刪除股單日被賣 ≥ 5% 且刪除股合計賣 ≥ 2%（提前賣）
     start = big[0]
+    base0 = days[lo][1]
+    tot_del = sum(base0.get(c, 0) * px(lo, c) for c in dels)
     for i in range(lo + 1, start):
-        if any((lambda x, p: p > 0 and -x >= DEL_START * p)(*adj(i, c)) for c in dels):
+        sold = sum(-adj(i, c)[0] * px(i, c) for c in dels if adj(i, c)[0] < 0)
+        if tot_del > 0 and sold >= DEL_EARLY * tot_del and \
+                any((lambda x, p: p > 0 and -x >= DEL_START * p)(*adj(i, c)) for c in dels):
             start = i
             break
     end = big[-1]
@@ -245,42 +231,38 @@ def build_event(days, anchor, adds, dels, prices, gaps, past_len, latest):
 
     rows = []
 
+    def close_adj(i, c):
+        """還原權息收盤價（除權息當天不會被當成下跌）。"""
+        v = prices.get(days[i][0]).get(c)
+        if not v or not v[0]:
+            return None
+        d = days[i][0]
+        return v[0] * adjust.factor_after(adj_ev, c, f"{d[:4]}-{d[4:6]}-{d[6:]}")
+
     def row(typ, c):
         b = base.get(c, 0)
         now = days[end][1].get(c, 0)
-        cells, cum, cg, approx = [], 0.0, 0.0, False
+        p0 = close_adj(base_i, c)
+        cells, cum, cr = [], 0.0, None
         for i in rng:
             x, _ = adj(i, c)
-            d = days[i][0]
-            px = prices.get(d).get(c)
+            px = prices.get(days[i][0]).get(c)
             vol = px[1] if px else 0
-            g, full = gaps.get(d)
-            gv = None
-            if g is not None:
-                gv = g.get(c)
-                if gv is None and not full:
-                    approx = True
-                cg += gv or 0
-            else:
-                approx = True
+            p1 = close_adj(i, c)
+            cr = round((p1 / p0 - 1) * 100, 2) if p0 and p1 else None
             lots = x / 1000
             cum += lots
-            cells.append([round(lots), round(x / vol * 100, 1) if vol else None, gv])
-        p0 = prices.get(days[base_i][0]).get(c)
-        p1 = prices.get(days[end][0]).get(c)
-        ret = round((p1[0] / p0[0] - 1) * 100, 2) if p0 and p1 and p0[0] and p1[0] else None
+            cells.append([round(lots), round(x / vol * 100, 1) if vol else None, cr])
         prog = None
         if typ == "del" and b > 0:
             prog = max(0.0, min(1.0, 1 - now / (b * R)))
-        return [typ, c, "", round(b / 1000), round(now / 1000), round(cum), prog, 0, round(cg, 2), ret, cells], approx
+        return [typ, c, "", round(b / 1000), round(now / 1000), round(cum), prog, 0, cr, cells]
 
-    approx_any = False
     for typ, cs in (("add", adds), ("del", dels)):
         for c in cs:
             if typ == "del" and base.get(c, 0) == 0:
                 continue
-            x, ap = row(typ, c)
-            approx_any |= ap
+            x = row(typ, c)
             rows.append(x)
     del_prog = [x[6] for x in rows if x[0] == "del" and x[6] is not None]
     dp = sum(del_prog) / len(del_prog) if del_prog else None
@@ -303,8 +285,7 @@ def build_event(days, anchor, adds, dels, prices, gaps, past_len, latest):
             px = prices.get(days[end][0]).get(c)
             others.append((abs(tot) * (px[0] if px and px[0] else 0), c))
     for _, c in sorted(others, reverse=True)[:ADJ_TOP]:
-        x, ap = row("adj", c)
-        approx_any |= ap
+        x = row("adj", c)
         rows.append(x)
     for x in rows:
         if x[6] is not None:
@@ -314,7 +295,7 @@ def build_event(days, anchor, adds, dels, prices, gaps, past_len, latest):
         t = 0.0
         for x in rows:
             for k, i in enumerate(rng):
-                lots = x[10][k][0]
+                lots = x[9][k][0]
                 px = prices.get(days[i][0]).get(x[1])
                 if px and px[0] and lots * sign > 0:
                     t += lots * 1000 * px[0]
@@ -325,10 +306,10 @@ def build_event(days, anchor, adds, dels, prices, gaps, past_len, latest):
         return round(sum(xs) / len(xs), 2) if xs else None
 
     return {"start": days[start][0], "end": days[end][0], "status": "ongoing" if ongoing else "done",
-            "days": [days[i][0] for i in rng], "approx": approx_any, "base_day": days[base_i][0],
+            "days": [days[i][0] for i in rng], "base_day": days[base_i][0],
             "n_add": sum(1 for x in rows if x[0] == "add"), "n_del": sum(1 for x in rows if x[0] == "del"),
             "add_prog": avg("add", 6), "del_prog": avg("del", 6), "add_gap": avg("add", 8), "del_gap": avg("del", 8),
-            "add_ret": avg("add", 9), "del_ret": avg("del", 9), "buy": amt(1), "sell": -amt(-1), "rows": rows}
+            "buy": amt(1), "sell": -amt(-1), "rows": rows}
 
 
 def build(root):
@@ -346,7 +327,11 @@ def build(root):
         with ip.open(encoding="utf-8") as fp:
             idx_name = {r["etf"]: r["index"] for r in csv.DictReader(fp)}
     tip = tip_events(root, data)
-    prices, gaps = Prices(data), Gaps(data)
+    prices = Prices(data)
+    sys.path.insert(0, str(root))
+    global adjust
+    import adjust
+    adj_ev = adjust.load_events(data / "adjust" / "events.csv")
     events, asof = [], ""
     # 全市場交易日：持股最新一天要是最近 3 個交易日內才算「進行中」（來源停更的 ETF 不算）
     tds = sorted(f.stem for f in data.glob("[0-9][0-9][0-9][0-9]/[0-9]*.csv") if re.fullmatch(r"\d{8}", f.stem))
@@ -376,7 +361,7 @@ def build(root):
         cands.sort()
         past = []
         for a, ad, dl, kind, ann, eff, idx in cands:
-            ev = build_event(days, a, ad, dl, prices, gaps, median(past) if past else 5, latest)
+            ev = build_event(days, a, ad, dl, prices, adj_ev, median(past) if past else 5, latest)
             if not ev:
                 continue
             if ev["status"] == "done":
@@ -409,5 +394,5 @@ if __name__ == "__main__":
     p = build(root)
     for e in p["events"][:40]:
         print(e["etf"], e["kind"], e["eff"], e["start"], e["end"], e["status"], len(e["days"]), "add", e["n_add"], e["add_prog"],
-              "del", e["n_del"], e["del_prog"], "gap", e["add_gap"], e["del_gap"], "amt", e["buy"], e["sell"], "approx", e["approx"])
+              "del", e["n_del"], e["del_prog"], "gap", e["add_gap"], e["del_gap"], "amt", e["buy"], e["sell"], )
     print(len(p["events"]), "events", len(json.dumps(p, ensure_ascii=False)) // 1024, "KB")

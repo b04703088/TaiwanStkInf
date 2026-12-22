@@ -152,7 +152,7 @@
   <section class="page-head">
     <div class="eyebrow">ETF</div>
     <h1>ETF 調整進度</h1>
-    <p class="desc">被動 ETF 每次換股，每天各成分股買賣多少張（扣掉申購贖回）、完成幾成、還剩多少，以及調整期間逐日累加的收盤利差（收盤競價價 ÷ 13:25 前最後一筆 − 1，跟收盤利差頁同一個定義）。</p>
+    <p class="desc">被動 ETF 每次換股，每天各成分股買賣多少張（扣掉申購贖回）、完成幾成、還剩多少，以及累積利差：從調整開始前一天的收盤價起算，每天收盤價 ÷ 基準日收盤價 − 1（還原權息，除息不會算成下跌）。</p>
     <p class="desc" id="sub" style="margin-top:6px">載入中…</p>
   </section>
   <section class="block">
@@ -161,8 +161,9 @@
   </section>
   <section class="block" id="detail">
     <div class="block-head"><h2 id="d-title">每日明細</h2><span class="hint" id="d-hint"></span></div>
+    <p class="why">每天的欄位最新一天在最左邊；上面是當天換股買賣張數（扣申購贖回，0＝那天沒換這檔），下面小字是從基準日收盤算的累積利差。</p>
     <div class="sel-row"><select id="pick" aria-label="選擇換股事件"></select>
-      <div class="chips" id="mode"><button data-v="lots" aria-pressed="true">張數＋利差</button><button data-v="vol" aria-pressed="false">佔成交量＋利差</button></div>
+      <div class="chips" id="mode"><button data-v="lots" aria-pressed="true">張數＋累積利差</button><button data-v="vol" aria-pressed="false">佔成交量＋累積利差</button></div>
       <div class="chips" id="typ"><button data-v="core" aria-pressed="true">新增・剔除</button><button data-v="all" aria-pressed="false">含調權重</button></div>
     </div>
     <div class="stats" id="stats"></div>
@@ -176,7 +177,7 @@
     <div class="block-head"><h2>歷次換股</h2><span class="hint">2025 年起；點一列看每日明細</span></div>
     <div class="toolbar"><div class="search" style="max-width:260px"><input id="q" placeholder="篩 ETF 代號或名稱" autocomplete="off"></div></div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>ETF</th><th>生效日</th><th>期間</th><th class="n">天數</th><th class="n">新增</th><th class="n">剔除</th><th class="n">新增<br>累積利差</th><th class="n">剔除<br>累積利差</th><th class="n">新增<br>期間漲跌</th><th class="n">剔除<br>期間漲跌</th><th class="n">買進<br>（億）</th><th class="n">賣出<br>（億）</th><th>來源</th></tr></thead>
+      <thead><tr><th>ETF</th><th>生效日</th><th>期間</th><th>基準日</th><th class="n">天數</th><th class="n">新增</th><th class="n">剔除</th><th class="n">新增<br>累積利差</th><th class="n">剔除<br>累積利差</th><th class="n">買進<br>（億）</th><th class="n">賣出<br>（億）</th><th>來源</th></tr></thead>
       <tbody id="h-body"></tbody>
     </table></div>
     <div class="note">
@@ -184,7 +185,7 @@
       <p><b>每天買賣張數</b>：先用不在名單上的成分股，算持股股數比前一天多了幾 %（中位數）＝申購贖回帶來的整體增減，扣掉後剩下的才算換股買賣。ETF 持股檔日期＝成交日。佔量＝買賣張數 ÷ 當天成交張數。</p>
       <p><b>期間</b>：生效日前 12 個交易日起，新增＋刪除股的單日調整金額到高峰那天 15% 的第一天，或更早有刪除股單日被賣 ≥ 5%（提前賣）；結束＝最後一天到高峰 15%。最新持股日還在換或刪除股還沒賣完＝進行中。</p>
       <p><b>完成幾成</b>：刪除股＝1 − 現在股數 ÷（開始前股數 × 期間申贖比例），這是準的。新增股的目標張數要等換完才知道，進行中先用刪除股平均完成度估（同一籃子一起換）；沒有刪除股就用天數 ÷ 這檔過去換股天數中位數估，標「估」、進度條畫斜線。</p>
-      <p><b>累積利差</b>：調整期間每天的收盤利差相加（%）。新增股是 ETF 在買，正的利差＝收盤競價被拉上去；剔除股負的＝被壓下去。期間漲跌＝結束日收盤 ÷ 開始前一天收盤 − 1。<span id="approx-note"></span></p>
+      <p><b>累積利差</b>：基準日＝調整期間第一天的前一個交易日（有提前賣的 ETF，例如 00713，會比生效日早很多，基準日欄有寫）。每天的累積利差＝當天收盤 ÷ 基準日收盤 − 1，用還原權息價格算，期間除權息不會被當成下跌。卡片、走勢圖、歷次換股的新增／剔除累積利差是各成分股的平均。</p>
     </div>
   </section>
 </main>
@@ -212,7 +213,7 @@ function cards(list) {
     const n = e.days.length;
     return `<div class="card${CUR && eid(CUR) === eid(e) ? " sel" : ""}" data-id="${eid(e)}">
       <div class="t"><span><b>${esc(e.etf)}</b><span class="mono">${esc(e.name)}</span></span><span class="st on">第 ${n} 天</span></div>
-      <div class="ix">${esc(e.index || "持股推")}・生效 ${md(e.eff) }・${md(e.start)} 開始</div>
+      <div class="ix">${esc(e.index || "持股推")}・生效 ${md(e.eff) }・${md(e.start)} 開始・基準 ${md(e.base_day)} 收盤</div>
       <div class="prow"><span>新增 ${e.n_add}</span>${bar(e.add_prog, "a", estOf(e))}<span class="mono" style="text-align:right">${e.add_prog == null ? "–" : fx(e.add_prog) + "%"}${estOf(e) ? '<span class="faint">估</span>' : ""}</span></div>
       <div class="prow"><span>剔除 ${e.n_del}</span>${bar(e.del_prog, "d")}<span class="mono" style="text-align:right">${e.del_prog == null ? "–" : fx(e.del_prog) + "%"}</span></div>
       <div class="g"><div><div class="k">新增累積利差</div><span class="mono">${pc(e.add_gap)}</span></div><div><div class="k">剔除累積利差</div><span class="mono">${pc(e.del_gap)}</span></div>
@@ -230,7 +231,7 @@ function chart(e) {
   const W = 900, H = 150, P = {l: 44, r: 12, t: 12, b: 26};
   const typs = [["add", "#E1594F", "新增平均"], ["del", "#3FAE72", "剔除平均"]];
   const series = typs.map(([t]) => { const rs = e.rows.filter(x => x[0] === t); if (!rs.length) return null;
-    let c = 0; return e.days.map((_, i) => { const g = rs.map(x => x[10][i][2] ?? 0); c += g.reduce((a, b) => a + b, 0) / rs.length; return c; }); });
+    return e.days.map((_, i) => { const g = rs.map(x => x[9][i][2]).filter(v => v != null); return g.length ? g.reduce((a, b) => a + b, 0) / g.length : 0; }); });
   const all = series.filter(Boolean).flat(); if (!all.length) { $("chart").innerHTML = ""; return; }
   let lo = Math.min(0, ...all), hi = Math.max(0, ...all); if (hi - lo < 0.5) { hi += 0.25; lo -= 0.25; }
   const n = e.days.length, x = i => P.l + (n === 1 ? (W - P.l - P.r) / 2 : i * (W - P.l - P.r) / (n - 1)), y = v => P.t + (hi - v) / (hi - lo) * (H - P.t - P.b);
@@ -239,7 +240,7 @@ function chart(e) {
   const step = Math.ceil(n / 10); e.days.forEach((d, i) => { if (i % step === 0 || i === n - 1) s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${md(d)}</text>`; });
   series.forEach((sr, k) => { if (!sr) return; const [, col] = typs[k];
     s += `<polyline fill="none" stroke="${col}" stroke-width="2" points="${sr.map((v, i) => `${x(i)},${y(v)}`).join(" ")}"/>`;
-    sr.forEach((v, i) => s += `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${col}"><title>${md(e.days[i])} ${typs[k][2]} 累積 ${sg(v, 2)}%</title></circle>`); });
+    sr.forEach((v, i) => s += `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${col}"><title>${md(e.days[i])} ${typs[k][2]} 累積利差 ${sg(v, 2)}%</title></circle>`); });
   $("chart").innerHTML = `<div class="legend">${typs.map(([t, c, l], k) => series[k] ? `<span><i style="background:${c}"></i>${l}累積利差</span>` : "").join("")}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="累積利差走勢">${s}</svg>`;
 }
 function detail(e) {
@@ -248,15 +249,15 @@ function detail(e) {
   document.querySelectorAll("#h-body tr").forEach(r => r.classList.toggle("on", r.dataset.id === eid(e)));
   history.replaceState(null, "", "#e=" + eid(e));
   $("d-title").textContent = `${e.etf} ${e.name}`;
-  $("d-hint").textContent = `${e.index || "持股推"}・${e.ann ? "公告 " + ymd(e.ann) + "・" : ""}${e.eff ? "生效 " + ymd(e.eff) + "・" : ""}${ymd(e.start)}～${ymd(e.end)}・${e.status === "ongoing" ? "進行中" : "已完成"}`;
+  $("d-hint").textContent = `${e.index || "持股推"}・${e.ann ? "公告 " + ymd(e.ann) + "・" : ""}${e.eff ? "生效 " + ymd(e.eff) + "・" : ""}${ymd(e.start)}～${ymd(e.end)}・${e.status === "ongoing" ? "進行中" : "已完成"}・累積利差基準 ${ymd(e.base_day)} 收盤`;
   const est = estOf(e);
   $("stats").innerHTML = stat("新增完成", e.add_prog == null ? "–" : fx(e.add_prog) + "%", `${e.n_add} 檔${est ? "・估（照剔除進度）" : ""}・買進 ${fx(e.buy, 1)} 億`)
     + stat("剔除完成", e.del_prog == null ? "–" : fx(e.del_prog) + "%", `${e.n_del} 檔・賣出 ${fx(e.sell, 1)} 億`)
-    + stat("新增累積利差", pc(e.add_gap), `平均・期間漲跌 ${e.add_ret == null ? "–" : sg(e.add_ret, 1) + "%"}`)
-    + stat("剔除累積利差", pc(e.del_gap), `平均・期間漲跌 ${e.del_ret == null ? "–" : sg(e.del_ret, 1) + "%"}`);
+    + stat("新增累積利差", pc(e.add_gap), `平均・從 ${md(e.base_day)} 收盤算`)
+    + stat("剔除累積利差", pc(e.del_gap), `平均・從 ${md(e.base_day)} 收盤算`);
   chart(e);
   const days = e.days;
-  $("d-head").innerHTML = `<tr><th>股票</th><th>類型</th><th class="n">開始前<br>張數</th><th class="n">現在<br>張數</th><th class="n">累積<br>買賣張</th><th>完成</th><th class="n">還剩<br>張數</th><th class="n">累積<br>利差</th><th class="n">期間<br>漲跌</th>${days.map(d => `<th class="day mono">${md(d)}</th>`).join("")}</tr>`;
+  $("d-head").innerHTML = `<tr><th>股票</th><th>類型</th><th class="n">開始前<br>張數</th><th class="n">現在<br>張數</th><th class="n">累積<br>買賣張</th><th>完成</th><th class="n">還剩<br>張數</th><th class="n">累積利差<br>（${md(e.base_day)} 起）</th>${days.slice().reverse().map(d => `<th class="day mono">${md(d)}</th>`).join("")}</tr>`;
   const rs = e.rows.map(x => row(e, x)).filter(r => TYP === "all" || r.type !== "adj");
   const order = {add: 0, del: 1, adj: 2};
   rs.sort((a, b) => order[a.type] - order[b.type] || Math.abs(b.cum) - Math.abs(a.cum));
@@ -266,17 +267,17 @@ function detail(e) {
     if (r.type === "del") left = r.now;
     else if (r.type === "add" && r.prog > 0 && r.prog < 100) left = Math.round(r.cum / (r.prog / 100) - r.cum);
     else if (r.type === "add") left = 0;
-    const g = prev !== r.type ? `<tr class="grp"><td colspan="${9 + days.length}">${TY[r.type]}</td></tr>` : ""; prev = r.type;
-    const cells = r.day.map(([l, v, gp]) => { const top = MODE === "lots" ? `<span class="${cls(l)}">${l ? sg(l, 0) : "0"}</span>` : (v == null ? "–" : `<span class="${cls(v)}">${sg(v, 1)}%</span>`);
+    const g = prev !== r.type ? `<tr class="grp"><td colspan="${8 + days.length}">${TY[r.type]}</td></tr>` : ""; prev = r.type;
+    const cells = r.day.slice().reverse().map(([l, v, gp]) => { const top = MODE === "lots" ? `<span class="${cls(l)}">${l ? sg(l, 0) : "0"}</span>` : (v == null ? "–" : `<span class="${cls(v)}">${sg(v, 1)}%</span>`);
       return `<td class="day mono">${top}<small class="${cls(gp)}">${gp == null ? "·" : sg(gp, 2) + "%"}</small></td>`; }).join("");
     const pr = r.prog == null ? `<td class="faint">–</td>` : `<td class="mono"><span class="pb"><i style="width:${r.prog}%;background:${r.type === "add" ? "var(--rise)" : "var(--fall)"}${r.est ? ";opacity:.55" : ""}"></i></span>${fx(r.prog)}%${r.est ? '<span class="faint">估</span>' : ""}</td>`;
-    return g + `<tr><td><a href="stock.html#s=${esc(r.code)}" class="sname" style="text-decoration:none">${esc(r.name)}<span class="mono">${esc(r.code)}</span></a></td><td><span class="st ${r.type}">${TY[r.type]}</span></td>${td(r.base, fx(r.base))}${td(r.now, fx(r.now))}${td(r.cum, `<span class="${cls(r.cum)}">${sg(r.cum, 0)}</span>`)}${pr}${td(left, left == null ? "–" : fx(left) + (r.est && r.type === "add" ? '<span class="faint">估</span>' : ""))}${td(r.cumgap, pc(r.cumgap))}${td(r.ret, pc(r.ret, 1))}${cells}</tr>`;
-  }).join("") || `<tr><td colspan="${9 + days.length}" class="empty">沒有</td></tr>`;
+    return g + `<tr><td><a href="stock.html#s=${esc(r.code)}" class="sname" style="text-decoration:none">${esc(r.name)}<span class="mono">${esc(r.code)}</span></a></td><td><span class="st ${r.type}">${TY[r.type]}</span></td>${td(r.base, fx(r.base))}${td(r.now, fx(r.now))}${td(r.cum, `<span class="${cls(r.cum)}">${sg(r.cum, 0)}</span>`)}${pr}${td(left, left == null ? "–" : fx(left) + (r.est && r.type === "add" ? '<span class="faint">估</span>' : ""))}${td(r.cumgap, pc(r.cumgap))}${cells}</tr>`;
+  }).join("") || `<tr><td colspan="${8 + days.length}" class="empty">沒有</td></tr>`;
 }
 function hist() {
   const q = $("q").value.trim().toLowerCase();
   const list = J.events.filter(e => !q || e.etf.toLowerCase().includes(q) || e.name.toLowerCase().includes(q));
-  $("h-body").innerHTML = list.map(e => `<tr class="click${CUR && eid(CUR) === eid(e) ? " on" : ""}" data-id="${eid(e)}"><td><b class="mono">${esc(e.etf)}</b> <span class="muted">${esc(e.name)}</span></td><td class="mono" data-v="${e.eff}">${e.eff ? ymd(e.eff) : "–"}</td><td class="mono" data-v="${e.start}">${md(e.start)}～${md(e.end)}${e.status === "ongoing" ? ' <span class="st on">進行中</span>' : ""}</td>${td(e.days.length, e.days.length)}${td(e.n_add, e.n_add)}${td(e.n_del, e.n_del)}${td(e.add_gap, pc(e.add_gap))}${td(e.del_gap, pc(e.del_gap))}${td(e.add_ret, pc(e.add_ret, 1))}${td(e.del_ret, pc(e.del_ret, 1))}${td(e.buy, fx(e.buy, 1))}${td(e.sell, fx(e.sell, 1))}<td class="muted" style="font-size:12px">${e.kind === "official" ? "官方名單" : "持股推"}</td></tr>`).join("") || `<tr><td colspan="13" class="empty">沒有</td></tr>`;
+  $("h-body").innerHTML = list.map(e => `<tr class="click${CUR && eid(CUR) === eid(e) ? " on" : ""}" data-id="${eid(e)}"><td><b class="mono">${esc(e.etf)}</b> <span class="muted">${esc(e.name)}</span></td><td class="mono" data-v="${e.eff}">${e.eff ? ymd(e.eff) : "–"}</td><td class="mono" data-v="${e.start}">${md(e.start)}～${md(e.end)}${e.status === "ongoing" ? ' <span class="st on">進行中</span>' : ""}</td><td class="mono">${md(e.base_day)}</td>${td(e.days.length, e.days.length)}${td(e.n_add, e.n_add)}${td(e.n_del, e.n_del)}${td(e.add_gap, pc(e.add_gap))}${td(e.del_gap, pc(e.del_gap))}${td(e.buy, fx(e.buy, 1))}${td(e.sell, fx(e.sell, 1))}<td class="muted" style="font-size:12px">${e.kind === "official" ? "官方名單" : "持股推"}</td></tr>`).join("") || `<tr><td colspan="12" class="empty">沒有</td></tr>`;
 }
 const byId = id => J.events.find(e => eid(e) === id);
 $("cards").addEventListener("click", ev => { const c = ev.target.closest(".card"); if (c) { detail(byId(c.dataset.id)); $("detail").scrollIntoView({behavior: "smooth"}); } });
@@ -291,7 +292,6 @@ fetch("data/rebaltrack.json").then(r => r.ok ? r.json() : null).catch(() => null
   J = j;
   const on = j.events.filter(e => e.status === "ongoing");
   $("sub").textContent = `最新持股 ${ymd(j.asof)}・${on.length} 檔換股中・2025 年起共 ${j.events.length} 次換股`;
-  $("approx-note").textContent = j.events.some(e => e.approx) ? "部分較早的日子只有 |利差| ≥ 1% 的資料，沒列到的當 0 算（全市場每檔利差回補中）。" : "";
   cards(on); pickOpts(); hist();
   const h = decodeURIComponent((location.hash.match(/e=([^&]+)/) || [])[1] || "");
   const want = (h && byId(h)) || on[0] || j.events[0];
