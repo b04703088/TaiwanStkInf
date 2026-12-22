@@ -1,14 +1,14 @@
 {
- "updated": "2026-12-22T03:58:50+08:00",
+ "updated": "2026-12-22T18:28:27+08:00",
  "rows": 1286,
  "fetched": {
-  "上市": 1286
+  "上市": 1285
  },
  "freq": {
-  "上市": 1091,
+  "上市": 1092,
   "上櫃": 903
  },
  "errors": [
-  "上櫃: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap45_O: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  "上櫃: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap45_O: <HTTPError 525: '<none>'>"
  ]
 }
