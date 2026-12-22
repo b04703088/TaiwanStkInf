@@ -167,6 +167,7 @@
       <div class="chips" id="typ"><button data-v="core" aria-pressed="true">新增・剔除</button><button data-v="all" aria-pressed="false">含調權重</button></div>
     </div>
     <div class="stats" id="stats"></div>
+    <p class="hint" id="tgt-src" style="margin:8px 0 0"></p>
     <div class="chart" id="chart" style="margin-top:16px"></div>
     <div class="tbl-wrap" style="margin-top:16px"><table data-nosort>
       <thead id="d-head"></thead>
@@ -183,9 +184,9 @@
     <div class="note">
       <p><b>換股事件</b>：臺灣指數公司公告的定審結果（新增、刪除名單是官方的）對到追蹤的 ETF；MSCI、富時、臺灣 50 等沒有官方結果檔的，用 ETF 每日持股成分股名單有進有出來抓（標「持股推」）。</p>
       <p><b>每天買賣張數</b>：先用不在名單上的成分股，算持股股數比前一天多了幾 %（中位數）＝申購贖回帶來的整體增減，扣掉後剩下的才算換股買賣。ETF 持股檔日期＝成交日。佔量＝買賣張數 ÷ 當天成交張數。</p>
-      <p><b>期間</b>：生效日前 12 個交易日起，新增＋刪除股的單日調整金額到高峰那天 15% 的第一天，或更早有刪除股單日被賣 ≥ 5%（提前賣）；結束＝最後一天到高峰 15%。最新持股日還在換或刪除股還沒賣完＝進行中。</p>
-      <p><b>完成幾成</b>：刪除股＝1 − 現在股數 ÷（開始前股數 × 期間申贖比例），這是準的。新增股的目標張數要等換完才知道，進行中先用刪除股平均完成度估（同一籃子一起換）；沒有刪除股就用天數 ÷ 這檔過去換股天數中位數估，標「估」、進度條畫斜線。</p>
-      <p><b>累積利差</b>：基準日＝調整期間第一天的前一個交易日（有提前賣的 ETF，例如 00713，會比生效日早很多，基準日欄有寫）。每天的累積利差＝當天收盤 ÷ 基準日收盤 − 1，用還原權息價格算，期間除權息不會被當成下跌。卡片、走勢圖、歷次換股的新增／剔除累積利差是各成分股的平均。</p>
+      <p><b>期間</b>：起始日＝投信第一天買進新增股（沒有新增股的換股，用新增＋刪除股單日調整金額到高峰那天 15% 的第一天）；結束＝最後一天到高峰 15%。最新持股日還在換或刪除股還沒賣完＝進行中。</p>
+      <p><b>完成幾成</b>：刪除股＝1 − 現在股數 ÷（開始前股數 × 期間申贖比例），這是準的。有權重邏輯的 ETF（00919 定審頁權重模型、00713 元大 8 天換完的節奏）直接用目標張數算，續留股調權重也有目標；其他 ETF 新增股的目標要等換完才知道，進行中先用刪除股平均完成度估（同一籃子一起換）；沒有刪除股就用天數 ÷ 這檔過去換股天數中位數估，標「估」、進度條畫斜線。</p>
+      <p><b>累積利差</b>：起始日＝投信第一天買進新增股（提前零星賣剔除股的日子不算），基準日＝起始日前一個交易日；沒有新增股的換股用第一天換股。每天的累積利差＝當天收盤 ÷ 基準日收盤 − 1，用還原權息價格算，期間除權息不會被當成下跌。卡片、走勢圖、歷次換股的新增／剔除累積利差是各成分股的平均。</p>
     </div>
   </section>
 </main>
@@ -206,7 +207,7 @@ let J = null, CUR = null, MODE = "lots", TYP = "core";
 const eid = e => `${e.etf}-${e.eff || e.start}`;
 const row = (e, x) => { const o = {}; J.cols.forEach((k, i) => o[k] = x[i]); return o; };
 const bar = (v, k, est) => `<span class="bar" style="display:block"><i class="${k}${est ? " est" : ""}" style="width:${Math.max(0, Math.min(100, v ?? 0))}%"></i></span>`;
-function estOf(e) { return e.rows.some(x => x[0] === "add" && x[7]); }
+function estOf(e) { return e.rows.some(x => x[0] === "add" && x[7] === 1); }
 function cards(list) {
   $("on-hint").textContent = list.length ? `${list.length} 檔・最新持股 ${ymd(J.asof)}` : "";
   $("cards").innerHTML = list.map(e => {
@@ -251,28 +252,30 @@ function detail(e) {
   $("d-title").textContent = `${e.etf} ${e.name}`;
   $("d-hint").textContent = `${e.index || "持股推"}・${e.ann ? "公告 " + ymd(e.ann) + "・" : ""}${e.eff ? "生效 " + ymd(e.eff) + "・" : ""}${ymd(e.start)}～${ymd(e.end)}・${e.status === "ongoing" ? "進行中" : "已完成"}・累積利差基準 ${ymd(e.base_day)} 收盤`;
   const est = estOf(e);
-  $("stats").innerHTML = stat("新增完成", e.add_prog == null ? "–" : fx(e.add_prog) + "%", `${e.n_add} 檔${est ? "・估（照剔除進度）" : ""}・買進 ${fx(e.buy, 1)} 億`)
+  $("stats").innerHTML = stat("新增完成", e.add_prog == null ? "–" : fx(e.add_prog) + "%", `${e.n_add} 檔${est ? "・估（照剔除進度）" : e.tgt_src ? "・照目標張數" : ""}・買進 ${fx(e.buy, 1)} 億`)
     + stat("剔除完成", e.del_prog == null ? "–" : fx(e.del_prog) + "%", `${e.n_del} 檔・賣出 ${fx(e.sell, 1)} 億`)
     + stat("新增累積利差", pc(e.add_gap), `平均・從 ${md(e.base_day)} 收盤算`)
     + stat("剔除累積利差", pc(e.del_gap), `平均・從 ${md(e.base_day)} 收盤算`);
+  $("tgt-src").innerHTML = e.tgt_src ? `目標張數：${esc(e.tgt_src)}${e.tgt_made ? `（${esc(e.tgt_made)} 更新）` : ""}。完成＝（現在 − 開始前）÷（目標 − 開始前）。` : (e.status === "ongoing" ? "這檔還沒有權重邏輯，新增股完成度先照剔除股進度估（標「估」）。" : "");
   chart(e);
   const days = e.days;
-  $("d-head").innerHTML = `<tr><th>股票</th><th>類型</th><th class="n">開始前<br>張數</th><th class="n">現在<br>張數</th><th class="n">累積<br>買賣張</th><th>完成</th><th class="n">還剩<br>張數</th><th class="n">累積利差<br>（${md(e.base_day)} 起）</th>${days.slice().reverse().map(d => `<th class="day mono">${md(d)}</th>`).join("")}</tr>`;
+  $("d-head").innerHTML = `<tr><th>股票</th><th>類型</th><th class="n">開始前<br>張數</th><th class="n">現在<br>張數</th><th class="n">目標<br>張數</th><th class="n">累積<br>買賣張</th><th>完成</th><th class="n">還剩<br>張數</th><th class="n">累積利差<br>（${md(e.base_day)} 起）</th>${days.slice().reverse().map(d => `<th class="day mono">${md(d)}</th>`).join("")}</tr>`;
   const rs = e.rows.map(x => row(e, x)).filter(r => TYP === "all" || r.type !== "adj");
   const order = {add: 0, del: 1, adj: 2};
   rs.sort((a, b) => order[a.type] - order[b.type] || Math.abs(b.cum) - Math.abs(a.cum));
   let prev = null;
   $("d-body").innerHTML = rs.map(r => {
     let left = null;
-    if (r.type === "del") left = r.now;
+    if (r.tgt != null) left = r.tgt - r.now;
+    else if (r.type === "del") left = r.now;
     else if (r.type === "add" && r.prog > 0 && r.prog < 100) left = Math.round(r.cum / (r.prog / 100) - r.cum);
     else if (r.type === "add") left = 0;
-    const g = prev !== r.type ? `<tr class="grp"><td colspan="${8 + days.length}">${TY[r.type]}</td></tr>` : ""; prev = r.type;
+    const g = prev !== r.type ? `<tr class="grp"><td colspan="${9 + days.length}">${TY[r.type]}</td></tr>` : ""; prev = r.type;
     const cells = r.day.slice().reverse().map(([l, v, gp]) => { const top = MODE === "lots" ? `<span class="${cls(l)}">${l ? sg(l, 0) : "0"}</span>` : (v == null ? "–" : `<span class="${cls(v)}">${sg(v, 1)}%</span>`);
       return `<td class="day mono">${top}<small class="${cls(gp)}">${gp == null ? "·" : sg(gp, 2) + "%"}</small></td>`; }).join("");
-    const pr = r.prog == null ? `<td class="faint">–</td>` : `<td class="mono"><span class="pb"><i style="width:${r.prog}%;background:${r.type === "add" ? "var(--rise)" : "var(--fall)"}${r.est ? ";opacity:.55" : ""}"></i></span>${fx(r.prog)}%${r.est ? '<span class="faint">估</span>' : ""}</td>`;
-    return g + `<tr><td><a href="stock.html#s=${esc(r.code)}" class="sname" style="text-decoration:none">${esc(r.name)}<span class="mono">${esc(r.code)}</span></a></td><td><span class="st ${r.type}">${TY[r.type]}</span></td>${td(r.base, fx(r.base))}${td(r.now, fx(r.now))}${td(r.cum, `<span class="${cls(r.cum)}">${sg(r.cum, 0)}</span>`)}${pr}${td(left, left == null ? "–" : fx(left) + (r.est && r.type === "add" ? '<span class="faint">估</span>' : ""))}${td(r.cumgap, pc(r.cumgap))}${cells}</tr>`;
-  }).join("") || `<tr><td colspan="${8 + days.length}" class="empty">沒有</td></tr>`;
+    const pr = r.prog == null ? `<td class="faint">–</td>` : `<td class="mono"><span class="pb"><i style="width:${r.prog}%;background:${r.type === "add" ? "var(--rise)" : "var(--fall)"}${r.est === 1 ? ";opacity:.55" : ""}"></i></span>${fx(r.prog)}%${r.est === 1 ? '<span class="faint">估</span>' : ""}</td>`;
+    return g + `<tr><td><a href="stock.html#s=${esc(r.code)}" class="sname" style="text-decoration:none">${esc(r.name)}<span class="mono">${esc(r.code)}</span></a></td><td><span class="st ${r.type}">${TY[r.type]}</span></td>${td(r.base, fx(r.base))}${td(r.now, fx(r.now))}${td(r.tgt, r.tgt == null ? "–" : fx(r.tgt))}${td(r.cum, `<span class="${cls(r.cum)}">${sg(r.cum, 0)}</span>`)}${pr}${td(left, left == null ? "–" : fx(left) + (r.est === 1 && r.type === "add" ? '<span class="faint">估</span>' : ""))}${td(r.cumgap, pc(r.cumgap))}${cells}</tr>`;
+  }).join("") || `<tr><td colspan="${9 + days.length}" class="empty">沒有</td></tr>`;
 }
 function hist() {
   const q = $("q").value.trim().toLowerCase();
