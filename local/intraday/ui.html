@@ -191,7 +191,7 @@ tr.fresh td{animation:fresh 2.4s ease-out}
         <div class="bk" id="bkDel"><div class="l"><span>剔除 · 規律單</span><span class="side del">內盤</span></div><div class="v num">0<small> / 0 檔</small></div><div class="s"></div></div>
       </div>
       <div class="scroll">
-        <table><thead><tr><th>股票</th><th class="r">價格</th><th class="r">漲跌</th><th class="r">量/均量</th><th>TWAP 規律單</th><th>最近大單</th></tr></thead>
+        <table><thead><tr><th>股票</th><th class="r">價格</th><th class="r">漲跌</th><th class="r">量/均量</th><th>TWAP 規律單</th><th class="r" title="今天規律單的張數，數「這一秒只有一筆、同張數、名單方向」的成交，扣反方向同張數，再補同秒混單漏掉的比例；12/16～12/21 對 00919 實際平均抓到 46%（連續規律單 31%）">同張數累積 已做／估全天</th><th>最近大單</th></tr></thead>
         <tbody id="twap"></tbody></table>
         <div class="empty" id="twEmpty" style="display:none"><b>名單是空的</b>在 twap_list.txt 一行一檔：代號 add 或 del</div>
       </div>
@@ -272,7 +272,7 @@ tr.fresh td{animation:fresh 2.4s ease-out}
     <div class="scroll">
       <table id="twaTable"><thead><tr>
         <th data-s="code">股票</th><th data-s="side">類別</th><th class="r" data-s="price">價格</th><th class="r" data-s="chg">漲跌</th><th class="r" data-s="ratio">量/均量</th>
-        <th>規律單（間隔×張數 開始 · 已／估）</th><th class="r" data-s="done">已成交(張)</th><th class="r" data-s="est">估全天(張)</th><th class="r" data-s="left">剩(張)</th>
+        <th>規律單（間隔×張數 開始 · 已／估）</th><th class="r" data-s="done">已成交(張)</th><th class="r" data-s="est">估全天(張)</th><th class="r" data-s="left">剩(張)</th><th class="r" data-s="vest" title="同張數同方向累積（扣反向、補同秒混單）估全天；12/16～12/21 對 00919 平均抓到 46%">同張累積 已／估全天</th>
         <th class="r" data-s="amt">估全天(億)</th><th class="r" data-s="pctv">估全天/均量</th><th class="r" data-s="liq">日均值(億)</th></tr></thead>
       <tbody id="twaAll"></tbody></table>
       <div class="empty" id="twaEmpty"><b>還沒有偵測到規律單</b>每秒掃的股票（名單＋成交值前幾百大）出現同張數、固定間隔的成交就會列出來</div>
@@ -478,12 +478,17 @@ document.querySelectorAll("#futTable th[data-s]").forEach(h => h.onclick = () =>
 // ---- TWAP 全部
 let twaScope = store("twaScope") || "all", twaAct = store("twaAct") ?? false, twaDir = store("twaDir") || "all", twaLiq = store("twaLiq") ?? 0,
     twaSort = store("twaSort") || ["amt", -1];
+function vcell(v) {
+  if (!v) return '<span class="mute">—</span>';
+  const c = v.done > 0 ? "up" : v.done < 0 ? "dn" : "";
+  return `<div class="num ${c}">${pxf(Math.round(v.done))}／<b>${v.est == null ? "—" : pxf(Math.round(v.est))}</b></div><div class="mute num twn">${v.sizes.map(pxf).join("、")}張</div>`;
+}
 function twaRow(r) {
   const ps = r.pats || [], act = ps.filter(p => p.active);
   const sum = k => ps.reduce((x, p) => x + p[k], 0);
   const est = sum("est"), ext = ps.filter(p => p.dir === 1).length, ins = ps.filter(p => p.dir === 2).length;
   return {...r, done: sum("done"), est, left: sum("left"), act: act.length, amt: r.price ? est * r.price * 1000 / 1e8 : null,
-          ratio: r.vol && r.avg_vol ? r.vol / r.avg_vol : null, pctv: r.avg_vol ? est / r.avg_vol : null, dir: ext > ins ? 1 : ins > ext ? 2 : 0};
+          ratio: r.vol && r.avg_vol ? r.vol / r.avg_vol : null, pctv: r.avg_vol ? est / r.avg_vol : null, vest: r.vol_est ? r.vol_est.est : null, dir: ext > ins ? 1 : ins > ext ? 2 : 0};
 }
 function renderTwaFilters() {
   const seg = (id, opts, cur) => `<span class="seg" id="${id}" style="margin-left:0">${opts.map(([v, t]) => `<button data-v="${v}" class="${String(cur) === String(v) ? "on" : ""}">${t}</button>`).join("")}</span>`;
@@ -513,7 +518,7 @@ function renderTwa() {
     return `<tr class="${r.pats.length && !r.pats.some(p => p.active) ? "stopped" : ""}"><td>${stk(r.code, r.name, watch.has(r.code))}</td><td><span class="side ${r.side}">${tag}</span></td>`
       + `<td class="r num">${pxf(r.price)}</td><td class="r num ${cls(r.chg)}">${r.chg == null ? "—" : (r.chg > 0 ? "+" : "") + fmt(r.chg) + "%"}</td>`
       + `<td class="r num">${r.ratio == null ? "—" : fmt(r.ratio * 100, 0) + "%"}</td><td>${tw}</td>`
-      + `<td class="r num">${pxf(r.done)}</td><td class="r num" style="font-weight:600">${pxf(r.est)}</td><td class="r num mute">${pxf(r.left)}</td>`
+      + `<td class="r num">${pxf(r.done)}</td><td class="r num" style="font-weight:600">${pxf(r.est)}</td><td class="r num mute">${pxf(r.left)}</td><td class="r">${vcell(r.vol_est)}</td>`
       + `<td class="r num">${r.amt == null ? "—" : fmt(r.amt)}</td><td class="r num mute">${r.pctv == null ? "—" : fmt(r.pctv * 100, 1) + "%"}</td><td class="r num mute">${fmt(r.liq)}</td></tr>`;
   }).join("");
   document.querySelectorAll("#twaTable th[data-s]").forEach(h => { const on = h.dataset.s === k; h.classList.toggle("sorted", on); h.classList.toggle("asc", on && d > 0); });
@@ -566,7 +571,7 @@ function renderTwap() {
     return `<tr class="${pats.length && !pats.some(p => p.active) ? "stopped" : ""}"><td><span class="side ${r.side}">${r.side === "add" ? "納入" : r.side === "del" ? "剔除" : "其他"}</span> ${stk(r.code, r.name, watch.has(r.code))}</td>`
       + `<td class="r num">${pxf(r.price)}</td><td class="r num ${cls(r.chg)}">${r.chg == null ? "—" : (r.chg > 0 ? "+" : "") + fmt(r.chg) + "%"}</td>`
       + `<td class="r num">${ratio == null ? "—" : fmt(ratio * 100, 0) + "%"}<span class="bar"><b class="${ratio >= 1 ? "hi" : ""}" style="width:${Math.min(100, (ratio || 0) * 100)}%"></b></span></td>`
-      + `<td>${tw}</td><td>${big}</td></tr>`;
+      + `<td>${tw}</td><td class="r">${vcell(r.vol_est)}</td><td>${big}</td></tr>`;
   }).join("");
 }
 $("twSort").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.k === twSort); b.onclick = () => { twSort = b.dataset.k; store("twSort", twSort); $("twSort").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderTwap(); }; });

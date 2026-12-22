@@ -11,7 +11,7 @@ TWAP 單那一秒通常只有它一筆，所以 last_vol（最後一筆張數）
 """
 import bisect
 import datetime as dt
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 
 TZ = dt.timezone(dt.timedelta(hours=8))
 SIDE_NAME = {"add": "納入", "del": "剔除", "": ""}
@@ -51,6 +51,11 @@ class TwapDetector:
     def __init__(self, cfg, info, sides):
         self.cfg, self.info, self.sides = cfg, info, sides
         self.prev = {}                              # code -> (ts, cumvol)
+        # 同張數同方向累積（12/22 Leo「全部都怪 改吧」）：每檔整天「這一秒只有一筆成交」的 (張數, 內外盤) 次數
+        # 12/16～12/21 對 00919 實際：連續規律單只抓到 31%，這個方法 46%，方向一樣對
+        self.cnt = defaultdict(Counter)             # code -> Counter[(size, tick_type)]
+        self.nsec = Counter()                       # code -> 有成交的秒數
+        self.nclean = Counter()                     # code -> 只有一筆成交的秒數
         self.obs = defaultdict(deque)               # code -> deque[(ts, size, dv, tick_type, price)]
         self.pats = defaultdict(list)               # code -> [組]（dict：size gap start last n ext ins）
         self.big = deque()                          # (ts, code, dv, tick_type, price)
@@ -92,6 +97,33 @@ class TwapDetector:
                 "done": done, "left": left, "left_raw": left_raw, "est": done + left, "active": active,
                 "dir": 1 if p["ext"] > p["ins"] else 2 if p["ins"] > p["ext"] else 0}
 
+    def vol_est(self, code, ts):
+        """同張數同方向累積：用今天偵測到的規律單張數 S，數「這一秒只有一筆 S 張」的外盤（或內盤）次數，
+        扣掉反方向同張數的次數（散戶雙向都有），再除以「只有一筆成交的秒數比例」補回同秒混單漏掉的。
+        方向：名單 add＝外盤、del＝內盤；方向未定的用規律單多數方向。回傳 (已做張數 帶正負, 估全天, 張數清單) 或 None"""
+        pats = self.pats.get(code, [])
+        if not pats:
+            return None
+        side = self.sides.get(code, "")
+        if side in SIDE_TICK:
+            want = SIDE_TICK[side]
+        else:
+            ext, ins = sum(p["ext"] for p in pats), sum(p["ins"] for p in pats)
+            if ext == ins:
+                return None
+            want = 1 if ext > ins else 2
+        sizes = sorted({p["size"] for p in pats if (p["ext"] > p["ins"]) == (want == 1)})
+        if not sizes or not self.nsec[code]:
+            return None
+        cf = max(self.nclean[code] / self.nsec[code], 0.3)
+        c = self.cnt[code]
+        done = sum(max(0, c[(sz, want)] - c[(sz, 3 - want)]) * sz for sz in sizes) / cf
+        done = done if want == 1 else -done
+        d = dt.datetime.fromtimestamp(ts, TZ)
+        t0 = d.replace(hour=9, minute=0, second=30, microsecond=0).timestamp()
+        frac = min(1.0, (ts - t0) / (self.end_ts(ts) - t0)) if ts > t0 else 0
+        return done, (done / frac if frac >= 0.05 else None), sizes
+
     def summary(self, code, ts):
         return [self.projection(p, ts) for p in sorted(self.pats.get(code, []), key=lambda p: p["start"])]
 
@@ -110,6 +142,12 @@ class TwapDetector:
             return []                                # 競價撮合那一筆不是投信的單
         size = q.get("last_vol") or dv
         tt = q.get("tick_type") or 0
+        if True:                                     # 同張數同方向累積用（見 vol_est）
+            self.nsec[code] += 1
+            if size == dv:
+                self.nclean[code] += 1
+                if tt:
+                    self.cnt[code][(size, tt)] += 1
         o = self.obs[code]
         o.append((ts, size, dv, tt, q.get("price")))
         keep = self.cfg["twap_window_min"] * 60 + 60

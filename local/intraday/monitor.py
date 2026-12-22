@@ -1892,7 +1892,9 @@ def ui_state(ctx, status, since):
         state = states.get(code)
         pats = tw.summary(code, time.time())
         big = tw.last_big.get(code)
+        ve = tw.vol_est(code, time.time())
         tws.append({"code": code, "name": x.get("name", ""), "side": side, "listed": code in ctx["sides"], "price": px,
+                    "vol_est": {"done": ve[0], "est": ve[1], "sizes": ve[2]} if ve else None,
                     "liq": x.get("avg_val", 0),
                     "chg": (px / ref - 1) * 100 if px and ref else None,
                     "vol": q.get("cumvol"), "avg_vol": x.get("avg_vol"),
@@ -2015,6 +2017,45 @@ def check_mkt(days):
                 if act[k]:
                     out.append([ds, ct, "上市" if k == "tse" else "上櫃", round(est), round(act[k]), round((est / act[k] - 1) * 100, 1),
                                 round(raw_est), round((raw_est / act[k] - 1) * 100, 1)])
+    return out
+
+
+def log_twap_vol(tw, t):
+    """同張數同方向累積（vol_est）此刻的已做／估全天存 logs/twap_vol_日期.csv，晚上對 00919 實際持股變化"""
+    rows = []
+    for c in sorted(tw.pats):
+        ve = tw.vol_est(c, t.timestamp())
+        if ve:
+            rows.append([t.strftime("%H:%M:%S"), c, tw.sides.get(c, ""), "/".join(f"{x:g}" for x in ve[2]),
+                         round(ve[0]), "" if ve[1] is None else round(ve[1])])
+    if not rows:
+        return
+    path = os.path.join(LOGS, "twap_vol_" + t.strftime("%Y%m%d") + ".csv")
+    new = not os.path.exists(path)
+    with open(path, "a", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(["時間", "代號", "名單方向", "張數", "已做", "估全天"])
+        w.writerows(rows)
+
+
+def check_twap_vol(days):
+    """同張數同方向累積的估全天 vs 00919 當天實際持股變化（張）；00919 持股檔還沒出來的日子跳過"""
+    out = []
+    for ds in days:
+        path = os.path.join(LOGS, f"twap_vol_{ds}.csv")
+        with open(path, encoding="utf-8-sig", errors="replace") as f:
+            rows = list(csv.DictReader(f))
+        codes = {r["代號"] for r in rows}
+        etf = etf_changes(ds, codes)
+        if not any(n.startswith("00919") for v in etf.values() for n, _ in v):
+            continue
+        for r in rows:
+            truth = sum(v for n, v in etf.get(r["代號"], []) if n.startswith("00919"))
+            est = float(r["估全天"]) if r["估全天"] else None
+            out.append([ds, r["時間"][:5], r["代號"], r["名單方向"], r["張數"], round(float(r["已做"])),
+                        "" if est is None else round(est), round(truth),
+                        round(est / truth * 100) if est is not None and truth else ""])
     return out
 
 
@@ -2228,6 +2269,19 @@ def calibrate_now(cfg):
             say("TWAP 剩餘張數實現率（明天起估全天打折）：" + "、".join(f"{h} 點 {v:.0%}" for h, v in sorted(fac.items())))
         say(f"TWAP 估全天對答案（{trows[-1][0]}，{len(last)} 筆）：" + "、".join(
             f"{h} 點估的平均誤差 {sum(v)/len(v):.0f}%" for h, v in sorted(by.items())) + "。明細 logs/twap_check.csv")
+    vdays = sorted({os.path.basename(p)[9:17] for p in glob.glob(os.path.join(LOGS, "twap_vol_[0-9]*.csv"))})[-10:]
+    vrows = check_twap_vol(vdays)
+    if vrows:
+        with open(os.path.join(LOGS, "twap_vol_check.csv"), "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["日期", "估的時點", "代號", "名單方向", "張數", "當時已做", "估全天", "00919實際", "估÷實際%"])
+            w.writerows(vrows)
+        last = [r for r in vrows if r[0] == vrows[-1][0] and r[1] == max(x[1] for x in vrows if x[0] == vrows[-1][0])
+                and r[8] != ""]
+        if last:
+            same = sum(1 for r in last if r[8] > 0)
+            say(f"TWAP 同張數累積估全天對 00919（{last[0][0]} {last[0][1]}，{len(last)} 檔）：方向對 {same} 檔，"
+                f"估÷實際中位數 {sorted(min(r[8], 200) for r in last)[len(last) // 2]}%。明細 logs/twap_vol_check.csv")
     adays = sorted({os.path.basename(p)[8:16] for p in glob.glob(os.path.join(LOGS, "auction_[0-9]*.csv"))})[-10:]
     crows = check_auction(adays, cfg)
     if crows:
@@ -2457,6 +2511,7 @@ def main():
             if time.time() - twap_logged[0] >= 1800 or (t.hour == 13 and t.minute >= 24 and twap_logged[0] < time.time() - 120):
                 twap_logged[0] = time.time()
                 log_twap_est(tw, t)
+                log_twap_vol(tw, t)
         except Exception as e:
             say(f"{now():%H:%M:%S} 預估紀錄失敗（{e}）")
 
