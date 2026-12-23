@@ -143,9 +143,11 @@
    "案件狀態",
    "公告檔"
   ],
-  "rows": 490
+  "rows": 491
  },
- "generated": "2026-12-23 08:35",
- "errors": [],
+ "generated": "2026-12-23 18:32",
+ "errors": [
+  "櫃買發行資料：https://www.tpex.org.tw/openapi/v1/bond_ISSBD5_data: <HTTPError 525: '<none>'>"
+ ],
  "unmapped": []
 }
