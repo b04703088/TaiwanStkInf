@@ -672,6 +672,7 @@ class AuctionSpread:
         self.mis_err = ""
         self.logged_keys = False
         self.logged = set()
+        self.wlock = threading.Lock()
         self.day = now().date()
 
     @staticmethod
@@ -698,12 +699,14 @@ class AuctionSpread:
         # 收盤價只用 MIS（ts=0 且成交時間 ≥13:30）；FinMind 快照收盤前後會拿到 13:25 前的舊成交（12/16 8299 記成 1500）
 
     def start_mis(self):
-        """13:25 起開一條線問 MIS：13:30 前拿試撮價；13:30 後追收盤價，延緩收盤（約 13:33）也追到，最晚 13:36"""
+        """13:25 起開一條線問 MIS：13:30 前拿試撮價；13:30 後追收盤價，延緩收盤（約 13:33）也追到，最晚 13:40。
+        跑完再寫一次「最終」列：12/23 MIS 一直 timeout，收盤價 13:36:03 才追齊 675 檔，但主迴圈 13:36 就停、
+        csv 最後一列只有 102 檔有收盤價 → 晚上檢核 409 檔「沒記到收盤」"""
         if self.mis_thread or not self.pre:
             return
         codes = sorted((c for c in self.pre if self.info.get(c, {}).get("avg_val", 0) >= self.cfg["auction_mis_min_yi"]),
                        key=lambda c: -self.info[c]["avg_val"])
-        end = 13 * 3600 + 36 * 60
+        end = 13 * 3600 + 40 * 60
         def run():
             # MIS 試撮：13:25 後約 1 分鐘才有。ts="1" 表示試撮中，pz＝試撮價、ps＝試撮量（張），z 會變 "-"。
             # 收盤後 ts="0"、z＝收盤價、t＝收盤成交時間。13:30 後還是 ts="1" 的＝延緩收盤（試撮偏離大，延到約 13:33）。
@@ -751,6 +754,7 @@ class AuctionSpread:
                     time.sleep(3)
             say(f"收盤競價：MIS 問了 {rounds} 輪，試撮價 {len(self.mis)} 檔、收盤價 {len(self.close)} 檔、延緩收盤 {len(self.delay)} 檔"
                 + (f"，失敗 {fails} 次" if fails else ""))
+            self.write("最終")
         self.mis_thread = threading.Thread(target=run, daemon=True)
         self.mis_thread.start()
         say(f"收盤競價：另外向 MIS 問 {len(codes)} 檔試撮價")
@@ -781,12 +785,18 @@ class AuctionSpread:
         if 13 * 3600 + 25 * 60 <= sec < 13 * 3600 + 30 * 60:
             self.start_mis()
         key = t.strftime("%H:%M")
-        if "13:26" <= key <= "13:36" and key not in self.logged:
+        if "13:26" <= key <= "13:36":
+            self.write(key)
+
+    def write(self, key):
+        with self.wlock:
+            if key in self.logged:
+                return
             self.logged.add(key)
             rows = [r for r in self.rows() if r["trial"]]
             if not rows:
                 return
-            path = os.path.join(LOGS, "auction_" + t.strftime("%Y%m%d") + ".csv")
+            path = os.path.join(LOGS, "auction_" + self.day.strftime("%Y%m%d") + ".csv")
             new = not os.path.exists(path)
             with open(path, "a", encoding="utf-8-sig", newline="") as f:
                 w = csv.writer(f)
@@ -2536,6 +2546,8 @@ def main():
             if t.hour * 100 + t.minute > 1335 or t.weekday() >= 5:
                 status["phase"] = "已收盤" if t.weekday() < 5 else "休市"
                 etf.save_flow()
+                if auc.mis_thread and auc.mis_thread.is_alive():
+                    auc.mis_thread.join(timeout=300)     # 收盤價還在追（最晚 13:40），追完會寫「最終」列
                 say("已收盤，停止抓報價。" + ("畫面保留到你關掉視窗。" if server else ""))
                 linger(server)
                 return
