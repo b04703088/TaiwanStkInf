@@ -1,0 +1,154 @@
+[p.1]
+  兆赫電⼦股份有限公司
+  兆赫電子股份有限公司
+  2026年法人說明會
+  年法⼈說明會
+December 23, 2026
+
+[p.3]
+  簡報大綱
+  1 財務資訊  4 技術趨勢
+  2 廠區與主要銷售區域  5 產品介紹
+  3 發展趨勢  6 Q&A
+ZINWELL  3
+
+[p.4]
+  數位視訊轉換器
+  其他 6%  營收結構分析 其他 13%
+  產品 13%
+數位衛星通訊  數位有線寬頻傳輸
+傳輸系統 3%  系統 36%
+  2026 Q1-Q3  2025 Q1-Q3
+  營業收入  營業收入
+  NT$2,658,546  仟元  NT$1,675,294  仟元
+  數位視訊轉換器
+ 數位有線寬頻  產品 46%  數位衛星通訊
+ 傳輸系統 78%  傳輸系統 5%
+  數位有線寬頻傳輸系統占比提升，帶動整體營收結構朝向高附加價值產品優化。
+ZINWELL  財務資訊-1/3  4
+
+[p.5]
+  營運績效摘要
+  【單位：NT$ 仟元；% 為百分比，ppts 為百分點】
+  2026 Q3  2026 Q2  2025 Q3  QoQ  YoY
+  營業收入 2,658,546  1,954,758  1,675,294  ▼23%  ▲59%
+  營業⽑利率 16%  18%  -2%  ▼5 ppts  ▲18 ppts
+  本期淨利 159,853  181,408  (450,870)  -  -
+  註：各期財務數據為累計數；QoQ依單季數據計算，YoY依同期累計數據計算。
+  年前三季累計營收年增59%，營業毛利、營業利益及本期淨利均較
+  2026
+ZINWELL  去年同期轉正，整體營運績效改善。  財務資訊-2/3  5
+
+[p.6]
+  財務結構摘要
+  【單位：NT$ 仟元；% 為百分比，ppts 為百分點】
+  2026 Q3  2026 Q2  2025 Q3  QoQ  YoY
+  現⾦及約當現⾦ 1,435,001 1,204,840 1,332,338 ▲19%  ▲8%
+  資產總計  6,929,814 6,709,842 6,000,477  ▲3%  ▲15%
+  負債總計  1,423,482 1,195,938 893,466  ▲19%  ▲59%
+  權益總計  5,506,332 5,513,904 5,107,011 ▼0.1%  ▲8%
+  負債比率  21%  18%  15%  ▲3 ppts  ▲6 ppts
+  流動比率  323%  365%  410%  ▼42 ppts  ▼87 ppts
+  註：各期財務數據為期末數，QoQ及YoY均依期末數據計算。
+  截至2026年第三季末，負債比率為21%，流動比率為323%，整體財務結構尚屬穩健。
+ZINWELL  財務資訊-3/3  6
+
+[p.7]
+  廠區與主要銷售區域
+  廠區
+  TAIPEI
+  HSINCHU
+ 主要銷售區域
+ • 北美、歐洲  CHIAYI
+  SHENZHEN
+ZINWELL  廠區與主要銷售區域-1/1  7
+
+[p.8]
+  數位有線寬頻發展趨勢
+  ① 頻寬【Bandwidth 】
+  1.2 GHz─────▶ 1.8 GHz ─────▶ 3.0 GHz
+  DOCSIS 3.1  DOCSIS 3.1+ /4.0  DOCSIS 4.1
+  由現有 1.2 GHz 逐步升級至 1.8 GHz，並邁向 DOCSIS 4.0 架構。
+  ②目前系統技術走向
+  1.8GHz ESD  系統【Extended Spectrum DOCSIS】
+  直接透過1.8GHz放大器、分配器等設備升級，支援高頻寬與網路
+  穩定性。已被多家 MSO 採用，以 Charter 為主。
+ZINWELL  發展趨勢-1/1  8
+
+[p.9]
+  技術趨勢
+  網路架構趨勢
+  CAA → DAA
+  網路架構由集中式 CAA，逐步演進至分散式 DAA，以提升頻寬擴充彈性
+  與網路效率。
+  設備型態趨勢
+  CMTS → vCMTS
+  設備層級由傳統集中式 CMTS，逐步朝分散式與虛擬化的 vCMTS 發展。
+  CAA (Centralized Access Architecture)
+  DAA (Distributed Access Architecture)
+  vCMTS (Virtual Cable Modem Termination System)
+ZINWELL  技術趨勢-1/1  9
+
+[p.10]
+  產品介紹(一)
+  可抽換式智慧型放大器模組
+  1.8 GHz
+  產品採抽換式智慧型模組，支援快速維修與升級，無須整機更換，降低
+  施工與⼈⼯成本，並⽀援未來頻寬與功能擴充需求。
+ZINWELL  產品介紹-1/5 10
+
+[p.11]
+  產品介紹(二)
+  各類型1.8 GHz智慧型放大器(整機)
+  適用在抽換式智慧型模組不適⽤的環境及新區域的網路建設
+  支線放⼤器  3-way(  幹線放大器)  末端放大器  2-way(  幹線放大器)
+ZINWELL  產品介紹-2/5 11
+
+[p.12]
+  產品介紹(三)
+  戶外防水型2/4/8-way支線分歧器、2/3-way幹線
+  1.8 GHz
+  分配器、耦合器及電源貫入器
+  支援 1.8 GHz，⽀援 DOCSIS 4.0
+  2-Way Trunk Splitter  8-Way Tap
+ZINWELL  產品介紹-3/5 12
+
+[p.13]
+  產品介紹(四)
+  (  適用於既有建築物已佈建同軸電纜或電話線的環境，而光纖無法入戶或建
+  置成本過高, 或無法破壞建築物結構與設計之解決⽅案)
+  1. 室外型＆室內型  G.hn DPU & CPE  產品
+  型
+  2.G.hn SFP (Coax /Phone Line )  型
+  3.XGS-PON/G-PON DPU & CPE  產品
+  G.hn CPEs
+  分
+  ( Coax and Phone Line  兩種Type)
+ XGS-PON / G-PON DPU  G.hn Outdoor DPU  G.hn Indoor DPU  G.hn SFPs (Coax and Phone Line)
+ZINWELL  產品介紹-4/5 13
+
+[p.14]
+  產品介紹(五)
+  分散式
+  1.Remote OLT (  Optical Line Terminal)
+  G-PON Type
+  XGS-PON/G-PON COMBO TYPE  （開發中）
+  2.  開發中產品：
+  智慧終端與邊緣視覺解決方案
+  Remote OLT
+  (A) Edge AI
+  ：無線智能安防監控
+  (B) Camera & Monitor
+  (C)  衛星物聯網解決方案的GATEWAY 及 SATTag(衛星追蹤器)
+  含有
+  (D) ATSC 3.0  收發功能的雙向數位廣播電視GATEWAY
+  4G LTE
+ZINWELL  產品介紹-5/5 14
+
+[p.15]
+  Q&A
+ZINWELL  15
+
+[p.16]
+THANK YOU
+https://www.zinwell.com.tw
