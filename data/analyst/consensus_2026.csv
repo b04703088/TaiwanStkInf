@@ -1,4 +1,6 @@
 date,time,news_id,code,name,kind,year,analysts,prev,value,chg_pct,high,low,target,bull,neutral,bear,close,url
+2026-12-23,08:10,6702163,5274,信驊,eps,2026,15,202.55,201.39,-0.57,220.93,186.54,20000,,,,,https://news.cnyes.com/news/id/6702163
+2026-12-23,08:10,6702162,2886,兆豐金,tp,,8,52.6,50.2,-4.56,62,40.5,50.2,2,6,1,42.2,https://news.cnyes.com/news/id/6702162
 2026-12-21,18:10,6700586,1326,台化,tp,,5,89,84.5,-5.06,90,73,84.5,5,1,1,59.7,https://news.cnyes.com/news/id/6700586
 2026-12-21,14:10,6700345,3036,文曄,tp,,5,230,238,3.48,250,174,238,4,2,0,188.5,https://news.cnyes.com/news/id/6700345
 2026-12-21,12:10,6700242,6409,旭隼,eps,2026,7,28.78,28.46,-1.11,45.72,27.77,945,,,,,https://news.cnyes.com/news/id/6700242
