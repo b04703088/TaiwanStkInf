@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T18:27:35+08:00",
+ "updated": "2026-12-24T18:27:14+08:00",
  "rows": 1287,
  "fetched": {
   "上市": 1286
@@ -9,6 +9,6 @@
   "上櫃": 903
  },
  "errors": [
-  "上櫃: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap45_O: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  "上櫃: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap45_O: TimeoutError('The read operation timed out')"
  ]
 }
