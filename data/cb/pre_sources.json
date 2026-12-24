@@ -2,13 +2,13 @@
  "mops": {
   "fetched_days": 7,
   "left_days": 0,
-  "events": 806,
+  "events": 807,
   "details": {
-   "fetched": 0,
+   "fetched": 1,
    "left": 0
   }
  },
- "generated": "2026-12-23 18:30",
+ "generated": "2026-12-24 08:34",
  "errors": [
   "證期局申報案件：https://www.sfb.gov.tw/ch/home.jsp?id=1016&parentpath=0,6,52: <HTTPError 403: 'Forbidden'>"
  ]
