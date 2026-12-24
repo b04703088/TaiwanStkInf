@@ -1,4 +1,6 @@
 date,time,news_id,code,name,kind,year,analysts,prev,value,chg_pct,high,low,target,bull,neutral,bear,close,url
+2026-12-24,16:10,6703948,3036,文曄,tp,,6,238,230,-3.36,266,174,230,3,2,0,214.5,https://news.cnyes.com/news/id/6703948
+2026-12-24,12:10,6703739,2449,京元電子,tp,,15,315,300,-4.76,360,278,300,15,1,0,161,https://news.cnyes.com/news/id/6703739
 2026-12-23,14:10,6702600,5274,信驊,tp,,15,20000,19200,-4,23300,10000,19200,13,2,0,10620,https://news.cnyes.com/news/id/6702600
 2026-12-23,12:10,6702482,6147,頎邦,eps,2026,9,6.16,6.28,1.95,6.58,5.66,300,,,,,https://news.cnyes.com/news/id/6702482
 2026-12-23,12:10,6702481,6147,頎邦,tp,,8,285,300,5.26,365,225,300,6,2,0,131,https://news.cnyes.com/news/id/6702481
