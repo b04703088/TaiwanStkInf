@@ -640,7 +640,7 @@ code,name,abbr,web,mail
 3704,合勤控,Zyxel Group,zyxelgroup,zyxelgroup
 3705,永信,Y.S.H.,yungshingroup,yungshingroup
 3706,神達,MHC,mitac,mic
-3708,上緯控股,Swancor,swancor,swancor
+3708,上緯投控,Swancor,swancor,swancor
 3711,日月光投控,ASEH,aseglobal,aseglobal
 3712,永崴投控,FITH,fit-holding,
 3714,富采,ENNOSTAR,ennostar,ennostar
@@ -810,7 +810,7 @@ code,name,abbr,web,mail
 6215,和椿,Aurotek,aurotek,aurotek
 6216,居易,DrayTek Corp.,draytek,draytek
 6224,聚鼎,PTTC.,pttc,pttc
-6225,天瀚,aiPlex,aiptek,aiptek
+6225,天瀚,aiPlex,aiplex,aiplex
 6226,光鼎,Para Light,para,para
 6230,尼得科超眾,NCCI,ccic,ccic
 6235,華孚,Waffer,waffer,waffer
@@ -992,6 +992,7 @@ code,name,abbr,web,mail
 7855,和運租車,HLC,hotaileasing,hotaileasing
 7861,貝爾威勒,BellWether,bellwether-corp,bellwether-corp
 7867,特力屋,TLW,trplus,tlwgo
+7874,禾碩康-KY,NPIC-KY,npic-group,npiccorporate
 7901,大大寬頻,DADA Broadband,dadabroadband,dadabroadband
 8011,台通,TTCC,ttcc,ttcc
 8016,矽創,Sitronix,sitronix,sitronix
