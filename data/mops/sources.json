@@ -1,21 +1,17 @@
 {
- "generated": "2026-12-26 08:30",
+ "generated": "2026-12-27 14:11",
  "fetched_days": 2,
  "left_days": 0,
- "news": 52,
+ "news": 12,
  "cats": {
-  "other": 17,
-  "capital": 6,
-  "ma": 9,
-  "hr": 7,
-  "board": 8,
-  "call": 2,
-  "div": 2,
-  "fin": 1
+  "hr": 1,
+  "other": 9,
+  "fin": 1,
+  "call": 1
  },
- "exright": 307,
- "calls": 1877,
- "events": 2,
+ "exright": 303,
+ "calls": 1869,
+ "events": 1,
  "unparsed": [],
  "errors": []
 }
