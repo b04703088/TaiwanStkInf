@@ -64,7 +64,7 @@ jobs:
           fi
           git commit -q -m "data: overnight US $(TZ=Asia/Taipei date +%F)"
           for i in 1 2 3; do
-            if git pull --rebase -q && git push; then echo "pushed=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+            if python3 scripts/push_data.py; then echo "pushed=1" >> "$GITHUB_OUTPUT"; exit 0; fi
             sleep 10
           done
           exit 1

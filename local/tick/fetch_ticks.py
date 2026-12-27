@@ -10,6 +10,8 @@
   data/ticks/<YYYYMMDD>/<代號>.parquet      （finmind、shioaji）
   data/ticks_day/<YYYYMMDD>.parquet         （finmind_day，整天全市場）
   data/done.csv                             （已完成清單；沒成交的日子也記，下次直接跳過＝續傳）
+                                            最近 RECENT_DAYS 天抓到 0 筆或筆數明顯偏少＝FinMind 還沒更新好，
+                                            不記完成、下次再抓（不會把「還沒上架」當成「這天沒資料」永遠跳過）
 
 用法：
   python fetch_ticks.py                     讀 config.json
@@ -51,6 +53,17 @@ ALL = "*ALL*"
 ID_OK = re.compile(r"^(\d{4}|00\d{2,4}[A-Z]?)$")  # 普通股 4 碼、ETF 00 開頭；排除權證、ETN、債券
 
 SOURCE_FIRST_DAY = {"finmind": "2018-12-07", "finmind_day": "2018-12-07", "shioaji": "2020-03-02"}
+RECENT_DAYS = 7     # 這幾天內的日子，0 筆或筆數偏少就不算抓過，下次再抓
+MIN_RATIO = 0.5     # 整天筆數 < 前後最近 10 個已完成日子的中位數 × 這個比例 → 視為還沒更新完整
+RECHECK_MARK = DATA / ".recheck_empty_done"   # 舊版把「還沒上架」記成 0 筆完成；第一次跑新版時重查一次
+
+
+class NotReady(Exception):
+    """FinMind 這天還沒更新好（空的或只有一部分）"""
+
+
+def is_recent(d):
+    return (dt.date.today() - d).days <= RECENT_DAYS
 
 
 def log(msg):
@@ -175,13 +188,39 @@ def build_jobs(cfg):
     return [(d, s) for d in days for s in stocks]
 
 
-def load_done():
+def load_done(recheck_empty=False):
+    """已完成的 (source, date, stock_id)。recheck_empty：整天（ALL）記成 0 筆的不算完成，重查一次。"""
     done = set()
     if DONE.exists():
         for row in csv.reader(DONE.open(encoding="utf-8")):
             if len(row) >= 3:
+                if recheck_empty and row[2] == "ALL" and len(row) >= 4 and row[3] == "0":
+                    continue
                 done.add((row[0], row[1], row[2]))
     return done
+
+
+def day_rows(source):
+    """各日子整天（ALL）的筆數，判斷某天是不是只抓到一部分用。"""
+    out = {}
+    if DONE.exists():
+        for row in csv.reader(DONE.open(encoding="utf-8")):
+            if len(row) >= 4 and row[0] == source and row[2] == "ALL" and row[3].isdigit() and int(row[3]) > 0:
+                out[row[1]] = int(row[3])
+    return out
+
+
+def check_day(source, d, rows, ref_rows):
+    """最近的日子：0 筆或筆數明顯偏少 → NotReady（不記完成）。舊日子照收（FinMind 已知缺漏）。"""
+    if not is_recent(d):
+        return
+    if rows == 0:
+        raise NotReady("0 筆")
+    near = sorted((abs((parse_date(k) - d).days), n) for k, n in ref_rows.items() if k != d.isoformat())[:10]
+    vals = sorted(n for _, n in near)
+    ref = vals[len(vals) // 2] if vals else 0
+    if ref and rows < ref * MIN_RATIO:
+        raise NotReady(f"只有 {rows:,} 筆（平常約 {ref:,} 筆）")
 
 
 def mark_done(source, d, sid, rows):
@@ -275,6 +314,8 @@ class FinMind:
             sid = str(r.get("stock_id", ""))
             if ID_OK.match(sid) and float(r.get("Trading_Volume") or 0) > 0:
                 ids.append(sid)
+        if not ids and is_recent(d):
+            return []                                # 最近的日子查不到＝FinMind 還沒更新，不要退回清單硬抓
         if not ids:
             # 全市場單日查不到時，退回目前上市櫃清單（會漏已下市的）
             if not hasattr(self, "_info"):
@@ -447,7 +488,7 @@ def run_all_days(client, days, done):
                 log(f"{d} 拿不到當天股票清單（可能休市或還沒更新），跳過")
                 continue
             todo = [s for s in ids if ("finmind", d.isoformat(), s) not in done]
-            fail, rows = 0, 0
+            fail, rows, empty = 0, 0, 0
             for i, sid in enumerate(todo, 1):
                 try:
                     df = client.fetch(d, sid)
@@ -458,6 +499,10 @@ def run_all_days(client, days, done):
                     fail += 1
                     time.sleep(5)
                     continue
+                if df.empty and is_recent(d):
+                    empty += 1                       # 當天有成交卻沒有逐筆＝還沒更新，不記完成
+                    fail += 1
+                    continue
                 if not df.empty:
                     save(df, out_path(d, sid))
                     rows += len(df)
@@ -465,6 +510,8 @@ def run_all_days(client, days, done):
                 done.add(("finmind", d.isoformat(), sid))
                 if i % 200 == 0:
                     log(f"  {d} {i}/{len(todo)} 檔")
+            if empty:
+                log(f"{d} 有 {empty} 檔 FinMind 還沒有逐筆（可能還沒更新），下次再抓")
             if fail == 0:
                 merge_day(d)
                 mark_done("finmind", d, ALL, rows)
@@ -473,7 +520,9 @@ def run_all_days(client, days, done):
                 f"剩約 {el/n*(len(days)-n)/3600:.1f} 小時")
     except KeyboardInterrupt:
         log("手動中斷。已抓的都存好了，下次執行會從斷點接著抓。")
+        return False
     log("完成。")
+    return True
 
 
 # ---------------------------------------------------------------- 主程式
@@ -496,7 +545,10 @@ def main():
     DATA.mkdir(parents=True, exist_ok=True)
 
     jobs = build_jobs(cfg)
-    done = load_done()
+    recheck = not RECHECK_MARK.exists() and DONE.exists()
+    done = load_done(recheck_empty=recheck)
+    if recheck:
+        log("第一次用新版：之前記成「整天 0 筆」的日子重查一次")
     # 已經有檔案也算完成（例如換電腦複製過來）
     todo = [(d, s) for d, s in jobs
             if (src, d.isoformat(), s or "ALL") not in done
@@ -510,15 +562,20 @@ def main():
     else:
         log(f"Shioaji 每秒最多 4 次，估算至少 {len(todo)*0.25/3600:.1f} 小時（另受每日流量上限，盤中自動暫停）")
     if args.dry_run or not todo:
+        if not args.dry_run and recheck:
+            RECHECK_MARK.write_text("1")
         return
 
     client = FinMind(cfg) if src.startswith("finmind") else Shioaji(cfg)
     if any(s == ALL for _, s in todo):
         if src != "finmind":
             sys.exit("stocks = ALL 目前只支援 source = finmind（Sponsor Pro 請用 finmind_day）。")
-        run_all_days(client, [d for d, _ in todo], done)
+        finished = run_all_days(client, [d for d, _ in todo], done)
+        if recheck and finished:
+            RECHECK_MARK.write_text("1")
         return
-    t0, n_rows = time.time(), 0
+    ref_rows = day_rows(src)
+    t0, n_rows, stopped = time.time(), 0, False
     try:
         for i, (d, sid) in enumerate(todo, 1):
             try:
@@ -529,6 +586,16 @@ def main():
                 log(f"{d} {sid or '全市場'} 失敗：{e}（不記完成，下次重抓）")
                 time.sleep(5)
                 continue
+            try:
+                if sid is None:
+                    check_day(src, d, len(df), ref_rows)
+                elif df.empty and is_recent(d):
+                    raise NotReady("0 筆")
+            except NotReady as e:
+                log(f"{d} {sid or '全市場'} FinMind 這天還沒好（{e}），先不記完成，下次再抓")
+                continue
+            if sid is None and len(df):
+                ref_rows[d.isoformat()] = len(df)
             if not df.empty:
                 save(df, out_path(d, sid))
                 n_rows += len(df)
@@ -538,10 +605,13 @@ def main():
                 eta = el / i * (len(todo) - i)
                 log(f"[{i}/{len(todo)}] {d} {sid or '全市場'} {len(df)} 筆｜累計 {n_rows:,} 筆｜剩約 {eta/60:.0f} 分")
     except KeyboardInterrupt:
+        stopped = True
         log("手動中斷。已抓的都存好了，下次執行會從斷點接著抓。")
     finally:
         if hasattr(client, "close"):
             client.close()
+    if recheck and not stopped:
+        RECHECK_MARK.write_text("1")
     log("完成。")
 
 
