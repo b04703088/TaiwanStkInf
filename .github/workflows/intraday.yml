@@ -48,7 +48,7 @@ jobs:
           # [skip ci]：只是留存，不需要重新部署網站
           git commit -m "盤中熱門股券商進出 收盤留存 [skip ci]"
           for i in 1 2 3 4; do
-            git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            python3 scripts/push_data.py --branch "${GITHUB_REF_NAME}" && exit 0
             sleep $((i * 5))
           done
           exit 1
