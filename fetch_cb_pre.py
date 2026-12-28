@@ -151,8 +151,8 @@ def read_xlsx(content):
     return [["" if v is None else str(v) for v in r] for r in wb.worksheets[0].iter_rows(values_only=True)]
 
 
-def parse_sfb(rows):
-    """彙總表的列 → 國內轉換／交換公司債申報案件（SFB_COLS）。"""
+def parse_sfb(rows, cb_only=True):
+    """彙總表的列 → 國內轉換／交換公司債申報案件（SFB_COLS）；cb_only=False 回傳所有案件（認檔案用）。"""
     head_i = next((i for i, r in enumerate(rows) if r and r[0].strip() == "證券代號"), None)
     if head_i is None:
         return []
@@ -171,7 +171,7 @@ def parse_sfb(rows):
             i = ix[k]
             return r[i].strip() if i is not None and i < len(r) else ""
         kind = g("kind")
-        if not re.search(r"[轉交]換公司債", kind) or "海外" in kind or (g("cur") and g("cur") != "台幣"):
+        if cb_only and (not re.search(r"[轉交]換公司債", kind) or "海外" in kind or (g("cur") and g("cur") != "台幣")):
             continue
         out.append({"code": g("code"), "market": g("market"), "status": g("status") or "審查中", "name": g("name"),
                     "lead": g("lead"), "kind": kind, "amount": re.sub(r"[^\d]", "", g("amount")),
@@ -203,19 +203,36 @@ def fetch_sfb(years):
                  and not re.search(r"無償|停止|退件|承銷商輔導|ETN|基金|全權委託", fname(u))]
         # ODS 和 Excel 版本號可能不同（v1 / v2）：新版優先，同版本才 ODS 優先
         cands.sort(key=lambda u: (-ver(u), not u.endswith(".ods")))
-        for u in cands:
+        # 檔名又改、對不到時（2026-12-15 起 115 年檔名就對不到）：其他沒被排除的檔案逐一打開，
+        # 收文日期大多落在該年度的才算（只看不是彙總表的檔案會解析不到「證券代號」表頭）
+        others = [u for u in links if u not in cands
+                  and not re.search(r"無償|停止|退件|承銷商輔導|ETN|基金|全權委託", fname(u))][:12]
+        for u in cands + others:
             try:
                 b = C.http(u, raw=True)
                 rows = read_ods(b) if b[:2] == b"PK" and u.endswith(".ods") else read_xlsx(b) if b[:2] == b"PK" else None
                 if not rows:
                     continue
+                if u not in cands:
+                    allrows = parse_sfb(rows, cb_only=False)
+                    yrs = [r["filed"][:4] for r in allrows if r["filed"]]
+                    if not yrs or sum(x == str(y + 1911) for x in yrs) < 0.8 * len(yrs):
+                        continue
                 cb = parse_sfb(rows)
                 out += cb
-                got.append(f"{y}:{urllib.parse.unquote(u.rsplit('/', 1)[-1])}:{len(cb)}")
+                got.append(f"{y}:{fname(u)}:{len(cb)}")
                 break
             except Exception as e:  # noqa: BLE001
                 print(f"  證期局 {u[-40:]} 解析失敗：{e}", file=sys.stderr)
+            time.sleep(DELAY)
     return out, got
+
+
+def keep_missing_years(rows, got, old_rows):
+    """這次沒抓到的民國年度 → 用舊檔裡收文日期在該年的列補回。"""
+    got_years = {int(g.split(":", 1)[0]) + 1911 for g in got}
+    keep = [r for r in old_rows if r.get("filed", "")[:4].isdigit() and int(r["filed"][:4]) not in got_years]
+    return rows + keep
 
 
 # ---------------- 公開資訊觀測站 重大訊息 ----------------
@@ -431,6 +448,9 @@ def main(argv=None):
     # 1. 證期局：今年＋前兩年（2025 年初詢圈的案子在 2024 年送件）
     try:
         rows, got = fetch_sfb([today.year - 1911 - 2, today.year - 1911 - 1, today.year - 1911])
+        # 某年度沒抓到（改檔名、403）時，沿用 sfb.csv 裡該年度的舊資料，不要整年被清掉
+        # （2026-12-15 證期局改了 115 年檔名，舊寫法把 2026 年送件／生效全部洗掉）
+        rows = keep_missing_years(rows, got, _read(OUT / "sfb.csv"))
         if rows:
             _write(OUT / "sfb.csv", SFB_COLS, sorted(rows, key=lambda r: (r["filed"], r["code"], r["amount"])))
         else:
