@@ -43,7 +43,11 @@ DEL_EARLY = 0.02         # 而且刪除股當天合計賣掉 ≥ 全部刪除股
 ACT_PEAK = 0.15          # 新增＋刪除股單日調整金額 ≥ 高峰那天 15% 算有在換
 ADJ_MIN = 0.10           # 其他成分股期間累積調整 ≥ 開始前股數 10% 列為「調權重」
 ADJ_TOP = 15
-COLS = ["type", "code", "name", "base", "now", "cum", "prog", "est", "cumgap", "day", "tgt"]
+MERGE_BACK = 15          # 均量往前併換股期間，最多往前 15 個交易日（避免一路串到好幾個月前）
+COLS = ["type", "code", "name", "base", "now", "cum", "prog", "est", "cumgap", "day", "tgt",
+        "left", "avgv", "vdays", "vfrom", "vto"]
+# left：還剩張數（正＝還要買、負＝還要賣）；avgv：調整前 5 日均量（張，扣當沖）；vdays：|left| ÷ avgv（約幾天量）
+# vfrom/vto：均量取的期間。同一檔股票有好幾檔 ETF 換股期間重疊或相連，取最早那次開始前的 5 個交易日
 # est：0＝實際（刪除股、已換完）；1＝照刪除股進度或天數估；2＝有權重邏輯的目標張數（tgt）算出來的
 
 
@@ -148,12 +152,76 @@ def load_targets(data_dir):
         t = {r["code"]: float(r["T"]) for r in j.get("rows", []) if r.get("T") is not None}
         t.update({r["code"]: 0.0 for r in j.get("outs", [])})
         out[("00919", f.stem[-6:])] = ("00919 定審頁權重模型（股利率加權、15%／65% 上限、0.5% 下限）", j.get("updated", ""), t)
-    for f in sorted((Path(data_dir) / "review713").glob("weights_*.json")):
-        j = json.loads(f.read_text(encoding="utf-8"))
-        t = {r["code"]: float(r["tgt"]) for r in j.get("rows", []) if r.get("tgt") is not None}
-        m = j.get("meta", {})
-        out[("00713", f.stem[-6:])] = ("換股前持股＋已做天數平均每天張數 × 8 天（元大固定 8 個交易日換完）", m.get("made", ""), t)
+    for etf, d, label in (("00713", "review713", "換股前持股＋已做天數平均每天張數 × 8 天（元大固定 8 個交易日換完）"),
+                          ("00929", "review929", "00929 定審頁權重模型（官方 50 檔）")):
+        for f in sorted((Path(data_dir) / d).glob("weights_*.json")):
+            j = json.loads(f.read_text(encoding="utf-8"))
+            t = {r["code"]: float(r["tgt"]) for r in j.get("rows", []) if r.get("tgt") is not None}
+            m = j.get("meta", {})
+            out[(etf, f.stem[-6:])] = (m.get("method_short") or label, m.get("made") or j.get("updated", ""), t)
     return out
+
+
+class DayTrade:
+    """{YYYYMMDD: {code: 當沖量（股）}}，data/chips/<年>/。"""
+    def __init__(self, data_dir):
+        self.dir = Path(data_dir) / "chips"
+        self.cache = {}
+
+    def get(self, d):
+        if d not in self.cache:
+            f = self.dir / d[:4] / f"{d}.csv"
+            m = {}
+            if f.exists():
+                with f.open(encoding="utf-8") as fp:
+                    m = {r["code"]: _f(r.get("dt_vol")) or 0 for r in csv.DictReader(fp)}
+            self.cache[d] = m
+        return self.cache[d]
+
+
+def add_volume_days(events, tds, prices, dts):
+    """每列加還剩張數、調整前 5 日均量（扣當沖）、約幾天量。"""
+    iv = {}
+    for e in events:
+        for x in e["rows"]:
+            iv.setdefault(x[1], []).append((e["start"], e["end"]))
+    pos = {d: i for i, d in enumerate(tds)}
+    for e in events:
+        for x in e["rows"]:
+            typ, c, now, cum, prog, est, tgt = x[0], x[1], x[4], x[5], x[6], x[7], x[10]
+            if tgt is not None:
+                left = tgt - now
+            elif typ == "del":
+                left = -now
+            elif typ == "add" and e["status"] == "ongoing" and prog and 0 < prog < 100:
+                left = round(cum / (prog / 100) - cum)
+            elif typ == "add":
+                left = 0
+            else:
+                left = None
+            # 重疊或相連的換股期間往前併，取最早的開始日
+            s0 = e["start"]
+            while True:
+                i0 = pos.get(s0)
+                prev = tds[i0 - 1] if i0 else s0
+                lim = tds[max(0, i0 - MERGE_BACK)] if i0 is not None else s0
+                cand = [a for a, b in iv.get(c, []) if lim <= a < s0 and b >= prev]
+                if not cand:
+                    break
+                s0 = min(cand)
+            i0 = pos.get(s0)
+            avgv = vf = vt = None
+            if i0 is not None and i0 >= 5:
+                win = tds[i0 - 5:i0]
+                vs = []
+                for d in win:
+                    p = prices.get(d).get(c)
+                    if p and p[1]:
+                        vs.append((p[1] - dts.get(d).get(c, 0)) / 1000)
+                if vs:
+                    avgv, vf, vt = round(sum(vs) / len(vs)), win[0], win[-1]
+            vd = round(abs(left) / avgv, 2) if left is not None and avgv else None
+            x += [None if left is None else round(left), avgv, vd, vf, vt]
 
 
 def detected_events(days, official_anchor_idx):
@@ -414,6 +482,7 @@ def build(root):
                        "kind": kind, "ann": ann, "eff": eff})
             events.append(ev)
     events.sort(key=lambda e: (e["status"] != "ongoing", e["end"]), reverse=False)
+    add_volume_days(events, tds, prices, DayTrade(data))
     ongoing = [e for e in events if e["status"] == "ongoing"]
     done = sorted([e for e in events if e["status"] != "ongoing"], key=lambda e: e["end"], reverse=True)
     return {"asof": asof, "cols": COLS, "events": ongoing + done}
