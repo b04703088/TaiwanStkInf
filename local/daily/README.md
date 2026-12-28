@@ -51,6 +51,8 @@ powershell -ExecutionPolicy Bypass -File $env:TEMP\tide_setup.ps1
 1. 打開 https://github.com/settings/personal-access-tokens/new
 2. Token name 隨便填（例如 tide-sfb）；Expiration 選最長；Repository access 選 **Only select repositories → TaiwanStkInf**
 3. Permissions → Repository permissions → **Contents 選 Read and write**（其他都不用）
-4. Generate token，複製 `github_pat_` 開頭那串，重跑安裝指令時貼上（或直接寫進 `settings.json` 的 `"github_token"`）
+4. Generate token，複製 `github_pat_` 開頭那串，雙擊 `桌面\tide\設定GitHub token.bat` 貼上（或直接寫進 `settings.json` 的 `"github_token"`）
 
-不想跑這項：`settings.json` 的 `jobs` 裡 `"sfb": false`。token 過期時紀錄會出現「GitHub … 401」，重做一把貼上就好。
+不想跑這項：`settings.json` 的 `jobs` 裡 `"sfb": false`。token 過期時紀錄會出現「GitHub … 401」，重做一把、用同一個 bat 貼上就好。
+
+重跑安裝不會覆蓋 `broker` 資料夾裡已經有的 `broker_app.py`、`launch.pyw`、`etf_mirror.py`、`viewer.py`、`分點排行.bat`（你電腦上的分點排行改過很多），其他檔照常更新。

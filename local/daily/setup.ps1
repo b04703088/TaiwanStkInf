@@ -93,6 +93,8 @@ foreach ($name in $Tools.Keys) {
     $target = Join-Path $dest ($rel -replace "/", "\")
     # 你的策略檔不覆蓋
     if ($rel -like "strategies/*" -and (Test-Path $target)) { continue }
+    # 分點排行在你電腦上大改過（自選股、分點查詢、ETF 換股、快取），已經有的就不覆蓋
+    if ($name -eq "broker" -and $rel -in @("broker_app.py", "launch.pyw", "etf_mirror.py", "viewer.py", "分點排行.bat") -and (Test-Path $target)) { continue }
     New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
     Invoke-WebRequest $f.download_url -OutFile $target -UseBasicParsing
     $n++
@@ -129,15 +131,29 @@ if (-not (Test-Path $settings)) {
 }
 
 # CB 送件資料：證期局擋 GitHub 主機，改由這台電腦抓、傳到 repo，需要一把只能寫 TaiwanStkInf 的 GitHub token
+# 「設定GitHub token.bat」隨時可以貼／換 token（已經有就不覆蓋）
+$tokPs = Join-Path $Hub "set_github_token.ps1"
+if (-not (Test-Path $tokPs)) {
+  $ps = @'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$settings = Join-Path $PSScriptRoot "settings.json"
+$cfg = Get-Content $settings -Raw -Encoding UTF8 | ConvertFrom-Json
+$gt = (Read-Host "貼上 GitHub token（github_pat_ 開頭）").Trim()
+if (-not $gt) { Write-Host "沒有貼東西，沒改。"; exit 0 }
+$cfg | Add-Member -NotePropertyName github_token -NotePropertyValue $gt -Force
+[IO.File]::WriteAllText($settings, ($cfg | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding $false))
+Write-Host "已存進 $settings" -ForegroundColor Green
+'@
+  [IO.File]::WriteAllText($tokPs, $ps, (New-Object Text.UTF8Encoding $true))
+}
+$tokBat = Join-Path $Hub "設定GitHub token.bat"
+if (-not (Test-Path $tokBat)) {
+  $b = "@echo off`r`nchcp 65001 >nul`r`npowershell -ExecutionPolicy Bypass -File `"%~dp0set_github_token.ps1`"`r`npause`r`n"
+  [IO.File]::WriteAllText($tokBat, $b, (New-Object Text.UTF8Encoding $false))
+}
 $cfg = Get-Content $settings -Raw -Encoding UTF8 | ConvertFrom-Json
 if (-not $cfg.github_token) {
-  Write-Host "CB 送件資料要一把 GitHub token（README「CB 送件資料」有步驟）。沒有可以直接按 Enter 跳過，之後再跑一次安裝。" -ForegroundColor Yellow
-  $gt = (Read-Host "貼上 GitHub token（github_pat_ 開頭）").Trim()
-  if ($gt) {
-    $cfg | Add-Member -NotePropertyName github_token -NotePropertyValue $gt -Force
-    [IO.File]::WriteAllText($settings, ($cfg | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding $false))
-    Say "GitHub token 已存進 $settings"
-  }
+  Write-Host "CB 送件資料還沒有 GitHub token：照 README「CB 送件資料」建一把，雙擊 $tokBat 貼上。" -ForegroundColor Yellow
 }
 
 # 手動用的小按鈕
