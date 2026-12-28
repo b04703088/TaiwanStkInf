@@ -176,6 +176,26 @@ class AttachTest(unittest.TestCase):
             rows, got = P.fetch_sfb([114])  # 檔案裡是 115 年的案件 → 不收
             self.assertEqual((rows, got), ([], []))
 
+    def test_fetch_sfb_mirror_when_blocked(self):
+        """證期局 403 → 讀 Leo 電腦傳上來的 sfb_mirror（links.json＋檔案）"""
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            u = "https://www.fsc.gov.tw/userfiles/file/1151228%E7%94%B3%E5%A0%B1v1.ods"
+            (d / "links.json").write_text(json.dumps([u]), encoding="utf-8")
+            (d / "1151228申報v1.ods").write_bytes((FIX / "sfb115.ods").read_bytes())
+
+            def http(url, **kw):
+                raise P.C.AdapterError(f"{url}: <HTTPError 403: 'Forbidden'>")
+            with mock.patch.object(P.C, "http", side_effect=http), mock.patch.object(P, "MIRROR", d), \
+                    mock.patch.object(P, "DELAY", 0):
+                src = P.sfb_source()
+                self.assertEqual(src[2], "mirror")
+                rows, got = P.fetch_sfb([115], src)
+            self.assertTrue(rows)
+            self.assertEqual(got, [f"115:1151228申報v1.ods:{len(rows)}"])
+
 
 if __name__ == "__main__":
     unittest.main()

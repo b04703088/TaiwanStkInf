@@ -128,6 +128,18 @@ if (-not (Test-Path $settings)) {
   Say "設定存在 $settings（之後要改起始日、關掉某一項都改這個檔）"
 }
 
+# CB 送件資料：證期局擋 GitHub 主機，改由這台電腦抓、傳到 repo，需要一把只能寫 TaiwanStkInf 的 GitHub token
+$cfg = Get-Content $settings -Raw -Encoding UTF8 | ConvertFrom-Json
+if (-not $cfg.github_token) {
+  Write-Host "CB 送件資料要一把 GitHub token（README「CB 送件資料」有步驟）。沒有可以直接按 Enter 跳過，之後再跑一次安裝。" -ForegroundColor Yellow
+  $gt = (Read-Host "貼上 GitHub token（github_pat_ 開頭）").Trim()
+  if ($gt) {
+    $cfg | Add-Member -NotePropertyName github_token -NotePropertyValue $gt -Force
+    [IO.File]::WriteAllText($settings, ($cfg | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding $false))
+    Say "GitHub token 已存進 $settings"
+  }
+}
+
 # 手動用的小按鈕
 $bat = "@echo off`r`nchcp 65001 >nul`r`ncd /d `"%~dp0`"`r`n`"$py`" -u run_all.py`r`npause`r`n"
 [IO.File]::WriteAllText((Join-Path $Hub "立即更新.bat"), $bat, (New-Object Text.UTF8Encoding $false))
