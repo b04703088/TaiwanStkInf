@@ -31,7 +31,7 @@ def in_auction(ts):
 
 
 def load_list(path):
-    """twap_list.txt：一行「代號 add/del 備註」，# 開頭是註解"""
+    """twap_list.txt：一行「代號 add/del ETF代號(選填) 備註」，# 開頭是註解"""
     out = {}
     try:
         with open(path, encoding="utf-8") as f:
@@ -45,11 +45,26 @@ def load_list(path):
     return out
 
 
+def load_list_etf(path):
+    """twap_list.txt 第三欄若是 ETF 代號（例：3680 add 00929），晚上對答案就對那檔 ETF 的持股變化；沒寫的對 00919"""
+    out = {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            for ln in f:
+                ln = ln.split("#")[0].split()
+                if len(ln) > 2 and ln[2].startswith("00") and ln[2][:4].isdigit():
+                    out[ln[0]] = ln[2].upper()
+    except FileNotFoundError:
+        pass
+    return out
+
+
 class TwapDetector:
     """同一檔可以同時有好幾組規律單（不同張數，或同張數不同節奏），每組各自追蹤、推估全天張數。"""
 
     def __init__(self, cfg, info, sides):
         self.cfg, self.info, self.sides = cfg, info, sides
+        self.etf = {}                               # code -> 對答案用的 ETF（twap_list.txt 第三欄）
         self.prev = {}                              # code -> (ts, cumvol)
         # 同張數同方向累積（12/22 Leo「全部都怪 改吧」）：每檔整天「這一秒只有一筆成交」的 (張數, 內外盤) 次數
         # 12/16～12/21 對 00919 實際：連續規律單只抓到 31%，這個方法 46%，方向一樣對

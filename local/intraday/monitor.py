@@ -2037,7 +2037,7 @@ def log_twap_vol(tw, t):
         ve = tw.vol_est(c, t.timestamp())
         if ve:
             rows.append([t.strftime("%H:%M:%S"), c, tw.sides.get(c, ""), "/".join(f"{x:g}" for x in ve[2]),
-                         round(ve[0]), "" if ve[1] is None else round(ve[1])])
+                         round(ve[0]), "" if ve[1] is None else round(ve[1]), tw.etf.get(c, "00919")])
     if not rows:
         return
     path = os.path.join(LOGS, "twap_vol_" + t.strftime("%Y%m%d") + ".csv")
@@ -2045,12 +2045,12 @@ def log_twap_vol(tw, t):
     with open(path, "a", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         if new:
-            w.writerow(["時間", "代號", "名單方向", "張數", "已做", "估全天"])
+            w.writerow(["時間", "代號", "名單方向", "張數", "已做", "估全天", "對答案ETF"])
         w.writerows(rows)
 
 
 def check_twap_vol(days):
-    """同張數同方向累積的估全天 vs 00919 當天實際持股變化（張）；00919 持股檔還沒出來的日子跳過"""
+    """同張數同方向累積的估全天 vs 名單指定 ETF（預設 00919）當天實際持股變化（張）；ETF 持股檔還沒出來的跳過"""
     out = []
     for ds in days:
         path = os.path.join(LOGS, f"twap_vol_{ds}.csv")
@@ -2058,13 +2058,15 @@ def check_twap_vol(days):
             rows = list(csv.DictReader(f))
         codes = {r["代號"] for r in rows}
         etf = etf_changes(ds, codes)
-        if not any(n.startswith("00919") for v in etf.values() for n, _ in v):
-            continue
+        have = {n[:5] for v in etf.values() for n, _ in v}
         for r in rows:
-            truth = sum(v for n, v in etf.get(r["代號"], []) if n.startswith("00919"))
+            e = r.get("對答案ETF") or "00919"
+            if e[:5] not in have:
+                continue
+            truth = sum(v for n, v in etf.get(r["代號"], []) if n.startswith(e))
             est = float(r["估全天"]) if r["估全天"] else None
             out.append([ds, r["時間"][:5], r["代號"], r["名單方向"], r["張數"], round(float(r["已做"])),
-                        "" if est is None else round(est), round(truth),
+                        "" if est is None else round(est), round(truth), e,
                         round(est / truth * 100) if est is not None and truth else ""])
     return out
 
@@ -2284,14 +2286,14 @@ def calibrate_now(cfg):
     if vrows:
         with open(os.path.join(LOGS, "twap_vol_check.csv"), "w", encoding="utf-8-sig", newline="") as f:
             w = csv.writer(f)
-            w.writerow(["日期", "估的時點", "代號", "名單方向", "張數", "當時已做", "估全天", "00919實際", "估÷實際%"])
+            w.writerow(["日期", "估的時點", "代號", "名單方向", "張數", "當時已做", "估全天", "ETF實際", "對答案ETF", "估÷實際%"])
             w.writerows(vrows)
         last = [r for r in vrows if r[0] == vrows[-1][0] and r[1] == max(x[1] for x in vrows if x[0] == vrows[-1][0])
-                and r[8] != ""]
+                and r[9] != ""]
         if last:
-            same = sum(1 for r in last if r[8] > 0)
-            say(f"TWAP 同張數累積估全天對 00919（{last[0][0]} {last[0][1]}，{len(last)} 檔）：方向對 {same} 檔，"
-                f"估÷實際中位數 {sorted(min(r[8], 200) for r in last)[len(last) // 2]}%。明細 logs/twap_vol_check.csv")
+            same = sum(1 for r in last if r[9] > 0)
+            say(f"TWAP 同張數累積估全天對 ETF 實際（{last[0][0]} {last[0][1]}，{len(last)} 檔）：方向對 {same} 檔，"
+                f"估÷實際中位數 {sorted(min(r[9], 200) for r in last)[len(last) // 2]}%。明細 logs/twap_vol_check.csv")
     adays = sorted({os.path.basename(p)[8:16] for p in glob.glob(os.path.join(LOGS, "auction_[0-9]*.csv"))})[-10:]
     crows = check_auction(adays, cfg)
     if crows:
@@ -2413,6 +2415,7 @@ def main():
     groups = load_groups()
     watch = load_watch()
     sides = twap.load_list(ensure_file("twap_list.txt", TWAP_DEFAULT))
+    list_etf = twap.load_list_etf(ensure_file("twap_list.txt", TWAP_DEFAULT))
     stock = lambda c: len(c) == 4 and c.isdigit()
     is_etf = lambda c: c.startswith("00")               # ETF 也要報價：估申贖組數用成交量
     etfs = {c for c in info if is_etf(c)}
@@ -2437,6 +2440,7 @@ def main():
 
     det = Detector(cfg, info, {g: v["codes"] for g, v in groups.items()}, watch)
     tw = twap.TwapDetector(cfg, info, tw_sides)
+    tw.etf = list_etf
     # 2026-12-17 Leo：估全天「直接全部都預設完全不停」→ 預設不打折（twap_discount=false）；晚上照樣算實現率、記在 twap_factor.json 供參考
     tw.left_factor = ({int(k): v for k, v in load_json(os.path.join(LOGS, "twap_factor.json")).items()}
                       if cfg["twap_discount"] else {})
