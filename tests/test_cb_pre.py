@@ -154,6 +154,28 @@ class AttachTest(unittest.TestCase):
         self.assertIsNone(P.classify("國內第三次無擔保轉換公司債轉換價格調整"))
         self.assertIsNone(P.classify("董事會決議發行海外第一次無擔保轉換公司債"))
 
+    def test_keep_missing_years(self):
+        old = [{"code": "1", "filed": "2025-03-01"}, {"code": "2", "filed": "2026-12-01"}]
+        new = [{"code": "3", "filed": "2025-04-01"}]
+        out = P.keep_missing_years(new, ["114:a.ods:1"], old)  # 115 年沒抓到 → 2026 舊列留下、2025 用新的
+        self.assertEqual(sorted(r["code"] for r in out), ["2", "3"])
+
+    def test_fetch_sfb_renamed_file(self):
+        """檔名對不到年度時，打開其他檔案、收文日期落在該年的就收（2026-12-15 改檔名）"""
+        from unittest import mock
+        ods = (FIX / "sfb115.ods").read_bytes()
+        page = ('<a href="https://www.fsc.gov.tw/userfiles/file/%E6%96%B0%E6%AA%94%E5%90%8D.ods">x</a>'
+                '<a href="https://www.fsc.gov.tw/userfiles/file/115%E5%B9%B4%E5%BA%A6%E9%80%80%E4%BB%B6.ods">y</a>')
+
+        def http(u, as_json=True, raw=False, **kw):
+            return page if not raw else ods
+        with mock.patch.object(P.C, "http", side_effect=http), mock.patch.object(P, "DELAY", 0):
+            rows, got = P.fetch_sfb([115])
+            self.assertTrue(rows)
+            self.assertEqual(got, [f"115:新檔名.ods:{len(rows)}"])
+            rows, got = P.fetch_sfb([114])  # 檔案裡是 115 年的案件 → 不收
+            self.assertEqual((rows, got), ([], []))
+
 
 if __name__ == "__main__":
     unittest.main()
