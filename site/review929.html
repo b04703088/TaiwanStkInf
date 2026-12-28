@@ -145,7 +145,7 @@
 
   <section class="block">
     <div class="block-head"><h2>預估新增・剔除</h2><span class="hint" id="c-hint"></span></div>
-    <p class="why">通過篩選的股票依最近一年股利率排序，湊滿 50 檔：A 既有成分股裡一年配息超過一次的全留 → B 其他既有成分股依股利率補到既有共 34 檔 → C 非既有、一年配息超過一次的 → D 剩下的依股利率補滿。信心照 Leo 表：D 組新增看股利率比落選第一名高多少（&gt;20% 0.9、&gt;10% 0.6、其他 0.3），A～C 組 1；剔除看股利率比 B 組最後一名低多少（&lt;−20% 0.9、&lt;−15% 0.6）。張數＝規模 ×（新權重−舊權重）÷ 股價，剔除＝目前全部持股；倍數＝張數 ÷ 近 5 日加權均量（扣當沖）。</p>
+    <p class="why"><span id="why-sel"></span>張數＝規模 ×（新權重−舊權重）÷ 股價，剔除＝目前全部持股；倍數＝張數 ÷ 調整前 5 日均量（扣當沖<span id="vd"></span>）。</p>
     <div class="tbl-wrap"><table>
       <thead><tr><th>股票</th><th>結果</th><th>組</th><th class="n">股利率排名</th><th class="n">股利率</th><th class="n">一年配息次數</th><th class="n">信心</th><th class="n">門檻差</th><th class="n">目前權重</th><th class="n">預估權重</th><th class="n">買賣張數</th><th class="n">近5日均量倍數</th><th class="hide-s">說明</th></tr></thead>
       <tbody id="c-body"></tbody>
@@ -157,6 +157,11 @@
     <div class="tbl-wrap"><table class="bt">
       <thead><tr><th></th><th class="n">中</th><th>漏的</th><th>多的</th></tr></thead>
       <tbody id="off-body"></tbody>
+    </table></div>
+    <p class="why" id="off-why"></p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>股票</th><th>官方</th><th class="n">目前權重</th><th class="n">官方名單權重</th><th class="n">買賣張數</th><th class="n">均量倍數</th><th class="n">實際張數</th><th class="n">誤差</th></tr></thead>
+      <tbody id="off-w"></tbody>
     </table></div>
   </section>
 
@@ -187,9 +192,10 @@
       <tbody id="bt-body"></tbody>
     </table></div>
     <div class="note">
+      <p><b>6 月審核（Leo 的 00929 計算表 2026/06 版）</b>：篩選同 12 月，但（1）最近一年股利率＝上一個會計年度全年現金股利 ÷ 基準日股價，還沒決議的用上年 EPS × 前三年平均配發率估；三年平均股利率用三個會計年度各自的全年股利；（2）近 20 日成交值改用 5 月整月；波動度前 90% 不含 90%；（3）年配股票如果上年度股利在生效日前就除息，剔除（這條 2025/06 套上去反而不準，只從 2026 年起用）；（4）選股：依股利率排序，既有成分股在已留不到 26 檔時一定留，或排名 ≤ 65 且排名 36～65 的已留不到 15 檔時留；其他依股利率補滿 50 檔（沒有非年配優先）。</p>
       <p><b>規則（Leo 的 00929 計算表 2026/12 版）</b>：上市櫃普通股，產業＝半導體、電腦及週邊設備、光電、通信網路、電子零組件、電子通路、資訊服務、其他電子、生技醫療、數位雲端、綠能環保 → 流動性：FIF ≥ 10%；市值前 200 且 &gt; 50 億；近 12 個月成交值前 20% 或月週轉率÷FIF &gt; 3% 的月份 ≥ 8；近 20 日成交值前 80% → 四項指標在過流動性名單裡各取前 90%：指數平滑波動度（λ 0.94，還原日報酬）、近三年平均股利率、近五年現金股利變異係數、本益比差值（五年平均−近三個月平均）；近三年 ROE 都 &gt; 0 → 依最近一年股利率選 50 檔（A～D 組）。權重＝股利率加權，上限 min(10%、(自由流通市值占比＋近 3 月成交值占比)/2×5、6%×市值÷預擬規模、15%×自由流通市值÷預擬規模)，超出部分分給沒卡上限的，12 輪。資料截止 5／11 月最後交易日，基準日 6／12 月第 7 個交易日，基準日後第 13 個交易日生效，8 個交易日換完。</p>
       <p><b>跟 Leo 表的差別</b>：股利遇到之後配股要攤薄（2026/12 Leo 表把 6669 緯穎 9 月配 1.98 股前的 144 元股利除以配股後股價，股利率變 9.7%）。FIF 用公開資訊觀測站內部人持股（董監＋經理人＋大股東，大股東扣掉跟董監重疊的），跟 TEJ 有幾個百分點差；本益比用市值 ÷ 近四季歸屬母公司淨利自己算。</p>
-      <p><b>還沒解開的</b>：2026/12 官方剔除 2382 廣達、3260 威剛，留下 5469 瀚宇博、6191 精成科，但照這套邏輯廣達、威剛各項都過、股利率高，原因不明。6 月審核用這套邏輯對不起來（2026/06 只中一半），6 月可能有不同做法。</p>
+      <p><b>還沒解開的</b>：2026/12 官方剔除 2382 廣達、3260 威剛，留下 5469 瀚宇博、6191 精成科，但照這套邏輯廣達、威剛各項都過、股利率高，原因不明。6 月版回測：2026/06 新增 22/22、剔除 22/22；2025/06 新增 12/17、剔除 8/17（2025/06 可能規則又不同）。</p>
       <p>資料來源：臺灣指數公司公告；證交所、櫃買中心行情與除權除息；證交所股利分派情形；公開資訊觀測站季報、重訊、內部人持股、股利分派頻率；FinMind 股利政策；復華投信 00929 每日持股。</p>
     </div>
   </section>
@@ -206,7 +212,8 @@ const pct = (v, d = 2) => v == null ? "–" : fx(v, d) + "%";
 const sname = r => `<a href="stock.html#s=${esc(r.code)}" class="sname" style="text-decoration:none">${esc(r.name)}<span class="mono">${esc(r.code)}</span></a>`;
 const ST = {"新增": "add", "剔除": "del", "續留": "keep"};
 const st = r => r.status ? `<span class="st ${ST[r.status]}">${r.status}</span>` : "";
-const GN = {A: "A 既有非年配", B: "B 既有補滿34", C: "C 非既有非年配", D: "D 依股利率補"};
+const GN = {A: "A 既有非年配", B: "B 既有補滿34", C: "C 非既有非年配", D: "D 依股利率補", "留": "既有留下", "補": "依股利率補"};
+const JUNE = () => J && J.kind === "6月";
 let J = null, R = [], F = "edge", N = 150, NM = {};
 fetch("data/review929.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
   if (!j) { $("sub").textContent = "還沒有資料。"; return; }
@@ -219,11 +226,15 @@ fetch("data/review929.json").then(r => r.ok ? r.json() : null).catch(() => null)
   const hd = bt.reduce((s, x) => s + x.hit_del, 0), nd = bt.reduce((s, x) => s + x.n_del, 0);
   const g = j.groups;
   const s = [["預估新增", `${j.n_add}<small>檔</small>`, ""], ["預估剔除", `${j.n_del}<small>檔</small>`, ""],
-    ["通過篩選", `${j.n_pass}<small>檔</small>`, `過流動性 ${j.n_liq} 檔・A${g.A} B${g.B} C${g.C} D${g.D}`], ["回測命中", na ? `${Math.round(ha / na * 100)}<small>%</small>` : "–", na ? `新增 ${ha}/${na}・剔除 ${hd}/${nd}（${bt.length} 次）` : ""]];
+    ["通過篩選", `${j.n_pass}<small>檔</small>`, `過流動性 ${j.n_liq} 檔・${Object.entries(g).map(([k, v]) => k + v).join(" ")}`], ["回測命中", na ? `${Math.round(ha / na * 100)}<small>%</small>` : "–", na ? `新增 ${ha}/${na}・剔除 ${hd}/${nd}（${bt.length} 次）` : ""]];
   $("stats").innerHTML = s.map(([k, v, x]) => `<div class="stat"><div class="k">${k}</div><div class="v mono">${v}</div><div class="s">${x}</div></div>`).join("");
+  $("why-sel").textContent = JUNE()
+    ? "6 月版：通過篩選的股票依上年度全年股利率排序；既有成分股在已留不到 26 檔時一定留，或排名在 65 名內且 36～65 名的已留不到 15 檔時留；其他依股利率補滿 50 檔。年配股在生效日前已除息的不納入。信心：剔除看股利率比留下的最後一名低多少（<−20% 0.9、<−15% 0.6）。"
+    : "通過篩選的股票依最近一年股利率排序，湊滿 50 檔：A 既有成分股裡一年配息超過一次的全留 → B 其他既有成分股依股利率補到既有共 34 檔 → C 非既有、一年配息超過一次的 → D 剩下的依股利率補滿。信心照 Leo 表：D 組新增看股利率比落選第一名高多少（>20% 0.9、>10% 0.6、其他 0.3），A～C 組 1；剔除看股利率比 B 組最後一名低多少（<−20% 0.9、<−15% 0.6）。";
+  $("vd").textContent = j.vol_days ? `，${j.vol_days[0]}～${j.vol_days[1]}` : "";
   change(); official(); list(); logs(); backtest(bt);
 });
-const note = r => r.status === "剔除" && r.fail ? "沒通過：" + r.fail : r.status === "剔除" ? `股利率第 ${r.rank ?? "–"} 名，既有沒擠進前 34` : r.grp ? GN[r.grp] : "";
+const note = r => r.status === "剔除" && r.fail ? "沒通過：" + r.fail : r.status === "剔除" ? (JUNE() ? `股利率第 ${r.rank ?? "–"} 名，沒留下` : `股利率第 ${r.rank ?? "–"} 名，既有沒擠進前 34`) : r.grp ? GN[r.grp] : "";
 function change() {
   const rows = R.filter(r => r.status === "新增" || r.status === "剔除").sort((a, b) => (a.status > b.status ? -1 : a.status < b.status ? 1 : 0) || ((a.rank ?? 999) - (b.rank ?? 999)));
   $("c-hint").textContent = `新增 ${J.n_add}・剔除 ${J.n_del}`;
@@ -237,6 +248,13 @@ function official() {
   const f = (a, b) => [...a].filter(x => !b.has(x));
   $("off-hint").textContent = `臺灣指數公司已公告（${J.eff} 生效）`;
   $("off-body").innerHTML = [["新增", pa, oa], ["剔除", pd, od]].map(([k, p, a]) => `<tr><td>${k}</td>${td(null, `${[...a].filter(x => p.has(x)).length}/${a.size}`)}<td class="l">${lst(f(a, p))}</td><td class="l">${lst(f(p, a))}</td></tr>`).join("");
+  const item = ((J.log && J.log.items) || []).find(x => x.base === J.base);
+  const lc = item && item.lotcheck ? Object.fromEntries(item.lotcheck.items.map(x => [x.code, x])) : {};
+  $("off-why").textContent = `官方名單版：權重、張數改用官方 50 檔重算（規模約 ${fx(o.aum)} 億、預擬規模 ${fx(o.scale)} 億），上面的預測紀錄不動。` +
+    (item && item.lotcheck ? `實際張數＝00929 ${item.lotcheck.after_day} 持股減基準日持股。` : "換完後（公告日起第 8 個交易日）用 00929 實際持股對張數。");
+  const rows = R.filter(r => r.off === "新增" || r.off === "剔除").sort((a, b) => (a.off > b.off ? -1 : a.off < b.off ? 1 : 0) || Math.abs(b.lots_off || 0) - Math.abs(a.lots_off || 0));
+  $("off-w").innerHTML = rows.map(r => { const k = lc[r.code];
+    return `<tr><td>${sname(r)}</td><td><span class="st ${ST[r.off]}">${r.off}</span></td>${td(r.w_old, r.w_old == null ? "–" : pct(r.w_old))}${td(r.w_off, r.w_off == null ? "–" : pct(r.w_off))}${td(r.lots_off, r.lots_off == null ? "–" : `<span class="${cls(r.lots_off)}">${sg(r.lots_off, 0)}</span>`)}${td(r.x5_off, r.x5_off == null ? "–" : fx(Math.abs(r.x5_off), 1) + " 倍")}${td(k && k.real, k ? sg(k.real, 0) : "–")}${td(k && k.err, k && k.err != null ? sg(k.err * 100, 0) + "%" : "–")}</tr>`; }).join("");
 }
 document.getElementById("f").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
   document.querySelectorAll("#f button").forEach(x => x.setAttribute("aria-pressed", x === b)); F = b.dataset.v; N = 150; list(); });

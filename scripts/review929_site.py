@@ -390,6 +390,7 @@ def compute(root, today=None, base=None):
     m12_lo = date(*months[0], 1)
     m3_lo = date(*months[-3], 1)
     days20 = [d for d in cal.days if d <= px_day][-20:]
+    june = base.month == 6
 
     rows = {}
     for c in univ:
@@ -404,7 +405,10 @@ def compute(root, today=None, base=None):
         r["mcap"] = close * sh if close and sh else None
         r["v12"] = sum(x[2] for x in rs if m12_lo <= x[0] <= cut)
         r["v3"] = sum(x[2] for x in rs if m3_lo <= x[0] <= cut)
-        r["v20"] = sum(x[2] for x in rs if x[0] >= days20[0])
+        if june:  # 6 月版：資料截止那個月（5 月）的成交值
+            r["v20"] = sum(x[2] for x in rs if x[0].year == cut.year and x[0].month == cut.month)
+        else:
+            r["v20"] = sum(x[2] for x in rs if x[0] >= days20[0])
         nm = 0
         if sh:
             for i, (yy, mo) in enumerate(months):
@@ -464,6 +468,15 @@ def compute(root, today=None, base=None):
                 r["div1"] = tot
         r["dy"] = ys[0] or 0.0
         r["dy3"] = st.mean([v for v in ys if v is not None]) if any(v is not None for v in ys) else None
+        r["est"] = False
+        if june:
+            jy = june_dy(c, items, rs, px_day, base, quarters, splits)
+            r["dy"], r["dy3"], r["est"], r["div1"] = jy
+            r["n_pay"] = sum(1 for per, *_ in items if per[0] == base.year - 1)
+            exs = [d for per, cash, d, k in items if per == (base.year - 1, 4) and k == "除息"]
+            ex_all = [x["ex"] for x in recs.get(c, []) if x["per"] == (base.year - 1, 4) and x["ex"]]
+            r["ex_fy"] = max(ex_all) if ex_all else (max(exs) if exs else None)
+            r["annual"] = (fq.get(c) or (1 if r["n_pay"] <= 1 else 2)) == 1
         fy = []
         first_year = rs[0][0].year if rs else 9999
         for yy in range(base.year - 5, base.year):
@@ -487,7 +500,7 @@ def compute(root, today=None, base=None):
         r = rows[c]
         r["rk_vol"], r["rk_dy3"], r["rk_cv"], r["rk_pe"] = vr.get(c), dr.get(c), cr.get(c), pr.get(c)
         why = []
-        if not (r["rk_vol"] is not None and r["rk_vol"] <= 0.9):
+        if not (r["rk_vol"] is not None and (r["rk_vol"] < 0.9 if june else r["rk_vol"] <= 0.9)):
             why.append("波動度")
         if not (r["rk_dy3"] is not None and r["rk_dy3"] <= 0.9):
             why.append("三年股利率")
@@ -497,6 +510,8 @@ def compute(root, today=None, base=None):
             why.append("本益比差值")
         if not r["roe_ok"]:
             why.append("ROE")
+        if june and base.year >= 2026 and r.get("annual") and r.get("ex_fy") and r["ex_fy"] < eff:
+            why.append(f"年配且 {r['ex_fy']:%m/%d} 已除息（生效日前）")
         r["fail"] = "、".join(why)
         if not why:
             passed.append(c)
@@ -506,6 +521,9 @@ def compute(root, today=None, base=None):
     rank = {c: i + 1 for i, c in enumerate(sorted(passed, key=lambda c: -dy[c]))}
     order = sorted(passed, key=lambda c: -dy[c])
     multi = {c for c in passed if rows[c]["n_pay"] > 1}
+    if june:
+        return finish_june(rows, order, rank, dy, hold, passed, liq, px_day, cut, base, eff, ann, hold_day, lq, fif_m,
+                           names, mc200, root)
     A = [c for c in order if c in hold and c in multi]
     B = [c for c in order if c in hold and c not in multi][:max(0, KEEP - len(A))]
     C = [c for c in order if c not in hold and c in multi][:max(0, N - len(A) - len(B))]
@@ -537,11 +555,95 @@ def compute(root, today=None, base=None):
         r["margin"] = dy[c] / min(b_in) - 1 if c in dy and b_in and min(b_in) > 0 else None
         r["conf"] = conf_out(r["margin"])
 
-    w = weights(rows, sel, hold, px_day, cut, root)
+    w = weights(rows, sel, hold, px_day, base, root)
     return {"etf": ETF, "index": INDEX, "cutoff": cut.isoformat(), "base": base.isoformat(), "eff": eff.isoformat(),
             "announce": ann.isoformat(), "price_day": px_day.isoformat(), "hold_day": hold_day.isoformat() if hold_day else None,
             "fin_q": f"{lq[0]}Q{lq[1]}", "fif_month": fif_m, "rows": rows, "liq": liq, "passed": passed, "sel": sel,
-            "groups": {"A": A, "B": B, "C": C, "D": D}, "hold": hold, "names": names, "weights": w, "mc200": mc200}
+            "kind": "12月", "groups": {"A": A, "B": B, "C": C, "D": D}, "hold": hold, "names": names, "weights": w, "mc200": mc200,
+            "_px": px_day, "_base": base}
+
+
+def june_dy(c, items, rs, px_day, base, quarters, splits):
+    """6 月版股利率：年度現金股利合計 ÷ 股價。Y-1＝去年度（還沒決議就用 去年 EPS × 前三年平均發放率 預估），
+    Y-2、Y-3 用前兩年度 ÷ 前兩年同一天收盤。回傳 (Y-1 股利率, 三年平均, 是否預估, Y-1 股利)"""
+    def fy_div(y, px_d):
+        xs = [(cash, d) for per, cash, d, _ in items if per[0] == y]
+        if not xs:
+            return None
+        return sum(cash / split_after(splits, c, d, px_d) for cash, d in xs)
+
+    def eps(y):
+        r = quarters.get(f"{y}Q4", {}).get(c)
+        return _f(r.get("eps")) if r else None
+
+    def px_at(k):
+        dk = date(px_day.year - k, px_day.month, px_day.day)
+        p = max((x for x in rs if x[0] <= dk), default=None, key=lambda x: x[0])
+        return p
+    y1 = base.year - 1
+    p0 = px_at(0)
+    d1 = fy_div(y1, p0[0])
+    est = False
+    if d1 is None:
+        pays = []
+        for y in (y1 - 3, y1 - 2, y1 - 1):
+            dv, e = fy_div(y, p0[0]), eps(y)
+            if dv is not None and e:
+                pays.append(dv / e)
+        e1 = eps(y1)
+        if pays and e1 is not None:
+            d1, est = e1 * st.mean(pays), True
+    ys = [(d1 / p0[1]) if d1 is not None and p0[1] else None]
+    for k in (1, 2):
+        p = px_at(k)
+        dv = fy_div(y1 - k, p[0]) if p else None
+        ys.append(dv / p[1] if dv is not None and p and p[1] else None)
+    vals = [v for v in ys if v is not None]
+    return (ys[0] or 0.0), (st.mean(vals) if vals else None), est, d1
+
+
+def finish_june(rows, order, rank, dy, hold, passed, liq, px_day, cut, base, eff, ann, hold_day, lq, fif_m, names,
+                mc200, root):
+    """6 月版選股：依股利率排序，既有成分股前 26 檔一定留；之後的既有成分股排名在 65 以內、
+    且 36～65 名已留的不到 15 檔就留；其餘依股利率補滿 50 檔"""
+    keep, fill = [], []
+    for c in order:
+        if c in hold and (len(keep) < 26 or (rank[c] <= 65 and sum(1 for k in keep if 35 < rank[k] <= 65) < 15)):
+            keep.append(c)
+    for c in order:
+        if c not in keep and len(fill) < N - len(keep):
+            fill.append(c)
+    sel = keep + fill
+    for c in passed:
+        rows[c]["rank"] = rank[c]
+        rows[c]["grp"] = "留" if c in keep else "補" if c in fill else ""
+    out = [dy[c] for c in order if c not in sel]
+    kept_min = min([dy[c] for c in keep] + [dy[c] for c in order if rank[c] == 65]) if keep else None
+    for c in passed:
+        r = rows[c]
+        if c in fill:
+            r["margin"] = dy[c] / max(out) - 1 if out else None
+            r["conf"] = conf_in(r["margin"])
+        elif c in keep:
+            r["conf"] = 1.0
+        else:
+            r["margin"] = dy[c] / min(dy[x] for x in fill) - 1 if fill and min(dy[x] for x in fill) > 0 else None
+    for c in hold:
+        if c in sel or c not in rows:
+            continue
+        r = rows[c]
+        if c in dy:
+            r["margin"] = dy[c] / kept_min - 1 if kept_min else None
+            r["conf"] = conf_out(r["margin"])
+        else:
+            r["conf"] = 0.9  # 沒通過篩選
+    w = weights(rows, sel, hold, px_day, base, root)
+    return {"etf": ETF, "index": INDEX, "kind": "6月", "cutoff": cut.isoformat(), "base": base.isoformat(),
+            "eff": eff.isoformat(), "announce": ann.isoformat(), "price_day": px_day.isoformat(),
+            "hold_day": hold_day.isoformat() if hold_day else None, "fin_q": f"{lq[0]}Q{lq[1]}", "fif_month": fif_m,
+            "rows": rows, "liq": liq, "passed": passed, "sel": sel, "groups": {"留": keep, "補": fill},
+            "hold": hold, "names": names, "weights": w, "mc200": mc200,
+            "_px": px_day, "_base": base}
 
 
 def conf_in(m):
@@ -634,7 +736,15 @@ def roe3(c, quarters, lq):
     return all(x > 0 for x in out), out
 
 
-def weights(rows, sel, hold, px_day, cut, root):
+def vol_days(root, base, px_day):
+    """算倍數用的均量日：調整前的量（Leo 2026-12-28）＝基準日起 5 個交易日（其他 ETF 多半之後才開始換股）；
+    還沒到 5 天就用到價格日為止最近 5 天"""
+    cal = R.Cal(root).days
+    after = [d for d in cal if d >= base][:5]
+    return after if len(after) == 5 else [d for d in cal if d <= px_day][-5:]
+
+
+def weights(rows, sel, hold, px_day, base, root):
     """股利率加權＋四個上限、12 輪重分配；規模用既有持股市值推"""
     val = sum(sh * rows[c]["close"] for c, (sh, _) in hold.items() if c in rows and rows[c]["close"])
     wsum = sum(w for c, (_, w) in hold.items() if c in rows and rows[c]["close"])
@@ -662,8 +772,9 @@ def weights(rows, sel, hold, px_day, cut, root):
         nxt = {c: cur[c] + (over * cur[c] / fs if c in free else 0) for c in sel}
         over = sum(max(0, nxt[c] - cap[c]) for c in sel)
         cur = {c: min(nxt[c], cap[c]) for c in sel}
-    days = [d for d in R.Cal(root).days if d <= px_day][-5:]
+    days = vol_days(root, base, px_day)
     dt = load_dt(root, days)
+    vp = R.load_prices(root, R.Cal(root), days[0], days[-1]) if days else {}
     out = {}
     for c in set(sel) | set(hold):
         r = rows.get(c)
@@ -674,11 +785,23 @@ def weights(rows, sel, hold, px_day, cut, root):
         lots = aum * (new - old) / r["close"] / 1000
         if c in hold and c not in sel:
             lots = -hold[c][0] / 1000
-        vols = [(x[3] - dt.get((c, x[0]), 0)) / 1000 for x in r["_rows"] if x[0] in days]
-        wv = sum((i + 1) * v for i, v in enumerate(vols)) / sum(range(1, len(vols) + 1)) if vols else None
+        vols = [(x[3] - dt.get((c, x[0]), 0)) / 1000 for x in vp.get(c, {}).get("rows", [])]  # 扣當沖
+        wv = sum(vols) / len(vols) if vols else None
         out[c] = {"w0": w0.get(c), "cap": cap.get(c), "w": new, "old": old, "lots": lots,
                   "x5": lots / wv if wv else None}
-    return {"aum": aum, "scale": scale, "rows": out}
+    return {"aum": aum, "scale": scale, "rows": out, "vol_days": [days[0].isoformat(), days[-1].isoformat()] if days else None}
+
+
+def official_weights(res, root, act):
+    """官方名單公布後：用官方 50 檔重算權重與買賣張數（預測紀錄不動）"""
+    hold = res["hold"]
+    sel = [c for c in hold if c not in act[1]] + sorted(c for c in act[0] if c not in hold)
+    rows = res["rows"]
+    for c in sel:  # 官方納入但我們沒算到股利率的，先給 0（標出來）
+        if c in rows and rows[c].get("dy") is None:
+            rows[c]["dy"] = 0.0
+    sel = [c for c in sel if c in rows]
+    return weights(rows, sel, hold, res["_px"], res["_base"], root)
 
 
 # ---------- 網站 JSON、預測紀錄、對答案 ----------
@@ -706,9 +829,11 @@ def official(root, eff):
 
 def to_json(res, root):
     rows, hold, sel, W = res["rows"], res["hold"], set(res["sel"]), res["weights"]["rows"]
+    act = official(root, _d(res["eff"]))
+    WO = official_weights(res, root, act) if act else None
     cols = ["code", "name", "status", "old", "grp", "rank", "dy", "npay", "conf", "margin", "close", "mcap", "mrank",
             "fif", "vol", "rk_vol", "dy3", "rk_dy3", "cv", "rk_cv", "pe_diff", "rk_pe", "roe", "fail", "w_old", "w_new",
-            "lots", "x5", "divs"]
+            "lots", "x5", "divs", "off", "w_off", "lots_off", "x5_off"]
     out = []
     codes = list(res["liq"]) + [c for c in hold if c not in set(res["liq"])]
     for c in codes:
@@ -729,8 +854,13 @@ def to_json(res, root):
                     rnd(r.get("rk_pe"), 3), [rnd(x * 100, 1) for x in r.get("roe", [])], fail,
                     rnd(w.get("old", 0) * 100) if old else None, rnd(w.get("w", 0) * 100) if c in sel else None,
                     rnd(w.get("lots"), 0), rnd(w.get("x5"), 1), divs])
+        o = WO["rows"].get(c, {}) if WO else {}
+        ost = None
+        if act:
+            ost = "新增" if c in act[0] else "剔除" if c in act[1] else "續留" if old else ""
+        out[-1] += [ost, rnd(o.get("w", 0) * 100) if o and ost in ("新增", "續留") else None,
+                    rnd(o.get("lots"), 0) if o else None, rnd(o.get("x5"), 1) if o else None]
     out.sort(key=lambda x: (x[5] is None, x[5] or 0))
-    act = official(root, _d(res["eff"]))
     j = {"etf": ETF, "index": INDEX, "cutoff": res["cutoff"], "base": res["base"], "eff": res["eff"],
          "announce": res["announce"], "price_day": res["price_day"], "hold_day": res["hold_day"], "fin_q": res["fin_q"],
          "fif_month": res["fif_month"], "final": res["price_day"] >= res["base"], "n_liq": len(res["liq"]),
@@ -738,9 +868,12 @@ def to_json(res, root):
          "n_add": sum(1 for x in out if x[2] == "新增"), "n_del": sum(1 for x in out if x[2] == "剔除"),
          "aum": rnd(res["weights"].get("aum", 0) / 1e8, 0) if res["weights"].get("aum") else None,
          "scale": rnd(res["weights"].get("scale", 0) / 1e8, 0) if res["weights"].get("scale") else None,
+         "kind": res.get("kind"), "vol_days": res["weights"].get("vol_days"),
          "updated": datetime.now(TZ).strftime("%Y-%m-%d %H:%M"), "cols": cols, "rows": out, "log": read_log(root)}
     if act:
-        j["official"] = {"add": sorted(act[0]), "del": sorted(act[1])}
+        j["official"] = {"add": sorted(act[0]), "del": sorted(act[1]),
+                         "aum": rnd(WO["aum"] / 1e8, 0) if WO and WO.get("aum") else None,
+                         "scale": rnd(WO["scale"] / 1e8, 0) if WO and WO.get("scale") else None}
     return j
 
 
@@ -752,6 +885,9 @@ def read_log(root):
         item = {k: pr[k] for k in ("base", "eff", "saved", "add", "del")}
         if ck.exists():
             item["check"] = json.loads(ck.read_text(encoding="utf-8"))
+        lc = Path(root) / LOG / p.name.replace("pred_", "lotcheck_")
+        if lc.exists():
+            item["lotcheck"] = json.loads(lc.read_text(encoding="utf-8"))
         out.append(item)
     bt = Path(root) / LOG / "backtest.json"
     return {"items": out, "backtest": json.loads(bt.read_text(encoding="utf-8")) if bt.exists() else None}
@@ -796,6 +932,86 @@ def log(root):
         print(f"00929 {pr['base']} 對答案：新增中 {len(out['hit_add'])}/{len(act[0])}（漏 {f(out['miss_add'])}；"
               f"多 {f(out['wrong_add'])}）、剔除中 {len(out['hit_del'])}/{len(act[1])}（漏 {f(out['miss_del'])}；"
               f"多 {f(out['wrong_del'])}）")
+    log_official(root, today)
+
+
+def log_official(root, today):
+    """官方名單出來後另存官方名單版權重／張數 off_<基準日>.json；換股結束後用 00929 實際持股對張數 lotcheck_<基準日>.json"""
+    cal = R.Cal(root)
+    for p in sorted((root / LOG).glob("pred_*.json")):
+        pr = json.loads(p.read_text(encoding="utf-8"))
+        eff = _d(pr["eff"])
+        act = official(root, eff)
+        if not act:
+            continue
+        off = root / LOG / p.name.replace("pred_", "off_")
+        if not off.exists():
+            res = compute(root, base=_d(pr["base"]))
+            W = official_weights(res, root, act)
+            j = {"base": pr["base"], "eff": pr["eff"], "announce": res["announce"], "saved": today.isoformat(),
+                 "hold_day": res["hold_day"],
+                 "aum": rnd(W["aum"] / 1e8, 0), "scale": rnd(W["scale"] / 1e8, 0), "vol_days": W["vol_days"],
+                 "names": {c: res["names"].get(c, c) for c in W["rows"]},
+                 "before": {c: res["hold"][c][0] for c in res["hold"]},
+                 "rows": {c: {"w": rnd(v["w"] * 100, 3), "old": rnd(v["old"] * 100, 3), "lots": rnd(v["lots"], 0),
+                              "x5": rnd(v["x5"], 1)} for c, v in W["rows"].items()}}
+            off.write_text(json.dumps(j, ensure_ascii=False, indent=1), encoding="utf-8")
+            print(f"00929 {pr['base']} 官方名單版權重已存 {off.name}")
+            export_targets(root, j, act)
+        lc = root / LOG / p.name.replace("pred_", "lotcheck_")
+        if lc.exists():
+            continue
+        j = json.loads(off.read_text(encoding="utf-8"))
+        # 新增股公告日才開始買、大約分 8 個交易日買完（2026/12：12/28 起每天約 1/8）→ 公告日起第 8 個交易日的持股
+        ann = _d(j["announce"])
+        end = [d for d in cal.days if d >= ann][7:8]
+        if not end:
+            continue
+        after, hd = holdings(root, end[0])
+        if not hd or hd < end[0]:
+            continue
+        before = j["before"]
+        add, dele = set(act[0]), set(act[1])
+        items = []
+        for c, v in j["rows"].items():
+            if c not in add and c not in dele:
+                continue
+            real = (after.get(c, (0, 0))[0] - before.get(c, 0)) / 1000
+            pred = v["lots"]
+            items.append({"code": c, "name": j["names"].get(c, c), "act": "新增" if c in add else "剔除",
+                          "pred": pred, "real": rnd(real, 0),
+                          "err": rnd(pred / real - 1, 3) if real and pred is not None else None})
+        # 續留股的股數變化（申贖或調權）
+        stay = [c for c in before if c not in dele and c in after]
+        chg = sorted(after[c][0] / before[c] - 1 for c in stay if before[c])
+        out = {"checked": today.isoformat(), "after_day": hd.isoformat(), "items": items,
+               "stay_median_chg": rnd(chg[len(chg) // 2], 4) if chg else None}
+        lc.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+        ok = [x for x in items if x["err"] is not None]
+        within = sum(1 for x in ok if abs(x["err"]) <= 0.2)
+        print(f"00929 {pr['base']} 張數對答案（官方名單版、{hd} 持股）：誤差 20% 內 {within}/{len(ok)} 檔")
+        for x in sorted(items, key=lambda x: -abs(x["err"] or 0))[:8]:
+            print(f"  {x['code']}{x['name']} {x['act']} 估 {x['pred']} 實 {x['real']} 誤差 {x['err']}")
+
+
+def export_targets(root, j, act):
+    """ETF 調整進度頁用：weights_<審核年月>.json，rows 的 tgt＝最終目標總張數（剔除 0），格式比照 data/review713"""
+    rows = []
+    for c, v in j["rows"].items():
+        pre = j["before"].get(c, 0) / 1000
+        kind = "新增" if c in act[0] else "剔除" if c in act[1] else "續留"
+        tgt = 0 if kind == "剔除" else pre + (v["lots"] or 0)
+        rows.append({"code": c, "name": j["names"].get(c, c), "kind": kind, "pre": round(pre), "tgt": round(tgt),
+                     "lots": v["lots"], "w_pre": v["old"], "w_model": v["w"], "x5": v["x5"]})
+    rows.sort(key=lambda r: ({"新增": 0, "剔除": 1}.get(r["kind"], 2), r["code"]))
+    eff = _d(j["eff"])
+    out = {"meta": {"etf": ETF, "review": f"{eff:%Y-%m}", "base": j["base"], "announce": j.get("announce"),
+                    "eff": j["eff"], "hold_day": j["hold_day"], "aum_yi": j["aum"], "scale_yi": j["scale"],
+                    "vol_days": j["vol_days"], "made": j["saved"],
+                    "method": "官方 50 檔照 Leo 計算表算權重（股利率加權＋四個上限）；目標張數＝基準日持股＋買賣張數，剔除目標 0；"
+                              "x5＝張數÷調整前 5 日均量（扣當沖）"},
+           "rows": rows}
+    (root / LOG / f"weights_{eff:%Y%m}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def backtest(root):
@@ -832,7 +1048,7 @@ def check(res, root):
     rows = res["rows"]
     hold, sel = set(res["hold"]), set(res["sel"])
     print(f"基準日 {res['base']} 生效 {res['eff']} 流動性 {len(res['liq'])} 過篩 {len(res['passed'])} "
-          f"A{len(res['groups']['A'])} B{len(res['groups']['B'])} C{len(res['groups']['C'])} D{len(res['groups']['D'])}")
+          " ".join(f"{k}{len(v)}" for k, v in res["groups"].items()))
     act = official(root, _d(res["eff"]))
     adds, dels = sel - hold, hold - sel
     nm = lambda c: f"{c}{res['names'].get(c, '')}"  # noqa: E731
@@ -844,7 +1060,7 @@ def check(res, root):
         for k in ("miss_add", "wrong_add", "miss_del", "wrong_del"):
             for x in c[k]:
                 r = rows.get(x, {})
-                print(f"  {k} {nm(x)} grp={r.get('grp')} rank={r.get('rank')} dy={r.get('dy')} npay={r.get('n_pay')} "
+                print(f"  {k} {nm(x)} grp={r.get('grp')} rank={r.get('rank')} dy={r.get('dy')} npay={r.get('n_pay')} ex={r.get('ex_fy')} "
                       f"fail={r.get('fail')} liq={r.get('liq_fail')}")
 
 
