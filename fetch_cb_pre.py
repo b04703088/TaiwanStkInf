@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "data" / "cb"
 SFB_PAGE = "https://www.sfb.gov.tw/ch/home.jsp?id=1016&parentpath=0,6,52"
 MOPS_API = "https://mops.twse.com.tw/mops/api/"
+MIRROR = OUT / "sfb_mirror"
 DELAY = 0.5
 
 SFB_COLS = ["code", "market", "status", "name", "lead", "kind", "amount", "filed", "fix", "stop", "unstop",
@@ -183,14 +184,36 @@ def parse_sfb(rows, cb_only=True):
     return out
 
 
-def fetch_sfb(years):
-    """抓指定民國年度的申報案件彙總表（ODS 優先，xlsx 備援）。"""
-    page = C.http(SFB_PAGE, as_json=False)
-    links = re.findall(r'href="(https://www\.fsc\.gov\.tw/userfiles/file/[^"]+?\.(?:ods|xlsx))"', page)
-    out, got = [], []
+def _fname(u):
+    return urllib.parse.unquote(u.rsplit("/", 1)[-1])
 
-    def fname(u):
-        return urllib.parse.unquote(u.rsplit("/", 1)[-1])
+
+def sfb_source():
+    """(連結清單, 下載函式)。證期局連得到就直接抓；被擋（2026-12-18 起對 GitHub 主機 403）就讀
+    Leo 電腦傳上來的 data/cb/sfb_mirror/（local/daily/sfb_upload.py：links.json＋各彙總表檔）。"""
+    try:
+        page = C.http(SFB_PAGE, as_json=False)
+        links = re.findall(r'href="(https://www\.fsc\.gov\.tw/userfiles/file/[^"]+?\.(?:ods|xlsx))"', page)
+        return links, (lambda u: C.http(u, raw=True)), "證期局"
+    except C.AdapterError as e:
+        lj = MIRROR / "links.json"
+        if not lj.exists():
+            raise
+        print(f"  證期局連不到（{e}），改讀 Leo 電腦傳的 sfb_mirror", file=sys.stderr)
+
+        def get(u):
+            p = MIRROR / _fname(u)
+            if not p.exists():
+                raise C.AdapterError(f"{_fname(u)} 不在 sfb_mirror")
+            return p.read_bytes()
+        return json.loads(lj.read_text(encoding="utf-8")), get, "mirror"
+
+
+def fetch_sfb(years, source=None):
+    """抓指定民國年度的申報案件彙總表（ODS 優先，xlsx 備援）。"""
+    links, download, _ = source or sfb_source()
+    out, got = [], []
+    fname = _fname
 
     def ver(u):  # 「1151012申報v2.xlsx」→ 2；沒有版本號 → 0
         m = re.search(r"v(\d+)\.\w+$", fname(u), re.I)
@@ -209,7 +232,7 @@ def fetch_sfb(years):
                   and not re.search(r"無償|停止|退件|承銷商輔導|ETN|基金|全權委託", fname(u))][:12]
         for u in cands + others:
             try:
-                b = C.http(u, raw=True)
+                b = download(u)
                 rows = read_ods(b) if b[:2] == b"PK" and u.endswith(".ods") else read_xlsx(b) if b[:2] == b"PK" else None
                 if not rows:
                     continue
@@ -447,7 +470,15 @@ def main(argv=None):
 
     # 1. 證期局：今年＋前兩年（2025 年初詢圈的案子在 2024 年送件）
     try:
-        rows, got = fetch_sfb([today.year - 1911 - 2, today.year - 1911 - 1, today.year - 1911])
+        src = sfb_source()
+        rows, got = fetch_sfb([today.year - 1911 - 2, today.year - 1911 - 1, today.year - 1911], src)
+        if src[2] == "mirror":
+            got = [g + "(Leo電腦)" for g in got]
+            # Leo 電腦沒開、token 過期 → 檔案不會更新；最新收文日太舊就報錯（年假約 9 天，抓 14 天）
+            last = max((r["filed"] for r in rows), default="")
+            if last and (today - date.fromisoformat(last)).days > 14:
+                errors.append(f"證期局申報案件：Leo 電腦傳的資料最新收文日 {last}，可能沒在更新"
+                              "（看 桌面\\tide 的紀錄 [證期局]）")
         # 某年度沒抓到（改檔名、403）時，沿用 sfb.csv 裡該年度的舊資料，不要整年被清掉
         # （2026-12-15 證期局改了 115 年檔名，舊寫法把 2026 年送件／生效全部洗掉）
         rows = keep_missing_years(rows, got, _read(OUT / "sfb.csv"))

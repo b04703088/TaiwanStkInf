@@ -41,3 +41,16 @@ powershell -ExecutionPolicy Bypass -File $env:TEMP\tide_setup.ps1
 - 每天排程最後會抽 3 天（最新 1 天＋隨機 2 天）把回測資料（潮汐 repo 爬的證交所／櫃買）跟 FinMind 對：日K、三大法人、借券、當沖，另外檢查分點買進合計是否等於成交股數。
 - 完整比對：雙擊 `tide\完整比對.bat`（全部日子，約 1,000 天 × 4 次 FinMind）。
 - 結果在 `tide\check\`：`_summary.csv` 每個欄位的不一致比例、`_diff.csv` 每一筆差異、`_missing.csv` 一邊有一邊沒有的股票、`_broker.csv` 分點完整度。
+
+## CB 送件資料（證期局申報案件）
+2026-12-18 起證期局網站擋 GitHub 的主機，網站的 CB 行事曆「送件、生效」改由這台電腦每天抓：
+排程一開始先跑 `sfb_upload.py`（幾秒），把證期局的申報案件彙總表傳到 repo 的 `data/cb/sfb_mirror/`，
+當晚 21:40 的排程就會讀進去。內容沒變不會傳。
+
+需要一把 GitHub token（一次）：
+1. 打開 https://github.com/settings/personal-access-tokens/new
+2. Token name 隨便填（例如 tide-sfb）；Expiration 選最長；Repository access 選 **Only select repositories → TaiwanStkInf**
+3. Permissions → Repository permissions → **Contents 選 Read and write**（其他都不用）
+4. Generate token，複製 `github_pat_` 開頭那串，重跑安裝指令時貼上（或直接寫進 `settings.json` 的 `"github_token"`）
+
+不想跑這項：`settings.json` 的 `jobs` 裡 `"sfb": false`。token 過期時紀錄會出現「GitHub … 401」，重做一把貼上就好。

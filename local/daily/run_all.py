@@ -6,6 +6,7 @@
   2. 逐筆  tick/fetch_ticks.py          （FinMind TaiwanStockPriceTick，全部股票）
   3. 回測資料 backtest/sync.py          （從潮汐 repo 同步日K、法人、借券、當沖）
   4. 比對  check_data.py                （回測資料抽 3 天跟 FinMind 對，結果在 check/）
+  0. 證期局 sfb_upload.py               （CB 申報案件彙總表 → 潮汐 repo；GitHub 主機被證期局擋，最先跑、幾秒鐘）
 
 FinMind token 只寫在這裡的 settings.json，用環境變數 FINMIND_TOKEN 傳給各工具。
 每次先問 FinMind 一次判斷是不是 Sponsor Pro：
@@ -31,7 +32,8 @@ DEFAULT = {
     "start": "2023-01-01",
     "tick_start": "2023-01-01",
     "sponsor_recent_days": 14,
-    "jobs": {"broker": True, "tick": True, "backtest_sync": True, "check": True},
+    "jobs": {"sfb": True, "broker": True, "tick": True, "backtest_sync": True, "check": True},
+    "github_token": "",
     "folders": {"broker": "", "tick": "", "backtest": ""},
 }
 
@@ -194,6 +196,8 @@ def _main(cfg, token, env, jobs):
 
     recent = (dt.date.today() - dt.timedelta(days=int(cfg["sponsor_recent_days"]))).isoformat()
     result = {}
+    if jobs.get("sfb", True) and (HERE / "sfb_upload.py").exists():
+        result["證期局"] = run("證期局", HERE, ["sfb_upload.py"], env)
     if token and jobs.get("broker"):
         start = cfg["start"] if pro else max(cfg["start"], recent)
         result["分點"] = run("分點", cfg["folders"]["broker"],
