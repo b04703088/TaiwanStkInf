@@ -119,7 +119,7 @@ def main():
     settings = json.loads((HERE / "settings.json").read_text(encoding="utf-8-sig"))
     token = (settings.get("github_token") or "").strip()
     if not token:
-        log("settings.json 沒有 github_token，沒辦法傳到 repo（見 README「CB 送件資料」）")
+        log("settings.json 沒有 github_token，沒辦法傳到 repo（雙擊 桌面\\tide\\設定GitHub token.bat 貼上，見 README「CB 送件資料」）")
         return 1
     done = upload(files, token)
     log("已傳到 repo：" + "、".join(done) if done else "跟 repo 上一樣，不用傳")
