@@ -315,6 +315,11 @@ jobs:
         continue-on-error: true
         run: python -u scripts/review713_site.py --log
 
+      - name: 00929 定審預測紀錄、官方公告後對答案
+        if: always() && steps.s.outputs.r713 == '1'
+        continue-on-error: true
+        run: python -u scripts/review929_site.py --log
+
       - name: Commit data
         if: always()
         env:
