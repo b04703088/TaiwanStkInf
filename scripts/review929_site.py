@@ -467,6 +467,10 @@ def compute(root, today=None, base=None):
                 r["n_pay"] = n
                 r["div1"] = tot
         r["dy"] = ys[0] or 0.0
+        r["h1_zero"] = False
+        if not june and fq.get(c) == 2 and lq[1] >= 2 and not any(per == (lq[0], 2) and v > 0 for per, v, *_ in items):
+            # 12 月：觀測站登記半年配、但當年上半年沒配（廣達 2026、國巨／晶技 2025）→ 官方都沒選，股利率當 0（2026-12-29 反推，非規則書）
+            r["dy"], r["h1_zero"] = 0.0, True
         r["dy3"] = st.mean([v for v in ys if v is not None]) if any(v is not None for v in ys) else None
         r["est"] = False
         if june:
@@ -841,6 +845,8 @@ def to_json(res, root):
         old = c in hold
         status = "新增" if c in sel and not old else "剔除" if old and c not in sel else "續留" if old else ""
         fail = r.get("fail") or (("流動性：" + r["liq_fail"]) if r.get("liq_fail") else "")
+        if r.get("h1_zero"):
+            fail = (fail + "；" if fail else "") + "半年配但今年上半年沒配息，股利率當 0"
         if old and c not in rows:
             fail = "不在科技類母體或沒有股價"
         w = W.get(c, {})
