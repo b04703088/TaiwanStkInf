@@ -15,6 +15,9 @@
              nw 續抱但未公布股數（無法判斷增減）/ null 沒有前一份可比
         d:   股數增減 = sh − psh
         px:  該 ETF 資料日的收盤價（剔除者用前一份資料日；海外股、查無價格為 null）
+        chg: 該股在 ETF 資料日的當日漲跌幅（%）；該日沒有行情（海外股、停牌）為 null
+        vr:  增減股數 ÷ 期間 (前一份, 最新] 該股成交股數（扣除現股當沖；當沖資料未到的那天用全部成交量），%；
+             0 或查無成交為 null
 """
 import csv
 import re
@@ -22,7 +25,7 @@ import json
 from pathlib import Path
 from datetime import date, timedelta
 
-COLS = ["e", "code", "name", "sh", "w", "psh", "pw", "px", "cls", "d"]
+COLS = ["e", "code", "name", "sh", "w", "psh", "pw", "px", "cls", "d", "chg", "vr"]
 
 
 def _num(s):
@@ -79,6 +82,39 @@ class PriceBook:
         return self.cache[d]
 
 
+class DayBook:
+    """單日行情：{代號: (漲跌幅%, 成交股數, 現股當沖股數)}，只取剛好那天的檔（沒開盤就是空的）。"""
+
+    def __init__(self, data_dir):
+        self.data_dir = Path(data_dir)
+        self.days = sorted(date_of(f) for f in self.data_dir.glob("[0-9][0-9][0-9][0-9]/[0-9]*.csv"))
+        self.cache = {}
+
+    def get(self, d):
+        if d not in self.cache:
+            name = d.replace("-", "") + ".csv"
+            f = self.data_dir / d[:4] / name
+            out = {}
+            if f.exists():
+                dt = {}
+                cf = self.data_dir / "chips" / d[:4] / name
+                if cf.exists():
+                    with cf.open(encoding="utf-8") as fp:
+                        dt = {r["code"]: int(float(r["dt_vol"])) for r in csv.DictReader(fp) if r.get("dt_vol")}
+                with f.open(encoding="utf-8") as fp:
+                    for r in csv.DictReader(fp):
+                        close, chg, vol = _num(r.get("close")), _num(r.get("change")), _num(r.get("volume"))
+                        pct = round(chg / (close - chg) * 100, 2) if close and chg is not None and close - chg > 0 else None
+                        v = int(vol or 0)
+                        out[r["code"]] = (pct, v, min(dt.get(r["code"], 0), v) if dt else 0)
+            self.cache[d] = out
+        return self.cache[d]
+
+    def between(self, d0, d1):
+        """交易日 d0 < 日期 ≤ d1（沒有 d0 就只有 d1）。"""
+        return [d for d in self.days if (d0 is None or d > d0) and d <= d1] if d1 else []
+
+
 def build_latest(data_dir):
     data_dir = Path(data_dir)
     etf_dir = data_dir / "etf"
@@ -90,6 +126,7 @@ def build_latest(data_dir):
         etf_list = list(csv.DictReader(fp))
 
     prices = PriceBook(data_dir)
+    book = DayBook(data_dir)
     etfs, rows = [], []
     for info in etf_list:
         code = info["etf"]
@@ -106,6 +143,7 @@ def build_latest(data_dir):
                      "date": d1, "prev": d0, "aum": _num(s1.get("aum")),
                      "units": _num(s1.get("units")), "prev_units": _num(s0.get("units"))})
         px1, px0 = prices.get(d1), prices.get(d0)
+        day1, span = book.get(d1), [book.get(x) for x in book.between(d0, d1)]
         for c in sorted(set(cur) | set(prev or {}), key=lambda c: -((cur.get(c) or {}).get("w") or 0)):
             a, b = (prev or {}).get(c), cur.get(c)
             if prev is None:
@@ -117,8 +155,16 @@ def build_latest(data_dir):
                          b["sh"] if b else 0, b["w"] if b else 0,
                          (a["sh"] if a else 0) if prev is not None else None,
                          (a["w"] if a else 0) if prev is not None else None,
-                         px1.get(c) if b else px0.get(c), cls, d])
+                         px1.get(c) if b else px0.get(c), cls, d,
+                         (day1.get(c) or (None,))[0], _vol_ratio(d, c, span)])
     return {"etfs": etfs, "cols": COLS, "rows": rows}
+
+
+def _vol_ratio(d, code, span):
+    if not d:
+        return None
+    net = sum(day[code][1] - day[code][2] for day in span if code in day)
+    return round(d / net * 100, 2) if net > 0 else None
 
 
 def write_latest(data_dir, out_path):

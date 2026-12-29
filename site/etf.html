@@ -455,7 +455,8 @@
     <div class="wrap">
       <p class="panel-note">輸入<b>股票代號</b>，列出所有買賣這檔股票的 ETF；輸入 <b>ETF 代號</b>，列出這檔 ETF 買賣的所有股票。
         每檔 ETF 與自己的前一份持股比較（各投信公告進度不同，資料日可能不一樣），股數為原始增減，包含申購贖回造成的變動。
-        金額以該 ETF 資料日的收盤價估算。</p>
+        金額以該 ETF 資料日的收盤價估算。
+        「當日漲跌」是該股在 ETF 資料日的漲跌幅；「佔成交量」是增減股數 ÷ 比較期間（前一份之後到最新一份）該股的成交股數，分母扣除現股當沖（當沖資料還沒出來的那天用全部成交量），達 5% 粗體、10% 以上加底色。</p>
       <div class="lookup">
         <input class="search" id="changeInput" list="changeList" type="search" autocomplete="off"
                placeholder="股票或 ETF 代號，例如 2330、00919" aria-label="股票或 ETF 代號">
@@ -891,6 +892,8 @@ const STOCK_MODE_HEAD = `<tr>
   <th class="col-hide" data-sort="sh"><button type="button">最新</button></th>
   <th data-sort="d"><button type="button">增減</button></th>
   <th data-sort="amt"><button type="button">估計金額（億）</button></th>
+  <th data-sort="chg" title="這檔股票在 ETF 資料日的漲跌幅"><button type="button">當日<br>漲跌</button></th>
+  <th data-sort="vr" title="增減股數 ÷ 比較期間該股成交股數（扣除現股當沖）"><button type="button">佔成交量</button></th>
   <th class="col-hide" data-sort="w"><button type="button">權重</button></th></tr>`;
 const ETF_MODE_HEAD = `<tr>
   <th class="l" data-sort="stock" data-dir="asc"><button type="button">股票</button></th>
@@ -899,11 +902,13 @@ const ETF_MODE_HEAD = `<tr>
   <th class="col-hide" data-sort="sh"><button type="button">最新</button></th>
   <th data-sort="d"><button type="button">增減</button></th>
   <th data-sort="amt"><button type="button">估計金額（億）</button></th>
+  <th data-sort="chg" title="這檔股票在 ETF 資料日的漲跌幅"><button type="button">當日<br>漲跌</button></th>
+  <th data-sort="vr" title="增減股數 ÷ 比較期間該股成交股數（扣除現股當沖）"><button type="button">佔成交量</button></th>
   <th class="col-hide" data-sort="w"><button type="button">權重</button></th></tr>`;
 const CLS_ORDER = { new: 4, add: 3, cut: 2, removed: 1 };
 const CHANGE_GET = {
   etf: x => x.etf.code, stock: x => x.code, date: x => x.etf.date, cls: x => CLS_ORDER[x.cls],
-  psh: x => x.psh, sh: x => x.sh, d: x => x.d, amt: x => amount(x), w: x => x.w - (x.pw || 0),
+  psh: x => x.psh, sh: x => x.sh, d: x => x.d, amt: x => amount(x), chg: x => x.chg, vr: x => x.vr, w: x => x.w - (x.pw || 0),
   // 預設：買賣規模大的排前面（不分買賣方向），海外股沒有金額就用股數
   mag: x => amount(x) != null ? Math.abs(amount(x)) : Math.abs(x.d || 0) / 1e3,
 };
@@ -917,6 +922,9 @@ function resolveQuery(q) {
   const stock = findStock(q);
   return stock ? { type: "stock", code: stock } : null;
 }
+
+// 佔成交量：達 5% 粗體、10% 以上加底色（同買賣超表 td.vr）
+const vrText = v => v == null ? "—" : `<span>${v > 0 ? "+" : ""}${v.toFixed(Math.abs(v) < 10 ? 2 : 1)}%</span>`;
 
 function renderChange(query = state.query) {
   state.query = query;
@@ -977,9 +985,11 @@ function renderChange(query = state.query) {
       <td class="mono col-hide">${fmtLots(x.sh, x.code)}</td>
       <td class="mono ${cls(x.d)}">${fmtSigned(x.d, x.code)}${unitTag(x.code)}</td>
       <td class="mono ${cls(x.d)}">${fmtYiSigned(amount(x))}</td>
+      <td class="mono ${cls(x.chg)}">${x.chg == null ? "—" : (x.chg > 0 ? "+" : "") + x.chg.toFixed(2) + "%"}</td>
+      <td class="mono vr ${cls(x.vr)} ${x.vr == null ? "" : Math.abs(x.vr) >= 10 ? "hot2" : Math.abs(x.vr) >= 5 ? "hot" : ""}">${vrText(x.vr)}</td>
       <td class="mono col-hide flat">${fmtN(x.pw, 2)}% → ${fmtN(x.w, 2)}%</td></tr>`;
   }).join("")
-    : `<tr><td colspan="7" class="empty">${isEtf
+    : `<tr><td colspan="9" class="empty">${isEtf
         ? (state.etfByCode.get(query.code).prev ? "這檔 ETF 與前一份持股相比沒有變化" : "這檔 ETF 目前只有一份持股，下一次更新後才能比較")
         : "沒有 ETF 買賣這檔股票" + (state.kind !== "all" ? "（可切換「全部 ETF」）" : "")}</td></tr>`;
   $("changeHint").textContent = "";
