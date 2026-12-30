@@ -1,0 +1,55 @@
+{
+ "code": "6902",
+ "name": "GOGOLOOK",
+ "updated": "2026-12-30",
+ "business": "防詐 App Whoscall（數位廣告、訂閱）、信任雲服務、商業服務（金融科技，招財麻吉）",
+ "chain": "軟體與網路服務",
+ "revenue_mix": [
+  {
+   "item": "信任雲服務",
+   "pct": 41.56,
+   "period": "2025",
+   "src": "年報 p.55"
+  },
+  {
+   "item": "數位廣告",
+   "pct": 31.7,
+   "period": "2025",
+   "src": "年報 p.55"
+  },
+  {
+   "item": "商業服務",
+   "pct": 26.74,
+   "period": "2025",
+   "src": "年報 p.55"
+  }
+ ],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "軟體（防詐 App）",
+   "basis": "原文",
+   "src": "年報 p.55"
+  },
+  {
+   "tag": "資安（防詐）",
+   "basis": "原文",
+   "src": "年報 p.55"
+  },
+  {
+   "tag": "金融科技",
+   "basis": "原文",
+   "src": "年報 p.72"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表這次沒擷取到"
+ ],
+ "sources": {
+  "annual": "2025_6902_20260526F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "code": "2254",
+ "name": "巨鎧精密-創",
+ "updated": "2026-12-30",
+ "business": "LED 汽車車燈與汽車零組件（主攻美國改裝 AM 市場）",
+ "chain": "汽車零組件（AM 售後市場）",
+ "revenue_mix": [
+  {
+   "item": "全 LED 汽車車燈",
+   "pct": 90.4,
+   "period": "2025",
+   "src": "年報 p.60"
+  },
+  {
+   "item": "汽車零組件",
+   "pct": 9.6,
+   "period": "2025",
+   "src": "年報 p.60"
+  }
+ ],
+ "customers": [
+  {
+   "name": "甲",
+   "pct": 83.52,
+   "period": "2025",
+   "note": "2024 為 70.61%",
+   "src": "年報 p.76"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A",
+   "pct": 24.44,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "name": "B",
+   "pct": 16.57,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "name": "C",
+   "pct": 12.37,
+   "period": "2025",
+   "src": "年報 p.76"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "汽車零組件（AM 車燈）",
+   "basis": "原文",
+   "src": "年報 p.60"
+  },
+  {
+   "tag": "美國改裝市場",
+   "basis": "原文",
+   "src": "年報 p.70"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2254_20260527F04.pdf",
+  "conf": []
+ }
+}

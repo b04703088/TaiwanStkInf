@@ -1,0 +1,82 @@
+{
+ "code": "3563",
+ "name": "牧德",
+ "updated": "2026-12-30",
+ "business": "PCB 與載板光學檢測設備（外觀 AVI、線路 AOI、2D/3D 量測）",
+ "chain": "設備（PCB／IC 載板檢測）",
+ "revenue_mix": [
+  {
+   "item": "其他檢測系列",
+   "pct": 34,
+   "period": "2025",
+   "src": "年報 p.67"
+  },
+  {
+   "item": "線路檢測系列",
+   "pct": 33,
+   "period": "2025",
+   "src": "年報 p.67"
+  },
+  {
+   "item": "外觀檢測系列",
+   "pct": 25,
+   "period": "2025",
+   "src": "年報 p.67"
+  },
+  {
+   "item": "服務收入",
+   "pct": 8,
+   "period": "2025",
+   "src": "年報 p.67"
+  }
+ ],
+ "customers": [
+  {
+   "name": "B 公司",
+   "pct": 13.63,
+   "period": "2025",
+   "src": "年報 p.86"
+  },
+  {
+   "name": "A 公司",
+   "pct": 11.55,
+   "period": "2025",
+   "src": "年報 p.86"
+  },
+  {
+   "name": "F 公司（2024）",
+   "pct": 15.35,
+   "period": "2024",
+   "src": "年報 p.86"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 廠商",
+   "pct": 14.46,
+   "period": "2025",
+   "src": "年報 p.85"
+  },
+  {
+   "name": "B 廠商",
+   "pct": 12.91,
+   "period": "2025",
+   "src": "年報 p.85"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB 設備（AOI 檢測）",
+   "basis": "原文",
+   "src": "年報 p.67"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_3563_20260525F04.pdf",
+  "conf": [
+   "356320261222M001"
+  ]
+ }
+}

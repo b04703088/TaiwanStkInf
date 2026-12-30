@@ -1,0 +1,58 @@
+{
+ "code": "3227",
+ "name": "原相",
+ "updated": "2026-12-30",
+ "business": "CMOS 影像感測元件：光學滑鼠與追蹤感測器、手勢與接近感測",
+ "chain": "IC 設計（感測器）",
+ "revenue_mix": [
+  {
+   "item": "CMOS 影像感測元配件",
+   "pct": 98.17,
+   "period": "2025",
+   "src": "年報 p.58"
+  },
+  {
+   "item": "其他",
+   "pct": 1.83,
+   "period": "2025",
+   "src": "年報 p.58"
+  }
+ ],
+ "customers": [
+  {
+   "name": "客戶 A",
+   "pct": 32.18,
+   "period": "2025",
+   "note": "2024 為 33.27%",
+   "src": "年報 p.65"
+  },
+  {
+   "name": "客戶 C",
+   "pct": 12.54,
+   "period": "2025",
+   "src": "年報 p.65"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC設計",
+   "basis": "原文",
+   "src": "年報 p.58"
+  },
+  {
+   "tag": "影像／光學感測器",
+   "basis": "原文",
+   "src": "年報 p.58"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3227_20260527F04.pdf",
+  "conf": []
+ }
+}
