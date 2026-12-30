@@ -2,7 +2,7 @@ name: 00918 填息資料（FinMind）
 on:
   workflow_dispatch:
     inputs:
-      top: {description: "市值前幾大", default: "260"}
+      top: {description: "市值前幾大", default: "3000"}
   push:
     branches: [claude/project-thread-cysqvb]
     paths: [fetch_fill918.py, .github/workflows/fill918.yml]
@@ -12,7 +12,7 @@ concurrency: {group: fill918, cancel-in-progress: false}
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,7 +20,7 @@ jobs:
       - name: 抓 FinMind 除權息結果、股價、股利
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
-        run: python -u fetch_fill918.py --top "${{ github.event.inputs.top || '260' }}"
+        run: python -u fetch_fill918.py --top "${{ github.event.inputs.top || '3000' }}"
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"

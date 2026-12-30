@@ -96,12 +96,28 @@ def f(v):
         return 0.0
 
 
-def events_for(fm, c, since, cash_by_day):
+def bulk(fm, dataset, since):
+    """全市場一次抓（Sponsor 可以不帶 data_id），按年份切段；失敗回 None"""
+    out = []
+    try:
+        for y in range(int(since[:4]), date.today().year + 1):
+            rows = fm.get(dataset=dataset, start_date=f"{y}-01-01", end_date=f"{y}-12-31")
+            out += rows
+        log(f"{dataset} 全市場：{len(out)} 筆")
+        return out
+    except Exception as e:  # noqa: BLE001
+        log(f"{dataset} 全市場抓不行 {e!r}，改逐檔")
+        return None
+
+
+def events_for(fm, c, since, cash_by_day, ev=None):
     """每次除息（含權息）算 Leo 的填息規則需要的東西：
     觀察區間＝除息日～下一次除權息前一交易日；含權息還原後收盤 close×(1+配股率) ≥ 除息前收盤 P0 就算填息
     （＝Leo 程式：累積含息報酬最高值 − (1/(1−D/P0)−1) > −0.0001，以收盤計）。
     fill_date＝第一個達標日；max_ratio＝區間最高還原收盤÷P0；jump＝區間內單日漲跌超過 11%（可能有減資／分割沒還原）"""
-    ev = fm.get(dataset="TaiwanStockDividendResult", data_id=c, start_date=since)
+    if ev is None:
+        ev = fm.get(dataset="TaiwanStockDividendResult", data_id=c, start_date=since)
+    ev = [e for e in ev if e["date"] >= since]
     if not ev:
         return []
     px = fm.get(dataset="TaiwanStockPrice", data_id=c, start_date=min(e["date"] for e in ev))
@@ -137,8 +153,9 @@ def events_for(fm, c, since, cash_by_day):
     return out
 
 
-def div_for(fm, c, since):
-    rows = fm.get(dataset="TaiwanStockDividend", data_id=c, start_date=since)
+def div_for(fm, c, since, rows=None):
+    if rows is None:
+        rows = fm.get(dataset="TaiwanStockDividend", data_id=c, start_date=since)
     out = []
     for r in rows:
         cash = f(r.get("CashEarningsDistribution")) + f(r.get("CashStatutorySurplus"))
@@ -164,7 +181,7 @@ def write(path, header, rows, codes):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--top", type=int, default=260)
+    ap.add_argument("--top", type=int, default=3000)
     ap.add_argument("--since", default="2002-01-01")
     ap.add_argument("--codes")
     a = ap.parse_args()
@@ -177,14 +194,20 @@ def main():
     log(f"00918 填息／股利：{len(codes)} 檔，{a.since} 起")
     OUT.mkdir(parents=True, exist_ok=True)
     ev, dv, ok = [], [], set()
+    bev, bdv = bulk(fm, "TaiwanStockDividendResult", a.since), bulk(fm, "TaiwanStockDividend", "2001-01-01")
+    g_ev, g_dv = {}, {}
+    for r in bev or []:
+        g_ev.setdefault(r["stock_id"], []).append(r)
+    for r in bdv or []:
+        g_dv.setdefault(r["stock_id"], []).append(r)
     for i, c in enumerate(codes):
         try:
-            dvc = div_for(fm, c, "2000-01-01")
+            dvc = div_for(fm, c, "2000-01-01", g_dv.get(c, []) if bdv is not None else None)
             cash_by_day = {}
             for r in dvc:
                 if r[4] and r[2]:
                     cash_by_day[r[4]] = cash_by_day.get(r[4], 0.0) + r[2]
-            ev += events_for(fm, c, a.since, cash_by_day)
+            ev += events_for(fm, c, a.since, cash_by_day, g_ev.get(c, []) if bev is not None else None)
             dv += [r for r in dvc if (r[5] or "") >= "2018"]
             ok.add(c)
         except Exception as e:  # noqa: BLE001
