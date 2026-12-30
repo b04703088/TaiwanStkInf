@@ -1,0 +1,25 @@
+{
+ "code": "3105", "name": "穩懋", "updated": "2026-12-30",
+ "business": "砷化鎵（GaAs）為主的三五族化合物半導體晶圓代工，含 GaN、InP、VCSEL 光電元件與濾波器代工",
+ "chain": "化合物半導體中游晶圓製造；上游為基板（Freiberger、AXT、Sumitomo）與磊晶（IQE、全新、英特磊），下游為 Skyworks、Qorvo、Broadcom 等 IC 設計／IDM，終端為手機、基地台",
+ "revenue_mix": [
+  {"item": "晶圓代工", "pct": 95.73, "period": "2025", "src": "年報 p.74"},
+  {"item": "其他", "pct": 4.27, "period": "2025", "src": "年報 p.74"}
+ ],
+ "customers": [
+  {"name": "甲公司", "pct": 14, "period": "2025", "note": "2024 為 11%", "src": "年報 p.93"}
+ ],
+ "suppliers": [
+  {"name": "A 公司", "pct": 24, "period": "2025", "note": "主要原料為砷化鎵磊晶片與貴金屬", "src": "年報 p.92–93"}
+ ],
+ "products": ["GaAs HBT（手機 PA、Wi-Fi）", "GaAs pHEMT／GaN HEMT（基地台、低軌衛星）", "VCSEL（3D 感測、車用光達、資料中心）", "InP 雷射／PD（800G／1.6T、矽光 CW 光源）", "濾波器代工"],
+ "tags": [
+  {"tag": "化合物半導體／砷化鎵", "basis": "原文", "src": "年報 p.74"},
+  {"tag": "手機 PA／射頻", "basis": "原文", "src": "年報 p.74"},
+  {"tag": "低軌衛星", "basis": "原文", "src": "年報 p.74 pHEMT／GaN 用於低軌衛星"},
+  {"tag": "CPO／矽光子／光通訊", "basis": "原文", "src": "年報 p.75 矽光 CW 雷射、800G/1.6T；法說 2026-11-05"},
+  {"tag": "蘋果供應鏈（3D 感測）", "basis": "原文", "src": "年報 p.93 以 iOS 供應鏈為主的 Optics 業務"}
+ ],
+ "watch": ["2025 營收減少：中國手機 PA 需求放緩與自製替代、iOS 3D 感測客戶分散供應商（年報 p.93）", "2026Q3 毛利率 37.4%、產能利用率 75%；動能為 1.6T 光通訊 GaAs driver、CW-DFB 雷射、低軌衛星新頻段（法說 2026-11-05）", "2017 承接 Avago（Broadcom）HBT 產線，該產品全數委由穩懋代工（年報 p.77）"],
+ "sources": {"annual": "2025_3105_20260525F04.pdf", "conf": ["310520261028M001", "310520261102M001"]}
+}

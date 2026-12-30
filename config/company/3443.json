@@ -1,0 +1,32 @@
+{
+ "code": "3443", "name": "創意", "updated": "2026-12-30",
+ "business": "ASIC 設計服務：委託設計（NRE）與晶圓產品量產統包，含 2.5D／3D 先進封裝、CPO、HBM／UCIe IP；台積電為最大股東",
+ "chain": "上游 IC 設計服務，橋接客戶、台積電晶圓與封測",
+ "revenue_mix": [
+  {"item": "晶圓產品（量產）", "pct": 75.38, "period": "2025", "note": "2024 為 64.53%", "src": "年報 p.40"},
+  {"item": "委託設計 NRE", "pct": 23.53, "period": "2025", "note": "2024 為 33.68%", "src": "年報 p.40"},
+  {"item": "其他", "pct": 1.09, "period": "2025", "src": "年報 p.40"},
+  {"item": "地區：北美", "pct": 68, "period": "2025", "src": "年報 p.41"},
+  {"item": "地區：亞洲", "pct": 31, "period": "2025", "src": "年報 p.41"},
+  {"item": "地區：歐洲", "pct": 1, "period": "2025", "src": "年報 p.41"}
+ ],
+ "customers": [
+  {"name": "A", "pct": 17, "period": "2025", "src": "年報 p.43"},
+  {"name": "B", "pct": 15, "period": "2025", "src": "年報 p.43"},
+  {"name": "C", "pct": 12, "period": "2025", "src": "年報 p.43"}
+ ],
+ "suppliers": [
+  {"name": "台積北美", "pct": 75, "period": "2025", "note": "台積電 100% 子公司；2024 為 49%", "src": "年報 p.44"},
+  {"name": "台積電", "pct": 16, "period": "2025", "note": "最大股東；2024 為 46%", "src": "年報 p.44"}
+ ],
+ "products": ["AI／HPC ASIC（3/5/7 奈米、2 奈米流程）", "2.5D／3D 先進封裝設計", "CPO 共同封裝", "UCIe、GLink-3D、HBM4E PHY & Controller IP"],
+ "tags": [
+  {"tag": "ASIC／客製晶片", "basis": "原文", "src": "年報 p.40"},
+  {"tag": "AI 伺服器（AI／HPC ASIC）", "basis": "原文", "src": "年報 p.41"},
+  {"tag": "先進封裝 CoWoS／SoIC", "basis": "原文", "src": "年報 p.40–41"},
+  {"tag": "CPO／矽光子", "basis": "原文", "src": "年報 p.41"},
+  {"tag": "台積電集團", "basis": "原文", "src": "年報 p.43 台積電為最大股東"}
+ ],
+ "watch": [],
+ "sources": {"annual": "2025_3443_20260521F04.pdf", "conf": []}
+}

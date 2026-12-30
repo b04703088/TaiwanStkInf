@@ -1,0 +1,23 @@
+{
+ "code": "3189", "name": "景碩", "updated": "2026-12-30",
+ "business": "IC 封裝載板（ABF 覆晶、BT、CSP、COF、無核心板）與光學部門",
+ "chain": "IC 載板（半導體封裝材料），上接 ABF／BT 材料與 CCL，下接封測廠與晶片設計公司",
+ "revenue_mix": [
+  {"item": "載板部門", "pct": 82.11, "period": "2025", "src": "年報 p.72"},
+  {"item": "光學部門", "pct": 17.89, "period": "2025", "src": "年報 p.72"},
+  {"item": "ABF（法人估）", "pct": 47, "period": "2026Q3", "note": "經濟日報法人估算，非公司公告", "src": "法說 2026-11-24 memo"},
+  {"item": "BT（法人估）", "pct": 38, "period": "2026Q3", "note": "同上", "src": "法說 2026-11-24 memo"}
+ ],
+ "customers": [],
+ "suppliers": [],
+ "products": ["覆晶 FC-BGA／FC-CSP 基板", "PBGA、MCM BGA、CSP 基板", "COF", "無核心板、埋入線路基板"],
+ "tags": [
+  {"tag": "IC 載板（ABF）", "basis": "原文", "src": "年報 p.72"},
+  {"tag": "IC 載板（BT）", "basis": "原文", "src": "年報 p.72"},
+  {"tag": "CPO／矽光子", "basis": "原文", "src": "法說 2026-11-24 簡報談 CPO 載板，尚無量產時程"},
+  {"tag": "光學", "basis": "原文", "src": "年報 p.72 光學部門"}
+ ],
+ "watch": ["新增專案資本支出 598 億（含買地建廠）；ABF 新產能 2027Q2 起開出（法說 2026-11-24 memo，部分為法人看法）"],
+ "gaps": ["年報 10% 以上客戶／供應商表沒擷取到"],
+ "sources": {"annual": "2025_3189_20260527F04.pdf", "conf": ["318920261120M001"]}
+}

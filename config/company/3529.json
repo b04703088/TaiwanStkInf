@@ -1,0 +1,22 @@
+{
+ "code": "3529", "name": "力旺", "updated": "2026-12-30",
+ "business": "嵌入式非揮發性記憶體矽智財（OTP NeoFuse／NeoBit、MTP、Flash、RRAM）與 PUF 晶片安全 IP，收授權金與權利金",
+ "chain": "半導體最上游 IP（矽智財），客戶為晶圓代工廠與 IC 設計公司",
+ "revenue_mix": [
+  {"item": "技術權利金", "pct": 67.5, "period": "2025", "src": "年報 p.55"},
+  {"item": "技術服務收入（授權金）", "pct": 32.5, "period": "2025", "src": "年報 p.55"},
+  {"item": "PUF-based", "pct": 14.5, "period": "2026Q3", "src": "法說 2026-11-13"}
+ ],
+ "customers": [],
+ "suppliers": [],
+ "products": ["NeoFuse／NeoBit OTP", "MTP、eFlash、RRAM IP", "PUF 安全 IP、Caliptra 資料中心信任根、後量子加密", "SRAM／HBM 修復"],
+ "tags": [
+  {"tag": "矽智財 IP", "basis": "原文", "src": "年報 p.55"},
+  {"tag": "資安（晶片安全 PUF）", "basis": "原文", "src": "年報 p.55；法說 2026-11-13"},
+  {"tag": "HBM／記憶體（修復 IP）", "basis": "原文", "src": "法說 2026-10-29 HBM 修復"},
+  {"tag": "晶圓代工夥伴（權利金連動晶圓出貨）", "basis": "原文", "src": "法說 2026-12-07 前三季 750 萬片 8 吋約當"}
+ ],
+ "watch": ["3–7nm 累計 71 個 tape-out（FPGA 21、CPU 9、SSD 控制器 8）（法說 2026-12-07）"],
+ "gaps": ["年報寫主要客戶為國內外大廠，未列 10% 以上客戶表的名稱"],
+ "sources": {"annual": "2025_3529_20260609F04.pdf", "conf": ["352920261016M001", "352920261113M001", "352920261130M001"]}
+}

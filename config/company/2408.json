@@ -1,0 +1,23 @@
+{
+ "code": "2408", "name": "南亞科", "updated": "2026-12-30",
+ "business": "DRAM 設計與製造（自有技術），產品 DDR3／DDR4／DDR5、LPDDR2～LPDDR5X",
+ "chain": "半導體記憶體 IDM（上游晶片），客戶為模組廠、系統與終端品牌",
+ "revenue_mix": [],
+ "customers": [
+  {"name": "乙客戶", "pct": 12.7, "period": "2025", "note": "2024 為 12.0%", "src": "年報 p.104"},
+  {"name": "丙客戶", "pct": 11.6, "period": "2025", "src": "年報 p.104"},
+  {"name": "甲客戶", "pct": 17.1, "period": "2024", "src": "年報 p.104"}
+ ],
+ "suppliers": [
+  {"name": "無單一供應商占進貨 10% 以上", "pct": null, "period": "2025", "src": "年報 p.116"}
+ ],
+ "products": ["DDR4／LPDDR4（大廠 EOL 後的利基供給）", "DDR5、LPDDR5／5X", "10 奈米級 1B 製程 16Gb DDR4、LPDDR4／5 驗證中（2026）"],
+ "tags": [
+  {"tag": "HBM／記憶體（DRAM）", "basis": "原文", "src": "年報 p.104 前後產品段"},
+  {"tag": "利基型 DRAM（DDR4 缺貨受惠）", "basis": "原文", "src": "年報：大廠宣布 DDR4／LPDDR4 EOL，產能轉 HBM／DDR5"},
+  {"tag": "台塑集團", "basis": "推論", "src": "南亞（1303）權益法認列南亞科收益（法說 1303 2026-11-19）"}
+ ],
+ "watch": ["2026Q3 毛利率 85.7%、EPS 25.4 元；平均售價季增超過 60%（長約重簽），位元出貨季減中個位數（法說 2026-11-12）"],
+ "gaps": ["年報產品營收比重這次沒擷取到"],
+ "sources": {"annual": "2025_2408_20260521F04.pdf", "conf": ["240820261111M001"]}
+}
