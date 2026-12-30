@@ -104,7 +104,7 @@ def load_shares(root, cutoff, quarters, last_q):
                     v = _f(r["issued"])
                     if v:
                         sh[r["code"]] = (v, "內部人月報")
-    return sh
+    return R.strip_preferred(root, sh, cutoff)  # issued 含特別股，扣掉（2026-12-30）
 
 
 def ann_vol(rows, adj, n=252):
