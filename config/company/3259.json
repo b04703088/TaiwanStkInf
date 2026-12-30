@@ -1,0 +1,82 @@
+{
+ "code": "3259",
+ "name": "鑫創",
+ "updated": "2026-12-30",
+ "business": "音訊 IC、MEMS 麥克風 IC、NAND Flash 控制 IC 與設計服務",
+ "chain": "IC 設計（音訊）",
+ "revenue_mix": [
+  {
+   "item": "音訊 IC 及其他",
+   "pct": 85.27,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "NAND Flash 控制 IC",
+   "pct": 14.43,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "設計服務收入",
+   "pct": 0.3,
+   "period": "2025",
+   "src": "年報 p.59"
+  }
+ ],
+ "customers": [
+  {
+   "name": "KIC（法人董事）",
+   "pct": 12.86,
+   "period": "2025",
+   "src": "年報 p.81"
+  },
+  {
+   "name": "乙公司",
+   "pct": 16.9,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.81"
+  },
+  {
+   "name": "甲公司",
+   "pct": 23.49,
+   "period": "2024",
+   "src": "年報 p.81"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 公司（晶圓）",
+   "pct": 67.97,
+   "period": "2025",
+   "src": "年報 p.81"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "推論",
+   "src": "年報 p.59"
+  },
+  {
+   "tag": "音訊 IC",
+   "basis": "原文",
+   "src": "年報 p.59"
+  },
+  {
+   "tag": "MEMS 麥克風",
+   "basis": "原文",
+   "src": "年報 p.59"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3259_20260527F04.pdf",
+  "conf": []
+ }
+}

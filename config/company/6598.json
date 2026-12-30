@@ -1,0 +1,96 @@
+{
+ "code": "6598",
+ "name": "ABC-KY",
+ "updated": "2026-12-30",
+ "business": "數位生物條碼（Barcoded Magnetic Bead）、體外診斷試劑、光學分析儀",
+ "chain": "體外診斷（IVD）",
+ "revenue_mix": [
+  {
+   "item": "體外診斷試劑",
+   "pct": 50.1,
+   "period": "2025",
+   "note": "依金額自算，金額末位被截斷",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "數位生物條碼",
+   "pct": 30.2,
+   "period": "2025",
+   "note": "同上",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "其他",
+   "pct": 14.32,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "光學分析儀",
+   "pct": 5.25,
+   "period": "2025",
+   "src": "年報 p.56"
+  }
+ ],
+ "customers": [
+  {
+   "name": "I 公司",
+   "pct": 35.14,
+   "period": "2025",
+   "src": "年報 p.77"
+  },
+  {
+   "name": "Q 公司",
+   "pct": 15.1,
+   "period": "2025",
+   "src": "年報 p.77"
+  },
+  {
+   "name": "S 公司",
+   "pct": 10.71,
+   "period": "2025",
+   "src": "年報 p.77"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "P 公司",
+   "pct": 38.63,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "name": "A 公司",
+   "pct": 25.05,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "name": "DNA 公司",
+   "pct": 14.53,
+   "period": "2025",
+   "src": "年報 p.76"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "體外診斷",
+   "basis": "原文",
+   "src": "年報 p.56"
+  },
+  {
+   "tag": "生技",
+   "basis": "推論",
+   "src": "年報 p.56"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6598_20260611F04.pdf",
+  "conf": []
+ }
+}

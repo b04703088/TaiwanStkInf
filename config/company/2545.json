@@ -1,0 +1,41 @@
+{
+ "code": "2545",
+ "name": "皇翔",
+ "updated": "2026-12-30",
+ "business": "大台北住宅、住辦大樓與透天開發銷售",
+ "chain": "建設",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "個人（關係人）",
+   "pct": 14,
+   "period": "2025",
+   "src": "年報 p.53"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "慶隆開發（關係人）",
+   "pct": 44,
+   "period": "2025",
+   "src": "年報 p.53"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "建設",
+   "basis": "原文",
+   "src": "年報 p.43"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重未分項",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2545_20260601F04.pdf",
+  "conf": []
+ }
+}
