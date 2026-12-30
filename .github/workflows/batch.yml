@@ -320,6 +320,11 @@ jobs:
         continue-on-error: true
         run: python -u scripts/review929_site.py --log
 
+      - name: 00918 定審預測對答案（持股提前對、官方公告後對）
+        if: always() && steps.s.outputs.r713 == '1'
+        continue-on-error: true
+        run: python -u scripts/review918_site.py --log
+
       - name: Commit data
         if: always()
         env:
