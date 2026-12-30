@@ -1,0 +1,67 @@
+{
+ "code": "6907",
+ "name": "雅特力-KY",
+ "updated": "2026-12-30",
+ "business": "32 位元 MCU（Cortex-M4／M0+），用於工控、馬達、消費電子、車載",
+ "chain": "IC 設計（MCU），晶圓委外",
+ "revenue_mix": [
+  {
+   "item": "微控制器",
+   "pct": 99.94,
+   "period": "2025",
+   "src": "年報 p.59"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 客戶",
+   "pct": 15.07,
+   "period": "2025",
+   "src": "年報 p.69"
+  },
+  {
+   "name": "B 客戶",
+   "pct": 12.64,
+   "period": "2025",
+   "src": "年報 p.69"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "聯華電子（對本公司具重大影響）",
+   "pct": 54.61,
+   "period": "2025",
+   "note": "2024 為 64.26%",
+   "src": "年報 p.69"
+  },
+  {
+   "name": "甲供應商",
+   "pct": 18.96,
+   "period": "2025",
+   "src": "年報 p.69"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC設計",
+   "basis": "原文",
+   "src": "年報 p.59"
+  },
+  {
+   "tag": "MCU",
+   "basis": "原文",
+   "src": "年報 p.59"
+  },
+  {
+   "tag": "聯電集團",
+   "basis": "原文",
+   "src": "年報 p.69 聯電對本公司具重大影響"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_6907_20260526F04.pdf",
+  "conf": []
+ }
+}

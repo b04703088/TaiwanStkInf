@@ -1,0 +1,71 @@
+{
+ "code": "3016",
+ "name": "嘉晶",
+ "updated": "2026-12-30",
+ "business": "矽磊晶、碳化矽 SiC 磊晶、氮化鎵 GaN 磊晶生產與代工",
+ "chain": "上游材料（磊晶片）",
+ "revenue_mix": [
+  {
+   "item": "磊晶晶片",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.57"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司（對本集團具重大影響力）",
+   "pct": 19.45,
+   "period": "2025",
+   "note": "2024 為 14.73%",
+   "src": "年報 p.65"
+  },
+  {
+   "name": "B 公司",
+   "pct": 10.75,
+   "period": "2025",
+   "src": "年報 p.65"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "B 公司",
+   "pct": 25.21,
+   "period": "2025",
+   "src": "年報 p.64"
+  },
+  {
+   "name": "C 公司",
+   "pct": 15.14,
+   "period": "2025",
+   "src": "年報 p.64"
+  },
+  {
+   "name": "A 公司",
+   "pct": 14.53,
+   "period": "2025",
+   "src": "年報 p.64"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "磊晶片",
+   "basis": "原文",
+   "src": "年報 p.57"
+  },
+  {
+   "tag": "SiC／GaN 第三代半導體",
+   "basis": "原文",
+   "src": "年報 p.57"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3016_20260612F04.pdf",
+  "conf": []
+ }
+}

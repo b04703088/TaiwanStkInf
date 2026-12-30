@@ -1,0 +1,56 @@
+{
+ "code": "4931",
+ "name": "新盛力",
+ "updated": "2026-12-30",
+ "business": "鋰離子電池模組：資料中心電源備援 BBU、UPS、電動手工具、輕型電動車",
+ "chain": "電池模組（中游）",
+ "revenue_mix": [
+  {
+   "item": "鋰離子電池模組",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.47"
+  }
+ ],
+ "customers": [
+  {
+   "name": "S1 公司",
+   "pct": 55.12,
+   "period": "2025",
+   "note": "2024 為 29.51%；AI 算力中心 BBU 帶動",
+   "src": "年報 p.62"
+  },
+  {
+   "name": "S2 公司",
+   "pct": 14.49,
+   "period": "2025",
+   "src": "年報 p.62"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 公司",
+   "pct": 31.65,
+   "period": "2025",
+   "src": "年報 p.61"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "資料中心電池（BBU）",
+   "basis": "原文",
+   "src": "年報 p.62"
+  },
+  {
+   "tag": "電池模組",
+   "basis": "原文",
+   "src": "年報 p.47"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_4931_20260527F04.pdf",
+  "conf": []
+ }
+}
