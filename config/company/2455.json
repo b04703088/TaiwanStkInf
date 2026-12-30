@@ -1,0 +1,94 @@
+{
+ "code": "2455",
+ "name": "全新",
+ "updated": "2026-12-30",
+ "business": "化合物半導體磊晶片（MOCVD）：微電子（HBT、pHEMT、BiHEMT，用於手機 PA、Wi-Fi、衛星）與光電子（InP 雷射與 PD／APD、VCSEL，用於資料中心光通訊與 3D 感測）",
+ "chain": "上游磊晶片，下游為砷化鎵／磷化銦元件廠",
+ "revenue_mix": [
+  {
+   "item": "自製品（磊晶片）",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.68"
+  }
+ ],
+ "customers": [
+  {
+   "name": "客戶1",
+   "pct": 21.28,
+   "period": "2025",
+   "note": "2024 為 16.87%",
+   "src": "年報 p.81"
+  },
+  {
+   "name": "客戶2",
+   "pct": 20.87,
+   "period": "2025",
+   "note": "2024 為 24.91%",
+   "src": "年報 p.81"
+  },
+  {
+   "name": "客戶3",
+   "pct": 5.72,
+   "period": "2025",
+   "note": "2024 為 10.28%",
+   "src": "年報 p.81"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "供應商 1",
+   "pct": 66.8,
+   "period": "近二年其中一年",
+   "note": "另一年 62.65%；表頭年度沒擷取到",
+   "src": "年報 p.80"
+  },
+  {
+   "name": "供應商 2",
+   "pct": 13.44,
+   "period": "近二年其中一年",
+   "note": "另一年 18.26%",
+   "src": "年報 p.80"
+  },
+  {
+   "name": "基板：AXT、Freiberger、住友電工",
+   "pct": null,
+   "period": "",
+   "src": "年報 p.80"
+  }
+ ],
+ "products": [
+  "HBT／pHEMT 磊晶片（手機 PA）",
+  "InP HBT、InP 雷射（DFB）與 PD／APD 磊晶片",
+  "VCSEL、EEL 磊晶片"
+ ],
+ "tags": [
+  {
+   "tag": "化合物半導體",
+   "basis": "原文",
+   "src": "年報 p.68"
+  },
+  {
+   "tag": "光通訊（InP 雷射／PD）",
+   "basis": "原文",
+   "src": "年報 p.81 AI 資料中心光通訊帶動 InP 磊晶出貨"
+  },
+  {
+   "tag": "手機 PA／射頻",
+   "basis": "原文",
+   "src": "年報 p.80"
+  },
+  {
+   "tag": "CPO／矽光子",
+   "basis": "推論",
+   "src": "法說 2026-12-16：2027 主打 800G 光通訊 PD／VCSEL"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_2455_20260529F04.pdf",
+  "conf": [
+   "245520261215M001"
+  ]
+ }
+}

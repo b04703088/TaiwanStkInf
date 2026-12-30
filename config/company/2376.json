@@ -1,0 +1,98 @@
+{
+ "code": "2376",
+ "name": "技嘉",
+ "updated": "2026-12-30",
+ "business": "主機板、顯示卡、電競筆電與周邊（AORUS）、AI 雲端伺服器",
+ "chain": "PC 零組件品牌＋伺服器（下游），GPU／CPU 向 NVIDIA、Intel、AMD 採購",
+ "revenue_mix": [
+  {
+   "item": "網通產品（含伺服器）",
+   "pct": 61.64,
+   "period": "2025",
+   "note": "2024 為 64.27%",
+   "src": "年報 p.66"
+  },
+  {
+   "item": "電腦組件",
+   "pct": 33.81,
+   "period": "2025",
+   "src": "年報 p.66"
+  },
+  {
+   "item": "其他",
+   "pct": 4.55,
+   "period": "2025",
+   "src": "年報 p.66"
+  },
+  {
+   "item": "伺服器（AI 與通用）",
+   "pct": 78,
+   "period": "2026 前三季",
+   "src": "法說 2026-11-13"
+  }
+ ],
+ "customers": [
+  {
+   "name": "2025 無單一客戶占 10% 以上；B 公司 2024 占 17.13%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.85"
+  },
+  {
+   "name": "C 公司",
+   "pct": 13.58,
+   "period": "2026Q1",
+   "src": "年報 p.85"
+  },
+  {
+   "name": "D 公司",
+   "pct": 11.26,
+   "period": "2026Q1",
+   "src": "年報 p.85"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "Intel、NVIDIA、AMD（GPU／CPU）",
+   "pct": null,
+   "period": "",
+   "src": "年報 p.101"
+  }
+ ],
+ "products": [
+  "AI 雲端伺服器",
+  "主機板",
+  "顯示卡",
+  "電競筆電",
+  "周邊"
+ ],
+ "tags": [
+  {
+   "tag": "AI 伺服器",
+   "basis": "原文",
+   "src": "年報 p.66"
+  },
+  {
+   "tag": "伺服器",
+   "basis": "原文",
+   "src": "年報 p.66"
+  },
+  {
+   "tag": "主機板／顯卡",
+   "basis": "原文",
+   "src": "年報 p.66"
+  },
+  {
+   "tag": "NVIDIA 供應鏈",
+   "basis": "原文",
+   "src": "年報 p.101 GPU 向 NVIDIA 採購"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_2376_20260609F04.pdf",
+  "conf": [
+   "237620261114M001"
+  ]
+ }
+}

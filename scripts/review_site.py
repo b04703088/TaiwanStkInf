@@ -2,7 +2,7 @@
 
 依編製規則 V1.2.0（Leo 提供的 PDF）用本站已有資料推估：
   採樣母體  上市櫃普通股（4 碼、非 0 開頭、非 91 開頭 TDR），發行市值前 300 大
-            發行股數：內部人持股月報 issued（data/insider/irb110）→ 集保總股數 → 季報股本÷10
+            發行股數：內部人持股月報 issued（data/insider/irb110，扣掉掛牌特別股）→ 集保總股數 → 季報股本÷10
   流動性    日平均成交金額指標＝min(近 1 個月, 近 6 個月日均成交值)；> 8,000 萬（既有成分股 > 6,000 萬），不足 150 檔依指標補齊
   獲利      近四季稅後淨利（歸屬母公司，單季加總）> 0 且權益 > 0（＝ROE 為正）
   股利率    近四季現金股利（不含資本公積配發）÷ 審核資料截止日收盤
@@ -158,6 +158,34 @@ def load_shares(root, cutoff, quarters, last_q):
                 v = _f(r["issued"])
                 if v:
                     sh[r["code"]] = (v, "內部人月報")
+    return strip_preferred(root, sh, cutoff)
+
+
+def strip_preferred(root, sh, cutoff):
+    """內部人月報 issued 含特別股（金控、中租、裕融…），指數的發行市值只算普通股：
+    截止日當天有掛牌交易的特別股（代號 4 碼＋英文字母），扣掉它的股數（集保，取最接近截止日的一期）。
+    2026-12-30 查到：富邦金、國泰金、台新新光金等市值因此多算約 10%。"""
+    ym = cutoff.strftime("%Y%m%d")
+    days = sorted(p for p in (root / "data" / str(cutoff.year)).glob("*.csv") if p.stem <= ym)
+    if not days:
+        return sh
+    with days[-1].open(encoding="utf-8") as fp:
+        prefs = {r["code"] for r in csv.DictReader(fp) if re.fullmatch(r"[1-9]\d{3}[A-Z]", r["code"])}
+    if not prefs:
+        return sh
+    tdcc = sorted((root / "data" / "tdcc").glob("*.csv"), key=lambda p: p.stem)
+    if not tdcc:
+        return sh
+    before = [p for p in tdcc if p.stem <= ym]
+    f = before[-1] if before else tdcc[0]
+    pref_sh = {}
+    with f.open(encoding="utf-8") as fp:
+        for r in csv.DictReader(fp):
+            if r["code"] in prefs:
+                pref_sh[r["code"][:4]] = pref_sh.get(r["code"][:4], 0) + (_f(r["shares"]) or 0)
+    for c, n in pref_sh.items():
+        if c in sh and sh[c][1] == "內部人月報" and sh[c][0] > n:
+            sh[c] = (sh[c][0] - n, "內部人月報－特別股")
     return sh
 
 
