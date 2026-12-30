@@ -1,0 +1,71 @@
+{
+ "code": "4973",
+ "name": "廣穎電通",
+ "updated": "2026-12-30",
+ "business": "記憶卡、隨身碟（NAND）、DRAM 記憶體模組、行動電源等",
+ "chain": "記憶體模組／儲存",
+ "revenue_mix": [
+  {
+   "item": "NAND Flash 產品",
+   "pct": 68.17,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "DRAM 記憶體模組",
+   "pct": 22.81,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "策略性產品",
+   "pct": 8.55,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "其他",
+   "pct": 0.47,
+   "period": "2025",
+   "src": "年報 p.59"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司",
+   "pct": 18.19,
+   "period": "2025",
+   "src": "年報 p.83"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2025",
+   "note": "2024 癸公司 10.32%",
+   "src": "年報 p.83"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "記憶體模組",
+   "basis": "原文",
+   "src": "年報 p.59"
+  },
+  {
+   "tag": "NAND Flash",
+   "basis": "原文",
+   "src": "年報 p.59"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4973_20260618F04.pdf",
+  "conf": []
+ }
+}

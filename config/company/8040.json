@@ -1,0 +1,82 @@
+{
+ "code": "8040",
+ "name": "九暘",
+ "updated": "2026-12-30",
+ "business": "乙太網路 IC：網路線供電（PoE）晶片、網路交換器晶片",
+ "chain": "IC 設計（網通）",
+ "revenue_mix": [
+  {
+   "item": "乙太網路 IC",
+   "pct": 92.2,
+   "period": "2025",
+   "src": "年報 p.44"
+  },
+  {
+   "item": "其他",
+   "pct": 7.8,
+   "period": "2025",
+   "src": "年報 p.44"
+  }
+ ],
+ "customers": [
+  {
+   "name": "Z 客戶",
+   "pct": 25.49,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "name": "A 客戶",
+   "pct": 20.43,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "name": "S 客戶",
+   "pct": 12.64,
+   "period": "2025",
+   "src": "年報 p.59"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "T 廠商（晶圓）",
+   "pct": 89.08,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "name": "A 廠商",
+   "pct": 10.85,
+   "period": "2025",
+   "note": "母公司",
+   "src": "年報 p.59"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.44"
+  },
+  {
+   "tag": "乙太網路 IC",
+   "basis": "原文",
+   "src": "年報 p.44"
+  },
+  {
+   "tag": "PoE",
+   "basis": "原文",
+   "src": "年報 p.44"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8040_20260525F04.pdf",
+  "conf": []
+ }
+}

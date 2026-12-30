@@ -1,0 +1,53 @@
+{
+ "code": "5432",
+ "name": "新門",
+ "updated": "2026-12-30",
+ "business": "能源產品（逆變器等）與 TFT-LCM 液晶顯示模組零組件",
+ "chain": "太陽能逆變器／顯示模組",
+ "revenue_mix": [
+  {
+   "item": "能源產品",
+   "pct": 79,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "item": "TFT-LCM 零組件",
+   "pct": 21,
+   "period": "2025",
+   "src": "年報 p.72"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "富相",
+   "pct": 18.29,
+   "period": "2025",
+   "note": "關係企業",
+   "src": "年報 p.79"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "逆變器",
+   "basis": "原文",
+   "src": "年報 p.72"
+  },
+  {
+   "tag": "顯示模組",
+   "basis": "原文",
+   "src": "年報 p.72"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_5432_20260612F04.pdf",
+  "conf": []
+ }
+}

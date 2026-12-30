@@ -1,0 +1,58 @@
+{
+ "code": "8436",
+ "name": "大江",
+ "updated": "2026-12-30",
+ "business": "保健食品與美容保養品 ODM",
+ "chain": "保健食品代工",
+ "revenue_mix": [
+  {
+   "item": "保健食品",
+   "pct": 89.1,
+   "period": "2025",
+   "src": "年報 p.78"
+  },
+  {
+   "item": "美容保養品",
+   "pct": 7.9,
+   "period": "2025",
+   "src": "年報 p.78"
+  },
+  {
+   "item": "其他",
+   "pct": 3.0,
+   "period": "2025",
+   "src": "年報 p.78"
+  }
+ ],
+ "customers": [
+  {
+   "name": "D 客戶",
+   "pct": 10.47,
+   "period": "2025",
+   "src": "年報 p.111"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "保健食品",
+   "basis": "原文",
+   "src": "年報 p.78"
+  },
+  {
+   "tag": "美妝",
+   "basis": "原文",
+   "src": "年報 p.78"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "主要供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8436_20260623F04.pdf",
+  "conf": []
+ }
+}

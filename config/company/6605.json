@@ -1,0 +1,58 @@
+{
+ "code": "6605",
+ "name": "帝寶",
+ "updated": "2026-12-30",
+ "business": "汽車車燈（AM 售後市場為主），開發全 LED 頭尾燈與 ADB",
+ "chain": "車燈",
+ "revenue_mix": [
+  {
+   "item": "汽車車燈",
+   "pct": 98.14,
+   "period": "2025",
+   "src": "年報 p.58"
+  },
+  {
+   "item": "汽車百貨及零件",
+   "pct": 1.86,
+   "period": "2025",
+   "src": "年報 p.58"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.68"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.68"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "車燈",
+   "basis": "原文",
+   "src": "年報 p.58"
+  },
+  {
+   "tag": "汽車零組件",
+   "basis": "原文",
+   "src": "年報 p.58"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6605_20260616F04.pdf",
+  "conf": []
+ }
+}
