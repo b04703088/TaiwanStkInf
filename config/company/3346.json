@@ -1,0 +1,69 @@
+{
+ "code": "3346",
+ "name": "麗清",
+ "updated": "2026-12-30",
+ "business": "LED 車燈模組、車燈控制器、LED 晶粒代理（OSRAM）",
+ "chain": "車燈（LED）",
+ "revenue_mix": [
+  {
+   "item": "LED 車燈模組",
+   "pct": 64.44,
+   "period": "2025",
+   "src": "年報 p.65"
+  },
+  {
+   "item": "車燈控制器",
+   "pct": 34.31,
+   "period": "2025",
+   "src": "年報 p.65"
+  },
+  {
+   "item": "其他",
+   "pct": 0.93,
+   "period": "2025",
+   "src": "年報 p.65"
+  },
+  {
+   "item": "LED 晶粒及元件",
+   "pct": 0.32,
+   "period": "2025",
+   "src": "年報 p.65"
+  }
+ ],
+ "customers": [
+  {
+   "name": "華域視覺科技(上海)",
+   "pct": 55.2,
+   "period": "2025",
+   "src": "年報 p.79"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "車燈",
+   "basis": "原文",
+   "src": "年報 p.65"
+  },
+  {
+   "tag": "LED",
+   "basis": "原文",
+   "src": "年報 p.65"
+  },
+  {
+   "tag": "中國車用供應鏈",
+   "basis": "推論",
+   "src": "年報 p.79 客戶華域視覺"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "供應商比率表未擷取到（亮信發展）",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3346_20260622F04.pdf",
+  "conf": []
+ }
+}

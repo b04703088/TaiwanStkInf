@@ -1,0 +1,59 @@
+{
+ "code": "6405",
+ "name": "悅城",
+ "updated": "2026-12-30",
+ "business": "光電玻璃減薄蝕刻代工、TGV 玻璃基板加工",
+ "chain": "玻璃加工（TGV）",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "F",
+   "pct": 50.31,
+   "period": "2025",
+   "note": "2025 營收僅約 80 萬元",
+   "src": "年報 p.57"
+  },
+  {
+   "name": "M",
+   "pct": 28.43,
+   "period": "2025",
+   "src": "年報 p.57"
+  },
+  {
+   "name": "O",
+   "pct": 11.95,
+   "period": "2025",
+   "src": "年報 p.57"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "DD",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.57"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "玻璃基板",
+   "basis": "原文",
+   "src": "年報 p.52 TGV"
+  },
+  {
+   "tag": "先進封裝",
+   "basis": "推論",
+   "src": "年報 p.52 TGV"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "2025 營收極小（約 0.8 百萬）",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6405_20260528F04.pdf",
+  "conf": []
+ }
+}
