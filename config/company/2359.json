@@ -1,0 +1,53 @@
+{
+ "code": "2359",
+ "name": "所羅門",
+ "updated": "2026-12-30",
+ "business": "設備代理與系統整合：發電機、UPS 動態不斷電、匯流排（Cummins、Piller、Siemens、Kawasaki），以及機器人視覺與 AI 等",
+ "chain": "設備代理／系統整合",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "無單一客戶占銷貨 10% 以上（最大 Y 商 8.93%）",
+   "pct": null,
+   "period": "2025",
+   "src": "年報 p.120"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "R商",
+   "pct": 46.49,
+   "period": "2025",
+   "note": "2024 為 30.75%",
+   "src": "年報 p.120"
+  },
+  {
+   "name": "C商",
+   "pct": 13.97,
+   "period": "2025",
+   "note": "2024 為 11.22%",
+   "src": "年報 p.120"
+  }
+ ],
+ "products": [
+  "柴油／燃氣發電機、ATS",
+  "Piller 動態 UPS",
+  "Siemens 匯流排",
+  "Kawasaki 渦輪發電機"
+ ],
+ "tags": [
+  {
+   "tag": "資料中心電力（發電機、UPS）",
+   "basis": "推論",
+   "src": "年報 p.91 代理發電機、UPS；未寫資料中心"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "年報營業比重這次沒擷取到"
+ ],
+ "sources": {
+  "annual": "2025_2359_20260609F04.pdf",
+  "conf": []
+ }
+}

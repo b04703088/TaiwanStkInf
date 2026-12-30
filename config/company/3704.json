@@ -1,0 +1,77 @@
+{
+ "code": "3704",
+ "name": "合勤控",
+ "updated": "2026-12-30",
+ "business": "Zyxel 品牌網通：寬頻設備（5G FWA、Wi-Fi 7/8、固網用戶端、PON）、企業網通（交換器、資安閘道、雲端管理）",
+ "chain": "網通設備品牌與製造（下游），客戶為電信營運商與企業",
+ "revenue_mix": [
+  {
+   "item": "寬頻設備",
+   "pct": 76.92,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "item": "企業網通設備",
+   "pct": 15.0,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "item": "其他",
+   "pct": 8.08,
+   "period": "2025",
+   "src": "年報 p.72"
+  }
+ ],
+ "customers": [
+  {
+   "name": "甲客戶",
+   "pct": 12.52,
+   "period": "2025",
+   "note": "2024 為 6.84%",
+   "src": "年報 p.85"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商占進貨 10% 以上",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.84"
+  },
+  {
+   "name": "Chip set：Broadcom、聯發科、達發、瑞昱、Qualcomm；RF IC：立積、Skyworks、Qorvo",
+   "pct": null,
+   "period": "",
+   "src": "年報 p.84"
+  }
+ ],
+ "products": [
+  "5G FWA、Wi-Fi 7/8 終端",
+  "G.fast、PON 固網用戶端",
+  "企業交換器、資安閘道、Nebula 雲管理"
+ ],
+ "tags": [
+  {
+   "tag": "交換器／網通",
+   "basis": "原文",
+   "src": "年報 p.72"
+  },
+  {
+   "tag": "寬頻／電信設備",
+   "basis": "原文",
+   "src": "年報 p.72"
+  },
+  {
+   "tag": "資安（網安閘道）",
+   "basis": "原文",
+   "src": "年報 p.83"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_3704_20260615F04.pdf",
+  "conf": []
+ }
+}

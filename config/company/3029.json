@@ -1,0 +1,47 @@
+{
+ "code": "3029",
+ "name": "零壹",
+ "updated": "2026-12-30",
+ "business": "資訊系統整合與代理：儲存、網路、虛擬化、資安解決方案（NetApp、Cisco、Microsoft、VMware 等）",
+ "chain": "IT 通路／系統整合（下游）",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "無單一客戶占銷貨 10% 以上",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.75"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "主要原廠：NetApp、Cisco、Microsoft、VMware（美國）",
+   "pct": null,
+   "period": "",
+   "src": "年報 p.75"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "系統整合",
+   "basis": "原文",
+   "src": "年報 p.75"
+  },
+  {
+   "tag": "資安",
+   "basis": "原文",
+   "src": "法說 2026-12-03：Q3 營收年增 47% 靠大型資安專案"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "年報營業比重與進貨比例這次沒擷取到"
+ ],
+ "sources": {
+  "annual": "2025_3029_20260527F04.pdf",
+  "conf": [
+   "302920261203M001"
+  ]
+ }
+}

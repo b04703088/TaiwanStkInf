@@ -1,0 +1,83 @@
+{
+ "code": "8358",
+ "name": "金居",
+ "updated": "2026-12-30",
+ "business": "電解銅箔（HVLP、RTF 等高頻低粗度銅箔），供銅箔基板與 PCB",
+ "chain": "上游材料（銅箔）→ CCL → PCB",
+ "revenue_mix": [
+  {
+   "item": "電解銅箔",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.81"
+  }
+ ],
+ "customers": [
+  {
+   "name": "甲公司",
+   "pct": 14,
+   "period": "2025",
+   "note": "2024 為 7%",
+   "src": "年報 p.92"
+  },
+  {
+   "name": "乙公司",
+   "pct": 13,
+   "period": "2025",
+   "note": "2024 為 16%",
+   "src": "年報 p.92"
+  },
+  {
+   "name": "丙公司",
+   "pct": 10,
+   "period": "2025",
+   "note": "2024 為 11%",
+   "src": "年報 p.92"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 公司",
+   "pct": 45,
+   "period": "2025",
+   "note": "2024 為 52%",
+   "src": "年報 p.91"
+  },
+  {
+   "name": "B 公司",
+   "pct": 35,
+   "period": "2025",
+   "note": "2024 為 35%",
+   "src": "年報 p.91"
+  }
+ ],
+ "products": [
+  "HVLP 低粗度銅箔",
+  "RTF 反轉銅箔",
+  "HDI、大電流銅箔"
+ ],
+ "tags": [
+  {
+   "tag": "銅箔",
+   "basis": "原文",
+   "src": "年報 p.81"
+  },
+  {
+   "tag": "CCL／PCB 材料",
+   "basis": "原文",
+   "src": "年報 p.88"
+  },
+  {
+   "tag": "AI 伺服器高速材料（HVLP）",
+   "basis": "推論",
+   "src": "年報 p.81 列 HVLP 高頻產品；未寫 AI"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_8358_20260608F04.pdf",
+  "conf": [
+   "835820261113M001"
+  ]
+ }
+}

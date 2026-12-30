@@ -1,0 +1,90 @@
+{
+ "code": "1815",
+ "name": "富喬",
+ "updated": "2026-12-30",
+ "business": "電子級玻璃纖維紗與玻纖布（含低介電 Low DK、低膨脹 Low CTE），供 CCL 廠",
+ "chain": "PCB 材料上游（玻纖紗→玻纖布→CCL）",
+ "revenue_mix": [
+  {
+   "item": "玻璃纖維布",
+   "pct": 59.77,
+   "period": "2025",
+   "src": "年報 p.81"
+  },
+  {
+   "item": "玻璃纖維紗",
+   "pct": 40.23,
+   "period": "2025",
+   "src": "年報 p.81"
+  }
+ ],
+ "customers": [
+  {
+   "name": "M 集團",
+   "pct": 35.02,
+   "period": "2025",
+   "note": "2024 為 21.80%；2026Q1 為 34.67%",
+   "src": "年報 p.96"
+  },
+  {
+   "name": "B 集團",
+   "pct": 16.68,
+   "period": "2025",
+   "note": "2024 為 21.87%",
+   "src": "年報 p.96"
+  },
+  {
+   "name": "T 集團",
+   "pct": 25.88,
+   "period": "2026Q1",
+   "src": "年報 p.96"
+  },
+  {
+   "name": "S 客戶",
+   "pct": 15.48,
+   "period": "2024",
+   "src": "年報 p.96"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "B 公司",
+   "pct": 10.7,
+   "period": "2025",
+   "src": "年報 p.95"
+  },
+  {
+   "name": "A 公司",
+   "pct": 12.8,
+   "period": "2024",
+   "src": "年報 p.95"
+  }
+ ],
+ "products": [
+  "低介電玻纖紗（Low DK）",
+  "低膨脹玻纖紗（Low CTE）",
+  "超薄電子級玻纖布"
+ ],
+ "tags": [
+  {
+   "tag": "玻纖布（低介電 Low-Dk）",
+   "basis": "原文",
+   "src": "年報 p.81"
+  },
+  {
+   "tag": "AI 伺服器材料",
+   "basis": "推論",
+   "src": "Low DK 玻纖用於高速 CCL；年報此段未寫 AI"
+  },
+  {
+   "tag": "IC 載板（ABF）材料",
+   "basis": "推論",
+   "src": "Low CTE 玻纖紗多用於載板；年報此段未寫"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_1815_20260623F04.pdf",
+  "conf": []
+ }
+}
