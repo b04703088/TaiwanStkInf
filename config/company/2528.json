@@ -1,0 +1,34 @@
+{
+ "code": "2528",
+ "name": "皇普",
+ "updated": "2026-12-30",
+ "business": "住宅大樓開發銷售",
+ "chain": "建設",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.92"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "建設",
+   "basis": "原文",
+   "src": "年報 p.84"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重數字被截斷",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2528_20260528F04.pdf",
+  "conf": []
+ }
+}

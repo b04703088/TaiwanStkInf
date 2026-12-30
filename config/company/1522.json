@@ -1,0 +1,65 @@
+{
+ "code": "1522",
+ "name": "堤維西",
+ "updated": "2026-12-30",
+ "business": "汽車與機車車燈（AM 售後市場為主）",
+ "chain": "車燈",
+ "revenue_mix": [
+  {
+   "item": "汽車類",
+   "pct": 93,
+   "period": "2025",
+   "src": "年報 p.60"
+  },
+  {
+   "item": "機車類",
+   "pct": 2,
+   "period": "2025",
+   "src": "年報 p.60"
+  },
+  {
+   "item": "其他",
+   "pct": 5,
+   "period": "2025",
+   "src": "年報 p.60"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 客戶",
+   "pct": 14.22,
+   "period": "2024",
+   "note": "2025 比率被截斷",
+   "src": "年報 p.70"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 公司（關係人）",
+   "pct": 9.03,
+   "period": "2024",
+   "src": "年報 p.69"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "車燈",
+   "basis": "原文",
+   "src": "年報 p.69"
+  },
+  {
+   "tag": "汽車零組件",
+   "basis": "推論",
+   "src": "年報 p.60"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_1522_20260617F04.pdf",
+  "conf": []
+ }
+}
