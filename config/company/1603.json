@@ -1,0 +1,76 @@
+{
+ "code": "1603",
+ "name": "華電",
+ "updated": "2026-12-30",
+ "business": "電線電纜（架空輸配電線、345kV 電纜）、鋁門窗與帷幕牆",
+ "chain": "電線電纜／強韌電網",
+ "revenue_mix": [
+  {
+   "item": "電線電纜",
+   "pct": 76,
+   "period": "2025",
+   "note": "年度推定",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "鋁窗帷幕牆",
+   "pct": 24,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "太陽能光電",
+   "pct": 0,
+   "period": "2025",
+   "src": "年報 p.59"
+  }
+ ],
+ "customers": [
+  {
+   "name": "台灣電力",
+   "pct": 51.1,
+   "period": "2025",
+   "src": "年報 p.66"
+  },
+  {
+   "name": "太平洋電線電纜",
+   "pct": 15.9,
+   "period": "2025",
+   "src": "年報 p.66"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "GLENCORE INTERNATIONAL AG",
+   "pct": 27.57,
+   "period": "2025",
+   "src": "年報 p.66"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "電線電纜",
+   "basis": "原文",
+   "src": "年報 p.59"
+  },
+  {
+   "tag": "強韌電網",
+   "basis": "推論",
+   "src": "年報 p.66 台電"
+  },
+  {
+   "tag": "台電供應商",
+   "basis": "原文",
+   "src": "年報 p.66"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_1603_20260624F04.pdf",
+  "conf": []
+ }
+}

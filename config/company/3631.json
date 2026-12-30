@@ -1,0 +1,41 @@
+{
+ "code": "3631",
+ "name": "晟楠",
+ "updated": "2026-12-30",
+ "business": "焊錫產品（錫條、錫絲、錫球）",
+ "chain": "焊錫材料",
+ "revenue_mix": [
+  {
+   "item": "焊錫產品",
+   "pct": 100.0,
+   "period": "2025",
+   "src": "年報 p.51"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "A 廠商（純錫）",
+   "pct": 99.76,
+   "period": "2025",
+   "src": "年報 p.57"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "焊錫",
+   "basis": "原文",
+   "src": "年報 p.51"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營收僅約 0.3 億",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3631_20260626F04.pdf",
+  "conf": []
+ }
+}

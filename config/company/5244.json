@@ -1,0 +1,81 @@
+{
+ "code": "5244",
+ "name": "弘凱",
+ "updated": "2026-12-30",
+ "business": "LED 封裝元件與光電感測模組（智能感測、車用氛圍燈、DMS）",
+ "chain": "LED 封裝／感測",
+ "revenue_mix": [
+  {
+   "item": "智能感測",
+   "pct": 51.88,
+   "period": "2025",
+   "src": "年報 p.60"
+  },
+  {
+   "item": "汽車應用",
+   "pct": 45.86,
+   "period": "2025",
+   "src": "年報 p.60"
+  },
+  {
+   "item": "其他",
+   "pct": 2.26,
+   "period": "2025",
+   "src": "年報 p.60"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.70"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 供應商（金線）",
+   "pct": 16.1,
+   "period": "2025",
+   "src": "年報 p.69"
+  },
+  {
+   "name": "B 供應商（LED 芯片）",
+   "pct": 10.14,
+   "period": "2025",
+   "src": "年報 p.69"
+  },
+  {
+   "name": "C 供應商（外包）",
+   "pct": 10.9,
+   "period": "2024",
+   "src": "年報 p.69"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "LED",
+   "basis": "原文",
+   "src": "年報 p.60"
+  },
+  {
+   "tag": "感測器",
+   "basis": "原文",
+   "src": "年報 p.60"
+  },
+  {
+   "tag": "車用照明",
+   "basis": "原文",
+   "src": "年報 p.61 車內氛圍燈"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_5244_20260527F04.pdf",
+  "conf": []
+ }
+}

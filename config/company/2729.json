@@ -1,0 +1,59 @@
+{
+ "code": "2729",
+ "name": "瓦城",
+ "updated": "2026-12-30",
+ "business": "東方菜系連鎖餐廳（瓦城、非常泰、1010 湘等）、雲端廚房與線上商城",
+ "chain": "餐飲",
+ "revenue_mix": [
+  {
+   "item": "餐食",
+   "pct": 83.36,
+   "period": "2025",
+   "src": "年報 p.55"
+  },
+  {
+   "item": "服務及其他",
+   "pct": 8.58,
+   "period": "2025",
+   "src": "年報 p.55"
+  },
+  {
+   "item": "飲料、甜點",
+   "pct": 8.06,
+   "period": "2025",
+   "src": "年報 p.55"
+  }
+ ],
+ "customers": [
+  {
+   "name": "一般消費者，無集中",
+   "pct": null,
+   "period": "2025",
+   "src": "年報 p.67"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A",
+   "pct": 11.3,
+   "period": "2025",
+   "src": "年報 p.67"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "餐飲",
+   "basis": "原文",
+   "src": "年報 p.55"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2729_20260622F04.pdf",
+  "conf": []
+ }
+}
