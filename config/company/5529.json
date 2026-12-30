@@ -1,0 +1,54 @@
+{
+ "code": "5529",
+ "name": "鉅陞",
+ "updated": "2026-12-30",
+ "business": "集合住宅與店面開發銷售、租賃",
+ "chain": "建設",
+ "revenue_mix": [
+  {
+   "item": "不動產銷售",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.63"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.71"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "B 公司",
+   "pct": 81.14,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.70"
+  },
+  {
+   "name": "C 公司",
+   "pct": 16.86,
+   "period": "2024",
+   "src": "年報 p.70"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "建設",
+   "basis": "原文",
+   "src": "年報 p.63"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_5529_20260413F04.pdf",
+  "conf": []
+ }
+}

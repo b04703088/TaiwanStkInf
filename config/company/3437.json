@@ -1,0 +1,51 @@
+{
+ "code": "3437",
+ "name": "榮創",
+ "updated": "2026-12-30",
+ "business": "SMD LED 元件（背光、照明、感測穿戴、車用）",
+ "chain": "LED 封裝",
+ "revenue_mix": [
+  {
+   "item": "SMD LED－自製",
+   "pct": 97.07,
+   "period": "2025",
+   "src": "年報 p.84"
+  },
+  {
+   "item": "SMD LED－商品",
+   "pct": 1.88,
+   "period": "2025",
+   "src": "年報 p.84"
+  },
+  {
+   "item": "其他",
+   "pct": 1.05,
+   "period": "2025",
+   "src": "年報 p.84"
+  }
+ ],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "LED",
+   "basis": "原文",
+   "src": "年報 p.84"
+  },
+  {
+   "tag": "LED 封裝",
+   "basis": "推論",
+   "src": "年報 p.84 SMD LED"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶、供應商表未擷取完整",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3437_20260625F04.pdf",
+  "conf": []
+ }
+}
