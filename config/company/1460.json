@@ -1,0 +1,73 @@
+{
+ "code": "1460",
+ "name": "宏遠",
+ "updated": "2026-12-30",
+ "business": "機能布（環保回收聚酯、彈性布）、加工絲",
+ "chain": "紡織（機能布）",
+ "revenue_mix": [
+  {
+   "item": "成品布",
+   "pct": 93.37,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.42"
+  },
+  {
+   "item": "加工絲",
+   "pct": 4.56,
+   "period": "2025",
+   "note": "同上",
+   "src": "年報 p.42"
+  },
+  {
+   "item": "其他",
+   "pct": 2.08,
+   "period": "2025",
+   "note": "同上",
+   "src": "年報 p.42"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "遠東新世紀（其子公司為本公司大股東）",
+   "pct": null,
+   "period": "2025",
+   "note": "比率被截斷",
+   "src": "年報 p.50"
+  },
+  {
+   "name": "MOREYOUNG TEXTILE",
+   "pct": 11.77,
+   "period": "2024",
+   "src": "年報 p.50"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "機能布",
+   "basis": "推論",
+   "src": "年報 p.42 功能性織物"
+  },
+  {
+   "tag": "紡織",
+   "basis": "原文",
+   "src": "年報 p.42"
+  },
+  {
+   "tag": "遠東集團",
+   "basis": "原文",
+   "src": "年報 p.50 子公司為大股東"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_1460_20260526F04.pdf",
+  "conf": []
+ }
+}

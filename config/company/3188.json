@@ -1,0 +1,61 @@
+{
+ "code": "3188",
+ "name": "鑫龍騰",
+ "updated": "2026-12-30",
+ "business": "住宅大樓開發銷售",
+ "chain": "建設",
+ "revenue_mix": [
+  {
+   "item": "營建產品",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.51"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "B 廠商",
+   "pct": 13.0,
+   "period": "2025",
+   "note": "依金額自算，金額被截斷",
+   "src": "年報 p.59"
+  },
+  {
+   "name": "華琴企業",
+   "pct": 10.64,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "name": "華琴企業",
+   "pct": 24.48,
+   "period": "2024",
+   "src": "年報 p.59"
+  },
+  {
+   "name": "A 廠商",
+   "pct": null,
+   "period": "2025",
+   "note": "比率被截斷",
+   "src": "年報 p.59"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "建設",
+   "basis": "原文",
+   "src": "年報 p.51"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3188_20260527F04.pdf",
+  "conf": []
+ }
+}

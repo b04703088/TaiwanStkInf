@@ -1,0 +1,76 @@
+{
+ "code": "4148",
+ "name": "全宇生技-KY",
+ "updated": "2026-12-30",
+ "business": "生化複合肥料、化學肥料，噬菌體與固氮菌製劑（東南亞油棕、香蕉等）",
+ "chain": "肥料／農業生技",
+ "revenue_mix": [
+  {
+   "item": "生化複合肥料",
+   "pct": 61.42,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "化學肥料",
+   "pct": 22.27,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "其他",
+   "pct": 16.3,
+   "period": "2025",
+   "src": "年報 p.59"
+  }
+ ],
+ "customers": [
+  {
+   "name": "SABAH SOFTWOODS BERHAD",
+   "pct": 12.68,
+   "period": "2024",
+   "note": "2025 為 9.10%",
+   "src": "年報 p.76"
+  },
+  {
+   "name": "PT PANCADAYA PERKASA",
+   "pct": 10.65,
+   "period": "2024",
+   "src": "年報 p.76"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "FERTISTREAM DMCC",
+   "pct": 25.72,
+   "period": "2025",
+   "src": "年報 p.75"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "肥料",
+   "basis": "原文",
+   "src": "年報 p.59"
+  },
+  {
+   "tag": "農業生技",
+   "basis": "推論",
+   "src": "年報 p.59 微生物"
+  },
+  {
+   "tag": "東南亞",
+   "basis": "推論",
+   "src": "年報 p.76 SABAH"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4148_20260616F04.pdf",
+  "conf": []
+ }
+}

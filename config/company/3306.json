@@ -1,0 +1,62 @@
+{
+ "code": "3306",
+ "name": "鼎天",
+ "updated": "2026-12-30",
+ "business": "GPS／GNSS 接收模組與接收機、藍牙傳輸、行車紀錄器與車用環景",
+ "chain": "GPS 定位",
+ "revenue_mix": [
+  {
+   "item": "接收機",
+   "pct": 97,
+   "period": "2025",
+   "note": "年度推定",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "主機板及其他",
+   "pct": 3,
+   "period": "2025",
+   "src": "年報 p.56"
+  }
+ ],
+ "customers": [
+  {
+   "name": "3S010",
+   "pct": 92,
+   "period": "2025",
+   "note": "2024、2025 兩欄數字相同，存疑",
+   "src": "年報 p.62"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "TWSTH",
+   "pct": 13,
+   "period": "2025",
+   "note": "同上",
+   "src": "年報 p.61"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "GPS",
+   "basis": "原文",
+   "src": "年報 p.56"
+  },
+  {
+   "tag": "衛星定位",
+   "basis": "推論",
+   "src": "年報 p.57 GNSS"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶、供應商表兩年數字相同，存疑",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3306_20260608F04.pdf",
+  "conf": []
+ }
+}
