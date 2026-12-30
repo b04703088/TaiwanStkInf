@@ -1,0 +1,53 @@
+{
+ "code": "8109",
+ "name": "博大",
+ "updated": "2026-12-30",
+ "business": "AC/DC、DC/DC 電源轉換器",
+ "chain": "電源供應器",
+ "revenue_mix": [
+  {
+   "item": "電源供應器",
+   "pct": 98.34,
+   "period": "2025",
+   "src": "年報 p.89"
+  },
+  {
+   "item": "其他",
+   "pct": 1.66,
+   "period": "2025",
+   "src": "年報 p.89"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A",
+   "pct": 51.42,
+   "period": "2025",
+   "src": "年報 p.104"
+  },
+  {
+   "name": "B",
+   "pct": 10.09,
+   "period": "2025",
+   "src": "年報 p.104"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "電源供應器",
+   "basis": "原文",
+   "src": "年報 p.89"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8109_20260528F04.pdf",
+  "conf": []
+ }
+}

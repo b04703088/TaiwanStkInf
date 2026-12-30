@@ -1,0 +1,59 @@
+{
+ "code": "3577",
+ "name": "泓格",
+ "updated": "2026-12-30",
+ "business": "遠端控制器、工控介面卡、工業通訊模組",
+ "chain": "工業自動化",
+ "revenue_mix": [
+  {
+   "item": "遠端控制器、工控介面卡及其他",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.49"
+  }
+ ],
+ "customers": [
+  {
+   "name": "H.P.",
+   "pct": 31,
+   "period": "2025",
+   "note": "受惠 AI HPC 與半導體",
+   "src": "年報 p.56"
+  },
+  {
+   "name": "L.T.",
+   "pct": 10,
+   "period": "2024",
+   "src": "年報 p.56"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "NP",
+   "pct": 12,
+   "period": "2025",
+   "src": "年報 p.56"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "工業自動化",
+   "basis": "推論",
+   "src": "年報 p.49"
+  },
+  {
+   "tag": "工控",
+   "basis": "原文",
+   "src": "年報 p.49"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3577_20260617F04.pdf",
+  "conf": []
+ }
+}

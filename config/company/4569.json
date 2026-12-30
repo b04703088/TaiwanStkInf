@@ -1,0 +1,88 @@
+{
+ "code": "4569",
+ "name": "六方科-KY",
+ "updated": "2026-12-30",
+ "business": "精密金屬零組件（汽車、工業、3C、醫療），含雷射元件液冷系統與電動車零件",
+ "chain": "精密金屬加工",
+ "revenue_mix": [
+  {
+   "item": "汽車類",
+   "pct": 56.5,
+   "period": "2025",
+   "src": "年報 p.73"
+  },
+  {
+   "item": "工業應用類",
+   "pct": 28.45,
+   "period": "2025",
+   "src": "年報 p.73"
+  },
+  {
+   "item": "3C 電子類",
+   "pct": 7.58,
+   "period": "2025",
+   "src": "年報 p.73"
+  },
+  {
+   "item": "醫療類",
+   "pct": 7.47,
+   "period": "2025",
+   "src": "年報 p.73"
+  }
+ ],
+ "customers": [
+  {
+   "name": "Fabrinet",
+   "pct": 16.13,
+   "period": "2025",
+   "src": "年報 p.94"
+  },
+  {
+   "name": "Dumarey (Vitesco Italy)",
+   "pct": 11.06,
+   "period": "2025",
+   "src": "年報 p.94"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "上晉金屬",
+   "pct": null,
+   "period": "2025",
+   "note": "2024 18.72%，2025 比率被截斷",
+   "src": "年報 p.94"
+  },
+  {
+   "name": "錡詮企業",
+   "pct": 10.96,
+   "period": "2025",
+   "src": "年報 p.94"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "精密金屬加工",
+   "basis": "原文",
+   "src": "年報 p.73"
+  },
+  {
+   "tag": "車用",
+   "basis": "原文",
+   "src": "年報 p.73"
+  },
+  {
+   "tag": "光通訊",
+   "basis": "推論",
+   "src": "年報 p.94 客戶 Fabrinet"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4569_20260617F04.pdf",
+  "conf": []
+ }
+}
