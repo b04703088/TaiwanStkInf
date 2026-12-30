@@ -35,21 +35,21 @@ class MatchTest(unittest.TestCase):
         d = [day("1111", "2026-05-01", "A", 40, 20, 18, 3000, 1800), day("1111", "2026-05-01", "B", 40, 37, 2, 1010, 10)]
         m = T.build(p, b, d)[0]["1111|2026-05-01"]
         self.assertEqual([x[1] for x in m["m"]], ["天天買"])
-        self.assertEqual((m["conf"], m["m"][0][5:]), ("高", [40, 37, 2]))
+        self.assertEqual((m["conf"], m["m"][0][5:]), ("中", [40, 37, 2]))  # 沒有逐日資料最高「中」
 
     def test_small_sell_days_ok(self):
         # 兆豐-北高雄（可成 2026-08）：29 天裡 10 天淨賣超，但賣超合計只有 84 張，仍算一面倒
         p = [prog("2474", "2026-08-07", "2026-08-10", "2026-10-06", 10000000)]
         b = rows("2474", "2026-08-07", "in", "2026-08-10", "2026-10-06", [("700I", "兆豐-北高雄", 9959, 84)])
         m = T.build(p, b, [day("2474", "2026-08-07", "700I", 29, 19, 10, 9959, 84)])[0]["2474|2026-08-07"]
-        self.assertEqual(m["conf"], "高")
+        self.assertEqual(m["conf"], "中")
 
     def test_over_bought_still_counts(self):
         # 買超 1,400 張 > 實際買回 1,000 張也算「高」（同分點還有其他買盤）
         p = [prog("1111", "2026-05-01", "2026-05-04", "2026-07-03", 1000000)]
         b = rows("1111", "2026-05-01", "in", "2026-05-04", "2026-07-03", [("B", "公司派", 1450, 50)])
         m = T.build(p, b, [day("1111", "2026-05-01", "B", 40, 36, 3)])[0]["1111|2026-05-01"]
-        self.assertEqual((m["conf"], m["cov"]), ("高", 1.4))
+        self.assertEqual((m["conf"], m["cov"]), ("中", 1.4))
 
     def test_two_branches(self):
         # 可成 2026-08：實際買回 32,145 張（富邦網站實測的區間買超）
@@ -85,7 +85,7 @@ class MatchTest(unittest.TestCase):
         b = rows("1111", "2026-05-01", "in", "2026-05-04", "2026-07-03", [("A", "公司派", 1000, 10)]) + \
             rows("1111", "2026-05-01", "pre", "2026-03-05", "2026-05-03", [("A", "公司派", 900, 10)])
         brk, co = T.build(p, b, [day("1111", "2026-05-01", "A", 40, 38, 1)])
-        self.assertEqual(brk["1111|2026-05-01"]["conf"], "高")
+        self.assertEqual(brk["1111|2026-05-01"]["conf"], "中")
 
     def test_live_uses_known_branches(self):
         p = [prog("2474", "2026-08-07", "2026-08-10", "2026-10-06", 10000000),
@@ -97,6 +97,58 @@ class MatchTest(unittest.TestCase):
         live = T.build(p, b, d)[0]["2474|2026-10-15"]["live"]
         self.assertEqual(live[0], ["700I", "兆豐-北高雄", 300, 300, 0, 2, 2, 0, 1])
         self.assertEqual([x[1] for x in live[1:]], ["某分點", "疑似"])
+
+
+TDS = [f"2026-11-{d:02d}" for d in (6, 9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 23, 24, 25, 26, 27, 30)]
+
+
+def dly(bid, items, px=None):
+    """items = {日期序號: (買, 賣)}；均價預設 1600"""
+    return [{"market": "otc", "code": "8299", "board_date": "2026-11-06", "bid": bid, "date": TDS[i],
+             "buy": str(b), "sell": str(s), "px": str((px or {}).get(i, 1600))} for i, (b, s) in items.items()]
+
+
+def p8299(bought=2000000, avg="1647.82", plan="2000000"):
+    return {"market": "otc", "code": "8299", "name": "群聯", "board_date": "2026-11-06", "start": "2026-11-06",
+            "end": "2026-11-30", "done": "Y", "bought_shares": str(bought), "plan_shares": plan, "avg_price": avg}
+
+
+class SegmentTest(unittest.TestCase):
+    def setUp(self):
+        self.b = rows("8299", "2026-11-06", "in", "2026-11-06", "2026-11-30",
+                      [("8880", "國泰證券", 4500, 70), ("1260", "宏遠證券", 1400, 30), ("538B", "第一金-新竹", 1200, 700)])
+        for r in self.b:
+            r["market"] = "otc"
+        # 宏遠 11/10～11/12 買 1,366 張（均價 1,700），第一金-新竹 11/12～11/25 每天買、之後賣（均價 1,532）
+        self.d = (dly("1260", {2: (654, 3), 3: (336, 20), 4: (403, 4)}, {2: 1700, 3: 1700, 4: 1700})
+                  + dly("538B", {4: (30, 0), 5: (148, 16), 6: (116, 18), 8: (126, 6), 9: (68, 12),
+                                 10: (127, 62), 11: (58, 15), 13: (103, 12), 14: (10, 400), 15: (0, 200)},
+                        {i: 1532 for i in range(4, 16)})
+                  # 國泰：11/25 一天 2,429 張，超過單日上限 667 張
+                  + dly("8880", {13: (2442, 13), 14: (1703, 23), 2: (300, 10)}))
+        self.firm = {"1260": "1260", "538B": "5380", "8880": "8880"}
+
+    def test_relay_two_brokers(self):
+        brk, co = T.build([p8299()], self.b, [], self.d, self.firm, TDS)
+        m = brk["8299|2026-11-06"]
+        self.assertEqual([(x[0], x[8], x[9]) for x in m["m"]],
+                         [("1260", "2026-11-10", "2026-11-12"), ("538B", "2026-11-12", "2026-11-25")])
+        self.assertEqual(m["conf"], "高")
+        self.assertLess(abs(m["px"] - 1647.82) / 1647.82, 0.015)
+        self.assertNotIn("8880", [a[0] for a in co["8299"]])  # 單日超過上限，不會被選
+
+    def test_daily_cap(self):
+        self.assertEqual(T.daily_cap({"plan_shares": "2000000"}), 2000 / 3)
+        self.assertEqual(T.daily_cap({"plan_shares": "300000"}), 200)  # 20 萬股以內不受 1/3 限制
+
+    def test_price_mismatch_downgrades(self):
+        brk, _ = T.build([p8299(avg="1300")], self.b, [], self.d, self.firm, TDS)
+        self.assertNotIn("8299|2026-11-06", brk)  # 張數對、均價差太多（> 6%）就不列
+
+    def test_same_firm_not_paired(self):
+        firm = dict(self.firm, **{"538B": "1260"})  # 假設兩個分點同一家券商：法規最多 2 家，同家不算接力
+        brk, _ = T.build([p8299()], self.b, [], self.d, firm, TDS)
+        self.assertNotEqual(sorted(x[0] for x in brk.get("8299|2026-11-06", {}).get("m", [])), ["1260", "538B"])
 
 
 class DailyTest(unittest.TestCase):

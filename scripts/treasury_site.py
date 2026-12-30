@@ -78,7 +78,7 @@ def progress_by_program(progress):
     return out
 
 
-def build(programs, progress, generated=None, brokers=None, days=None, announce=None, tdays=None):
+def build(programs, progress, generated=None, brokers=None, days=None, announce=None, tdays=None, daily=None, firm=None):
     prog = progress_by_program(progress)
     ann = {(a["market"], a["code"], a["board_date"]): a for a in announce or [] if a.get("ann_date")}
     rows = []
@@ -91,7 +91,7 @@ def build(programs, progress, generated=None, brokers=None, days=None, announce=
             r.update(prog.get((p["market"], p["code"], p["board_date"]), {}))
         rows.append([_v(k, r.get(k)) for k in COLS])
     rows.sort(key=lambda x: (x[3] or "", x[1]), reverse=True)
-    brk, co = treasury_broker.build(programs, brokers or [], days or [])
+    brk, co = treasury_broker.build(programs, brokers or [], days or [], daily or [], firm, tdays or ())
     return {"generated": generated, "cols": COLS, "rows": rows, "brk": brk, "co": co}
 
 
@@ -104,7 +104,8 @@ def write_treasury(data_dir, out_path):
     if (d / "sources.json").exists():
         gen = json.loads((d / "sources.json").read_text(encoding="utf-8")).get("generated")
     payload = build(programs, _read(d / "progress.csv"), gen, _read(d / "brokers.csv"), _read(d / "broker_days.csv"),
-                    _read(d / "announce.csv"), trading_days(data_dir))
+                    _read(d / "announce.csv"), trading_days(data_dir), _read(d / "broker_daily.csv"),
+                    {r["bid"]: r["broker_id"] for r in _read(Path(data_dir) / "broker" / "branches.csv")})
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
