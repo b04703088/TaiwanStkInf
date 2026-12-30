@@ -1,0 +1,64 @@
+{
+ "code": "7747",
+ "name": "昕奇雲端",
+ "updated": "2026-12-30",
+ "business": "雲端服務（多雲管理 ARMIN）、網通資安",
+ "chain": "雲端服務",
+ "revenue_mix": [
+  {
+   "item": "雲端服務",
+   "pct": 78.7,
+   "period": "2025",
+   "src": "年報 p.35"
+  },
+  {
+   "item": "網通資安",
+   "pct": 21.3,
+   "period": "2025",
+   "src": "年報 p.35"
+  }
+ ],
+ "customers": [
+  {
+   "name": "客戶分散，無單一逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.50"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A01",
+   "pct": 64.98,
+   "period": "2025",
+   "src": "年報 p.50"
+  },
+  {
+   "name": "A02",
+   "pct": 11.05,
+   "period": "2025",
+   "src": "年報 p.50"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "雲端服務",
+   "basis": "原文",
+   "src": "年報 p.35"
+  },
+  {
+   "tag": "資安",
+   "basis": "原文",
+   "src": "年報 p.35"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_7747_20260604F04.pdf",
+  "conf": []
+ }
+}
