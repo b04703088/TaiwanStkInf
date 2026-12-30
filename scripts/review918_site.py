@@ -142,7 +142,8 @@ def fy_payout(root, quarters):
 
 
 def fill_rates(root, T, n=15):
-    """Leo 的填息規則，計算日 T（不含 T 當天）→ {code: (rate, 有效次數, 填息次數, [(除息日, 填了沒, 最高/P0)])}"""
+    """Leo 的填息規則，計算日 T（不含 T 當天）→ {code: (rate, 有效次數, 填息次數, [(除息日, 填了沒, 區間最高報酬−所需, 來源)])}
+    fill_events.csv 由 fetch_fill918.py 算好每次除息的第一個填息日；最近一次的區間截到 T"""
     p = root / LOG / "fill_events.csv"
     ev = {}
     if not p.exists():
@@ -150,7 +151,7 @@ def fill_rates(root, T, n=15):
     Ts = T.isoformat()
     with p.open(encoding="utf-8") as fp:
         for r in csv.DictReader(fp):
-            if r["date"] < "2002-01-01" or r["date"] >= Ts or not r["win_end"]:
+            if r["date"] < "2002-01-01" or r["date"] >= Ts or r.get("src") == "no_px" or not r.get("win_end"):
                 continue
             ev.setdefault(r["code"], []).append(r)
     out = {}
@@ -160,27 +161,36 @@ def fill_rates(root, T, n=15):
         for r in es:
             end = r["next_ex"] if r["next_ex"] and r["next_ex"] <= Ts else Ts
             ok = bool(r["fill_date"]) and r["fill_date"] < end
-            det.append((r["date"], ok, _f(r["max_ratio"]), r["jump"]))
+            gap = (_f(r["max_ret"]) or 0) - (_f(r["need"]) or 0)
+            det.append((r["date"], ok, round(gap, 4), r.get("src")))
         k = sum(1 for x in det if x[1])
         out[c] = (k / len(det) if len(det) >= 3 else None, len(det), k, det)
     return out
 
 
+def stock_ratio(r, divst):
+    """除權息的配股倍數：FinMind 股利政策表的股票股利（元）÷ 10＋1"""
+    s = divst.get((r["code"], r["date"]))
+    return 1 + s / 10 if s else 1.0
+
+
 def stock_divs(root, since):
     """配股（純除權用還原因子；除權息用 FinMind 的 1＋配股率）→ {code: [(除權日, 股數倍數)]}，只留 > 2%"""
     out = {}
-    fe = {}
-    p = root / LOG / "fill_events.csv"
+    divst = {}
+    p = root / LOG / "div_fy.csv"
     if p.exists():
         with p.open(encoding="utf-8") as fp:
             for r in csv.DictReader(fp):
-                fe[(r["code"], r["date"])] = _f(r["adj"]) or 1.0
+                st_ = _f(r["stock"])
+                if st_ and r["cash_ex"]:
+                    divst[(r["code"], r["cash_ex"])] = st_
     with (root / "data" / "adjust" / "events.csv").open(encoding="utf-8") as fp:
         for r in csv.DictReader(fp):
             if r["date"] < since or r["kind"] not in ("除權", "除權息"):
                 continue
             fac = _f(r["factor"])
-            sf = (1 / fac if fac else 1.0) if r["kind"] == "除權" else fe.get((r["code"], r["date"]), 1.0)
+            sf = (1 / fac if fac else 1.0) if r["kind"] == "除權" else stock_ratio(r, divst)
             if sf > 1.02:
                 out.setdefault(r["code"], []).append((r["date"], sf))
     return out
