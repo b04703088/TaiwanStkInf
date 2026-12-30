@@ -1,0 +1,60 @@
+{
+ "code": "4147",
+ "name": "中裕",
+ "updated": "2026-12-30",
+ "business": "愛滋病新藥 Trogarzo（單株抗體），境外銷售；國內 CDMO 代工",
+ "chain": "新藥（生技）",
+ "revenue_mix": [
+  {
+   "item": "境外銷售（Trogarzo）",
+   "pct": 100,
+   "period": "2025",
+   "note": "CDMO 不到 10%",
+   "src": "年報 p.82"
+  }
+ ],
+ "customers": [
+  {
+   "name": "加拿大商 Woodward Specialty",
+   "pct": 85,
+   "period": "2025",
+   "note": "2024 為 Theratechnologies 85%",
+   "src": "年報 p.91"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "Samsung BioLogics",
+   "pct": 51,
+   "period": "2025",
+   "src": "年報 p.90"
+  },
+  {
+   "name": "台灣默克",
+   "pct": 19,
+   "period": "2025",
+   "src": "年報 p.90"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "新藥（生技）",
+   "basis": "原文",
+   "src": "年報 p.82"
+  },
+  {
+   "tag": "CDMO",
+   "basis": "原文",
+   "src": "年報 p.82"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4147_20260525F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "code": "2367",
+ "name": "燿華",
+ "updated": "2026-12-30",
+ "business": "印刷電路板（以十層以上多層板為主）",
+ "chain": "PCB（中游）",
+ "revenue_mix": [
+  {
+   "item": "十層板以上",
+   "pct": 52.86,
+   "period": "2025",
+   "src": "年報 p.75"
+  },
+  {
+   "item": "八層板",
+   "pct": 26.17,
+   "period": "2025",
+   "src": "年報 p.75"
+  },
+  {
+   "item": "六層板",
+   "pct": 12.42,
+   "period": "2025",
+   "src": "年報 p.75"
+  },
+  {
+   "item": "四層板",
+   "pct": 6.98,
+   "period": "2025",
+   "src": "年報 p.75"
+  },
+  {
+   "item": "二層板及其他",
+   "pct": 1.57,
+   "period": "2025",
+   "src": "年報 p.75"
+  }
+ ],
+ "customers": [
+  {
+   "name": "B",
+   "pct": 29,
+   "period": "2025",
+   "note": "2024 為 30%",
+   "src": "年報 p.83"
+  },
+  {
+   "name": "A",
+   "pct": 18,
+   "period": "2025",
+   "src": "年報 p.83"
+  },
+  {
+   "name": "C",
+   "pct": 13,
+   "period": "2025",
+   "note": "2024 為 19%",
+   "src": "年報 p.83"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "Shanghai Unitech Electronics (Nantong)（子公司）",
+   "pct": 44,
+   "period": "2025",
+   "src": "年報 p.82"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB",
+   "basis": "原文",
+   "src": "年報 p.75"
+  },
+  {
+   "tag": "網通",
+   "basis": "原文",
+   "src": "年報 p.80"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2367_20260616F04.pdf",
+  "conf": []
+ }
+}
