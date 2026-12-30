@@ -1,0 +1,72 @@
+{
+ "code": "2014",
+ "name": "中鴻",
+ "updated": "2026-12-30",
+ "business": "熱軋、冷軋、鍍鋅鋼捲與碳鋼管",
+ "chain": "鋼鐵（扁鋼）",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "客戶 A",
+   "pct": 16,
+   "period": "2025",
+   "src": "年報 p.84"
+  },
+  {
+   "name": "客戶 B",
+   "pct": 14,
+   "period": "2025",
+   "src": "年報 p.84"
+  },
+  {
+   "name": "客戶 C",
+   "pct": 11,
+   "period": "2025",
+   "src": "年報 p.84"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "SUMITOMO",
+   "pct": 43,
+   "period": "2025",
+   "src": "年報 p.84"
+  },
+  {
+   "name": "中鋼",
+   "pct": 28,
+   "period": "2025",
+   "note": "關係人",
+   "src": "年報 p.84"
+  },
+  {
+   "name": "中龍",
+   "pct": 22,
+   "period": "2025",
+   "note": "關係人",
+   "src": "年報 p.84"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "鋼鐵",
+   "basis": "原文",
+   "src": "年報 p.73"
+  },
+  {
+   "tag": "中鋼集團",
+   "basis": "推論",
+   "src": "年報 p.84 中鋼、中龍為關係人供應商"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2014_20260522F04.pdf",
+  "conf": []
+ }
+}

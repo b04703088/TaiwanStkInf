@@ -1,0 +1,47 @@
+{
+ "code": "6863",
+ "name": "永道-KY",
+ "updated": "2026-12-30",
+ "business": "RFID 標籤與系統",
+ "chain": "RFID",
+ "revenue_mix": [
+  {
+   "item": "RFID 標籤",
+   "pct": 99.62,
+   "period": "2025",
+   "src": "年報 p.55"
+  },
+  {
+   "item": "其他",
+   "pct": 0.38,
+   "period": "2025",
+   "src": "年報 p.55"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "A 公司",
+   "pct": 59,
+   "period": "2025",
+   "src": "年報 p.63"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "RFID",
+   "basis": "原文",
+   "src": "年報 p.55"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6863_20260527F04.pdf",
+  "conf": []
+ }
+}

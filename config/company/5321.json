@@ -1,0 +1,71 @@
+{
+ "code": "5321",
+ "name": "美而快",
+ "updated": "2026-12-30",
+ "business": "電商（Mercci 22、Miyuki Select 等）與實體商場",
+ "chain": "零售（電商／商場）",
+ "revenue_mix": [
+  {
+   "item": "電商事業",
+   "pct": 61.87,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "實體商場",
+   "pct": 34.34,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "其他",
+   "pct": 3.79,
+   "period": "2025",
+   "src": "年報 p.56"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.69"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A",
+   "pct": 11.93,
+   "period": "2025",
+   "src": "年報 p.69"
+  },
+  {
+   "name": "B",
+   "pct": null,
+   "period": "2025",
+   "note": "關係人；2024 為 13.08%，2025 比率被截斷",
+   "src": "年報 p.69"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "電商",
+   "basis": "原文",
+   "src": "年報 p.56"
+  },
+  {
+   "tag": "零售通路",
+   "basis": "原文",
+   "src": "年報 p.56 實體商場"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_5321_20260623F04.pdf",
+  "conf": []
+ }
+}
