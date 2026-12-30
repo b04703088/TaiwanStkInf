@@ -1,0 +1,58 @@
+{
+ "code": "6781",
+ "name": "AES-KY",
+ "updated": "2026-12-30",
+ "business": "鋰電池模組：輕型電動載具、工業儲能",
+ "chain": "電池模組",
+ "revenue_mix": [
+  {
+   "item": "鋰電池模組",
+   "pct": 99.7,
+   "period": "2025",
+   "src": "年報 p.58"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司",
+   "pct": 25,
+   "period": "2025",
+   "note": "2024 為 4%",
+   "src": "年報 p.66"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "甲公司",
+   "pct": 48.7,
+   "period": "2025",
+   "src": "年報 p.66"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "電池模組",
+   "basis": "原文",
+   "src": "年報 p.58"
+  },
+  {
+   "tag": "儲能",
+   "basis": "原文",
+   "src": "年報 p.58"
+  },
+  {
+   "tag": "輕型電動車",
+   "basis": "原文",
+   "src": "年報 p.58"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6781_20260528F04.pdf",
+  "conf": []
+ }
+}

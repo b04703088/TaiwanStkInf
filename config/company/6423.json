@@ -1,0 +1,63 @@
+{
+ "code": "6423",
+ "name": "億而得",
+ "updated": "2026-12-30",
+ "business": "邏輯製程嵌入式非揮發性記憶體矽智財（eNVM IP）授權與權利金",
+ "chain": "矽智財（IP）",
+ "revenue_mix": [
+  {
+   "item": "技術權利金",
+   "pct": 75.69,
+   "period": "2025",
+   "src": "年報 p.64"
+  },
+  {
+   "item": "技術服務收入",
+   "pct": 24.31,
+   "period": "2025",
+   "src": "年報 p.64"
+  }
+ ],
+ "customers": [
+  {
+   "name": "客戶甲",
+   "pct": 21.27,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "name": "客戶乙",
+   "pct": 21.14,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "name": "客戶丙",
+   "pct": 13.73,
+   "period": "2025",
+   "src": "年報 p.76"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "矽智財（IP）",
+   "basis": "原文",
+   "src": "年報 p.64"
+  },
+  {
+   "tag": "嵌入式記憶體 IP",
+   "basis": "原文",
+   "src": "年報 p.64"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6423_20260526F04.pdf",
+  "conf": []
+ }
+}

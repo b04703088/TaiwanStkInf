@@ -1,0 +1,87 @@
+{
+ "code": "3498",
+ "name": "陽程",
+ "updated": "2026-12-30",
+ "business": "CCL 與 PCB 自動化設備、面板與觸控貼合設備、其他自動化設備",
+ "chain": "自動化設備（PCB／面板）",
+ "revenue_mix": [
+  {
+   "item": "CCL 及 PCB 自動化設備",
+   "pct": 74.3,
+   "period": "2025",
+   "src": "年報 p.54"
+  },
+  {
+   "item": "其他",
+   "pct": 11.12,
+   "period": "2025",
+   "src": "年報 p.54"
+  },
+  {
+   "item": "其他自動化設備",
+   "pct": 8.56,
+   "period": "2025",
+   "src": "年報 p.54"
+  },
+  {
+   "item": "FPD 及觸控面板設備",
+   "pct": 5.35,
+   "period": "2025",
+   "src": "年報 p.54"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A",
+   "pct": 13.49,
+   "period": "2025",
+   "src": "年報 p.64"
+  },
+  {
+   "name": "C",
+   "pct": 12.71,
+   "period": "2025",
+   "src": "年報 p.64"
+  },
+  {
+   "name": "D",
+   "pct": 12.53,
+   "period": "2025",
+   "src": "年報 p.64"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.64"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB 設備",
+   "basis": "原文",
+   "src": "年報 p.54"
+  },
+  {
+   "tag": "面板設備",
+   "basis": "原文",
+   "src": "年報 p.63"
+  },
+  {
+   "tag": "自動化設備",
+   "basis": "原文",
+   "src": "年報 p.54"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3498_20260612F04.pdf",
+  "conf": []
+ }
+}

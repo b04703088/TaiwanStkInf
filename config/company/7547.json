@@ -1,0 +1,83 @@
+{
+ "code": "7547",
+ "name": "碩網",
+ "updated": "2026-12-30",
+ "business": "企業對話式 AI：GenAI Admin Portal、AI 客服機器人、知識管理",
+ "chain": "軟體（生成式 AI 應用）",
+ "revenue_mix": [
+  {
+   "item": "GenAI Admin Portal",
+   "pct": 51.81,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "SmartRobot+SmartWork",
+   "pct": 36.71,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "SmartBC",
+   "pct": 7.94,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "SmartKMS",
+   "pct": 3.36,
+   "period": "2025",
+   "src": "年報 p.59"
+  }
+ ],
+ "customers": [
+  {
+   "name": "Aflac Japan",
+   "pct": 21.85,
+   "period": "2025",
+   "note": "2024 為 31.76%",
+   "src": "年報 p.73"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "群環科技",
+   "pct": 30.01,
+   "period": "2025",
+   "note": "進貨金額小",
+   "src": "年報 p.73"
+  },
+  {
+   "name": "Terra Quantum",
+   "pct": 24.45,
+   "period": "2025",
+   "src": "年報 p.73"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "生成式 AI 應用",
+   "basis": "原文",
+   "src": "年報 p.59"
+  },
+  {
+   "tag": "AI Agent",
+   "basis": "原文",
+   "src": "年報 p.61"
+  },
+  {
+   "tag": "軟體",
+   "basis": "原文",
+   "src": "年報 p.59"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_7547_20260605F04.pdf",
+  "conf": []
+ }
+}

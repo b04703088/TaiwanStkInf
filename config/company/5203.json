@@ -1,0 +1,53 @@
+{
+ "code": "5203",
+ "name": "訊連",
+ "updated": "2026-12-30",
+ "business": "多媒體軟體（PowerDirector、PhotoDirector、PowerDVD）與 AI 臉部辨識",
+ "chain": "軟體",
+ "revenue_mix": [
+  {
+   "item": "數位創作",
+   "pct": 76,
+   "period": "2025",
+   "src": "年報 p.79"
+  },
+  {
+   "item": "影音娛樂及其他",
+   "pct": 24,
+   "period": "2025",
+   "src": "年報 p.79"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "甲",
+   "pct": 99.09,
+   "period": "2025",
+   "note": "進貨金額小（約 0.07 億）",
+   "src": "年報 p.93"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "軟體",
+   "basis": "原文",
+   "src": "年報 p.79"
+  },
+  {
+   "tag": "影像編輯軟體",
+   "basis": "原文",
+   "src": "年報 p.79"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "主要客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_5203_20260618F04.pdf",
+  "conf": []
+ }
+}
