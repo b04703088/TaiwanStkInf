@@ -1,0 +1,58 @@
+{
+ "code": "6874",
+ "name": "倍力",
+ "updated": "2026-12-30",
+ "business": "企業基礎架構軟體經銷（Oracle、SAP 等）與服務維修",
+ "chain": "軟體通路",
+ "revenue_mix": [
+  {
+   "item": "電腦軟體銷售",
+   "pct": 90.75,
+   "period": "2025",
+   "src": "年報 p.65"
+  },
+  {
+   "item": "服務及維修",
+   "pct": 8.6,
+   "period": "2025",
+   "src": "年報 p.65"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.89"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "P01",
+   "pct": 89.92,
+   "period": "2025",
+   "src": "年報 p.88"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "軟體通路",
+   "basis": "原文",
+   "src": "年報 p.65"
+  },
+  {
+   "tag": "Oracle 經銷",
+   "basis": "原文",
+   "src": "年報 p.65"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6874_20260527F04.pdf",
+  "conf": []
+ }
+}

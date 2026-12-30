@@ -1,0 +1,81 @@
+{
+ "code": "3455",
+ "name": "由田",
+ "updated": "2026-12-30",
+ "business": "AOI 自動光學檢測：半導體（SiP、Flip Chip）、PCB/IC 載板、面板",
+ "chain": "檢測設備（AOI）",
+ "revenue_mix": [
+  {
+   "item": "SEMI 檢測系統",
+   "pct": 41.77,
+   "period": "2025",
+   "src": "年報 p.55"
+  },
+  {
+   "item": "PCB/IC 載板",
+   "pct": 28.45,
+   "period": "2025",
+   "src": "年報 p.55"
+  },
+  {
+   "item": "LCD 檢測系統",
+   "pct": 22.47,
+   "period": "2025",
+   "src": "年報 p.55"
+  },
+  {
+   "item": "其他",
+   "pct": 7.31,
+   "period": "2025",
+   "src": "年報 p.55"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A003",
+   "pct": 19.44,
+   "period": "2025",
+   "src": "年報 p.96"
+  },
+  {
+   "name": "A028",
+   "pct": 15.86,
+   "period": "2025",
+   "src": "年報 p.96"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "B001",
+   "pct": 10.31,
+   "period": "2025",
+   "src": "年報 p.96"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "檢測設備（AOI）",
+   "basis": "原文",
+   "src": "年報 p.55"
+  },
+  {
+   "tag": "先進封裝檢測",
+   "basis": "原文",
+   "src": "年報 p.55"
+  },
+  {
+   "tag": "IC 載板設備",
+   "basis": "原文",
+   "src": "年報 p.55"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3455_20260624F04.pdf",
+  "conf": []
+ }
+}
