@@ -25,6 +25,9 @@
 data/treasury/broker_days.csv：
   market, code, board_date, bid, d1, d2, days(有進出的天數), buy_days(淨買超天數), sell_days(淨賣超天數),
   buy_net(淨買超那幾天的買超合計), sell_net(淨賣超那幾天的賣超合計，正數), buy, sell, net
+data/treasury/broker_daily.csv：同一批候選分點的逐日進出（只存有進出的日子），比對時用來找「連續買進的時段」、
+  檢查單日上限、估均價：
+  market, code, board_date, bid, date, buy, sell, px（當天成交均價＝成交金額÷成交股數，data/YYYY 股價檔）
 
 用法：python fetch_treasury_broker.py [--max-minutes 20]
 """
@@ -45,9 +48,11 @@ OUT = ROOT / "data" / "treasury"
 COLS = ["market", "code", "board_date", "win", "d1", "d2", "rank", "bid", "broker", "buy", "sell", "net"]
 DAY_COLS = ["market", "code", "board_date", "bid", "d1", "d2", "days", "buy_days", "sell_days", "buy_net", "sell_net",
             "buy", "sell", "net"]
+DAILY_COLS = ["market", "code", "board_date", "bid", "date", "buy", "sell", "px"]
 DAILY = "https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco0/zco0.djhtm"
 PRE_DAYS = 60
-MIN_SHARE = 0.10   # 已結束計畫：買超至少佔實際買回張數的比例才查每日
+MIN_SHARE = 0.10   # 已結束計畫：區間買進（不是買超）至少佔實際買回張數的比例才查每日
+                   # （接力的分點可能在別段時間賣掉，整段買超偏小，例：群聯 2026-11 第一金-新竹）
 LIVE_TOP = 5       # 執行中計畫：查買超前幾名
 DELAY = 0.3
 
@@ -63,6 +68,8 @@ def _write(path, rows, cols=COLS):
     tmp = path.with_suffix(".tmp")
     if cols is COLS:
         rows = sorted(rows, key=lambda r: (r["board_date"], r["code"], r["win"], int(r["rank"])))
+    elif cols is DAILY_COLS:
+        rows = sorted(rows, key=lambda r: (r["board_date"], r["code"], r["bid"], r["date"]))
     else:
         rows = sorted(rows, key=lambda r: (r["board_date"], r["code"], r["bid"]))
     with tmp.open("w", encoding="utf-8", newline="") as fp:
@@ -93,6 +100,13 @@ def parse_daily(page):
     return out
 
 
+def _num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def summarize(daily):
     """每日 (日期, 買, 賣) → 有進出天數、淨買天數、淨賣天數、淨買日買超合計、淨賣日賣超合計、買、賣、淨"""
     act = [(b, s) for _, b, s in daily if b or s]
@@ -106,6 +120,33 @@ def fetch_daily(code, bid, bhid, d1, d2):
     raw = C.http(DAILY, {"A": code, "BHID": bhid, "b": FW.enc(bid), "C": "1", "D": ds(d1), "E": ds(d2), "ver": "V3"},
                  raw=True, retries=3)
     return parse_daily(raw.decode("cp950", errors="replace"))
+
+
+class Px:
+    """當天成交均價（元）＝成交金額÷成交股數，讀 data/YYYY/YYYYMMDD.csv，每天的檔只讀一次"""
+    def __init__(self, root=ROOT / "data"):
+        self.root, self.cache = Path(root), {}
+
+    def get(self, code, d):
+        if d not in self.cache:
+            f = self.root / d[:4] / f"{d.replace('-', '')}.csv"
+            m = {}
+            if f.exists():
+                with f.open(encoding="utf-8") as fp:
+                    for r in csv.DictReader(fp):
+                        try:
+                            v = float(r["volume"])
+                            if v > 0:
+                                m[r["code"]] = round(float(r["value"]) / v, 2)
+                        except (TypeError, ValueError, KeyError):
+                            pass
+            self.cache[d] = m
+        return self.cache[d].get(code, "")
+
+
+def daily_rows(p, bid, got, px):
+    return [{"market": p["market"], "code": p["code"], "board_date": p["board_date"], "bid": bid, "date": d,
+             "buy": b, "sell": s, "px": px.get(p["code"], d)} for d, b, s in got if b or s]
 
 
 def day_jobs(programs, rows, have):
@@ -122,7 +163,7 @@ def day_jobs(programs, rows, have):
             continue
         if p["bought_shares"]:
             lots = int(p["bought_shares"]) / 1000
-            cands = [r for r in rs if float(r["net"]) > 0 and float(r["net"]) >= MIN_SHARE * lots]
+            cands = [r for r in rs if float(r["net"]) > 0 and float(r["buy"]) >= MIN_SHARE * lots]
         else:
             cands = sorted((r for r in rs if float(r["net"]) > 0), key=lambda r: int(r["rank"]))[:LIVE_TOP]
         out += [(p, r) for r in cands if have.get(k + (r["bid"],), "") < r["d2"]]
@@ -196,9 +237,13 @@ def main(argv=None):
     print(f"本次查了 {n} 段，失敗 {failed} -> {path}（{datetime.now(C.TPE):%Y-%m-%d %H:%M}）")
 
     # 候選分點的每日進出
-    dpath = OUT / "broker_days.csv"
-    days = _read(dpath)
-    have_d = {(r["market"], r["code"], r["board_date"], r["bid"]): r["d2"] for r in days}
+    dpath, lpath = OUT / "broker_days.csv", OUT / "broker_daily.csv"
+    days, daily = _read(dpath), _read(lpath)
+    has_daily = {(r["market"], r["code"], r["board_date"], r["bid"]) for r in daily}
+    # 2026-12 以前只存彙總天數；沒有逐日資料的視為沒查過，重查一次
+    have_d = {k: r["d2"] for r in days
+              if (k := (r["market"], r["code"], r["board_date"], r["bid"])) in has_daily or not int(_num(r["days"]))}
+    px = Px()
     bhid = {r["bid"]: r["broker_id"] for r in _read(ROOT / "data" / "broker" / "branches.csv")}
     dtodo = day_jobs(programs, rows, have_d)
     print(f"候選分點每日進出：要查 {len(dtodo)} 個")
@@ -217,13 +262,21 @@ def main(argv=None):
         days = [x for x in days if (x["market"], x["code"], x["board_date"], x["bid"]) != k]
         days.append({"market": p["market"], "code": p["code"], "board_date": p["board_date"], "bid": r["bid"],
                      "d1": r["d1"], "d2": r["d2"], **summarize(got)})
+        daily = [x for x in daily if (x["market"], x["code"], x["board_date"], x["bid"]) != k]
+        daily += daily_rows(p, r["bid"], got, px)
         m += 1
         if m % 100 == 0:
             _write(dpath, days, DAY_COLS)
+            _write(lpath, daily, DAILY_COLS)
             print(f"  {m}/{len(dtodo)}（{time.time() - t0:.0f} 秒）", flush=True)
         time.sleep(DELAY)
-    if m:
+    # 股價檔晚到時補均價
+    for x in daily:
+        if not x.get("px"):
+            x["px"] = px.get(x["code"], x["date"])
+    if m or daily:
         _write(dpath, days, DAY_COLS)
+        _write(lpath, daily, DAILY_COLS)
     print(f"每日進出查了 {m} 個，失敗 {dfail} -> {dpath}")
     failed += dfail
     return 1 if failed > max(5, 0.1 * (n + m + failed)) else 0
