@@ -1,0 +1,56 @@
+{
+ "code": "2377",
+ "name": "微星",
+ "updated": "2026-12-30",
+ "business": "主機板、顯示卡（NVIDIA）、電競筆電與周邊、伺服器（AI GPU 伺服器）",
+ "chain": "PC 零組件品牌＋伺服器（下游）",
+ "revenue_mix": [
+  {
+   "item": "電腦及電腦週邊",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.63"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "B",
+   "pct": 36.33,
+   "period": "2025",
+   "note": "2024 為 27.18%",
+   "src": "年報 p.81"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "主機板／顯卡",
+   "basis": "原文",
+   "src": "年報 p.63"
+  },
+  {
+   "tag": "電競 PC",
+   "basis": "原文",
+   "src": "年報 p.63"
+  },
+  {
+   "tag": "AI 伺服器",
+   "basis": "原文",
+   "src": "年報 p.63"
+  },
+  {
+   "tag": "NVIDIA 供應鏈",
+   "basis": "原文",
+   "src": "年報 p.63 NVIDIA 顯示卡"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表這次沒擷取到"
+ ],
+ "sources": {
+  "annual": "2025_2377_20260611F04.pdf",
+  "conf": []
+ }
+}

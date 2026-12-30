@@ -1,0 +1,75 @@
+{
+ "code": "6278",
+ "name": "台表科",
+ "updated": "2026-12-30",
+ "business": "SMT 代工：面板控制板與 LED 燈條、記憶體模組、車用電子基板、Mini LED 背光",
+ "chain": "EMS 代工（中游）",
+ "revenue_mix": [
+  {
+   "item": "光電產品",
+   "pct": 36.86,
+   "period": "2025",
+   "src": "年報 p.47"
+  },
+  {
+   "item": "LED 燈條（板）",
+   "pct": 19.1,
+   "period": "2025",
+   "src": "年報 p.47"
+  },
+  {
+   "item": "記憶體模組",
+   "pct": 15.78,
+   "period": "2025",
+   "note": "2024 為 7.45%",
+   "src": "年報 p.47"
+  },
+  {
+   "item": "其他",
+   "pct": 28.26,
+   "period": "2025",
+   "src": "年報 p.47"
+  }
+ ],
+ "customers": [
+  {
+   "name": "C",
+   "pct": 15.54,
+   "period": "2025",
+   "src": "年報 p.60"
+  },
+  {
+   "name": "A",
+   "pct": 12.0,
+   "period": "2025",
+   "note": "2024 為 15.99%",
+   "src": "年報 p.60"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "SMT 代工",
+   "basis": "原文",
+   "src": "年報 p.47"
+  },
+  {
+   "tag": "記憶體模組代工",
+   "basis": "原文",
+   "src": "年報 p.47"
+  },
+  {
+   "tag": "Mini LED",
+   "basis": "原文",
+   "src": "年報 p.47"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_6278_20260617F04.pdf",
+  "conf": [
+   "627820261218M001"
+  ]
+ }
+}
