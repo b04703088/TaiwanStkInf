@@ -1,0 +1,65 @@
+{
+ "code": "8131",
+ "name": "福懋科",
+ "updated": "2026-12-30",
+ "business": "記憶體 IC 封裝測試（TSOP、BGA）與模組",
+ "chain": "封測（記憶體）",
+ "revenue_mix": [
+  {
+   "item": "IC 封裝測試",
+   "pct": 74,
+   "period": "2025",
+   "src": "年報 p.94"
+  },
+  {
+   "item": "模組",
+   "pct": 26,
+   "period": "2025",
+   "src": "年報 p.94"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "J05349",
+   "pct": 16,
+   "period": "2025",
+   "src": "年報 p.105"
+  },
+  {
+   "name": "T08150",
+   "pct": 15,
+   "period": "2025",
+   "src": "年報 p.105"
+  },
+  {
+   "name": "南亞電路板",
+   "pct": 11,
+   "period": "2025",
+   "note": "關係人",
+   "src": "年報 p.105"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "封測",
+   "basis": "原文",
+   "src": "年報 p.94"
+  },
+  {
+   "tag": "記憶體封測",
+   "basis": "原文",
+   "src": "年報 p.94 TSOP、BGA"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8131_20260625F04.pdf",
+  "conf": []
+ }
+}

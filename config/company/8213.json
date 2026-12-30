@@ -1,0 +1,61 @@
+{
+ "code": "8213",
+ "name": "志超",
+ "updated": "2026-12-30",
+ "business": "印刷電路板（顯示器、NB、車載、網通主板）",
+ "chain": "PCB（中游）",
+ "revenue_mix": [
+  {
+   "item": "印刷電路板",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.70"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 客戶",
+   "pct": 22.61,
+   "period": "2025",
+   "note": "欄位依年度順序判讀",
+   "src": "年報 p.76"
+  },
+  {
+   "name": "B 客戶",
+   "pct": 8.19,
+   "period": "2025",
+   "note": "2024 為 10.76%",
+   "src": "年報 p.76"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 廠商",
+   "pct": 9.22,
+   "period": "2025",
+   "note": "2024 為 10.71%",
+   "src": "年報 p.76"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB",
+   "basis": "原文",
+   "src": "年報 p.70"
+  },
+  {
+   "tag": "車用 PCB",
+   "basis": "原文",
+   "src": "年報 p.70 車載領域"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8213_20260527F04.pdf",
+  "conf": []
+ }
+}

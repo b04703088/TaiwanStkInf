@@ -1,0 +1,53 @@
+{
+ "code": "4565",
+ "name": "宏偉",
+ "updated": "2026-12-30",
+ "business": "載貨與載客電梯、自動化運輸設備與保養",
+ "chain": "電梯",
+ "revenue_mix": [
+  {
+   "item": "電梯銷售",
+   "pct": 57.05,
+   "period": "2025",
+   "src": "年報 p.51"
+  },
+  {
+   "item": "修繕及保養",
+   "pct": 42.95,
+   "period": "2025",
+   "src": "年報 p.51"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.63"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.63"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "電梯",
+   "basis": "原文",
+   "src": "年報 p.51"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4565_20260521F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "code": "6757",
+ "name": "台灣虎航",
+ "updated": "2026-12-30",
+ "business": "低成本航空客運",
+ "chain": "航空",
+ "revenue_mix": [
+  {
+   "item": "客運收入",
+   "pct": 96.14,
+   "period": "2025",
+   "src": "年報 p.66"
+  },
+  {
+   "item": "其他",
+   "pct": 3.86,
+   "period": "2025",
+   "src": "年報 p.66"
+  }
+ ],
+ "customers": [
+  {
+   "name": "一般旅客，無主要客戶",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.77"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "台灣中油（燃油）",
+   "pct": 11.8,
+   "period": "2025",
+   "src": "年報 p.77"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "航空",
+   "basis": "原文",
+   "src": "年報 p.66"
+  },
+  {
+   "tag": "觀光旅遊",
+   "basis": "推論",
+   "src": "年報 p.66 客運"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6757_20260528F04.pdf",
+  "conf": []
+ }
+}
