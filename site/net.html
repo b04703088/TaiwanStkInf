@@ -134,6 +134,11 @@
   .pill{display:inline-block; font-size:10.5px; padding:0 5px; border-radius:3px; border:1px solid var(--line-strong); color:var(--text-faint); margin-left:4px;}
   .pill.s{border-color:var(--brass); color:var(--brass);}
   input[type=search]{background:var(--panel); color:var(--text); border:1px solid var(--line-strong); border-radius:var(--radius-s); padding:5px 8px; font:inherit; font-size:13px; width:11em;}
+  .verbox{margin-top:14px; font-size:13px; color:var(--text-muted); border:1px solid var(--line); border-radius:var(--radius-m); padding:8px 12px; max-width:60em;}
+  .verbox summary{cursor:pointer; color:var(--text);} .verbox ul{margin:6px 0; padding-left:20px;} .verbox h4{margin:10px 0 2px; font-size:12.5px; color:var(--text-faint); font-weight:500;}
+  .pill.y{border-color:#5B8DEF; color:#8FB0F5;} .pill.p{border-color:var(--text-faint); color:var(--text);}
+  .peer{display:grid; grid-template-columns:1fr auto auto; gap:2px 10px; border-top:1px solid var(--line); padding:6px 0; cursor:pointer;}
+  .peer:hover{background:var(--panel-2);}
   label.ck{font-size:13px; color:var(--text-muted); display:flex; gap:5px; align-items:center; cursor:pointer;}
 </style>
 </head>
@@ -151,10 +156,12 @@
     <div class="eyebrow">產業</div>
     <h1>產業神經圖</h1>
     <p class="desc" id="sub">載入中…</p>
+    <details class="verbox" id="ver"></details>
   </section>
   <div class="toolbar">
     <div class="chips" id="grp"></div>
-    <label class="ck"><input type="checkbox" id="weak">加簡報全文弱連結</label>
+    <div class="chips" id="srcs"><button data-s="m" aria-pressed="true">法說</button><button data-s="y" aria-pressed="true">年報</button></div>
+    <label class="ck"><input type="checkbox" id="weak">加弱連結（簡報全文、年報推論）</label>
     <label class="ck"><input type="checkbox" id="cust" checked>顯示國外客戶</label>
     <input type="search" id="q" placeholder="找公司（代號／名稱）" aria-label="找公司">
     <div class="chips" id="tabs"><button data-v="graph" aria-pressed="true">神經圖</button><button data-v="tbl" aria-pressed="false">主題表</button></div>
@@ -164,9 +171,9 @@
       <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#5B8DEF"/></svg>主題（顏色＝大類，大小＝公司數）</span>
       <span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" fill="#C6A15B" transform="rotate(45 7 7) scale(.8) translate(1.7 1.7)"/></svg>國外客戶／平台</span>
       <span><svg width="14" height="14"><circle cx="7" cy="7" r="4" fill="var(--rise)"/></svg><svg width="14" height="14"><circle cx="7" cy="7" r="4" fill="var(--fall)"/></svg>公司（近 5 日漲／跌）</span>
-      <span><svg width="26" height="6"><line x1="0" y1="3" x2="26" y2="3" stroke="#aaa" stroke-width="1"/></svg>法說 memo 提到</span>
-      <span><svg width="26" height="6"><line x1="0" y1="3" x2="26" y2="3" stroke="#aaa" stroke-width="1" stroke-dasharray="2 3"/></svg>只在簡報全文出現</span>
-      <span><svg width="26" height="6"><line x1="0" y1="3" x2="26" y2="3" stroke="#B07CE0" stroke-width="1.4"/></svg>法說點名其他台股</span>
+      <span><svg width="26" height="6"><line x1="0" y1="3" x2="26" y2="3" stroke="#aaa" stroke-width="1"/></svg>法說 memo 或年報原文提到</span>
+      <span><svg width="26" height="6"><line x1="0" y1="3" x2="26" y2="3" stroke="#aaa" stroke-width="1" stroke-dasharray="2 3"/></svg>只在簡報全文出現／年報推論</span>
+      <span><svg width="26" height="6"><line x1="0" y1="3" x2="26" y2="3" stroke="#B07CE0" stroke-width="1.4"/></svg>點名其他台股（法說、年報具名客戶／供應商）</span>
     </div>
     <div class="layout">
       <div class="netwrap"><svg id="net"></svg><div class="zoom"><button id="zi" aria-label="放大">＋</button><button id="zo" aria-label="縮小">－</button><button id="zr" aria-label="重設">⟲</button></div></div>
@@ -176,11 +183,11 @@
   </section>
   <section id="v-tbl" hidden>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>大類</th><th>主題</th><th class="n">公司數</th><th class="n">memo 提到</th><th class="n">今日平均</th><th class="n">5 日平均</th><th>公司（5 日漲最多在前）</th></tr></thead>
+      <thead><tr><th>大類</th><th>主題</th><th class="n">公司數</th><th class="n">法說／年報原文</th><th class="n">今日平均</th><th class="n">5 日平均</th><th>公司（5 日漲最多在前）</th></tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
   </section>
-  <p class="note">資料：公開資訊觀測站法說會簡報與本站法說 memo（每家取最新一份），證交所、櫃買中心每日收盤行情。主題與客戶關鍵字在 config/supply_net.json，可以增修。這是關鍵字比對，不是人工確認的供貨關係；弱連結（虛線）雜訊較多，預設不顯示。</p>
+  <p class="note">資料：公開資訊觀測站法說會簡報與本站法說 memo（每家取最新一份）、年報整理（config/company，逐家讀年報，附頁碼）、觀測站季報、證交所與櫃買中心每日收盤行情。主題與客戶關鍵字在 config/supply_net.json，可以增修。主題是關鍵字比對，不是人工確認的供貨關係；客戶、供應商只連年報寫出名字的，「客戶 A」這類代號不連。弱連結（虛線）雜訊較多，預設不顯示。</p>
 </main>
 <footer class="site"><div class="wrap"><p class="note" style="margin:0">資料僅供參考，不構成投資建議。</p></div></footer>
 <script>
@@ -190,7 +197,7 @@ const sg = (v, d = 1) => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(d);
 const cls = v => v == null ? "flat" : v > 0 ? "up" : v < 0 ? "down" : "flat";
 const PAL = ["#5B8DEF", "#3DB474", "#4FB6C9", "#B07CE0", "#E08A4F", "#E0645A", "#8B95A0"];
 const SVGNS = "http://www.w3.org/2000/svg";
-let J, HUB = {}, GOFF = new Set(), SEL = null, VB = null, BASE = null, NODES = [], EDGES = [];
+let J, HUB = {}, GOFF = new Set(), SOFF = new Set(), SEL = null, VB = null, BASE = null, NODES = [], EDGES = [];
 
 function hubOf(id) {
   if (HUB[id]) return HUB[id];
@@ -198,11 +205,12 @@ function hubOf(id) {
   return null;
 }
 const avg = a => { a = a.filter(v => v != null); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; };
+const skind = l => l[4][0] === "y" ? "y" : "m";
 const co = c => J.cos[c] || [c, "", "", "", "", null, null, null];
 
 function activeLinks() {
   const weak = $("weak").checked, cust = $("cust").checked;
-  return J.links.filter(l => (weak || l[2] === 2) && (cust || !l[1].startsWith("c:")) &&
+  return J.links.filter(l => (weak || l[2] === 2) && (cust || !l[1].startsWith("c:")) && !SOFF.has(skind(l)) &&
     (l[1].startsWith("c:") || l[1].startsWith("s:") || !GOFF.has(HUB[l[1]].g)));
 }
 
@@ -217,7 +225,11 @@ function layout() {
   }
   NODES = [...hubs.values(), ...cos.values()];
   const idx = new Map(NODES.map((n, i) => [n.id, i]));
-  EDGES = L.map(l => { const t = l[1].startsWith("s:") ? l[1].slice(2) : l[1]; return {a: idx.get(l[0]), b: idx.get(t), s: l[2], cc: l[1].startsWith("s:"), l}; });
+  const em = new Map();
+  for (const l of L) { const t = l[1].startsWith("s:") ? l[1].slice(2) : l[1]; const k = l[0] + ">" + t;
+    if (!em.has(k)) em.set(k, {a: idx.get(l[0]), b: idx.get(t), s: l[2], cc: l[1].startsWith("s:"), l, ls: []});
+    const e = em.get(k); e.ls.push(l); if (l[2] > e.s) { e.s = l[2]; e.l = l; } }
+  EDGES = [...em.values()];
   for (const e of EDGES) { NODES[e.a].deg++; NODES[e.b].deg++; }
   // 初始位置：主題排成圓，大類相鄰；公司放在所連主題的重心附近
   const hs = [...hubs.values()].sort((a, b) => (a.gi ?? 99) - (b.gi ?? 99) || b.deg - a.deg);
@@ -288,26 +300,50 @@ function select(i) {
   if (i == null) { svg.classList.remove("focus"); overview(); return; }
   svg.classList.add("focus"); NODES[i].el.classList.add("on", "sel");
   for (const e of EDGES) if (e.a === i || e.b === i) { e.el.classList.add("on"); NODES[e.a].el.classList.add("on"); NODES[e.b].el.classList.add("on"); }
-  NODES[i].kind === "co" ? panelCo(NODES[i].id) : panelHub(i);
+  NODES[i].kind === "co" ? (panelCo(NODES[i].id), bindPeers()) : panelHub(i);
 }
-const evRow = (l, label) => `<div class="ev${l[2] === 1 ? " w" : ""}">${label ? `<b>${esc(label)}</b>${l[2] === 1 ? '<span class="pill">簡報全文</span>' : '<span class="pill s">法說 memo</span>'}<br>` : ""}${esc(l[3])}</div>`;
+function srcPill(l) {
+  const [k, ref] = [l[4].split(":")[0], l[4].slice(l[4].indexOf(":") + 1)];
+  if (k === "m") { const d = co(l[0])[1]; return `<a class="pill s" href="memo.html#s=${esc(l[0])}" style="text-decoration:none">法說 memo${d ? " " + esc(d) : ""}</a>`; }
+  if (k === "t") return '<span class="pill">簡報全文</span>';
+  const lab = {y: "年報", yi: "年報推論", yc: "年報客戶", ys: "年報供應商"}[k] || "年報";
+  return `<span class="pill y" title="${esc(ref)}">${lab}${ref ? " " + esc(ref.replace(/^年報\s*/, "").slice(0, 24)) : ""}</span>`;
+}
+const purity = l => l[5] != null && !l[1].startsWith("s:") && !l[1].startsWith("c:") ? `<span class="pill p" title="年報營收占比裡屬於這個主題的比重">占營收 ${l[5]}%</span>` : "";
+const evRow = (l, label) => `<div class="ev${l[2] === 1 ? " w" : ""}">${label ? `<b>${esc(label)}</b> ` : ""}${srcPill(l)}${purity(l)}<br>${esc(l[3])}</div>`;
 const sname = c => `<span class="sname"><a href="stock.html#s=${esc(c)}">${esc(co(c)[0])}</a> <span class="mono faint">${esc(c)}</span></span>`;
 function panelHub(i) {
   const n = NODES[i];
-  const rows = EDGES.filter(e => e.b === i).map(e => ({c: NODES[e.a].id, l: e.l})).sort((a, b) => (b.l[2] - a.l[2]) || ((co(b.c)[7] ?? -1e9) - (co(a.c)[7] ?? -1e9)));
+  const pu = e => Math.max(...e.ls.map(l => l[5] ?? -1));
+  const rows = EDGES.filter(e => e.b === i).map(e => ({c: NODES[e.a].id, l: e.l, ls: e.ls, p: n.kind === "theme" ? pu(e) : -1})).sort((a, b) => (b.l[2] - a.l[2]) || (b.p - a.p) || ((co(b.c)[7] ?? -1e9) - (co(a.c)[7] ?? -1e9)));
   $("panel").innerHTML = `<span class="tag">${n.kind === "cust" ? "國外客戶／平台" : esc(n.gt)}</span><h3>${esc(n.title)}</h3>
-    <div class="hint">${rows.length} 家公司，memo 提到 ${rows.filter(r => r.l[2] === 2).length} 家；5 日平均 <span class="mono ${cls(n.avg5)}">${sg(n.avg5)}%</span></div>` +
-    rows.map(r => { const c = co(r.c); return `<div class="co-row"><div>${sname(r.c)}${r.l[2] === 2 ? '<span class="pill s">memo</span>' : '<span class="pill">全文</span>'}</div><div class="mono"><span class="${cls(c[6])}">${sg(c[6])}%</span> <span class="faint">5日</span> <span class="${cls(c[7])}">${sg(c[7])}%</span></div>${evRow(r.l)}</div>`; }).join("");
+    <div class="hint">${rows.length} 家公司，法說或年報原文提到 ${rows.filter(r => r.l[2] === 2).length} 家；5 日平均 <span class="mono ${cls(n.avg5)}">${sg(n.avg5)}%</span>。有「占營收」的照純度排前面。</div>` +
+    rows.map(r => { const c = co(r.c); return `<div class="co-row"><div>${sname(r.c)}</div><div class="mono"><span class="${cls(c[6])}">${sg(c[6])}%</span> <span class="faint">5日</span> <span class="${cls(c[7])}">${sg(c[7])}%</span></div>${r.ls.map(l => evRow(l)).join("")}</div>`; }).join("");
 }
 function panelCo(c) {
   const k = co(c); const ls = J.links.filter(l => l[0] === c), inb = J.links.filter(l => l[1] === "s:" + c);
   const lab = t => t.startsWith("s:") ? "點名 " + co(t.slice(2))[0] : (hubOf(t) || {title: t}).title;
   $("panel").innerHTML = `<span class="tag">公司</span><h3>${sname(c)}</h3>
     <div class="mono">${k[5] ?? "–"} <span class="${cls(k[6])}">${sg(k[6])}%</span> <span class="faint">5 日</span> <span class="${cls(k[7])}">${sg(k[7])}%</span></div>
-    ${k[3] ? `<h4>法說 ${esc(k[1])}${k[2] ? "・" + esc(k[2]) : ""}</h4><div>${esc(k[3])}</div><div style="margin-top:4px"><a class="src" href="memo.html#s=${esc(c)}">看完整法說 memo</a></div>` : '<div class="hint" style="margin-top:8px">沒有自己的法說 memo，是被其他公司法說點名。</div>'}
+    ${yrBox(c)}
+    ${k[3] ? `<h4>法說 ${esc(k[1])}${k[2] ? "・" + esc(k[2]) : ""}</h4><div>${esc(k[3])}</div><div style="margin-top:4px"><a class="src" href="memo.html#s=${esc(c)}">看完整法說 memo</a></div>` : (J.yr[c] ? "" : '<div class="hint" style="margin-top:8px">沒有法說 memo 和年報整理，是被其他公司點名。</div>')}
+    ${peerBox(c)}
     <h4>連到的主題／客戶</h4>` + ls.sort((a, b) => b[2] - a[2]).map(l => `<div class="co-row">${evRow(l, lab(l[1]))}</div>`).join("") +
     (inb.length ? `<h4>被誰點名</h4>` + inb.map(l => `<div class="co-row"><div>${sname(l[0])}</div><div></div>${evRow(l)}</div>`).join("") : "");
 }
+function yrBox(c) {
+  const y = J.yr[c]; if (!y) return "";
+  return `<h4>年報整理${y.upd ? "（" + esc(y.upd) + "）" : ""}</h4><div>${esc(y.biz)}</div>${y.chain ? `<div class="hint" style="margin-top:4px">位置：${esc(y.chain)}</div>` : ""}` +
+    (y.top ? `<div style="margin-top:6px">最大客戶 <b>${esc(y.top[0])}</b> 占營收 <span class="mono">${y.top[1]}%</span>${y.n10 > 1 ? `，占 10% 以上的客戶 ${y.n10} 家` : ""}${y.top[1] >= 30 ? ' <span class="pill" style="border-color:var(--rise);color:var(--rise)">客戶集中</span>' : ""}</div>` : "");
+}
+function peerBox(c) {
+  const p = J.peers[c]; if (!p) return "";
+  const T = J.tiers || {};
+  return `<h4>類似股票（${esc(p.tier)} ${esc(T[p.tier] || "")}・毛利率 ${p.gm}%・費用率 ${p.opex}%）</h4>` + (p.peers.length ? p.peers.map(([q, s]) => { const k = co(q), pp = J.peers[q] || {};
+    return `<div class="peer" data-c="${esc(q)}"><div>${sname(q)}</div><div class="mono faint">毛利 ${pp.gm ?? "–"}%・重疊 ${Math.round(s * 100)}%</div><div class="mono ${cls(k[7])}">${sg(k[7])}%</div></div>`; }).join("") : '<div class="hint">找不到夠像的（產業鏈節點重疊太少或財報結構差太多）。</div>') +
+    '<div class="hint" style="margin-top:4px">產業鏈節點重疊＋財報結構（毛利率、費用率、資產/營收）＋法說主題＋年報標籤，每天重算。右邊是 5 日漲跌。</div>';
+}
+function bindPeers() { $("panel").querySelectorAll(".peer").forEach(el => el.onclick = ev => { if (ev.target.closest("a")) return; const q = el.dataset.c; const i = NODES.findIndex(n => n.id === q); i >= 0 ? select(i) : (panelCo(q), bindPeers()); }); }
 function overview() {
   const hubs = NODES.filter(n => n.kind !== "co").sort((a, b) => (b.avg5 ?? -1e9) - (a.avg5 ?? -1e9));
   $("panel").innerHTML = `<span class="tag">總覽</span><h3>主題近 5 日強弱</h3><div class="hint">連到該主題的公司平均。點圖上的圓點或下面的名稱看細節。</div>` +
@@ -318,7 +354,7 @@ function table() {
   const L = J.links.filter(l => !l[1].startsWith("s:"));
   const by = {}; for (const l of L) (by[l[1]] ||= []).push(l);
   const rows = Object.entries(by).map(([t, ls]) => { const h = hubOf(t); const cs = [...new Set(ls.map(l => l[0]))];
-    return {h, n: cs.length, m: ls.filter(l => l[2] === 2).length, d: avg(cs.map(c => co(c)[6])), w: avg(cs.map(c => co(c)[7])), cs: cs.sort((a, b) => (co(b)[7] ?? -1e9) - (co(a)[7] ?? -1e9))}; })
+    return {h, n: cs.length, m: new Set(ls.filter(l => l[2] === 2).map(l => l[0])).size, d: avg(cs.map(c => co(c)[6])), w: avg(cs.map(c => co(c)[7])), cs: cs.sort((a, b) => (co(b)[7] ?? -1e9) - (co(a)[7] ?? -1e9))}; })
     .sort((a, b) => (a.h.gi ?? 99) - (b.h.gi ?? 99) || b.n - a.n);
   $("tb").innerHTML = rows.map(r => `<tr><td class="muted">${esc(r.h.kind === "cust" ? "國外客戶" : r.h.gt)}</td><td><b>${esc(r.h.title)}</b></td><td class="n mono">${r.n}</td><td class="n mono">${r.m}</td><td class="n mono ${cls(r.d)}">${sg(r.d)}%</td><td class="n mono ${cls(r.w)}">${sg(r.w)}%</td><td class="w">${r.cs.slice(0, 14).map(c => `<a href="stock.html#s=${c}" style="text-decoration:none">${esc(co(c)[0])}</a><span class="mono ${cls(co(c)[7])}" style="font-size:11px"> ${sg(co(c)[7], 0)}</span>`).join("、")}${r.cs.length > 14 ? " …" : ""}</td></tr>`).join("");
 }
@@ -347,15 +383,22 @@ function rebuild() { layout(); draw(); overview(); }
   J.groups.forEach((g, gi) => g.themes.forEach(t => HUB[t.id] = {id: t.id, title: t.title, kind: "theme", g: g.id, gi, gt: g.title, color: PAL[gi % PAL.length]}));
   J.cust.forEach(n => { const h = hubOf("c:" + n); h.gi = 98; });
   const nCo = Object.values(J.cos).filter(c => c[4]).length;
-  $("sub").textContent = `從 ${nCo} 家公司最新一份法說會簡報整理：每家公司連到它在法說提到的產業主題、國外客戶與其他台股。資料到 ${J.date || "–"}。`;
+  const st = J.stats || {};
+  $("sub").textContent = `從 ${st.memo ?? nCo} 家公司最新一份法說會，加上 ${st.year ?? 0} 家年報整理：每家公司連到它提到的產業主題、國外客戶與其他台股，點公司看類似股票。行情到 ${J.date || "–"}。`;
+  const V = J.version || {};
+  $("ver").innerHTML = `<summary>版本 <b>${esc(V.no || "")}</b>（${esc(V.date || "")}）・年報整理 ${st.year ?? 0} 家・法說 ${st.memo ?? 0} 家・圖上 ${st.cos ?? 0} 家公司、${st.links ?? 0} 條連線・類似股票 ${st.peers ?? 0} 檔（財報 ${esc((st.fin_q || []).join("～").replace(/～.*～/, "～"))}）</summary>
+    <h4>這版新增</h4><ul>${(V.changes || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    <h4>已知缺口</h4><ul>${(V.gaps || []).map(x => `<li>${esc(x)}</li>`).join("")}${st.manual ? `<li>產業鏈缺漏的標籤有 ${st.manual} 筆手動補（config/industry_manual.csv）</li>` : ""}</ul>
+    <h4>過去版本</h4><ul>${(J.history || []).map(h => `<li>${esc(h.no)}（${esc(h.date)}）${esc(h.text)}</li>`).join("")}</ul>`;
   $("grp").innerHTML = J.groups.map((g, gi) => `<button data-g="${g.id}" aria-pressed="true" style="border-left:3px solid ${PAL[gi % PAL.length]}">${esc(g.title)}</button>`).join("");
   $("grp").querySelectorAll("button").forEach(b => b.onclick = () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); on ? GOFF.delete(b.dataset.g) : GOFF.add(b.dataset.g); rebuild(); });
+  $("srcs").querySelectorAll("button").forEach(b => b.onclick = () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); on ? SOFF.delete(b.dataset.s) : SOFF.add(b.dataset.s); rebuild(); });
   $("weak").onchange = rebuild; $("cust").onchange = rebuild;
   $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { $("tabs").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("v-graph").hidden = b.dataset.v !== "graph"; $("v-tbl").hidden = b.dataset.v !== "tbl"; });
   $("q").addEventListener("change", () => { const q = $("q").value.trim(); if (!q) return;
     const i = NODES.findIndex(n => n.kind === "co" && (n.id === q || co(n.id)[0].includes(q)));
     if (i >= 0) { select(i); const n = NODES[i]; VB = [n.x - BASE[2] / 6, n.y - BASE[3] / 6, BASE[2] / 3, BASE[3] / 3]; setVB(); }
-    else { const c = Object.keys(J.cos).find(c => c === q || J.cos[c][0].includes(q)); c ? panelCo(c) : ($("panel").innerHTML = `<div class="hint">找不到「${esc(q)}」的法說資料（可能沒抓到法說簡報，或在目前的篩選下沒有連結）。</div>`); } });
+    else { const c = Object.keys(J.cos).find(c => c === q || J.cos[c][0].includes(q)); c ? (panelCo(c), bindPeers()) : ($("panel").innerHTML = `<div class="hint">找不到「${esc(q)}」（沒有法說、年報整理，也不在類似股票名單）。</div>`); } });
   table(); rebuild();
   const h = decodeURIComponent(location.hash).match(/s=(\w+)/); if (h) { $("q").value = h[1]; $("q").dispatchEvent(new Event("change")); }
 })();
