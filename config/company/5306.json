@@ -1,0 +1,39 @@
+{
+ "code": "5306",
+ "name": "桂盟",
+ "updated": "2026-12-30",
+ "business": "自行車鏈條（公路車、登山車、BMX）",
+ "chain": "自行車零件",
+ "revenue_mix": [],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "鞍鋼股份",
+   "pct": 19.6,
+   "period": "2025",
+   "src": "年報 p.80"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "自行車",
+   "basis": "原文",
+   "src": "年報 p.68"
+  },
+  {
+   "tag": "鏈條",
+   "basis": "原文",
+   "src": "年報 p.68"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重、客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_5306_20260529F04.pdf",
+  "conf": []
+ }
+}

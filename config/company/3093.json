@@ -1,0 +1,78 @@
+{
+ "code": "3093",
+ "name": "港建*",
+ "updated": "2026-12-30",
+ "business": "PCB 製程設備（AOI、濕製程、壓膜）、電子組裝與光電設備代理及技術服務",
+ "chain": "設備通路（PCB／電子組裝）",
+ "revenue_mix": [
+  {
+   "item": "電子零件、設備及材料",
+   "pct": 92.46,
+   "period": "2025",
+   "src": "年報 p.66"
+  },
+  {
+   "item": "佣金收入",
+   "pct": 3.97,
+   "period": "2025",
+   "src": "年報 p.66"
+  },
+  {
+   "item": "勞務收入+維修收入",
+   "pct": 3.57,
+   "period": "2025",
+   "src": "年報 p.66"
+  }
+ ],
+ "customers": [
+  {
+   "name": "B 客戶",
+   "pct": 50.07,
+   "period": "2025",
+   "src": "年報 p.90"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "己供應商",
+   "pct": 34.6,
+   "period": "2025",
+   "note": "依 WKK JAPAN 比率反推總額，約略",
+   "src": "年報 p.90"
+  },
+  {
+   "name": "丁供應商",
+   "pct": 18.3,
+   "period": "2025",
+   "note": "同上",
+   "src": "年報 p.90"
+  },
+  {
+   "name": "WKK JAPAN（關係人）",
+   "pct": 12.3,
+   "period": "2025",
+   "src": "年報 p.90"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB 設備",
+   "basis": "原文",
+   "src": "年報 p.86"
+  },
+  {
+   "tag": "設備通路",
+   "basis": "推論",
+   "src": "年報 p.66 代理經銷"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3093_20260616F04.pdf",
+  "conf": []
+ }
+}
