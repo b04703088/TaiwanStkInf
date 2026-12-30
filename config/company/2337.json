@@ -1,0 +1,65 @@
+{
+ "code": "2337",
+ "name": "旺宏",
+ "updated": "2026-12-30",
+ "business": "NOR／NAND Flash、ROM，及晶圓代工",
+ "chain": "記憶體 IDM",
+ "revenue_mix": [
+  {
+   "item": "Flash",
+   "pct": 77.55,
+   "period": "2025",
+   "src": "年報 p.89"
+  },
+  {
+   "item": "ROM",
+   "pct": 16.02,
+   "period": "2025",
+   "src": "年報 p.89"
+  },
+  {
+   "item": "Foundry",
+   "pct": 6.43,
+   "period": "2025",
+   "src": "年報 p.89"
+  }
+ ],
+ "customers": [
+  {
+   "name": "甲客戶（關係人）",
+   "pct": 16.16,
+   "period": "2025",
+   "note": "2024 為 21.08%",
+   "src": "年報 p.95"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 供應商（關係人）",
+   "pct": 12.12,
+   "period": "2025",
+   "note": "2024 為 8.06%",
+   "src": "年報 p.95"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "NOR Flash",
+   "basis": "原文",
+   "src": "年報 p.89"
+  },
+  {
+   "tag": "記憶體",
+   "basis": "原文",
+   "src": "年報 p.89"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_2337_20260527F04.pdf",
+  "conf": [
+   "233720261027M001"
+  ]
+ }
+}

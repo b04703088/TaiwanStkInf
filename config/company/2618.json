@@ -1,0 +1,68 @@
+{
+ "code": "2618",
+ "name": "長榮航",
+ "updated": "2026-12-30",
+ "business": "航空客運、貨運，及空廚、地勤、維修等；長榮集團",
+ "chain": "航空運輸",
+ "revenue_mix": [
+  {
+   "item": "客運",
+   "pct": 64,
+   "period": "2025",
+   "src": "年報 p.86"
+  },
+  {
+   "item": "貨運",
+   "pct": 25,
+   "period": "2025",
+   "src": "年報 p.86"
+  },
+  {
+   "item": "其他",
+   "pct": 11,
+   "period": "2025",
+   "src": "年報 p.86"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "台塑石化（燃油）",
+   "pct": 22.95,
+   "period": "2025",
+   "src": "年報 p.94"
+  },
+  {
+   "name": "GE Engine Services",
+   "pct": 13.07,
+   "period": "2025",
+   "src": "年報 p.94"
+  },
+  {
+   "name": "台灣中油",
+   "pct": 10.43,
+   "period": "2025",
+   "src": "年報 p.94"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "航空",
+   "basis": "原文",
+   "src": "年報 p.86"
+  },
+  {
+   "tag": "航空貨運",
+   "basis": "原文",
+   "src": "年報 p.86"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_2618_20260529F04.pdf",
+  "conf": [
+   "261820261125M001"
+  ]
+ }
+}

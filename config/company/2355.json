@@ -1,0 +1,58 @@
+{
+ "code": "2355",
+ "name": "敬鵬",
+ "updated": "2026-12-30",
+ "business": "印刷電路板（單雙面、多層、HDI、厚銅、汽車板），泰國擴產",
+ "chain": "PCB（中游）",
+ "revenue_mix": [
+  {
+   "item": "印刷電路板",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.152"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無占總銷售 10% 以上單一客戶",
+   "pct": null,
+   "period": "2025",
+   "src": "年報 p.197"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "南亞電子材料（昆山）",
+   "pct": 19.11,
+   "period": "2025",
+   "note": "2024 南亞塑膠 17.02%",
+   "src": "年報 p.170"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB",
+   "basis": "原文",
+   "src": "年報 p.152"
+  },
+  {
+   "tag": "車用 PCB",
+   "basis": "原文",
+   "src": "年報 p.159"
+  },
+  {
+   "tag": "泰國產能",
+   "basis": "原文",
+   "src": "年報 p.159"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2355_20260624F04.pdf",
+  "conf": []
+ }
+}

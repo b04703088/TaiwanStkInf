@@ -1,0 +1,44 @@
+{
+ "code": "8021",
+ "name": "尖點",
+ "updated": "2026-12-30",
+ "business": "PCB 鑽針與銑刀（含微尺寸鑽針）、鑽孔加工服務",
+ "chain": "PCB 耗材（上游）",
+ "revenue_mix": [
+  {
+   "item": "精密金屬製品及加工服務",
+   "pct": 97.4,
+   "period": "2025",
+   "src": "年報 p.64"
+  },
+  {
+   "item": "其他",
+   "pct": 2.6,
+   "period": "2025",
+   "src": "年報 p.64"
+  }
+ ],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB 鑽針",
+   "basis": "原文",
+   "src": "年報 p.70"
+  },
+  {
+   "tag": "IC 載板耗材",
+   "basis": "原文",
+   "src": "年報 p.70"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶與供應商表這次沒擷取到"
+ ],
+ "sources": {
+  "annual": "2025_8021_20260526F04.pdf",
+  "conf": []
+ }
+}
