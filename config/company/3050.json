@@ -1,0 +1,59 @@
+{
+ "code": "3050",
+ "name": "鈺德",
+ "updated": "2026-12-30",
+ "business": "光碟片（DVD、CD、BD）製造與文創餐飲",
+ "chain": "光碟／文創",
+ "revenue_mix": [
+  {
+   "item": "其他產品（含文創餐飲）",
+   "pct": 71,
+   "period": "2025",
+   "src": "年報 p.44"
+  },
+  {
+   "item": "光碟產品服務",
+   "pct": 29,
+   "period": "2025",
+   "src": "年報 p.44"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A",
+   "pct": 10.69,
+   "period": "2025",
+   "src": "年報 p.57"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "B",
+   "pct": 11.52,
+   "period": "2025",
+   "src": "年報 p.57"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "光碟",
+   "basis": "原文",
+   "src": "年報 p.44"
+  },
+  {
+   "tag": "餐飲",
+   "basis": "原文",
+   "src": "年報 p.44 文創餐飲"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重為約數",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3050_20260617F04.pdf",
+  "conf": []
+ }
+}

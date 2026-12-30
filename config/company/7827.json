@@ -1,0 +1,40 @@
+{
+ "code": "7827",
+ "name": "漢康-KY創",
+ "updated": "2026-12-30",
+ "business": "癌症免疫新藥開發（HCB101 已授權）",
+ "chain": "新藥",
+ "revenue_mix": [
+  {
+   "item": "HCB101 授權金收入",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.58"
+  }
+ ],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "新藥",
+   "basis": "原文",
+   "src": "年報 p.58"
+  },
+  {
+   "tag": "癌症免疫",
+   "basis": "推論",
+   "src": "年報 p.58 癌症新藥"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "2024 無營收，2025 只有授權金",
+  "客戶、供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_7827_20260521F04.pdf",
+  "conf": []
+ }
+}

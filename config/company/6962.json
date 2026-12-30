@@ -1,0 +1,71 @@
+{
+ "code": "6962",
+ "name": "奕力-KY",
+ "updated": "2026-12-30",
+ "business": "面板驅動 IC（筆電、中小尺寸）與觸控相關 IC",
+ "chain": "IC 設計（驅動 IC）",
+ "revenue_mix": [
+  {
+   "item": "顯示器驅動 IC",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.54"
+  }
+ ],
+ "customers": [
+  {
+   "name": "D 公司",
+   "pct": 11.34,
+   "period": "2025",
+   "src": "年報 p.68"
+  },
+  {
+   "name": "A 公司",
+   "pct": 10.68,
+   "period": "2025",
+   "src": "年報 p.68"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "甲公司",
+   "pct": 29.9,
+   "period": "2025",
+   "src": "年報 p.68"
+  },
+  {
+   "name": "戊公司",
+   "pct": 13.37,
+   "period": "2025",
+   "src": "年報 p.68"
+  },
+  {
+   "name": "乙公司",
+   "pct": null,
+   "period": "2025",
+   "note": "2025 比率被截斷；2024 為 27.40%",
+   "src": "年報 p.68"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.54"
+  },
+  {
+   "tag": "驅動 IC",
+   "basis": "原文",
+   "src": "年報 p.54"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6962_20260618F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "code": "4168",
+ "name": "醣聯",
+ "updated": "2026-12-30",
+ "business": "抗醣抗體 ADC 新藥（GNX1021）、生物相似藥、抗體藥物開發製造服務",
+ "chain": "新藥（ADC）",
+ "revenue_mix": [
+  {
+   "item": "委託技術服務收入",
+   "pct": 72.28,
+   "period": "2025",
+   "src": "年報 p.63"
+  },
+  {
+   "item": "權利金",
+   "pct": 27.72,
+   "period": "2025",
+   "src": "年報 p.63"
+  }
+ ],
+ "customers": [
+  {
+   "name": "MGC",
+   "pct": 36.88,
+   "period": "2025",
+   "src": "年報 p.73"
+  },
+  {
+   "name": "Change Cure",
+   "pct": 32.71,
+   "period": "2025",
+   "note": "名稱依擷取文字",
+   "src": "年報 p.73"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "新藥",
+   "basis": "原文",
+   "src": "年報 p.63"
+  },
+  {
+   "tag": "ADC",
+   "basis": "原文",
+   "src": "年報 p.71"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表名稱斷行，可能不完整",
+  "營收僅 0.38 億",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4168_20260611F04.pdf",
+  "conf": []
+ }
+}
