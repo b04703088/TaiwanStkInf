@@ -1,0 +1,70 @@
+{
+ "code": "4728",
+ "name": "雙美",
+ "updated": "2026-12-30",
+ "business": "膠原蛋白植入劑（醫美）",
+ "chain": "醫美（植入劑）",
+ "revenue_mix": [
+  {
+   "item": "植入劑",
+   "pct": 99.69,
+   "period": "2025",
+   "src": "年報 p.68"
+  },
+  {
+   "item": "其他",
+   "pct": 0.25,
+   "period": "2025",
+   "src": "年報 p.68"
+  },
+  {
+   "item": "保養品",
+   "pct": 0.06,
+   "period": "2025",
+   "src": "年報 p.68"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 客戶",
+   "pct": 10.98,
+   "period": "2025",
+   "src": "年報 p.78"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "必帝",
+   "pct": 23.9,
+   "period": "2025",
+   "src": "年報 p.77"
+  },
+  {
+   "name": "農研院",
+   "pct": 15.82,
+   "period": "2025",
+   "src": "年報 p.77"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "醫美",
+   "basis": "推論",
+   "src": "年報 p.68 膠原蛋白植入劑"
+  },
+  {
+   "tag": "醫療器材",
+   "basis": "原文",
+   "src": "年報 p.68 TFDA 許可證"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4728_20260615F04.pdf",
+  "conf": []
+ }
+}
