@@ -1,0 +1,32 @@
+{
+ "code": "6870",
+ "name": "騰雲",
+ "updated": "2026-12-30",
+ "business": "AI 全方位解決方案：IaaS、PaaS 資料中台、SaaS、AI Agents；智慧販賣機租賃",
+ "chain": "軟體／雲端服務",
+ "revenue_mix": [],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "雲端服務",
+   "basis": "原文",
+   "src": "年報 p.67"
+  },
+  {
+   "tag": "AI 解決方案",
+   "basis": "原文",
+   "src": "年報 p.67"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重、客戶、供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6870_20260528F04.pdf",
+  "conf": []
+ }
+}

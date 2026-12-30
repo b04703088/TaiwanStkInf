@@ -1,0 +1,75 @@
+{
+ "code": "7823",
+ "name": "奧義賽博-KY創",
+ "updated": "2026-12-30",
+ "business": "AI 資安：XCockpit 威脅曝險管理平台（EDR、身分、外部攻擊面）",
+ "chain": "資安軟體",
+ "revenue_mix": [
+  {
+   "item": "軟體訂閱",
+   "pct": 84.28,
+   "period": "2025",
+   "src": "年報 p.62"
+  },
+  {
+   "item": "專案服務",
+   "pct": 15.72,
+   "period": "2025",
+   "src": "年報 p.62"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司（經銷）",
+   "pct": 52.07,
+   "period": "2025",
+   "src": "年報 p.81"
+  },
+  {
+   "name": "B 公司",
+   "pct": 17.06,
+   "period": "2025",
+   "src": "年報 p.81"
+  },
+  {
+   "name": "C 公司",
+   "pct": 13.93,
+   "period": "2025",
+   "src": "年報 p.81"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "S 公司",
+   "pct": 57.06,
+   "period": "2025",
+   "src": "年報 p.81"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "資安",
+   "basis": "原文",
+   "src": "年報 p.62"
+  },
+  {
+   "tag": "AI 資安",
+   "basis": "原文",
+   "src": "年報 p.62"
+  },
+  {
+   "tag": "SaaS 訂閱",
+   "basis": "原文",
+   "src": "年報 p.62"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_7823_20260630F04.pdf",
+  "conf": []
+ }
+}

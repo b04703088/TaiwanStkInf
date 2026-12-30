@@ -1,0 +1,73 @@
+{
+ "code": "6191",
+ "name": "精成科",
+ "updated": "2026-12-30",
+ "business": "PCB 與 EMS 電子製造服務",
+ "chain": "PCB",
+ "revenue_mix": [
+  {
+   "item": "PCB",
+   "pct": 74.93,
+   "period": "2025",
+   "note": "2024 為 63.36%，因新增合併子公司",
+   "src": "年報 p.48"
+  },
+  {
+   "item": "EMS",
+   "pct": 24.28,
+   "period": "2025",
+   "src": "年報 p.48"
+  },
+  {
+   "item": "其他",
+   "pct": 0.79,
+   "period": "2025",
+   "src": "年報 p.48"
+  }
+ ],
+ "customers": [
+  {
+   "name": "甲",
+   "pct": 8.82,
+   "period": "2025",
+   "note": "2024 為 10.66%",
+   "src": "年報 p.54"
+  },
+  {
+   "name": "乙",
+   "pct": 8.81,
+   "period": "2025",
+   "note": "2026Q1 為 13.25%",
+   "src": "年報 p.54"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A",
+   "pct": 10.73,
+   "period": "2025",
+   "src": "年報 p.54"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB",
+   "basis": "原文",
+   "src": "年報 p.48"
+  },
+  {
+   "tag": "EMS 代工",
+   "basis": "原文",
+   "src": "年報 p.48"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6191_20260618F04.pdf",
+  "conf": []
+ }
+}

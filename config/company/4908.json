@@ -1,0 +1,75 @@
+{
+ "code": "4908",
+ "name": "前鼎",
+ "updated": "2026-12-30",
+ "business": "光收發模組（網通、資料傳輸、CATV）；開發 800G DR8、ELSFP 雷射光源",
+ "chain": "光通訊模組",
+ "revenue_mix": [
+  {
+   "item": "光收發模組",
+   "pct": 93.25,
+   "period": "2025",
+   "src": "年報 p.54"
+  },
+  {
+   "item": "其他",
+   "pct": 6.62,
+   "period": "2025",
+   "src": "年報 p.54"
+  }
+ ],
+ "customers": [
+  {
+   "name": "己公司",
+   "pct": 14.75,
+   "period": "2025",
+   "src": "年報 p.64"
+  },
+  {
+   "name": "丙公司",
+   "pct": 12.59,
+   "period": "2025",
+   "src": "年報 p.64"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 公司",
+   "pct": 23.34,
+   "period": "2025",
+   "src": "年報 p.63"
+  },
+  {
+   "name": "Z 公司",
+   "pct": 11.84,
+   "period": "2025",
+   "src": "年報 p.63"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "光通訊模組",
+   "basis": "原文",
+   "src": "年報 p.54"
+  },
+  {
+   "tag": "CPO 光源（ELSFP 研發中）",
+   "basis": "原文",
+   "src": "年報 p.54"
+  },
+  {
+   "tag": "800G 光模組（研發中）",
+   "basis": "原文",
+   "src": "年報 p.54"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4908_20260624F04.pdf",
+  "conf": []
+ }
+}
