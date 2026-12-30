@@ -1,0 +1,103 @@
+[p.1]
+PCL Technologies Inc.
+眾達科技
+(4977.TT)
+2026.12.28
+
+[p.3]
+公司介紹
+眾達科技股份有限公司  中國蘇州廠
+  台北 (總部)
+* 成立日期: 2007.10.16
+* 上市日期: 2013.11.20
+* 資本額: 新台幣 9.10 億元
+* 生產基地:
+  馬來西亞檳城廠
+   眾達光通科技(蘇州)有限公司
+   PCL International Technologies (Penang) Sdn Bhd.
+* 主要產品:
+   高速光收發模組
+   光發射/接收次模組
+   雷射及檢光器元件封裝
+
+[p.4]
+生產基地
+眾達光通科技(蘇州)有限公司
+PCL International Technologies (Penang) Sdn Bhd. (檳城)
+
+[p.5]
+資料中心市場
+ AI is Reshaping the Future of Data Center
+  Source: Precedence, Nov 2026
+
+[p.6]
+超大型資料中心容量分佈
+  4.4GW
+   US X 15
+   APAC X 4
+   EUROPE X 1
+  U.S. Dominance Drivers:
+  Home to 62% of hyper-scale operator HQs
+  and generating ~50% of key cloud market
+  revenue.
+
+[p.7]
+超大型資料中心市場成長
+  Source:
+  Synergy
+  Research
+  Group
+過去 (穩健擴張期, Past +14%)  未來 (AI 爆發期, Future +23%)
+✓ Cloud computing growth  ✓ AI training & inference clusters
+✓ Internet services  ✓ Hyper-scale cloud expansion
+✓ Data explosion  ✓ Edge computing deployment
+
+[p.8]
+Storage Inter-connect Evolution
+儲存互連架構演進
+  Legacy Architecture  Cross-Rack Fabric Extension
+  Modern Architecture
+  Direct CPU Access: NVMe 使用 PCIe Gen 4/5 直連 CPU，延遲從 ms 降至 μs。
+  Cross-Rack Extension: 跨機櫃連接 FC-NVMe 時，升級至 64G/128G 光模組與交換器。
+  64G / 128G 光收發模組: 高速光電轉換，確保伺服器至儲存陣列的端到端傳輸。
+
+[p.9]
+FC-NVMe Optical Upgrades
+FC-NVMe 光收發模組升級
+ 64G/128G 升級: 無需重佈線即可使用 NVMe 全快閃陣列與企業 AI Real-Time RAG。
+ 64G/128G 多模光模組, 850nm: 傳輸距離 70m–100m，具備低功耗與高密度性價比，專
+  攻資料中心內部 AI 伺服器、儲存陣列與交換器間的短距高速互連。
+ 64G / 128G 單模光模組, 1310nm: 傳輸距離 2km–10km，低色散與零掉包確定性延遲，
+  專攻跨樓層、園區骨幹及金融異地備援等長距應用。
+
+[p.10]
+Key Enterprise Use Case
+主要企業應用場景
+  Mission-Critical Demands: 金融、醫療與交通物流皆高度依賴 zero packet loss,
+  sub-100μs latency, and 24/7 不中斷的關鍵資料存取。
+  Secure Enterprise AI & RAG: 透過 FC-NVMe 讓 AI RAG 直接讀取核心資料庫，
+  具“氣隙級”(Air-Gapped) 資安隔離與合規優勢。
+
+[p.11]
+CPO – Co-Packaged Optics
+共同結構光學
+  400G/lane &
+  200G/lane
+  GPU/XPU
+  (16 x 6.4T)
+  Interconnects  400G/lane & GPU/XPU Interconnects
+ Advantages Eliminates Copper Loss, 65%+ Power Savings, Higher Bandwidth
+ Gen 3: 102.4T for Scale-Out Commercial Sampling & Early Ramp
+ Gen 4: 204.8T for Scale-Up R&D & Architecture Pathfinding
+
+[p.12]
+品固 AI 伺服器關鍵機構件
+ 產品價值升級 高毛利 AI 伺服器精密機構件。
+ 長期營收動能 模組化客製化規格，隨 AI 伺服器出貨放量持續貢獻成長。
+
+[p.13]
+財務表現
+ 稅後淨利 (新台幣仟元) 及每股獲利 (新台幣元)
+
+[p.14]
+THANK YOU
