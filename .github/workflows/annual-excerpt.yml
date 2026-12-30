@@ -15,4 +15,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get install -y poppler-utils >/dev/null
-      - run: python -u scripts/annual_excerpt.py ${{ inputs.codes }}
+      - env:
+          CODES: ${{ inputs.codes }}
+        run: python -u scripts/annual_excerpt.py $(echo "$CODES" | tr -cd '0-9A-Za-z ')
