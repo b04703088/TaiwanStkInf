@@ -186,9 +186,12 @@
   <p class="note">
     資料來源：公開資訊觀測站「庫藏股統計彙總表」（上市、上櫃），依董事會決議日整理；每個交易日更新。<br>
     公司要等買回期間結束（或提前執行完畢）才公告實際買回股數與金額，所以「執行中」看不到最終結果；「已申報進度」是公司每買回達已發行股數 2% 或金額 3 億元時的申報加總，實際買到的通常更多，小量買回不會出現。<br>
-    公司派分點：富邦證券網站（MoneyDJ）買回期間的分點買超前 15 名與這些分點的每日進出，跟實際買回張數比對。挑買超至少佔實際買回 10%、
-    買回期間過半天數淨買超、淨賣超那幾天的賣超合計 ≤ 淨買超日買超 15%、賣出 ≤ 買進 35% 的分點，從買超最多的開始加總到實際張數的 85%（超過也算）；
-    吻合度＝分點買超合計 ÷ 實際買回張數，85%～200% 標「高」、60% 以上「中」、30% 以上「低」。買回前 60 天就常買這檔的分點會排除。
+    公司派分點：富邦證券網站（MoneyDJ）買回期間的分點買超前 15 名與這些分點的逐日進出，跟公告的實際買回張數、均價比對。
+    法規限制公司每天最多買計畫張數的 1/3（每天 20 萬股以內不受限），而且最多委託 2 家券商，所以：
+    在每個分點找「連續買進的時段」（頭尾都淨買超、過半天數淨買超、賣超很少、每天淨買超不超過單日上限），
+    單一時段或兩家券商接力，合計張數跟實際張數差 10% 內、估均價（每天成交均價 × 當天買超加權，不是分點實際成交價）跟公告均價差 3% 內才算吻合。
+    張數差 5%、均價差 1.5% 內而且沒有別組分點也吻合標「高」；有別組也吻合或誤差較大標「中」；放寬到張數 25%、均價 6% 才找到的標「低」。
+    買回前 60 天就常買這檔的分點會排除。還沒有逐日資料的計畫看整段期間買超，最多「中」。
     同一分點也有其他客戶，吻合不代表確定，僅供參考；買回張數太少、沒擠進前 15 名的計畫比對不到。<br>
     決議公告：董事會決議買回那則重大訊息的發言日期與時間（2024 年起比對）。09:00 前標「盤前」、09:00～13:30「盤中」、13:30 後「盤後」，
     盤後與休市日公告的要到下一個交易日才會反應。<br>
@@ -230,16 +233,28 @@ const stockCell = r => `<span class="sname">${esc(r.name)}<span class="mono">${e
 const brkNames = r => { const b = BRK[r.code + "|" + r.board_date]; return b ? (b.m || b.live || []).map(x => x[1]).join(" ") : ""; };
 const match = r => !A.q || r.code.startsWith(A.q) || (r.name || "").toLowerCase().includes(A.q)
   || brkNames(r).toLowerCase().includes(A.q) || (CO[r.code] || []).some(a => a[1].toLowerCase().includes(A.q));
-const confTag = c => `<span class="tag ${c === "高" ? "hi" : ""}" title="吻合度：分點買超合計 ÷ 實際買回張數">${c}</span>`;
+const confTag = c => `<span class="tag ${c === "高" ? "hi" : ""}" title="吻合度：分點連續買進時段的買超合計、估均價，跟公告的實際買回張數、均價比">${c}</span>`;
 
 /* 每日進出：[.., 天數, 淨買天數, 淨賣天數] */
 const dayTxt = x => x[5] ? `淨買 ${x[6]}／${x[5]} 天、淨賣 ${x[7]} 天` : "";
 
-/* 已結束：推定分點 */
+/* 已結束：推定分點
+   有逐日資料：m = [bid, 名稱, 時段買超, 買, 賣, 時段交易日, 淨買天數, 淨賣天數, 起日, 迄日, 估均價]，b.px 合計估均價、b.alt 也吻合的別組 */
+const md = d => d ? `${+d.slice(5, 7)}/${+d.slice(8)}` : "";
 function brkDone(r){
   const b = BRK[r.code + "|" + r.board_date];
   if (!b || !b.m) return '<span class="faint">–</span>';
-  const tip = b.m.map(x => `${x[1]}：買 ${x[3].toLocaleString()} 賣 ${x[4].toLocaleString()} 買超 ${x[2].toLocaleString()} 張${x[5] ? `，${dayTxt(x)}` : ""}`).join("\n");
+  if (b.m[0][8]){
+    const tip = [`吻合度 ${b.conf}：張數差 ${(b.qerr * 100).toFixed(1)}%` + (b.perr != null ? `、估均價差 ${(b.perr * 100).toFixed(1)}%` : "（沒有公告均價）"),
+      ...b.m.map(x => `${x[1]} ${x[8]}～${x[9]}：買 ${x[3].toLocaleString()} 賣 ${x[4].toLocaleString()} 買超 ${x[2].toLocaleString()} 張，淨買 ${x[6]}／${x[5]} 天${x[10] ? `，估均價 ${x[10]}` : ""}`),
+      b.px ? `合計估均價 ${b.px}（用每天成交均價估，不是分點實際成交價）；公告均價 ${r.avg_price ?? "–"}` : "",
+      ...(b.alt || []).map(a => `也吻合：${a[0]}`)].filter(Boolean).join("\n");
+    return `<div class="brk" title="${esc(tip)}">${confTag(b.conf)}` + b.m.map(x =>
+      `<div><span style="white-space:nowrap">${esc(x[1])}</span> <span class="mono faint" style="white-space:nowrap">${md(x[8])}～${md(x[9])}・${x[2].toLocaleString()}張</span></div>`).join("")
+      + `<span class="mono faint">${(b.cov * 100).toFixed(0)}%${b.px ? `・估均價 ${Math.round(b.px).toLocaleString()}` : ""}${b.alt && b.alt.length ? "・有別組也吻合" : ""}</span></div>`;
+  }
+  const tip = b.m.map(x => `${x[1]}：買 ${x[3].toLocaleString()} 賣 ${x[4].toLocaleString()} 買超 ${x[2].toLocaleString()} 張${x[5] ? `，${dayTxt(x)}` : ""}`).join("\n")
+    + "\n（還沒有逐日分點資料，看整段買回期間）";
   const withDays = b.m.filter(x => x[5]);
   const minDays = withDays.length ? Math.min(...withDays.map(x => x[6] / x[5])) : null;
   return `<div class="brk" title="${esc(tip)}">${confTag(b.conf)}${b.m.map(x => esc(x[1])).join("、")}
