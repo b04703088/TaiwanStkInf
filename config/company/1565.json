@@ -1,0 +1,66 @@
+{
+ "code": "1565",
+ "name": "精華",
+ "updated": "2026-12-30",
+ "business": "拋棄式隱形眼鏡（日拋、週拋、月拋）",
+ "chain": "隱形眼鏡",
+ "revenue_mix": [
+  {
+   "item": "拋棄式鏡片",
+   "pct": 99.87,
+   "period": "2025",
+   "src": "年報 p.46"
+  },
+  {
+   "item": "其他",
+   "pct": 0.13,
+   "period": "2025",
+   "src": "年報 p.46"
+  }
+ ],
+ "customers": [
+  {
+   "name": "客戶 C",
+   "pct": 26.97,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.57"
+  },
+  {
+   "name": "客戶 G",
+   "pct": 25.52,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.57"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "廠商 A",
+   "pct": 13.15,
+   "period": "2025",
+   "src": "年報 p.56"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "隱形眼鏡",
+   "basis": "原文",
+   "src": "年報 p.46"
+  },
+  {
+   "tag": "醫材",
+   "basis": "推論",
+   "src": "年報 p.46"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_1565_20260609F04.pdf",
+  "conf": []
+ }
+}

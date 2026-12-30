@@ -1,0 +1,64 @@
+{
+ "code": "3630",
+ "name": "新鉅科",
+ "updated": "2026-12-30",
+ "business": "光學鏡頭（筆電、手機、屏下指紋、人臉辨識、IR）",
+ "chain": "光學鏡頭",
+ "revenue_mix": [
+  {
+   "item": "鏡頭製品",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.45"
+  }
+ ],
+ "customers": [
+  {
+   "name": "KH0143",
+   "pct": 17.47,
+   "period": "2025",
+   "src": "年報 p.51"
+  },
+  {
+   "name": "KH0172",
+   "pct": 12.68,
+   "period": "2025",
+   "src": "年報 p.51"
+  },
+  {
+   "name": "KH0124",
+   "pct": 16.52,
+   "period": "2024",
+   "src": "年報 p.51"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "P10173",
+   "pct": 36.65,
+   "period": "2025",
+   "src": "年報 p.51"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "光學鏡頭",
+   "basis": "原文",
+   "src": "年報 p.45"
+  },
+  {
+   "tag": "手機鏡頭",
+   "basis": "原文",
+   "src": "年報 p.45"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3630_20260617F04.pdf",
+  "conf": []
+ }
+}
