@@ -1,0 +1,53 @@
+{
+ "code": "1618",
+ "name": "合機",
+ "updated": "2026-12-30",
+ "business": "交連 PE 電力電纜、塑膠電線、通信與光纖電纜",
+ "chain": "電線電纜",
+ "revenue_mix": [
+  {
+   "item": "交連 PE 電力電纜",
+   "pct": 65.71,
+   "period": "2025",
+   "src": "年報 p.61"
+  },
+  {
+   "item": "其他",
+   "pct": 20.25,
+   "period": "2025",
+   "note": "其餘項目被截斷",
+   "src": "年報 p.61"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 客戶",
+   "pct": 63.53,
+   "period": "2025",
+   "note": "100% 減其他",
+   "src": "年報 p.64"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "電線電纜",
+   "basis": "原文",
+   "src": "年報 p.61"
+  },
+  {
+   "tag": "電力電纜",
+   "basis": "原文",
+   "src": "年報 p.61"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_1618_20260525F04.pdf",
+  "conf": []
+ }
+}

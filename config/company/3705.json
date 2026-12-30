@@ -1,0 +1,69 @@
+{
+ "code": "3705",
+ "name": "永信",
+ "updated": "2026-12-30",
+ "business": "學名藥製劑（神經、抗癌、泌尿等）、原料藥，含美國子公司 CHEMIX",
+ "chain": "製藥",
+ "revenue_mix": [
+  {
+   "item": "製劑販賣",
+   "pct": 81,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "原料販賣",
+   "pct": 19,
+   "period": "2025",
+   "src": "年報 p.56"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 社",
+   "pct": 19.3,
+   "period": "2025",
+   "src": "年報 p.63"
+  },
+  {
+   "name": "B 社",
+   "pct": 10.07,
+   "period": "2025",
+   "src": "年報 p.63"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 社（子公司 CHEMIX INC. 的進貨）",
+   "pct": 52.66,
+   "period": "2025",
+   "src": "年報 p.62"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "製藥",
+   "basis": "原文",
+   "src": "年報 p.56"
+  },
+  {
+   "tag": "學名藥",
+   "basis": "推論",
+   "src": "年報 p.62"
+  },
+  {
+   "tag": "原料藥",
+   "basis": "原文",
+   "src": "年報 p.56"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3705_20260527F04.pdf",
+  "conf": []
+ }
+}
