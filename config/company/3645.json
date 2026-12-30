@@ -1,0 +1,57 @@
+{
+ "code": "3645",
+ "name": "達邁",
+ "updated": "2026-12-30",
+ "business": "聚醯亞胺（PI）薄膜：軟板、可折疊 AMOLED、低介電材料",
+ "chain": "材料（PI 膜）",
+ "revenue_mix": [
+  {
+   "item": "聚醯亞胺薄膜",
+   "pct": 99.78,
+   "period": "2025",
+   "src": "年報 p.79"
+  }
+ ],
+ "customers": [
+  {
+   "name": "甲客戶",
+   "pct": 20.67,
+   "period": "2025",
+   "src": "年報 p.94"
+  },
+  {
+   "name": "GC",
+   "pct": 13.49,
+   "period": "2025",
+   "src": "年報 p.94"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PI 薄膜",
+   "basis": "原文",
+   "src": "年報 p.79"
+  },
+  {
+   "tag": "軟板材料",
+   "basis": "推論",
+   "src": "PI 膜開發低 Dk/Df 等（年報 p.79）"
+  },
+  {
+   "tag": "折疊螢幕材料",
+   "basis": "原文",
+   "src": "年報 p.79"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "主要供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3645_20260626F04.pdf",
+  "conf": []
+ }
+}

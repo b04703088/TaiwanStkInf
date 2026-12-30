@@ -1,0 +1,36 @@
+{
+ "code": "6467",
+ "name": "泰合",
+ "updated": "2026-12-30",
+ "business": "505(b)(2) 新劑型新藥：抗血栓口溶膜 BEQIA 等",
+ "chain": "新藥（505b2）",
+ "revenue_mix": [
+  {
+   "item": "勞務收入",
+   "pct": 99.02,
+   "period": "2025",
+   "note": "營收約 0.08 億",
+   "src": "年報 p.54"
+  }
+ ],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "新藥（505b2）",
+   "basis": "原文",
+   "src": "年報 p.55"
+  }
+ ],
+ "watch": [
+  "BEQIA 已遞交歐盟 EMA 上市申請（年報 p.54）"
+ ],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6467_20260626F04.pdf",
+  "conf": []
+ }
+}
