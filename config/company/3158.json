@@ -1,0 +1,64 @@
+{
+ "code": "3158",
+ "name": "嘉實",
+ "updated": "2026-12-30",
+ "business": "金融資訊系統、券商下單軟體、MoneyDJ 理財網、量化交易平台",
+ "chain": "金融資訊軟體",
+ "revenue_mix": [
+  {
+   "item": "資訊費收入",
+   "pct": 84.81,
+   "period": "2025",
+   "src": "年報 p.98"
+  },
+  {
+   "item": "其他",
+   "pct": 15.19,
+   "period": "2025",
+   "src": "年報 p.98"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.111"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 公司",
+   "pct": 34,
+   "period": "2025",
+   "src": "年報 p.111"
+  },
+  {
+   "name": "C 公司",
+   "pct": 13,
+   "period": "2025",
+   "src": "年報 p.111"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "金融科技",
+   "basis": "推論",
+   "src": "年報 p.98 金融資訊與下單軟體"
+  },
+  {
+   "tag": "軟體",
+   "basis": "原文",
+   "src": "年報 p.98"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3158_20260617F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "code": "2399",
+ "name": "映泰",
+ "updated": "2026-12-30",
+ "business": "電腦主機板、顯示卡、工業電腦（POS 主機板）",
+ "chain": "主機板",
+ "revenue_mix": [
+  {
+   "item": "電腦主機板",
+   "pct": 49,
+   "period": "2025",
+   "src": "年報 p.30"
+  },
+  {
+   "item": "其他",
+   "pct": 24,
+   "period": "2025",
+   "src": "年報 p.30"
+  },
+  {
+   "item": "顯示卡",
+   "pct": 16,
+   "period": "2025",
+   "src": "年報 p.30"
+  },
+  {
+   "item": "工業電腦",
+   "pct": 11,
+   "period": "2025",
+   "src": "年報 p.30"
+  }
+ ],
+ "customers": [
+  {
+   "name": "B",
+   "pct": 10,
+   "period": "2025",
+   "src": "年報 p.36"
+  },
+  {
+   "name": "C",
+   "pct": null,
+   "period": "2024",
+   "note": "2024 為 14%",
+   "src": "年報 p.36"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "W.P.I.C.L",
+   "pct": 24,
+   "period": "2025",
+   "src": "年報 p.36"
+  },
+  {
+   "name": "T. S",
+   "pct": 13,
+   "period": "2025",
+   "src": "年報 p.36"
+  },
+  {
+   "name": "WP",
+   "pct": 11,
+   "period": "2025",
+   "src": "年報 p.36"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "主機板",
+   "basis": "原文",
+   "src": "年報 p.30"
+  },
+  {
+   "tag": "顯示卡",
+   "basis": "原文",
+   "src": "年報 p.30"
+  },
+  {
+   "tag": "工業電腦",
+   "basis": "原文",
+   "src": "年報 p.30"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2399_20260617F04.pdf",
+  "conf": []
+ }
+}

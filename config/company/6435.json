@@ -1,0 +1,75 @@
+{
+ "code": "6435",
+ "name": "大中",
+ "updated": "2026-12-30",
+ "business": "功率半導體 MOSFET（低、中、高壓）、IGBT、功率 IC 設計",
+ "chain": "功率半導體（MOSFET）",
+ "revenue_mix": [
+  {
+   "item": "功率半導體產品",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.76"
+  }
+ ],
+ "customers": [
+  {
+   "name": "辛公司",
+   "pct": 18.68,
+   "period": "2025",
+   "src": "年報 p.91"
+  },
+  {
+   "name": "己公司",
+   "pct": 13.93,
+   "period": "2025",
+   "src": "年報 p.91"
+  },
+  {
+   "name": "乙公司",
+   "pct": 13.39,
+   "period": "2025",
+   "src": "年報 p.91"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "F 公司",
+   "pct": 65.83,
+   "period": "2025",
+   "src": "年報 p.91"
+  },
+  {
+   "name": "Q 公司",
+   "pct": 16.07,
+   "period": "2025",
+   "src": "年報 p.91"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "MOSFET",
+   "basis": "原文",
+   "src": "年報 p.76"
+  },
+  {
+   "tag": "功率半導體",
+   "basis": "原文",
+   "src": "年報 p.76"
+  },
+  {
+   "tag": "IGBT",
+   "basis": "原文",
+   "src": "年報 p.76"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6435_20260626F04.pdf",
+  "conf": []
+ }
+}

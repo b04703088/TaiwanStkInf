@@ -1,0 +1,87 @@
+{
+ "code": "3228",
+ "name": "金麗科",
+ "updated": "2026-12-30",
+ "business": "微控制器（MCU）、x86 相容處理器、網路處理器與 ASIC 設計",
+ "chain": "IC 設計（MCU）",
+ "revenue_mix": [
+  {
+   "item": "微控制器半導體元件",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.52"
+  }
+ ],
+ "customers": [
+  {
+   "name": "戊",
+   "pct": 42,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "name": "甲",
+   "pct": 19,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "name": "乙",
+   "pct": 11,
+   "period": "2025",
+   "src": "年報 p.72"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "C",
+   "pct": 42,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "name": "D",
+   "pct": 29,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "name": "E",
+   "pct": 15,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "name": "B",
+   "pct": 13,
+   "period": "2025",
+   "src": "年報 p.72"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.52"
+  },
+  {
+   "tag": "MCU",
+   "basis": "原文",
+   "src": "年報 p.52"
+  },
+  {
+   "tag": "ASIC",
+   "basis": "原文",
+   "src": "年報 p.52"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3228_20260611F04.pdf",
+  "conf": []
+ }
+}
