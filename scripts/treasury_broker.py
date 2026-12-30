@@ -11,10 +11,11 @@
   2. 單一時段，或兩家不同券商的時段（可接力、可重疊），合計張數跟實際買回張數差 ≤ 10%、
      估均價跟公告均價差 ≤ 3%。分數＝張數誤差＋均價誤差＋時段外同分點又淨買超的張數 ÷ 實際張數 × 0.5
      ＋（1 − 時段買進 ÷ 該分點整段買進）× 0.05（平常就大量進出這檔的大分點，切一小段出來湊巧吻合的機會高）。
-  3. 時段跟組合都是事後挑的，容易湊巧吻合，所以檢查「別組分點」：
-       高：最佳組合張數差 ≤ 5%、均價差 ≤ 1.5%，而且沒有別組分點也吻合（分數差 < 0.03）
-       中：吻合但有別組也吻合、或誤差較大、或沒有公告均價
-       低：都不吻合，但放寬到張數差 25%、均價差 6% 有找到
+  3. 時段跟組合都是事後挑的，容易湊巧吻合。2026-12-30 用 558 個已結束計畫、把實際張數故意改成 0.8 倍／1.25 倍去比對
+     （錯的答案），看各門檻湊巧吻合的比例，訂出：
+       高：分數 ≤ 0.03、張數差 ≤ 10%、均價差 ≤ 3%，而且沒有別組分點分數差不到 0.02（真答案 55%；錯答案 2～3%）
+       中：分數 ≤ 0.06（真答案約 70%；錯答案約 10～15%）
+       低：分數 ≤ 0.15；其餘不列
   沒有逐日資料的計畫（還沒回補）才用下面的整段比對，而且最多「中」。
 
 整段比對（舊作法）
@@ -57,8 +58,9 @@ CAP_TOL = 1.2         # 單日淨買超 ≤ 單日上限 × 這個倍數
 SEG_BUY_DAYS = 0.5    # 時段內淨買超天數 ÷ 交易日 下限
 SEG_SELL = 0.15       # 時段內淨賣超合計 ÷ 淨買超合計 上限
 Q_TOL, PX_TOL = 0.10, 0.03          # 中
-Q_HI, PX_HI, ALT_GAP = 0.05, 0.015, 0.03   # 高
-Q_LO, PX_LO = 0.25, 0.06            # 低
+Q_LO, PX_LO = 0.25, 0.06            # 時段組合的張數、均價誤差上限（超過不列）
+SC_HI, SC_MID, SC_LO = 0.03, 0.06, 0.15   # 分數上限：高／中／低
+ALT_GAP = 0.02        # 別組分點的分數跟最佳差不到這麼多 → 分不出來，最多「中」
 OUT_W = 0.5           # 時段外淨買超的懲罰權重
 CONC_W = 0.05         # 時段買進只佔該分點整段買進一小部分（平常就大量進出這檔的分點）的懲罰權重
 
@@ -224,7 +226,7 @@ def match_segments(p, ser, firm, pre_net, lots):
         sc = qerr + (perr or 0) + sum(g["pen"] for _, g in parts) + 0.02 * (len(parts) - 1)
         k = tuple(sorted(b for b, _ in parts))
         if k not in best or sc < best[k][0]:
-            best[k] = (sc, qerr, perr, parts)
+            best[k] = (sc, qerr, perr, parts, sum(g["out"] for _, g in parts))
 
     bids = list(segs)
     for b in bids:
@@ -235,11 +237,29 @@ def match_segments(p, ser, firm, pre_net, lots):
             a, b = bids[x], bids[y]
             if firm.get(a, a) == firm.get(b, b):
                 continue
-            qs = [g["q"] for g in segs[b]]
+            # 兩段的組合很多（一檔可能上千萬組），這裡直接算分數，只把這對分點最好的一組交給 consider
+            sb = segs[b]
+            qs = [g["q"] for g in sb]
+            top, arg = 9.0, None
             for ga in segs[a]:
-                lo, hi = (1 - Q_LO) * lots - ga["q"], (1 + Q_LO) * lots - ga["q"]
-                for gb in segs[b][bisect_left(qs, lo):bisect_right(qs, hi)]:
-                    consider([(a, ga), (b, gb)])
+                qa, pa, wa, ea = ga["q"], ga["pos"], ga["pos"] * ga["px"] if ga["px"] else 0.0, ga["pen"]
+                ka = ga["pos"] if ga["px"] else 0.0
+                for gb in sb[bisect_left(qs, (1 - Q_LO) * lots - qa):bisect_right(qs, (1 + Q_LO) * lots - qa)]:
+                    sc = abs(qa + gb["q"] - lots) / lots + ea + gb["pen"]
+                    if sc >= top:
+                        continue
+                    if A:
+                        kw = ka + (gb["pos"] if gb["px"] else 0.0)
+                        if kw:
+                            pe = abs((wa + (gb["pos"] * gb["px"] if gb["px"] else 0.0)) / kw - A) / A
+                            if pe > PX_LO:
+                                continue
+                            sc += pe
+                            if sc >= top:
+                                continue
+                    top, arg = sc, (ga, gb)
+            if arg:
+                consider([(a, arg[0]), (b, arg[1])])
     return sorted(best.values(), key=lambda t: t[0])
 
 
@@ -265,19 +285,24 @@ def match_daily(p, win, daily, firm, tds, programs_by_code):
     res = match_segments(p, ser, firm, pre_net, lots)
     if not res:
         return None
-    sc, qerr, perr, parts = res[0]
+    sc, qerr, perr, parts, out = res[0]
     has_px = perr is not None
-    alt = [r for r in res[1:] if r[0] < sc + ALT_GAP and r[1] <= Q_TOL and (r[2] is None or r[2] <= PX_TOL)]
-    if qerr <= Q_TOL and (not has_px or perr <= PX_TOL):
-        conf = "高" if has_px and qerr <= Q_HI and perr <= PX_HI and not alt else "中"
-    else:
+    alt = [r for r in res[1:] if r[0] < sc + ALT_GAP]
+    fits = qerr <= Q_TOL and (not has_px or perr <= PX_TOL)
+    if fits and has_px and sc <= SC_HI and not alt:
+        conf = "高"
+    elif fits and sc <= SC_MID:
+        conf = "中"
+    elif sc <= SC_LO:
         conf = "低"
+    else:
+        return None
     parts = sorted(parts, key=lambda bg: bg[1]["i"])
     m = [_seg_entry(b, names.get(b, b), g, ser[b]) for b, g in parts]
     pw = sum(g["pos"] for _, g in parts if g["px"])
     return {"m": m, "cov": round(sum(g["q"] for _, g in parts) / lots, 3), "conf": conf, "d2": w_in["d2"],
             "px": round(sum(g["pos"] * g["px"] for _, g in parts if g["px"]) / pw, 2) if pw else None,
-            "qerr": round(qerr, 3), "perr": round(perr, 4) if has_px else None,
+            "qerr": round(qerr, 3), "perr": round(perr, 4) if has_px else None, "out": round(out, 3), "sc": round(sc, 3),
             "alt": [["、".join(names.get(b, b) for b, _ in r[3]), round(r[0], 3)] for r in alt[:3]]}
 
 

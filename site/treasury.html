@@ -93,7 +93,7 @@
   .more:hover{color:var(--text); border-color:var(--text-faint);}
   .more[hidden]{display:none;}
   .brk{font-size:12.5px; line-height:1.5;}
-  td.brk-cell{white-space:normal; min-width:11em;}
+  td.brk-cell{white-space:normal; min-width:15em;}
   #active th, #active td{padding-left:10px; padding-right:10px;}
   .brk .tag{margin-right:4px; font-size:11px; padding:0 5px;}
   .tag.hi{border-color:var(--rise); color:var(--rise);}
@@ -240,7 +240,7 @@ const dayTxt = x => x[5] ? `淨買 ${x[6]}／${x[5]} 天、淨賣 ${x[7]} 天` :
 
 /* 已結束：推定分點
    有逐日資料：m = [bid, 名稱, 時段買超, 買, 賣, 時段交易日, 淨買天數, 淨賣天數, 起日, 迄日, 估均價]，b.px 合計估均價、b.alt 也吻合的別組 */
-const md = d => d ? `${+d.slice(5, 7)}/${+d.slice(8)}` : "";
+const mdd = d => d ? `${+d.slice(5, 7)}/${+d.slice(8)}` : "";
 function brkDone(r){
   const b = BRK[r.code + "|" + r.board_date];
   if (!b || !b.m) return '<span class="faint">–</span>';
@@ -250,7 +250,7 @@ function brkDone(r){
       b.px ? `合計估均價 ${b.px}（用每天成交均價估，不是分點實際成交價）；公告均價 ${r.avg_price ?? "–"}` : "",
       ...(b.alt || []).map(a => `也吻合：${a[0]}`)].filter(Boolean).join("\n");
     return `<div class="brk" title="${esc(tip)}">${confTag(b.conf)}` + b.m.map(x =>
-      `<div><span style="white-space:nowrap">${esc(x[1])}</span> <span class="mono faint" style="white-space:nowrap">${md(x[8])}～${md(x[9])}・${x[2].toLocaleString()}張</span></div>`).join("")
+      `<div style="white-space:nowrap">${esc(x[1])} <span class="mono faint">${mdd(x[8])}～${mdd(x[9])}・${x[2].toLocaleString()}張</span></div>`).join("")
       + `<span class="mono faint">${(b.cov * 100).toFixed(0)}%${b.px ? `・估均價 ${Math.round(b.px).toLocaleString()}` : ""}${b.alt && b.alt.length ? "・有別組也吻合" : ""}</span></div>`;
   }
   const tip = b.m.map(x => `${x[1]}：買 ${x[3].toLocaleString()} 賣 ${x[4].toLocaleString()} 買超 ${x[2].toLocaleString()} 張${x[5] ? `，${dayTxt(x)}` : ""}`).join("\n")
