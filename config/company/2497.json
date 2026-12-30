@@ -1,0 +1,77 @@
+{
+ "code": "2497",
+ "name": "怡利電",
+ "updated": "2026-12-30",
+ "business": "抬頭顯示器（HUD/AR HUD）、DMS、車載影音、ADAS、車用充電器",
+ "chain": "車用電子",
+ "revenue_mix": [
+  {
+   "item": "車用電子",
+   "pct": 93.93,
+   "period": "2025",
+   "src": "年報 p.66"
+  },
+  {
+   "item": "其他",
+   "pct": 6.07,
+   "period": "2025",
+   "src": "年報 p.66"
+  }
+ ],
+ "customers": [
+  {
+   "name": "甲客戶",
+   "pct": 14.34,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.73"
+  },
+  {
+   "name": "乙客戶",
+   "pct": 13.2,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.73"
+  },
+  {
+   "name": "丁客戶",
+   "pct": 11.07,
+   "period": "2024",
+   "src": "年報 p.73"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.73"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "車用電子",
+   "basis": "原文",
+   "src": "年報 p.66"
+  },
+  {
+   "tag": "抬頭顯示器",
+   "basis": "原文",
+   "src": "年報 p.66"
+  },
+  {
+   "tag": "ADAS",
+   "basis": "原文",
+   "src": "年報 p.66"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2497_20260617F04.pdf",
+  "conf": []
+ }
+}

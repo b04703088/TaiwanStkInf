@@ -1,0 +1,47 @@
+{
+ "code": "2530",
+ "name": "華建",
+ "updated": "2026-12-30",
+ "business": "住宅大樓開發銷售（台中、桃園）",
+ "chain": "建設",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.98"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A",
+   "pct": 10.09,
+   "period": "2024",
+   "src": "年報 p.97"
+  },
+  {
+   "name": "B",
+   "pct": 10.09,
+   "period": "2024",
+   "src": "年報 p.97"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "建設",
+   "basis": "原文",
+   "src": "年報 p.82"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重未擷取到數字",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2530_20260626F04.pdf",
+  "conf": []
+ }
+}

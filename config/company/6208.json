@@ -1,0 +1,75 @@
+{
+ "code": "6208",
+ "name": "日揚",
+ "updated": "2026-12-30",
+ "business": "真空零組件、Scrubber 節能減廢設備、Pump 維修服務",
+ "chain": "半導體設備零組件",
+ "revenue_mix": [
+  {
+   "item": "商品銷貨收入",
+   "pct": 61,
+   "period": "2025",
+   "src": "年報 p.57"
+  },
+  {
+   "item": "勞務收入",
+   "pct": 38,
+   "period": "2025",
+   "src": "年報 p.57"
+  },
+  {
+   "item": "其他",
+   "pct": 1,
+   "period": "2025",
+   "src": "年報 p.57"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司",
+   "pct": 22,
+   "period": "2025",
+   "src": "年報 p.68"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "甲公司",
+   "pct": 10,
+   "period": "2025",
+   "src": "年報 p.68"
+  },
+  {
+   "name": "乙公司",
+   "pct": 10,
+   "period": "2025",
+   "src": "年報 p.68"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "半導體設備零組件",
+   "basis": "推論",
+   "src": "年報 p.57 真空零組件"
+  },
+  {
+   "tag": "真空設備",
+   "basis": "原文",
+   "src": "年報 p.57"
+  },
+  {
+   "tag": "Scrubber",
+   "basis": "原文",
+   "src": "年報 p.57"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6208_20260526F04.pdf",
+  "conf": []
+ }
+}
