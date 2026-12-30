@@ -33,10 +33,10 @@ def download(code, fn):
     p = Path(f"/tmp/{fn}"); p.write_bytes(b); return p
 
 KEYS = [
+    ("客戶供應商", r"((百分之十|10%|10％).{0,30}(客戶|供應商|廠商)|(進|銷)貨.{0,10}(百分之十|10%|10％)|主要(進|銷)貨(客戶|廠商))"),
     ("營業比重", r"(主要(產品|商品).{0,20}(營業|營收)?比重|營業比重|營收比重|主要業務.{0,6}比重)"),
     ("產業鏈", r"(上、?中、?下游|上中下游)"),
     ("原料", r"主要原(物)?料.{0,6}(之)?供應"),
-    ("客戶供應商", r"(主要進銷貨客戶|進貨總額百分之十|銷貨總額百分之十|主要進貨廠商|主要銷貨客戶|占.{0,4}(進|銷)貨總額.{0,4}10%)"),
     ("主要產品用途", r"主要產品之重要用途|重要用途及產製過程"),
 ]
 def excerpt(code, fn, pdf):
@@ -47,15 +47,15 @@ def excerpt(code, fn, pdf):
     for name, pat in KEYS:
         hits = [i for i, pg in enumerate(pages) if re.search(pat, re.sub(r"\s+", "", pg))]
         # 跳過目錄頁（前 8 頁）
-        hits = [i for i in hits if i > 8][:3]
+        hits = [i for i in hits if i > 8][:3 if name == "客戶供應商" else 2]
         for i in hits:
             for j in (i, i + 1):
                 if j in used or j >= len(pages): continue
                 used.add(j)
                 pg = re.sub(r"[ \t]{3,}", "  ", pages[j]).strip()
-                out.append(f"\n## [{name}] p.{j+1}\n{pg[:3500]}\n")
+                out.append(f"\n## [{name}] p.{j+1}\n{pg[:4500]}\n")
     s = "".join(out)
-    (OUT / f"{code}.txt").write_text(s[:30000], encoding="utf-8")
+    (OUT / f"{code}.txt").write_text(s[:45000], encoding="utf-8")
     return len(s)
 
 for code in sys.argv[1:]:
