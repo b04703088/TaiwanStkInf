@@ -1,0 +1,76 @@
+{
+ "code": "2030",
+ "name": "彰源",
+ "updated": "2026-12-30",
+ "business": "不銹鋼管（配管用、構造用）與不銹鋼捲板",
+ "chain": "鋼鐵（不銹鋼管）",
+ "revenue_mix": [
+  {
+   "item": "不銹鋼管",
+   "pct": 88.84,
+   "period": "2025",
+   "src": "年報 p.101"
+  },
+  {
+   "item": "不銹鋼捲板",
+   "pct": 10.87,
+   "period": "2025",
+   "src": "年報 p.101"
+  },
+  {
+   "item": "其他",
+   "pct": 0.29,
+   "period": "2025",
+   "src": "年報 p.101"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.107"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "AAB",
+   "pct": 26.76,
+   "period": "2025",
+   "src": "年報 p.107"
+  },
+  {
+   "name": "CAA",
+   "pct": 15.79,
+   "period": "2025",
+   "src": "年報 p.107"
+  },
+  {
+   "name": "AAD",
+   "pct": 11.26,
+   "period": "2025",
+   "src": "年報 p.107"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "不銹鋼",
+   "basis": "原文",
+   "src": "年報 p.101"
+  },
+  {
+   "tag": "鋼管",
+   "basis": "原文",
+   "src": "年報 p.101"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2030_20260527F04.pdf",
+  "conf": []
+ }
+}

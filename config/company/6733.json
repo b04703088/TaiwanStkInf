@@ -1,0 +1,52 @@
+{
+ "code": "6733",
+ "name": "博晟生醫",
+ "updated": "2026-12-30",
+ "business": "骨骼與軟骨修復複合醫材（OIF/β-TCP 骨材、RevoCart 軟骨修復）與藥品",
+ "chain": "再生醫材",
+ "revenue_mix": [
+  {
+   "item": "藥品及醫療器材",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.66"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "杏林新生製藥",
+   "pct": 72.09,
+   "period": "2025",
+   "src": "年報 p.86"
+  },
+  {
+   "name": "裕利",
+   "pct": 10.16,
+   "period": "2025",
+   "src": "年報 p.86"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "醫療器材",
+   "basis": "原文",
+   "src": "年報 p.66"
+  },
+  {
+   "tag": "再生醫療",
+   "basis": "推論",
+   "src": "年報 p.66 骨骼軟骨修復"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取完整",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6733_20260527F04.pdf",
+  "conf": []
+ }
+}
