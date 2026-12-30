@@ -1,0 +1,88 @@
+{
+ "code": "6129",
+ "name": "普誠",
+ "updated": "2026-12-30",
+ "business": "TFT 顯示驅動 IC、馬達驅動 IC、遙控與微控制器 IC",
+ "chain": "IC 設計（驅動）",
+ "revenue_mix": [
+  {
+   "item": "積體電路產品",
+   "pct": 99.48,
+   "period": "2025",
+   "src": "年報 p.50"
+  },
+  {
+   "item": "其他",
+   "pct": 0.52,
+   "period": "2025",
+   "src": "年報 p.50"
+  }
+ ],
+ "customers": [
+  {
+   "name": "C16",
+   "pct": 18.68,
+   "period": "2025",
+   "src": "年報 p.60"
+  },
+  {
+   "name": "C22",
+   "pct": 10.34,
+   "period": "2025",
+   "src": "年報 p.60"
+  },
+  {
+   "name": "C20",
+   "pct": 10.34,
+   "period": "2025",
+   "src": "年報 p.60"
+  },
+  {
+   "name": "C6",
+   "pct": 12.24,
+   "period": "2024",
+   "src": "年報 p.60"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "V9",
+   "pct": 12.84,
+   "period": "2025",
+   "src": "年報 p.60"
+  },
+  {
+   "name": "V11",
+   "pct": 10.3,
+   "period": "2025",
+   "src": "年報 p.60"
+  },
+  {
+   "name": "V2",
+   "pct": 11.88,
+   "period": "2024",
+   "src": "年報 p.60"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "推論",
+   "src": "年報 p.50"
+  },
+  {
+   "tag": "驅動 IC",
+   "basis": "原文",
+   "src": "年報 p.50 TFT 驅動 IC"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6129_20260616F04.pdf",
+  "conf": []
+ }
+}
