@@ -1,0 +1,92 @@
+{
+ "code": "3260",
+ "name": "威剛",
+ "updated": "2026-12-30",
+ "business": "記憶體模組（DRAM 模組、SSD、記憶卡、隨身碟）與利基型 DRAM IC 銷售",
+ "chain": "記憶體模組（中游），向原廠採購 DRAM／NAND",
+ "revenue_mix": [
+  {
+   "item": "DRAM 產品",
+   "pct": 60.73,
+   "period": "2025",
+   "note": "2024 為 46.84%",
+   "src": "年報 p.83"
+  },
+  {
+   "item": "Flash 產品及其他",
+   "pct": 39.27,
+   "period": "2025",
+   "src": "年報 p.83"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A21",
+   "pct": 8.88,
+   "period": "2025",
+   "note": "關係人；無客戶達 10%",
+   "src": "年報 p.96"
+  },
+  {
+   "name": "A17",
+   "pct": 6.91,
+   "period": "2025",
+   "src": "年報 p.96"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "B11",
+   "pct": 23.81,
+   "period": "2025",
+   "note": "2024 為 21.15%",
+   "src": "年報 p.95"
+  },
+  {
+   "name": "B02",
+   "pct": 22.52,
+   "period": "2025",
+   "note": "2024 為 16.90%",
+   "src": "年報 p.95"
+  },
+  {
+   "name": "B19",
+   "pct": 5.72,
+   "period": "2025",
+   "note": "2024 為 23.21%",
+   "src": "年報 p.95"
+  },
+  {
+   "name": "DRAM／Flash IC：台灣海力士、至上、美光、聯強等",
+   "pct": null,
+   "period": "",
+   "src": "年報 p.95"
+  }
+ ],
+ "products": [
+  "DRAM 模組（含伺服器、AI PC）",
+  "SSD（PCIe Gen4/Gen5）",
+  "利基型 DRAM IC"
+ ],
+ "tags": [
+  {
+   "tag": "HBM／記憶體（模組）",
+   "basis": "原文",
+   "src": "年報 p.83"
+  },
+  {
+   "tag": "利基型 DRAM（DDR4）",
+   "basis": "原文",
+   "src": "年報 p.94"
+  }
+ ],
+ "watch": [
+  "2026Q3 毛利率從 42.1% 降到 35.9%（法說 2026-11-06）"
+ ],
+ "sources": {
+  "annual": "2025_3260_20260522F04.pdf",
+  "conf": [
+   "326020261106M001"
+  ]
+ }
+}

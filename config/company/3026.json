@@ -1,0 +1,84 @@
+{
+ "code": "3026",
+ "name": "禾伸堂",
+ "updated": "2026-12-30",
+ "business": "被動元件（自製 MLCC 與代理電容）、主動元件代理（Microchip、SIMCom 等）、系統模組",
+ "chain": "被動元件製造＋電子零件代理通路",
+ "revenue_mix": [
+  {
+   "item": "被動元件",
+   "pct": 42,
+   "period": "2025",
+   "src": "年報 p.73"
+  },
+  {
+   "item": "主動元件",
+   "pct": 23,
+   "period": "2025",
+   "src": "年報 p.73"
+  },
+  {
+   "item": "系統模組",
+   "pct": 14,
+   "period": "2025",
+   "src": "年報 p.73"
+  },
+  {
+   "item": "其他",
+   "pct": 21,
+   "period": "2025",
+   "src": "年報 p.73"
+  },
+  {
+   "item": "被動元件中 AI 應用",
+   "pct": 35,
+   "period": "2026Q3",
+   "src": "法說 2026-11-10"
+  }
+ ],
+ "customers": [
+  {
+   "name": "近二年無占銷貨 10% 以上客戶",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.82"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "電容：AIC、Nichicon；IC：Microchip、SIMCom",
+   "pct": null,
+   "period": "",
+   "src": "年報 p.81"
+  }
+ ],
+ "products": [
+  "高容／高壓 MLCC",
+  "代理 IC",
+  "系統模組"
+ ],
+ "tags": [
+  {
+   "tag": "被動元件（MLCC）",
+   "basis": "原文",
+   "src": "年報 p.73"
+  },
+  {
+   "tag": "電子通路",
+   "basis": "原文",
+   "src": "年報 p.81"
+  },
+  {
+   "tag": "AI 伺服器（MLCC）",
+   "basis": "原文",
+   "src": "法說 2026-11-10：AI 應用占被動元件營收 35%"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_3026_20260525F04.pdf",
+  "conf": [
+   "302620261110M001"
+  ]
+ }
+}
