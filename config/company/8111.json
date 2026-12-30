@@ -1,0 +1,58 @@
+{
+ "code": "8111",
+ "name": "立碁",
+ "updated": "2026-12-30",
+ "business": "LED 模組、IC 產品，另有半導體雷射與光電感測器",
+ "chain": "LED／光電元件",
+ "revenue_mix": [
+  {
+   "item": "LED 模組產品",
+   "pct": 55.55,
+   "period": "2025",
+   "src": "年報 p.64"
+  },
+  {
+   "item": "IC 產品及其他",
+   "pct": 23.13,
+   "period": "2025",
+   "src": "年報 p.64"
+  },
+  {
+   "item": "其他產品",
+   "pct": 21.32,
+   "period": "2025",
+   "src": "年報 p.64"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "甲公司",
+   "pct": 14.61,
+   "period": "2025",
+   "src": "年報 p.80"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "LED",
+   "basis": "原文",
+   "src": "年報 p.64"
+  },
+  {
+   "tag": "光電感測器",
+   "basis": "原文",
+   "src": "年報 p.65"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8111_20260529F04.pdf",
+  "conf": []
+ }
+}

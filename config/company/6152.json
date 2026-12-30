@@ -1,0 +1,66 @@
+{
+ "code": "6152",
+ "name": "百一",
+ "updated": "2026-12-30",
+ "business": "數位機上盒、LNB 降頻器、數位頭端、IP 電話與閘道器",
+ "chain": "網通（衛星接收／機上盒）",
+ "revenue_mix": [
+  {
+   "item": "數位通訊產品",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.60"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司",
+   "pct": 57.36,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "name": "B 公司",
+   "pct": null,
+   "period": "2024",
+   "note": "2024 為 15.68%",
+   "src": "年報 p.72"
+  },
+  {
+   "name": "C 公司",
+   "pct": null,
+   "period": "2024",
+   "note": "2024 為 18.31%",
+   "src": "年報 p.72"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 公司",
+   "pct": 29.85,
+   "period": "2025",
+   "src": "年報 p.72"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "機上盒",
+   "basis": "原文",
+   "src": "年報 p.60"
+  },
+  {
+   "tag": "衛星通訊",
+   "basis": "原文",
+   "src": "年報 p.60 LNB"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6152_20260611F04.pdf",
+  "conf": []
+ }
+}

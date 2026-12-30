@@ -1,0 +1,72 @@
+{
+ "code": "3714",
+ "name": "富采",
+ "updated": "2026-12-30",
+ "business": "LED 磊晶片與晶粒、封裝與模組",
+ "chain": "LED（上中游）",
+ "revenue_mix": [
+  {
+   "item": "晶粒／晶片",
+   "pct": 61.39,
+   "period": "2025",
+   "src": "年報 p.92"
+  },
+  {
+   "item": "封裝及模組",
+   "pct": 34.69,
+   "period": "2025",
+   "src": "年報 p.92"
+  },
+  {
+   "item": "其他",
+   "pct": 3.92,
+   "period": "2025",
+   "src": "年報 p.92"
+  }
+ ],
+ "customers": [
+  {
+   "name": "乙客戶",
+   "pct": 14.23,
+   "period": "2025",
+   "src": "年報 p.116"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "C 供應商",
+   "pct": 17.13,
+   "period": "2025",
+   "src": "年報 p.116"
+  },
+  {
+   "name": "B 供應商",
+   "pct": 10.49,
+   "period": "2025",
+   "src": "年報 p.116"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "LED",
+   "basis": "原文",
+   "src": "年報 p.92"
+  },
+  {
+   "tag": "LED 磊晶",
+   "basis": "原文",
+   "src": "年報 p.92"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo（只有新聞摘要）"
+ ],
+ "sources": {
+  "annual": "2025_3714_20260526F04.pdf",
+  "conf": [
+   "371420261106M001"
+  ]
+ }
+}

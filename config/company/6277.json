@@ -1,0 +1,64 @@
+{
+ "code": "6277",
+ "name": "宏正",
+ "updated": "2026-12-30",
+ "business": "KVM 等 IT 架構管理方案、專業影音切換與延長設備",
+ "chain": "KVM／影音設備",
+ "revenue_mix": [
+  {
+   "item": "IT 架構管理解決方案",
+   "pct": 62.62,
+   "period": "2025",
+   "src": "年報 p.79"
+  },
+  {
+   "item": "其他",
+   "pct": 21.64,
+   "period": "2025",
+   "src": "年報 p.79"
+  },
+  {
+   "item": "視訊產品",
+   "pct": 15.74,
+   "period": "2025",
+   "src": "年報 p.79"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.104"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.104"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "KVM",
+   "basis": "推論",
+   "src": "年報 p.79 IT 架構管理（連接、控制、管理）"
+  },
+  {
+   "tag": "專業影音",
+   "basis": "原文",
+   "src": "年報 p.79"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6277_20260525F04.pdf",
+  "conf": []
+ }
+}

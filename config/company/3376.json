@@ -1,0 +1,62 @@
+{
+ "code": "3376",
+ "name": "新日興",
+ "updated": "2026-12-30",
+ "business": "筆電、平板、折疊手機用樞紐，MIM 與車銑件",
+ "chain": "樞紐（軸承）",
+ "revenue_mix": [
+  {
+   "item": "樞紐產品",
+   "pct": 96,
+   "period": "2025",
+   "src": "年報 p.65"
+  },
+  {
+   "item": "MIM",
+   "pct": 2,
+   "period": "2025",
+   "src": "年報 p.65"
+  },
+  {
+   "item": "車銑製件",
+   "pct": 1,
+   "period": "2025",
+   "src": "年報 p.65"
+  },
+  {
+   "item": "其他",
+   "pct": 1,
+   "period": "2025",
+   "src": "年報 p.65"
+  }
+ ],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "樞紐",
+   "basis": "原文",
+   "src": "年報 p.65"
+  },
+  {
+   "tag": "折疊手機",
+   "basis": "原文",
+   "src": "年報 p.79"
+  },
+  {
+   "tag": "MIM",
+   "basis": "原文",
+   "src": "年報 p.65"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表數字未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3376_20260609F04.pdf",
+  "conf": []
+ }
+}
