@@ -1,0 +1,81 @@
+{
+ "code": "4306",
+ "name": "炎洲",
+ "updated": "2026-12-30",
+ "business": "OPP 膠帶、包材、BOPP/PVC/PE 薄膜、房產",
+ "chain": "塑膠（膠帶薄膜）",
+ "revenue_mix": [
+  {
+   "item": "膠帶",
+   "pct": 64,
+   "period": "2025",
+   "src": "年報 p.87"
+  },
+  {
+   "item": "包材",
+   "pct": 14,
+   "period": "2025",
+   "src": "年報 p.87"
+  },
+  {
+   "item": "房產事業",
+   "pct": 8,
+   "period": "2025",
+   "src": "年報 p.87"
+  },
+  {
+   "item": "薄膜",
+   "pct": 7,
+   "period": "2025",
+   "src": "年報 p.87"
+  },
+  {
+   "item": "其他",
+   "pct": 7,
+   "period": "2025",
+   "src": "年報 p.87"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.98"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.98"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "膠帶",
+   "basis": "原文",
+   "src": "年報 p.87"
+  },
+  {
+   "tag": "塑膠薄膜",
+   "basis": "原文",
+   "src": "年報 p.87"
+  },
+  {
+   "tag": "建設",
+   "basis": "原文",
+   "src": "年報 p.87 房產事業"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4306_20260623F04.pdf",
+  "conf": []
+ }
+}

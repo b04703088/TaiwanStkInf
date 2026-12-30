@@ -1,0 +1,46 @@
+{
+ "code": "2102",
+ "name": "泰豐",
+ "updated": "2026-12-30",
+ "business": "汽車、商用車輪胎",
+ "chain": "輪胎",
+ "revenue_mix": [
+  {
+   "item": "輪胎",
+   "pct": 91,
+   "period": "2025",
+   "src": "年報 p.55"
+  },
+  {
+   "item": "其他",
+   "pct": 9,
+   "period": "2025",
+   "src": "年報 p.55"
+  }
+ ],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "輪胎",
+   "basis": "原文",
+   "src": "年報 p.55"
+  },
+  {
+   "tag": "汽車零組件",
+   "basis": "推論",
+   "src": "年報 p.58"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶、供應商表未擷取到",
+  "營業比重年度推定為 2025",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2102_20260520F04.pdf",
+  "conf": []
+ }
+}

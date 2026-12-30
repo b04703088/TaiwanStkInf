@@ -1,0 +1,82 @@
+{
+ "code": "7584",
+ "name": "樂意",
+ "updated": "2026-12-30",
+ "business": "線上遊戲代理發行（封印者、新王者之劍、巨商等）與 IP 授權",
+ "chain": "遊戲",
+ "revenue_mix": [
+  {
+   "item": "遊戲收入",
+   "pct": 94.99,
+   "period": "2025",
+   "src": "年報 p.39"
+  },
+  {
+   "item": "IP 授權收入",
+   "pct": 3.44,
+   "period": "2025",
+   "src": "年報 p.39"
+  },
+  {
+   "item": "代操收入",
+   "pct": 0.91,
+   "period": "2025",
+   "src": "年報 p.39"
+  },
+  {
+   "item": "其他",
+   "pct": 0.66,
+   "period": "2025",
+   "src": "年報 p.39"
+  }
+ ],
+ "customers": [
+  {
+   "name": "智冠",
+   "pct": 65.29,
+   "period": "2025",
+   "src": "年報 p.52"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "智冠",
+   "pct": 18.78,
+   "period": "2025",
+   "src": "年報 p.51"
+  },
+  {
+   "name": "Smilegate",
+   "pct": 16.37,
+   "period": "2025",
+   "src": "年報 p.51"
+  },
+  {
+   "name": "AK",
+   "pct": 11.75,
+   "period": "2025",
+   "src": "年報 p.51"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "遊戲",
+   "basis": "原文",
+   "src": "年報 p.39"
+  },
+  {
+   "tag": "智冠供應鏈",
+   "basis": "原文",
+   "src": "年報 p.52 主要客戶智冠"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_7584_20260528F04.pdf",
+  "conf": []
+ }
+}
