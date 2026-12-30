@@ -1,0 +1,32 @@
+{
+ "code": "2454", "name": "聯發科", "updated": "2026-12-30",
+ "business": "IC 設計：手機、Wi-Fi、智慧電視、平板／Chromebook、AIoT、PON、電源管理、車用晶片，以及消費性與企業級客製化晶片（ASIC）",
+ "chain": "上游 IC 設計（無晶圓廠），晶圓委外代工",
+ "revenue_mix": [
+  {"item": "晶片", "pct": 98.22, "period": "2025", "src": "年報 p.65"},
+  {"item": "其他（技術服務、授權）", "pct": 1.78, "period": "2025", "src": "年報 p.65"},
+  {"item": "Smart Edge Platforms（含 ASIC）", "pct": 58, "period": "2026Q3", "src": "法說 2026-10-30"},
+  {"item": "手機", "pct": 37, "period": "2026Q3", "src": "法說 2026-10-30"},
+  {"item": "Power IC", "pct": 5, "period": "2026Q3", "src": "法說 2026-10-30"}
+ ],
+ "customers": [
+  {"name": "客戶 A", "pct": 15.49, "period": "2025", "src": "年報 p.75"},
+  {"name": "客戶 B", "pct": 12.07, "period": "2025", "src": "年報 p.75"},
+  {"name": "客戶 C", "pct": 11.38, "period": "2025", "src": "年報 p.75"}
+ ],
+ "suppliers": [
+  {"name": "廠商 A", "pct": 70.57, "period": "2025", "src": "年報 p.74"},
+  {"name": "台積電、聯電、GlobalFoundries", "pct": null, "period": "", "note": "年報列為主要晶圓供應商", "src": "年報 p.74"}
+ ],
+ "products": ["行動通訊晶片", "Wi-Fi 6/7/8", "智慧電視晶片", "平板／Chromebook", "AIoT", "藍牙音訊", "PON／10G-PON", "客製化晶片 ASIC（含企業級 AI 加速器）", "電源管理", "車用晶片（與輝達合作）"],
+ "tags": [
+  {"tag": "IC設計", "basis": "原文", "src": "年報 p.65"},
+  {"tag": "手機晶片", "basis": "原文", "src": "年報 p.65"},
+  {"tag": "ASIC／客製晶片", "basis": "原文", "src": "年報 p.66 新一代企業級 AI 加速器 ASIC"},
+  {"tag": "網通晶片（Wi-Fi／PON）", "basis": "原文", "src": "年報 p.65"},
+  {"tag": "車用電子", "basis": "原文", "src": "年報 p.72"},
+  {"tag": "台積電供應鏈（客戶端）", "basis": "原文", "src": "年報 p.74 主要晶圓供應商"}
+ ],
+ "watch": ["2026Q3 Smart Edge（含 ASIC）QoQ +20%、手機 YoY −17%；Q4 毛利率指引降至 45%，ASIC 毛利率低於手機（法說 2026-10-30）"],
+ "sources": {"annual": "2025_2454_20260529F04.pdf", "conf": ["245420261030M001"]}
+}
