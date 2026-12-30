@@ -1,0 +1,101 @@
+{
+ "code": "3664",
+ "name": "安瑞-KY",
+ "updated": "2026-12-30",
+ "business": "網路安全設備：SSL VPN、ADC 應用交付、超融合 N-HCI",
+ "chain": "資安",
+ "revenue_mix": [
+  {
+   "item": "SSL VPN",
+   "pct": 36.71,
+   "period": "2025",
+   "src": "年報 p.53"
+  },
+  {
+   "item": "N-HCI／NFP",
+   "pct": 17.99,
+   "period": "2025",
+   "src": "年報 p.53"
+  },
+  {
+   "item": "ADC",
+   "pct": 11.7,
+   "period": "2025",
+   "src": "年報 p.53"
+  },
+  {
+   "item": "ASF",
+   "pct": 2.75,
+   "period": "2025",
+   "src": "年報 p.53"
+  },
+  {
+   "item": "NTB",
+   "pct": 0.75,
+   "period": "2025",
+   "src": "年報 p.53"
+  }
+ ],
+ "customers": [
+  {
+   "name": "RDT",
+   "pct": 22.5,
+   "period": "2025",
+   "src": "年報 p.69"
+  },
+  {
+   "name": "NIP",
+   "pct": 21.8,
+   "period": "2025",
+   "src": "年報 p.69"
+  },
+  {
+   "name": "HA",
+   "pct": 11.47,
+   "period": "2025",
+   "src": "年報 p.69"
+  },
+  {
+   "name": "FS",
+   "pct": 12.35,
+   "period": "2024",
+   "src": "年報 p.69"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "CA（實質關係人）",
+   "pct": 26.11,
+   "period": "2025",
+   "src": "年報 p.68"
+  },
+  {
+   "name": "AT",
+   "pct": 26.53,
+   "period": "2024",
+   "src": "年報 p.68"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "資安",
+   "basis": "原文",
+   "src": "年報 p.53 網絡安全"
+  },
+  {
+   "tag": "網通設備",
+   "basis": "推論",
+   "src": "年報 p.53"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重表其餘品項被截斷",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3664_20260624F04.pdf",
+  "conf": []
+ }
+}
