@@ -1,0 +1,83 @@
+{
+ "code": "5478",
+ "name": "智冠",
+ "updated": "2026-12-30",
+ "business": "MyCard 數位點數通路、遊戲營運與授權",
+ "chain": "遊戲／數位點數",
+ "revenue_mix": [
+  {
+   "item": "勞務收入",
+   "pct": 82.11,
+   "period": "2025",
+   "src": "年報 p.78"
+  },
+  {
+   "item": "商品銷售收入",
+   "pct": 8.47,
+   "period": "2025",
+   "src": "年報 p.78"
+  },
+  {
+   "item": "遊戲營運收入",
+   "pct": 7.23,
+   "period": "2025",
+   "src": "年報 p.78"
+  },
+  {
+   "item": "授權收入",
+   "pct": 2.19,
+   "period": "2025",
+   "src": "年報 p.78"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.87"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A",
+   "pct": 18.86,
+   "period": "2025",
+   "note": "遊戲、廣告、金流等廠商",
+   "src": "年報 p.87"
+  },
+  {
+   "name": "B",
+   "pct": 11.74,
+   "period": "2025",
+   "src": "年報 p.87"
+  },
+  {
+   "name": "C",
+   "pct": 10.61,
+   "period": "2025",
+   "src": "年報 p.87"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "遊戲",
+   "basis": "原文",
+   "src": "年報 p.78"
+  },
+  {
+   "tag": "數位點數",
+   "basis": "原文",
+   "src": "年報 p.78 MyCard"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_5478_20260615F04.pdf",
+  "conf": []
+ }
+}

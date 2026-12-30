@@ -1,0 +1,58 @@
+{
+ "code": "2612",
+ "name": "中航",
+ "updated": "2026-12-30",
+ "business": "航運、陸運（曳引車）與倉儲物流",
+ "chain": "航運／物流",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "S 客戶",
+   "pct": 17,
+   "period": "2025",
+   "src": "年報 p.34"
+  },
+  {
+   "name": "R 客戶",
+   "pct": 14,
+   "period": "2025",
+   "src": "年報 p.34"
+  },
+  {
+   "name": "N 客戶",
+   "pct": 11,
+   "period": "2025",
+   "src": "年報 p.34"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.34"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "航運",
+   "basis": "原文",
+   "src": "年報 p.34"
+  },
+  {
+   "tag": "物流",
+   "basis": "原文",
+   "src": "年報 p.33 車隊與倉儲"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2612_20260529F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "code": "1256",
+ "name": "鮮活果汁-KY",
+ "updated": "2026-12-30",
+ "business": "果汁、果粒、果粉，供應新茶飲連鎖通路",
+ "chain": "食品（茶飲原料）",
+ "revenue_mix": [
+  {
+   "item": "果汁",
+   "pct": 55,
+   "period": "2025",
+   "src": "年報 p.71"
+  },
+  {
+   "item": "果粒",
+   "pct": 43,
+   "period": "2025",
+   "src": "年報 p.71"
+  },
+  {
+   "item": "果粉",
+   "pct": 2,
+   "period": "2025",
+   "src": "年報 p.71"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司",
+   "pct": 28.02,
+   "period": "2025",
+   "src": "年報 p.89"
+  },
+  {
+   "name": "B 公司",
+   "pct": 12.2,
+   "period": "2025",
+   "src": "年報 p.89"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.89"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "食品",
+   "basis": "原文",
+   "src": "年報 p.71"
+  },
+  {
+   "tag": "茶飲原料",
+   "basis": "原文",
+   "src": "年報 p.87 新茶飲通路"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_1256_20260527F04.pdf",
+  "conf": []
+ }
+}

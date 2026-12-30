@@ -1,0 +1,76 @@
+{
+ "code": "2641",
+ "name": "正德",
+ "updated": "2026-12-30",
+ "business": "散雜貨船舶出租與航運，房地銷售",
+ "chain": "航運（散裝）",
+ "revenue_mix": [
+  {
+   "item": "營業租賃收入",
+   "pct": 89.68,
+   "period": "2025",
+   "src": "年報 p.60"
+  },
+  {
+   "item": "房地銷售收入",
+   "pct": 6.22,
+   "period": "2025",
+   "src": "年報 p.60"
+  },
+  {
+   "item": "融資租賃收入",
+   "pct": 4.1,
+   "period": "2025",
+   "src": "年報 p.60"
+  }
+ ],
+ "customers": [
+  {
+   "name": "D.N. 公司",
+   "pct": 22.56,
+   "period": "2025",
+   "src": "年報 p.68"
+  },
+  {
+   "name": "Y 公司",
+   "pct": 16.81,
+   "period": "2025",
+   "src": "年報 p.68"
+  },
+  {
+   "name": "N 公司",
+   "pct": 13.42,
+   "period": "2025",
+   "src": "年報 p.68"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "Tianjin Haiyan（名稱被截斷）",
+   "pct": 26.25,
+   "period": "2025",
+   "src": "年報 p.68"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "散裝航運",
+   "basis": "原文",
+   "src": "年報 p.60"
+  },
+  {
+   "tag": "航運",
+   "basis": "原文",
+   "src": "年報 p.60"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2641_20260527F04.pdf",
+  "conf": []
+ }
+}
