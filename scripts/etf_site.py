@@ -89,6 +89,22 @@ class DayBook:
         self.data_dir = Path(data_dir)
         self.days = sorted(date_of(f) for f in self.data_dir.glob("[0-9][0-9][0-9][0-9]/[0-9]*.csv"))
         self.cache = {}
+        # 除權息參考價：上櫃股價檔在除權息日 change 是空的，用前一天收盤算會少掉配息（如 6488 2026-12-29）
+        self.ref = {}
+        ev = self.data_dir / "adjust" / "events.csv"
+        if ev.exists():
+            with ev.open(encoding="utf-8") as fp:
+                for r in csv.DictReader(fp):
+                    if _num(r.get("ref_price")):
+                        self.ref[(r["date"], r["code"])] = _num(r["ref_price"])
+
+    def _prev_close(self, d):
+        i = self.days.index(d) if d in self.days else 0
+        if i == 0:
+            return {}
+        f = self.data_dir / self.days[i - 1][:4] / (self.days[i - 1].replace("-", "") + ".csv")
+        with f.open(encoding="utf-8") as fp:
+            return {r["code"]: _num(r.get("close")) for r in csv.DictReader(fp)}
 
     def get(self, d):
         if d not in self.cache:
@@ -101,10 +117,19 @@ class DayBook:
                 if cf.exists():
                     with cf.open(encoding="utf-8") as fp:
                         dt = {r["code"]: int(float(r["dt_vol"])) for r in csv.DictReader(fp) if r.get("dt_vol")}
+                prev = None
                 with f.open(encoding="utf-8") as fp:
                     for r in csv.DictReader(fp):
                         close, chg, vol = _num(r.get("close")), _num(r.get("change")), _num(r.get("volume"))
-                        pct = round(chg / (close - chg) * 100, 2) if close and chg is not None and close - chg > 0 else None
+                        # 基準：除權息參考價 > 收盤−漲跌 > 前一交易日收盤
+                        base = self.ref.get((d, r["code"]))
+                        if base is None and close and chg is not None:
+                            base = close - chg
+                        if base is None and close:
+                            if prev is None:
+                                prev = self._prev_close(d)
+                            base = prev.get(r["code"])
+                        pct = round((close / base - 1) * 100, 2) if close and base and base > 0 else None
                         v = int(vol or 0)
                         out[r["code"]] = (pct, v, min(dt.get(r["code"], 0), v) if dt else 0)
             self.cache[d] = out
