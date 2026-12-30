@@ -335,6 +335,9 @@ def main():
            "first": rows[0]["date"] if rows else None, "last": rows[-1]["date"] if rows else None}
     (args.out / "sources.json").write_text(json.dumps(src, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"完成：這次抓到 {len(new)} 筆，共 {len(rows)} 筆 -> {path}")
+    if args.out == OUT_DIR:  # 事件晚到：回頭補股價檔除權息日的漲跌（fill_change.py）
+        import fill_change
+        print(f"補除權息日漲跌 {fill_change.fill(since=start.isoformat())} 筆")
     if errors and not ok:
         sys.exit(1)
 

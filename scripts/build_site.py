@@ -179,6 +179,8 @@ def stamp_built(out: Path, now: datetime) -> int:
 
 
 def build(out: Path, days: int) -> list[str]:
+    import fill_change  # 上櫃除權息日漲跌空白 → 用參考價補（各頁都讀 change）
+    fill_change.fill(ROOT / "data", since=(datetime.now(TPE).date() - timedelta(days=60)).isoformat())
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(ROOT / "site", out)
