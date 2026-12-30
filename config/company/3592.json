@@ -1,0 +1,75 @@
+{
+ "code": "3592",
+ "name": "瑞鼎",
+ "updated": "2026-12-30",
+ "business": "面板驅動 IC（大尺寸、中小尺寸、AMOLED）、TCON、PMIC",
+ "chain": "IC 設計（驅動 IC）",
+ "revenue_mix": [
+  {
+   "item": "顯示器驅動 IC",
+   "pct": 96.37,
+   "period": "2025",
+   "src": "年報 p.62"
+  },
+  {
+   "item": "其他",
+   "pct": 3.63,
+   "period": "2025",
+   "src": "年報 p.62"
+  }
+ ],
+ "customers": [
+  {
+   "name": "O",
+   "pct": 11.56,
+   "period": "2025",
+   "src": "年報 p.78"
+  },
+  {
+   "name": "Z",
+   "pct": 11.03,
+   "period": "2025",
+   "src": "年報 p.78"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "甲乙",
+   "pct": 30.51,
+   "period": "2025",
+   "src": "年報 p.78"
+  },
+  {
+   "name": "庚",
+   "pct": 15.57,
+   "period": "2025",
+   "src": "年報 p.78"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.62"
+  },
+  {
+   "tag": "驅動 IC",
+   "basis": "原文",
+   "src": "年報 p.62"
+  },
+  {
+   "tag": "AMOLED",
+   "basis": "原文",
+   "src": "年報 p.62"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3592_20260527F04.pdf",
+  "conf": []
+ }
+}

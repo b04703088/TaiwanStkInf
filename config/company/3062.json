@@ -1,0 +1,64 @@
+{
+ "code": "3062",
+ "name": "建漢",
+ "updated": "2026-12-30",
+ "business": "寬頻通訊設備（Cable Modem、GPON 閘道器、Mesh Wi-Fi、企業基地台、IoT 模組）",
+ "chain": "網通設備",
+ "revenue_mix": [
+  {
+   "item": "通訊產品",
+   "pct": 95.53,
+   "period": "2025",
+   "src": "年報 p.80"
+  },
+  {
+   "item": "其他",
+   "pct": 4.47,
+   "period": "2025",
+   "src": "年報 p.80"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "B",
+   "pct": 16.89,
+   "period": "2025",
+   "src": "年報 p.102"
+  },
+  {
+   "name": "A",
+   "pct": 9.47,
+   "period": "2025",
+   "note": "2024 為 10.38%",
+   "src": "年報 p.102"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "網通",
+   "basis": "原文",
+   "src": "年報 p.80"
+  },
+  {
+   "tag": "Wi-Fi",
+   "basis": "原文",
+   "src": "年報 p.80"
+  },
+  {
+   "tag": "寬頻設備",
+   "basis": "原文",
+   "src": "年報 p.80 Cable Modem、GPON"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3062_20260528F04.pdf",
+  "conf": []
+ }
+}

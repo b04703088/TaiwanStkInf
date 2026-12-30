@@ -1,0 +1,51 @@
+{
+ "code": "3609",
+ "name": "三一東林",
+ "updated": "2026-12-30",
+ "business": "汽車銷售代理，以及 LED／燈具電子式驅動器",
+ "chain": "汽車銷售／LED 驅動器",
+ "revenue_mix": [
+  {
+   "item": "汽車銷售",
+   "pct": 64.16,
+   "period": "2025",
+   "src": "年報 p.52"
+  },
+  {
+   "item": "LED 電子產品",
+   "pct": 29.49,
+   "period": "2025",
+   "src": "年報 p.52"
+  },
+  {
+   "item": "其他",
+   "pct": 6.35,
+   "period": "2025",
+   "src": "年報 p.52"
+  }
+ ],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "汽車通路",
+   "basis": "原文",
+   "src": "年報 p.52"
+  },
+  {
+   "tag": "LED 驅動器",
+   "basis": "原文",
+   "src": "年報 p.52"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶、供應商表未擷取完整",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3609_20260617F04.pdf",
+  "conf": []
+ }
+}

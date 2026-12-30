@@ -1,0 +1,46 @@
+{
+ "code": "2338",
+ "name": "光罩",
+ "updated": "2026-12-30",
+ "business": "晶圓代工製程用光罩（IC 為主，另有 LCD/LED、Bumping 光罩）",
+ "chain": "半導體材料（光罩）",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "甲",
+   "pct": 17,
+   "period": "2025",
+   "src": "年報 p.75"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "SK KF",
+   "pct": 38,
+   "period": "2025",
+   "src": "年報 p.74"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "光罩",
+   "basis": "原文",
+   "src": "年報 p.70"
+  },
+  {
+   "tag": "半導體材料",
+   "basis": "推論",
+   "src": "年報 p.70 晶圓代工製程所需光罩"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重只有文字（IC 約九成以上）",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2338_20260618F04.pdf",
+  "conf": []
+ }
+}
