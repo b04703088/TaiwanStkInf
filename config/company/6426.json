@@ -1,0 +1,66 @@
+{
+ "code": "6426",
+ "name": "統新",
+ "updated": "2026-12-30",
+ "business": "光通訊薄膜濾光片（PON、CWDM／DWDM）與光學鍍膜",
+ "chain": "光通訊被動元件（上游）",
+ "revenue_mix": [
+  {
+   "item": "光學鍍膜元件",
+   "pct": 99.98,
+   "period": "2025",
+   "src": "年報 p.54"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 客戶",
+   "pct": 14.29,
+   "period": "2025",
+   "note": "2024 為 15.57%",
+   "src": "年報 p.72"
+  },
+  {
+   "name": "C 客戶",
+   "pct": 13.68,
+   "period": "2025",
+   "src": "年報 p.72"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "B2",
+   "pct": 17.83,
+   "period": "2025",
+   "src": "年報 p.71"
+  },
+  {
+   "name": "B1",
+   "pct": 15.23,
+   "period": "2025",
+   "src": "年報 p.71"
+  },
+  {
+   "name": "B3",
+   "pct": 13.95,
+   "period": "2025",
+   "src": "年報 p.71"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "光通訊（濾光片）",
+   "basis": "原文",
+   "src": "年報 p.54"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6426_20260626F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "code": "3211",
+ "name": "順達",
+ "updated": "2026-12-30",
+ "business": "鋰電池組：筆電電池、伺服器 UPS 與資料中心電池（BBU）、儲能、電動車與 AGV 電池",
+ "chain": "電池模組（中游）",
+ "revenue_mix": [
+  {
+   "item": "鋰電池組",
+   "pct": 99.8,
+   "period": "2025",
+   "src": "年報 p.60"
+  }
+ ],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "電池模組",
+   "basis": "原文",
+   "src": "年報 p.60"
+  },
+  {
+   "tag": "資料中心電池（BBU）",
+   "basis": "原文",
+   "src": "年報 p.60"
+  },
+  {
+   "tag": "儲能",
+   "basis": "原文",
+   "src": "年報 p.60"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表數字這次沒擷取到"
+ ],
+ "sources": {
+  "annual": "2025_3211_20260611F04.pdf",
+  "conf": []
+ }
+}

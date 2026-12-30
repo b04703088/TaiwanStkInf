@@ -1,0 +1,86 @@
+{
+ "code": "6531",
+ "name": "愛普",
+ "updated": "2026-12-30",
+ "business": "記憶體 IC 設計：IoTRAM（PSRAM）、AI 客製化高頻寬記憶體 VHM（WoW 3D 堆疊）、S-SiCap 矽電容",
+ "chain": "IC 設計（記憶體），晶圓委外",
+ "revenue_mix": [
+  {
+   "item": "記憶體積體電路晶片",
+   "pct": 90.94,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "勞務收入",
+   "pct": 7.59,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "授權收入",
+   "pct": 1.1,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "其他",
+   "pct": 0.37,
+   "period": "2025",
+   "src": "年報 p.56"
+  }
+ ],
+ "customers": [
+  {
+   "name": "客戶 A",
+   "pct": 12.42,
+   "period": "2025",
+   "note": "2024 為 15.38%",
+   "src": "年報 p.66"
+  },
+  {
+   "name": "客戶 B",
+   "pct": 11.32,
+   "period": "2025",
+   "src": "年報 p.66"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "廠商甲（晶圓）",
+   "pct": 99.48,
+   "period": "2025",
+   "src": "年報 p.65"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC設計",
+   "basis": "原文",
+   "src": "年報 p.56"
+  },
+  {
+   "tag": "記憶體（PSRAM）",
+   "basis": "原文",
+   "src": "年報 p.56"
+  },
+  {
+   "tag": "AI 客製化記憶體（3D 堆疊）",
+   "basis": "原文",
+   "src": "年報 p.56"
+  },
+  {
+   "tag": "矽電容",
+   "basis": "原文",
+   "src": "年報 p.65"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_6531_20260508F04.pdf",
+  "conf": [
+   "653120261110M001"
+  ]
+ }
+}
