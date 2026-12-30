@@ -1,0 +1,32 @@
+{
+ "code": "4923",
+ "name": "力士",
+ "updated": "2026-12-30",
+ "business": "電源管理 IC",
+ "chain": "IC 設計",
+ "revenue_mix": [],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "電源管理 IC",
+   "basis": "推論",
+   "src": "chain.csv 電源管理IC節點"
+  },
+  {
+   "tag": "IC 設計",
+   "basis": "推論",
+   "src": "chain.csv IC設計節點"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "只有 2024 年報且擷取內容空白，只依產業鏈節點寫最小檔",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2024_4923_20250520F04.pdf",
+  "conf": []
+ }
+}
