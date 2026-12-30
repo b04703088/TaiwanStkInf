@@ -1,0 +1,77 @@
+{
+ "code": "4927",
+ "name": "泰鼎-KY",
+ "updated": "2026-12-30",
+ "business": "單面、雙面、多層硬式 PCB（電視、車用多媒體、電腦、網通），泰國生產",
+ "chain": "PCB",
+ "revenue_mix": [
+  {
+   "item": "多層板",
+   "pct": 77.73,
+   "period": "2025",
+   "src": "年報 p.62"
+  },
+  {
+   "item": "雙面板",
+   "pct": 18.95,
+   "period": "2025",
+   "src": "年報 p.62"
+  },
+  {
+   "item": "單面板",
+   "pct": 3.04,
+   "period": "2025",
+   "src": "年報 p.62"
+  }
+ ],
+ "customers": [
+  {
+   "name": "S 客戶",
+   "pct": 9.73,
+   "period": "2025",
+   "note": "2024 為 13.13%",
+   "src": "年報 p.70"
+  },
+  {
+   "name": "G 客戶",
+   "pct": 9.4,
+   "period": "2025",
+   "note": "2024 為 12.12%",
+   "src": "年報 p.70"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "K 廠商",
+   "pct": 18.17,
+   "period": "2025",
+   "src": "年報 p.70"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB",
+   "basis": "原文",
+   "src": "年報 p.62"
+  },
+  {
+   "tag": "泰國生產",
+   "basis": "原文",
+   "src": "年報 p.62"
+  },
+  {
+   "tag": "車用 PCB",
+   "basis": "原文",
+   "src": "年報 p.62"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4927_20260429F04.pdf",
+  "conf": []
+ }
+}

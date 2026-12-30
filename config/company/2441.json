@@ -1,0 +1,27 @@
+{
+ "code": "2441",
+ "name": "超豐",
+ "updated": "2026-12-30",
+ "business": "IC 封裝測試",
+ "chain": "半導體封測",
+ "revenue_mix": [],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 封測",
+   "basis": "原文",
+   "src": "data/industry/chain.csv 產業鏈節點 IC封裝測試"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "年報 2025 F04 段落未擷取到內容（營業比重、客戶、供應商皆缺）",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2441_20260526F04.pdf",
+  "conf": []
+ }
+}

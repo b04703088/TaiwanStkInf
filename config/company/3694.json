@@ -1,0 +1,87 @@
+{
+ "code": "3694",
+ "name": "海華",
+ "updated": "2026-12-30",
+ "business": "Wi-Fi／藍牙無線通訊模組、車用與 IoT 鏡頭模組（DMSS）",
+ "chain": "無線通訊模組",
+ "revenue_mix": [
+  {
+   "item": "無線通訊模組",
+   "pct": 84.79,
+   "period": "2025",
+   "src": "年報 p.70"
+  },
+  {
+   "item": "數位影像模組",
+   "pct": 14.82,
+   "period": "2025",
+   "src": "年報 p.70"
+  }
+ ],
+ "customers": [
+  {
+   "name": "Y 公司",
+   "pct": 21.79,
+   "period": "2025",
+   "src": "年報 p.84"
+  },
+  {
+   "name": "庚公司",
+   "pct": 18.4,
+   "period": "2025",
+   "src": "年報 p.84"
+  },
+  {
+   "name": "丁公司",
+   "pct": 13.02,
+   "period": "2025",
+   "src": "年報 p.84"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "午公司",
+   "pct": 26.14,
+   "period": "2025",
+   "src": "年報 p.83"
+  },
+  {
+   "name": "D 公司",
+   "pct": 24.64,
+   "period": "2025",
+   "src": "年報 p.83"
+  },
+  {
+   "name": "寅公司",
+   "pct": 10.01,
+   "period": "2025",
+   "src": "年報 p.83"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "無線通訊模組（Wi-Fi）",
+   "basis": "原文",
+   "src": "年報 p.70"
+  },
+  {
+   "tag": "車用鏡頭模組",
+   "basis": "原文",
+   "src": "年報 p.70"
+  },
+  {
+   "tag": "AI PC（Wi-Fi 8 開發）",
+   "basis": "原文",
+   "src": "年報 p.70"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3694_20260616F04.pdf",
+  "conf": []
+ }
+}

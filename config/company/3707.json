@@ -1,0 +1,81 @@
+{
+ "code": "3707",
+ "name": "漢磊",
+ "updated": "2026-12-30",
+ "business": "矽、SiC、GaN 磊晶代工，功率元件與 IC 代工",
+ "chain": "化合物半導體／功率半導體代工",
+ "revenue_mix": [
+  {
+   "item": "磊晶晶片",
+   "pct": 61.52,
+   "period": "2025",
+   "src": "年報 p.68"
+  },
+  {
+   "item": "元件及積體電路",
+   "pct": 36.35,
+   "period": "2025",
+   "src": "年報 p.68"
+  },
+  {
+   "item": "其他",
+   "pct": 2.13,
+   "period": "2025",
+   "src": "年報 p.68"
+  }
+ ],
+ "customers": [
+  {
+   "name": "B 客戶",
+   "pct": 13.13,
+   "period": "2025",
+   "src": "年報 p.80"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "B 供應商",
+   "pct": 18.69,
+   "period": "2025",
+   "src": "年報 p.80"
+  },
+  {
+   "name": "C 供應商",
+   "pct": 12.0,
+   "period": "2025",
+   "src": "年報 p.80"
+  },
+  {
+   "name": "A 供應商",
+   "pct": 11.59,
+   "period": "2025",
+   "src": "年報 p.80"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "功率半導體代工",
+   "basis": "原文",
+   "src": "年報 p.68"
+  },
+  {
+   "tag": "碳化矽（SiC）",
+   "basis": "原文",
+   "src": "年報 p.68"
+  },
+  {
+   "tag": "氮化鎵（GaN）",
+   "basis": "原文",
+   "src": "年報 p.68"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3707_20260611F04.pdf",
+  "conf": []
+ }
+}
