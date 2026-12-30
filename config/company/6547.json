@@ -1,0 +1,59 @@
+{
+ "code": "6547",
+ "name": "高端疫苗",
+ "updated": "2026-12-30",
+ "business": "腸病毒 71 型疫苗、季節流感疫苗",
+ "chain": "疫苗",
+ "revenue_mix": [
+  {
+   "item": "腸病毒 71 型疫苗",
+   "pct": 85.47,
+   "period": "2025",
+   "src": "年報 p.42"
+  },
+  {
+   "item": "季節流感疫苗",
+   "pct": 14.52,
+   "period": "2025",
+   "src": "年報 p.42"
+  }
+ ],
+ "customers": [
+  {
+   "name": "D",
+   "pct": 14,
+   "period": "2025",
+   "src": "年報 p.55"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A",
+   "pct": 31,
+   "period": "2025",
+   "src": "年報 p.55"
+  },
+  {
+   "name": "C",
+   "pct": 14,
+   "period": "2025",
+   "src": "年報 p.55"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "疫苗",
+   "basis": "原文",
+   "src": "年報 p.42"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6547_20260630F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "code": "8076",
+ "name": "伍豐",
+ "updated": "2026-12-30",
+ "business": "彩券投注機與餐飲、零售業觸控式 POS／自助銷售終端機",
+ "chain": "POS 終端機",
+ "revenue_mix": [
+  {
+   "item": "電腦及周邊設備",
+   "pct": 99.74,
+   "period": "2025",
+   "src": "年報 p.58"
+  },
+  {
+   "item": "酒類批發",
+   "pct": 0.26,
+   "period": "2025",
+   "src": "年報 p.58"
+  }
+ ],
+ "customers": [
+  {
+   "name": "甲",
+   "pct": 10.57,
+   "period": "2024",
+   "note": "2025 無單一客戶逾 10%",
+   "src": "年報 p.70"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "達擎",
+   "pct": 12.2,
+   "period": "2024",
+   "note": "2025 無單一供應商逾 10%",
+   "src": "年報 p.70"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "POS 系統",
+   "basis": "原文",
+   "src": "年報 p.58"
+  },
+  {
+   "tag": "彩券機",
+   "basis": "原文",
+   "src": "年報 p.58"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8076_20260612F04.pdf",
+  "conf": []
+ }
+}

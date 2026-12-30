@@ -1,0 +1,58 @@
+{
+ "code": "2478",
+ "name": "大毅",
+ "updated": "2026-12-30",
+ "business": "晶片電阻（厚膜、薄膜、排阻）、晶片保險絲、電流感測元件",
+ "chain": "被動元件",
+ "revenue_mix": [
+  {
+   "item": "晶片電阻",
+   "pct": 88.86,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "item": "其他",
+   "pct": 11.14,
+   "period": "2025",
+   "src": "年報 p.72"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.81"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 供應商",
+   "pct": 14,
+   "period": "2025",
+   "src": "年報 p.81"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "被動元件",
+   "basis": "原文",
+   "src": "年報 p.72"
+  },
+  {
+   "tag": "晶片電阻",
+   "basis": "原文",
+   "src": "年報 p.72"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2478_20260612F04.pdf",
+  "conf": []
+ }
+}
