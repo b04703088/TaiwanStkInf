@@ -1,0 +1,58 @@
+{
+ "code": "8932",
+ "name": "智通*",
+ "updated": "2026-12-30",
+ "business": "金融科技與 AI 軟體、拉鍊製造",
+ "chain": "軟體／拉鍊",
+ "revenue_mix": [
+  {
+   "item": "軟體",
+   "pct": 69,
+   "period": "2025",
+   "src": "年報 p.61"
+  },
+  {
+   "item": "拉鍊",
+   "pct": 31,
+   "period": "2025",
+   "src": "年報 p.61"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.74"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.74"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "軟體（金融科技）",
+   "basis": "原文",
+   "src": "年報 p.61"
+  },
+  {
+   "tag": "拉鍊",
+   "basis": "原文",
+   "src": "年報 p.61"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8932_20260626F04.pdf",
+  "conf": []
+ }
+}

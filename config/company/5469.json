@@ -1,0 +1,69 @@
+{
+ "code": "5469",
+ "name": "瀚宇博",
+ "updated": "2026-12-30",
+ "business": "PCB（AI 伺服器、高速交換器、探針卡板）與 EMS 組裝",
+ "chain": "PCB",
+ "revenue_mix": [
+  {
+   "item": "PCB",
+   "pct": 85.15,
+   "period": "2025",
+   "src": "年報 p.51"
+  },
+  {
+   "item": "EMS",
+   "pct": 14.31,
+   "period": "2025",
+   "src": "年報 p.51"
+  },
+  {
+   "item": "其他",
+   "pct": 0.54,
+   "period": "2025",
+   "src": "年報 p.51"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "甲",
+   "pct": 7.94,
+   "period": "2025",
+   "note": "2024 為 11.63%",
+   "src": "年報 p.59"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB",
+   "basis": "原文",
+   "src": "年報 p.51"
+  },
+  {
+   "tag": "AI 伺服器 PCB",
+   "basis": "原文",
+   "src": "年報 p.51"
+  },
+  {
+   "tag": "探針卡板",
+   "basis": "原文",
+   "src": "年報 p.51"
+  },
+  {
+   "tag": "EMS 代工",
+   "basis": "原文",
+   "src": "年報 p.51"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "主要客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_5469_20260618F04.pdf",
+  "conf": []
+ }
+}
