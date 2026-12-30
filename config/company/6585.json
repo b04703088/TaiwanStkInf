@@ -1,0 +1,83 @@
+{
+ "code": "6585",
+ "name": "鼎基",
+ "updated": "2026-12-30",
+ "business": "TPU 薄膜（含複合材料）、TPU 密封件與管帶",
+ "chain": "塑膠材料（TPU）",
+ "revenue_mix": [
+  {
+   "item": "TPU 薄膜",
+   "pct": 91.31,
+   "period": "2025",
+   "src": "年報 p.92"
+  },
+  {
+   "item": "TPU 密封件",
+   "pct": 5.38,
+   "period": "2025",
+   "src": "年報 p.92"
+  },
+  {
+   "item": "TPU 管帶",
+   "pct": 3.25,
+   "period": "2025",
+   "src": "年報 p.92"
+  },
+  {
+   "item": "其他",
+   "pct": 0.06,
+   "period": "2025",
+   "src": "年報 p.92"
+  }
+ ],
+ "customers": [
+  {
+   "name": "P",
+   "pct": 22.34,
+   "period": "2025",
+   "src": "年報 p.109"
+  },
+  {
+   "name": "R",
+   "pct": 17.36,
+   "period": "2025",
+   "src": "年報 p.109"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "三菱商事集團",
+   "pct": null,
+   "period": "2025",
+   "note": "2024 為 37.22%；2025 比率被截斷",
+   "src": "年報 p.109"
+  },
+  {
+   "name": "庚公司",
+   "pct": 19.71,
+   "period": "2025",
+   "src": "年報 p.109"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "TPU",
+   "basis": "原文",
+   "src": "年報 p.92"
+  },
+  {
+   "tag": "塑膠材料",
+   "basis": "推論",
+   "src": "年報 p.92"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6585_20260527F04.pdf",
+  "conf": []
+ }
+}

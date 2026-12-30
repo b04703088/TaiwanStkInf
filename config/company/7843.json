@@ -1,0 +1,81 @@
+{
+ "code": "7843",
+ "name": "英柏得",
+ "updated": "2026-12-30",
+ "business": "工業級快閃記憶體控制器與儲存裝置（SD、SATA、PCIe SSD）",
+ "chain": "工控儲存（Flash 控制器）",
+ "revenue_mix": [
+  {
+   "item": "商品銷售收入",
+   "pct": 99.23,
+   "period": "2025",
+   "src": "年報 p.43"
+  },
+  {
+   "item": "勞務及其他",
+   "pct": 0.77,
+   "period": "2025",
+   "src": "年報 p.43"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A",
+   "pct": 39.9,
+   "period": "2025",
+   "src": "年報 p.67"
+  },
+  {
+   "name": "C",
+   "pct": 12.86,
+   "period": "2025",
+   "src": "年報 p.67"
+  },
+  {
+   "name": "D",
+   "pct": 11.84,
+   "period": "2025",
+   "src": "年報 p.67"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "丙",
+   "pct": 53.3,
+   "period": "2025",
+   "src": "年報 p.66"
+  },
+  {
+   "name": "乙",
+   "pct": 21.97,
+   "period": "2025",
+   "src": "年報 p.66"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "Flash 控制 IC",
+   "basis": "原文",
+   "src": "年報 p.43"
+  },
+  {
+   "tag": "工業級儲存",
+   "basis": "原文",
+   "src": "年報 p.60"
+  },
+  {
+   "tag": "SSD",
+   "basis": "原文",
+   "src": "年報 p.43"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_7843_20260618F04.pdf",
+  "conf": []
+ }
+}
