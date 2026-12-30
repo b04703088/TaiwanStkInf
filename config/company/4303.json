@@ -1,0 +1,82 @@
+{
+ "code": "4303",
+ "name": "信立",
+ "updated": "2026-12-30",
+ "business": "PU 合成皮、PVC 塑膠皮（榔皮）",
+ "chain": "塑膠皮／合成皮",
+ "revenue_mix": [
+  {
+   "item": "乾式 PU 合成皮",
+   "pct": 52,
+   "period": "2025",
+   "src": "年報 p.64"
+  },
+  {
+   "item": "榔皮",
+   "pct": 43,
+   "period": "2025",
+   "src": "年報 p.64"
+  },
+  {
+   "item": "租賃收入",
+   "pct": 1,
+   "period": "2025",
+   "src": "年報 p.64"
+  },
+  {
+   "item": "售電收入",
+   "pct": 1,
+   "period": "2025",
+   "src": "年報 p.64"
+  },
+  {
+   "item": "其他",
+   "pct": 3,
+   "period": "2025",
+   "src": "年報 p.64"
+  }
+ ],
+ "customers": [
+  {
+   "name": "8A49",
+   "pct": 17,
+   "period": "2025",
+   "src": "年報 p.77"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "D215（母公司）",
+   "pct": 16,
+   "period": "2025",
+   "src": "年報 p.77"
+  },
+  {
+   "name": "B196",
+   "pct": 15,
+   "period": "2025",
+   "src": "年報 p.77"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "合成皮",
+   "basis": "原文",
+   "src": "年報 p.64"
+  },
+  {
+   "tag": "塑膠",
+   "basis": "推論",
+   "src": "年報 p.65 PVC 塑膠皮"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4303_20260522F04.pdf",
+  "conf": []
+ }
+}

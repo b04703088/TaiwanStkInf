@@ -1,0 +1,60 @@
+{
+ "code": "8222",
+ "name": "寶一",
+ "updated": "2026-12-30",
+ "business": "航空發動機零組件",
+ "chain": "航太零組件",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "c 公司",
+   "pct": 37,
+   "period": "2025",
+   "src": "年報 p.92"
+  },
+  {
+   "name": "a 公司",
+   "pct": 31,
+   "period": "2025",
+   "src": "年報 p.92"
+  },
+  {
+   "name": "d 公司",
+   "pct": 13,
+   "period": "2025",
+   "src": "年報 p.92"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "H 公司",
+   "pct": 30,
+   "period": "2025",
+   "note": "表格欄位疑似錯位",
+   "src": "年報 p.92"
+  },
+  {
+   "name": "F 公司",
+   "pct": 25,
+   "period": "2025",
+   "src": "年報 p.92"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "航太",
+   "basis": "原文",
+   "src": "年報 p.90 航空發動機零組件"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8222_20260624F04.pdf",
+  "conf": []
+ }
+}

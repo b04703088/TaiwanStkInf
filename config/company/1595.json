@@ -1,0 +1,63 @@
+{
+ "code": "1595",
+ "name": "川寶",
+ "updated": "2026-12-30",
+ "business": "PCB 曝光機（DI/LDI）、半導體前段成熟製程再生設備",
+ "chain": "PCB 設備／半導體設備",
+ "revenue_mix": [
+  {
+   "item": "半導體部門",
+   "pct": 68.97,
+   "period": "2025",
+   "src": "年報 p.68"
+  },
+  {
+   "item": "PCB 部門",
+   "pct": 31.03,
+   "period": "2025",
+   "src": "年報 p.68"
+  }
+ ],
+ "customers": [
+  {
+   "name": "甲客戶",
+   "pct": 54.86,
+   "period": "2025",
+   "src": "年報 p.81"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.81"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB 設備",
+   "basis": "原文",
+   "src": "年報 p.68"
+  },
+  {
+   "tag": "半導體設備",
+   "basis": "原文",
+   "src": "年報 p.68"
+  },
+  {
+   "tag": "曝光機",
+   "basis": "原文",
+   "src": "年報 p.68"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_1595_20260618F04.pdf",
+  "conf": []
+ }
+}

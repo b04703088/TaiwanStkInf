@@ -1,0 +1,72 @@
+{
+ "code": "7722",
+ "name": "LINEPAY",
+ "updated": "2026-12-30",
+ "business": "行動支付與交易清分手續費、金融推廣合作",
+ "chain": "電子支付",
+ "revenue_mix": [
+  {
+   "item": "手續費收入",
+   "pct": 81.9,
+   "period": "2025",
+   "src": "年報 p.78"
+  },
+  {
+   "item": "金融推廣合作",
+   "pct": 14.06,
+   "period": "2025",
+   "src": "年報 p.78"
+  },
+  {
+   "item": "系統管理服務收入",
+   "pct": 1.7,
+   "period": "2025",
+   "src": "年報 p.78"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無銷貨集中",
+   "pct": null,
+   "period": "2025",
+   "src": "年報 p.102"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 公司",
+   "pct": 71.7,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.89"
+  },
+  {
+   "name": "B 公司",
+   "pct": 11.79,
+   "period": "2024",
+   "note": "2025 9.56%",
+   "src": "年報 p.89"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "電子支付",
+   "basis": "原文",
+   "src": "年報 p.78"
+  },
+  {
+   "tag": "金融科技",
+   "basis": "推論",
+   "src": "年報 p.78"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_7722_20260526F04.pdf",
+  "conf": []
+ }
+}

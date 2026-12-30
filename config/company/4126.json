@@ -1,0 +1,58 @@
+{
+ "code": "4126",
+ "name": "太醫",
+ "updated": "2026-12-30",
+ "business": "醫療耗材（重症、引流、麻醉呼吸、無菌防護套等）與醫療儀器，OEM/ODM 外銷為主",
+ "chain": "醫療耗材",
+ "revenue_mix": [
+  {
+   "item": "醫療耗材",
+   "pct": 94.84,
+   "period": "2025",
+   "src": "年報 p.60"
+  },
+  {
+   "item": "醫療儀器及工程等",
+   "pct": 5.16,
+   "period": "2025",
+   "src": "年報 p.60"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2025",
+   "src": "年報 p.78"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2025",
+   "src": "年報 p.78"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "醫療耗材",
+   "basis": "原文",
+   "src": "年報 p.60"
+  },
+  {
+   "tag": "醫材",
+   "basis": "推論",
+   "src": "年報 p.60"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4126_20260611F04.pdf",
+  "conf": []
+ }
+}
