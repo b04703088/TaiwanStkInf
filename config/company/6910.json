@@ -1,0 +1,69 @@
+{
+ "code": "6910",
+ "name": "德鴻",
+ "updated": "2026-12-30",
+ "business": "客服中心軟體：全媒體通訊平台、AI 語音辨識分析、客戶心聲（VoC）",
+ "chain": "軟體（客服 AI）",
+ "revenue_mix": [
+  {
+   "item": "專案收入",
+   "pct": 50,
+   "period": "2025",
+   "src": "年報 p.73"
+  },
+  {
+   "item": "維護收入",
+   "pct": 30,
+   "period": "2025",
+   "src": "年報 p.73"
+  },
+  {
+   "item": "授權收入",
+   "pct": 19,
+   "period": "2025",
+   "src": "年報 p.73"
+  }
+ ],
+ "customers": [
+  {
+   "name": "乙公司",
+   "pct": 12,
+   "period": "2025",
+   "src": "年報 p.92"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 公司",
+   "pct": 41,
+   "period": "2025",
+   "src": "年報 p.92"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "軟體",
+   "basis": "原文",
+   "src": "年報 p.73"
+  },
+  {
+   "tag": "AI 語音辨識",
+   "basis": "原文",
+   "src": "年報 p.101"
+  },
+  {
+   "tag": "客服系統",
+   "basis": "原文",
+   "src": "年報 p.73"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6910_20260522F04.pdf",
+  "conf": []
+ }
+}

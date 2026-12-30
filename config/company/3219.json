@@ -1,0 +1,58 @@
+{
+ "code": "3219",
+ "name": "倚強科",
+ "updated": "2026-12-30",
+ "business": "電路板功能測試（FCT）與無線電性能自動化測試設備",
+ "chain": "測試設備",
+ "revenue_mix": [
+  {
+   "item": "自動化測試設備",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.75"
+  }
+ ],
+ "customers": [
+  {
+   "name": "AF 廠商",
+   "pct": 40.17,
+   "period": "2025",
+   "src": "年報 p.87"
+  },
+  {
+   "name": "H 廠商",
+   "pct": 13.3,
+   "period": "2025",
+   "src": "年報 p.87"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "Z 廠商",
+   "pct": 17.21,
+   "period": "2025",
+   "src": "年報 p.87"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "測試設備",
+   "basis": "原文",
+   "src": "年報 p.75"
+  },
+  {
+   "tag": "PCBA 測試",
+   "basis": "原文",
+   "src": "年報 p.75"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3219_20260522F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "code": "2493",
+ "name": "揚博",
+ "updated": "2026-12-30",
+ "business": "PCB 與半導體濕製程設備（水平濕製程、真空蝕刻、植球）與耗材",
+ "chain": "PCB／半導體設備",
+ "revenue_mix": [
+  {
+   "item": "機器設備",
+   "pct": 60.3,
+   "period": "2025",
+   "src": "年報 p.48"
+  },
+  {
+   "item": "耗材",
+   "pct": 37.14,
+   "period": "2025",
+   "src": "年報 p.48"
+  },
+  {
+   "item": "維修",
+   "pct": 2.56,
+   "period": "2025",
+   "src": "年報 p.48"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.58"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "廠商 A",
+   "pct": 20.04,
+   "period": "2025",
+   "src": "年報 p.58"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB 設備",
+   "basis": "原文",
+   "src": "年報 p.48"
+  },
+  {
+   "tag": "先進封裝設備",
+   "basis": "原文",
+   "src": "年報 p.48 高階封裝"
+  },
+  {
+   "tag": "濕製程設備",
+   "basis": "原文",
+   "src": "年報 p.49"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2493_20260611F04.pdf",
+  "conf": []
+ }
+}

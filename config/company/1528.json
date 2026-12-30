@@ -1,0 +1,58 @@
+{
+ "code": "1528",
+ "name": "恩德",
+ "updated": "2026-12-30",
+ "business": "CNC 加工中心與數控機械（含 PCB 鑽孔、成型機）、木材與美耐板板材",
+ "chain": "工具機",
+ "revenue_mix": [
+  {
+   "item": "機械",
+   "pct": 73.15,
+   "period": "2025",
+   "src": "年報 p.49"
+  },
+  {
+   "item": "板材",
+   "pct": 26.85,
+   "period": "2025",
+   "src": "年報 p.49"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.64"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.64"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "工具機",
+   "basis": "原文",
+   "src": "年報 p.49"
+  },
+  {
+   "tag": "PCB 設備",
+   "basis": "原文",
+   "src": "年報 p.49 鑽孔機、成型機"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_1528_20260522F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "code": "2363",
+ "name": "矽統",
+ "updated": "2026-12-30",
+ "business": "觸控晶片與主動筆控制晶片、MEMS 麥克風晶片、SoC 設計服務、電池 AFE 開發中",
+ "chain": "IC 設計",
+ "revenue_mix": [
+  {
+   "item": "積體電路",
+   "pct": 100,
+   "period": "2025",
+   "note": "約 100%",
+   "src": "年報 p.60"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "聯華電子",
+   "pct": 44,
+   "period": "2025",
+   "note": "關係人（註2）",
+   "src": "年報 p.75"
+  },
+  {
+   "name": "C 公司",
+   "pct": 19,
+   "period": "2025",
+   "src": "年報 p.75"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.60"
+  },
+  {
+   "tag": "觸控 IC",
+   "basis": "原文",
+   "src": "年報 p.60"
+  },
+  {
+   "tag": "MEMS 麥克風",
+   "basis": "原文",
+   "src": "年報 p.60"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2363_20260526F04.pdf",
+  "conf": []
+ }
+}

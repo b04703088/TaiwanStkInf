@@ -1,0 +1,70 @@
+{
+ "code": "4542",
+ "name": "科嶠",
+ "updated": "2026-12-30",
+ "business": "PCB 與光電產線輸送爐、烤箱等乾燥設備",
+ "chain": "PCB 設備",
+ "revenue_mix": [
+  {
+   "item": "輸送爐",
+   "pct": 35.21,
+   "period": "2025",
+   "src": "年報 p.62"
+  },
+  {
+   "item": "其他機台",
+   "pct": 33.13,
+   "period": "2025",
+   "src": "年報 p.62"
+  },
+  {
+   "item": "其他",
+   "pct": 17.15,
+   "period": "2025",
+   "src": "年報 p.62"
+  },
+  {
+   "item": "烤箱",
+   "pct": 14.51,
+   "period": "2025",
+   "src": "年報 p.62"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2025",
+   "src": "年報 p.78"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.77"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB 設備",
+   "basis": "原文",
+   "src": "年報 p.62"
+  },
+  {
+   "tag": "乾燥設備",
+   "basis": "原文",
+   "src": "年報 p.62"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4542_20260609F04.pdf",
+  "conf": []
+ }
+}

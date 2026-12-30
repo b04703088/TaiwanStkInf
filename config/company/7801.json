@@ -1,0 +1,52 @@
+{
+ "code": "7801",
+ "name": "華芸科技",
+ "updated": "2026-12-30",
+ "business": "自有品牌 Asustor 網路儲存裝置（NAS）",
+ "chain": "NAS 儲存",
+ "revenue_mix": [
+  {
+   "item": "網路儲存裝置",
+   "pct": 98.67,
+   "period": "2025",
+   "src": "年報 p.70"
+  },
+  {
+   "item": "零配件商品及服務",
+   "pct": 1.33,
+   "period": "2025",
+   "src": "年報 p.70"
+  }
+ ],
+ "customers": [
+  {
+   "name": "甲公司",
+   "pct": 25.47,
+   "period": "2025",
+   "src": "年報 p.159"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "NAS",
+   "basis": "原文",
+   "src": "年報 p.70"
+  },
+  {
+   "tag": "儲存設備",
+   "basis": "原文",
+   "src": "年報 p.70"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "主要供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_7801_20260522F04.pdf",
+  "conf": []
+ }
+}

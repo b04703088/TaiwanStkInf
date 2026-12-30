@@ -1,0 +1,63 @@
+{
+ "code": "6462",
+ "name": "神盾",
+ "updated": "2026-12-30",
+ "business": "生物辨識（指紋）感測 IC、USB 週邊控制 IC、無線音頻 IC、ASIC 設計服務與晶圓",
+ "chain": "IC 設計",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "甲公司",
+   "pct": 17.05,
+   "period": "2025",
+   "src": "年報 p.97"
+  },
+  {
+   "name": "乙公司",
+   "pct": 11.46,
+   "period": "2025",
+   "src": "年報 p.97"
+  },
+  {
+   "name": "丙公司",
+   "pct": null,
+   "period": "2024",
+   "note": "2024 為 13.13%",
+   "src": "年報 p.97"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.75"
+  },
+  {
+   "tag": "指紋辨識",
+   "basis": "原文",
+   "src": "年報 p.76"
+  },
+  {
+   "tag": "ASIC",
+   "basis": "原文",
+   "src": "年報 p.75"
+  },
+  {
+   "tag": "ToF",
+   "basis": "原文",
+   "src": "年報 p.76"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重只有項目沒有數字",
+  "主要供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6462_20260624F04.pdf",
+  "conf": []
+ }
+}
