@@ -1,0 +1,64 @@
+{
+ "code": "5608",
+ "name": "四維航",
+ "updated": "2026-12-30",
+ "business": "散裝船舶出租（Kamsarmax、巴拿馬型等 24 艘），另有園區、飯店與餐飲",
+ "chain": "航運（散裝）",
+ "revenue_mix": [
+  {
+   "item": "租金收入",
+   "pct": 94,
+   "period": "2025",
+   "src": "年報 p.97"
+  },
+  {
+   "item": "其他營業收入",
+   "pct": 6,
+   "period": "2025",
+   "src": "年報 p.97"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.106"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "GULF OIL MARINE",
+   "pct": 22,
+   "period": "2025",
+   "src": "年報 p.106"
+  },
+  {
+   "name": "OCEAN TRIDENT",
+   "pct": 11,
+   "period": "2025",
+   "src": "年報 p.106"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "散裝航運",
+   "basis": "原文",
+   "src": "年報 p.97"
+  },
+  {
+   "tag": "航運",
+   "basis": "原文",
+   "src": "年報 p.97"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_5608_20260528F04.pdf",
+  "conf": []
+ }
+}

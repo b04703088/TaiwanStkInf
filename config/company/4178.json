@@ -1,0 +1,64 @@
+{
+ "code": "4178",
+ "name": "永笙-KY",
+ "updated": "2026-12-30",
+ "business": "臍帶血與免疫細胞儲存（私存、公捐），開發細胞治療新藥",
+ "chain": "細胞治療／臍帶血",
+ "revenue_mix": [
+  {
+   "item": "細胞服務-私存",
+   "pct": 94.81,
+   "period": "2025",
+   "src": "年報 p.87"
+  },
+  {
+   "item": "細胞服務-公捐",
+   "pct": 3.9,
+   "period": "2025",
+   "src": "年報 p.87"
+  },
+  {
+   "item": "其他",
+   "pct": 1.29,
+   "period": "2025",
+   "src": "年報 p.87"
+  }
+ ],
+ "customers": [
+  {
+   "name": "個人私存（一般消費者）",
+   "pct": 94.81,
+   "period": "2025",
+   "src": "年報 p.110"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "Andwin Corporation",
+   "pct": 10.88,
+   "period": "2025",
+   "src": "年報 p.109"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "細胞治療",
+   "basis": "原文",
+   "src": "年報 p.87"
+  },
+  {
+   "tag": "臍帶血",
+   "basis": "原文",
+   "src": "年報 p.87"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4178_20260529F04.pdf",
+  "conf": []
+ }
+}

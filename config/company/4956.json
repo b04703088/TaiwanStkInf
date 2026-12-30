@@ -1,0 +1,65 @@
+{
+ "code": "4956",
+ "name": "光鋐",
+ "updated": "2026-12-30",
+ "business": "超高亮度 LED 與紅外光磊晶片及晶粒",
+ "chain": "LED 晶粒",
+ "revenue_mix": [
+  {
+   "item": "晶粒",
+   "pct": 90.92,
+   "period": "2025",
+   "src": "年報 p.38"
+  },
+  {
+   "item": "其他",
+   "pct": 9.08,
+   "period": "2025",
+   "src": "年報 p.38"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司",
+   "pct": 19.57,
+   "period": "2025",
+   "src": "年報 p.43"
+  },
+  {
+   "name": "B 公司",
+   "pct": 7.13,
+   "period": "2025",
+   "note": "2024 為 13.81%",
+   "src": "年報 p.43"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 廠商",
+   "pct": 39.4,
+   "period": "2025",
+   "src": "年報 p.43"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "LED",
+   "basis": "原文",
+   "src": "年報 p.38"
+  },
+  {
+   "tag": "紅外光",
+   "basis": "原文",
+   "src": "年報 p.38"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4956_20260623F04.pdf",
+  "conf": []
+ }
+}

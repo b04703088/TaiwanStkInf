@@ -1,0 +1,58 @@
+{
+ "code": "2331",
+ "name": "精英",
+ "updated": "2026-12-30",
+ "business": "電腦主機板與相關產品、PCB",
+ "chain": "主機板",
+ "revenue_mix": [
+  {
+   "item": "電腦及其週邊產品",
+   "pct": 99.16,
+   "period": "2025",
+   "src": "年報 p.82"
+  },
+  {
+   "item": "其他",
+   "pct": 0.84,
+   "period": "2025",
+   "src": "年報 p.82"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "廠商 A",
+   "pct": 20.0,
+   "period": "2025",
+   "src": "年報 p.104"
+  },
+  {
+   "name": "廠商 B",
+   "pct": 17.66,
+   "period": "2025",
+   "src": "年報 p.104"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "主機板",
+   "basis": "原文",
+   "src": "年報 p.101"
+  },
+  {
+   "tag": "PC",
+   "basis": "原文",
+   "src": "年報 p.82"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2331_20260527F04.pdf",
+  "conf": []
+ }
+}

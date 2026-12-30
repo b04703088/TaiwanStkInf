@@ -1,0 +1,52 @@
+{
+ "code": "3545",
+ "name": "敦泰",
+ "updated": "2026-12-30",
+ "business": "觸控驅動整合晶片（IDC）、面板驅動 IC、AMOLED 驅動、車載晶片",
+ "chain": "IC 設計（觸控／驅動 IC）",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "G 公司",
+   "pct": 20,
+   "period": "2025",
+   "note": "含聯屬公司",
+   "src": "年報 p.83"
+  },
+  {
+   "name": "A 公司",
+   "pct": 13,
+   "period": "2025",
+   "src": "年報 p.83"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.67"
+  },
+  {
+   "tag": "驅動 IC",
+   "basis": "原文",
+   "src": "年報 p.67"
+  },
+  {
+   "tag": "觸控 IC",
+   "basis": "原文",
+   "src": "年報 p.67"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重表被截斷",
+  "供應商表未擷取完整",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3545_20260526F04.pdf",
+  "conf": []
+ }
+}
