@@ -1,0 +1,82 @@
+{
+ "code": "6742",
+ "name": "澤米",
+ "updated": "2026-12-30",
+ "business": "半導體光學鍍膜（晶圓級 CSP 濾片）、精密光學元件（OLPF、LOE）、薄膜濾光片",
+ "chain": "光學鍍膜",
+ "revenue_mix": [
+  {
+   "item": "半導體光學鍍膜",
+   "pct": 54.05,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "精密光學元件製造",
+   "pct": 43.73,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "薄膜濾光片及光學鍍膜",
+   "pct": 2.22,
+   "period": "2025",
+   "src": "年報 p.56"
+  }
+ ],
+ "customers": [
+  {
+   "name": "C3",
+   "pct": 44.39,
+   "period": "2025",
+   "src": "年報 p.73"
+  },
+  {
+   "name": "S2",
+   "pct": 21.31,
+   "period": "2025",
+   "src": "年報 p.73"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "X2",
+   "pct": 41.84,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "name": "T社",
+   "pct": 11.77,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "name": "T1",
+   "pct": 11.2,
+   "period": "2025",
+   "src": "年報 p.72"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "光學鍍膜",
+   "basis": "原文",
+   "src": "年報 p.56"
+  },
+  {
+   "tag": "AR/VR",
+   "basis": "原文",
+   "src": "年報 p.56 AR/VR/MR 光機元件"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6742_20260626F04.pdf",
+  "conf": []
+ }
+}
