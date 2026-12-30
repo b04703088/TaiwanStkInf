@@ -1,0 +1,70 @@
+{
+ "code": "2436",
+ "name": "偉詮電",
+ "updated": "2026-12-30",
+ "business": "電源管理與類比 IC（USB PD 充電）、智慧應用 IC（MCU、POS 磁條解碼）、電子元件代銷",
+ "chain": "IC 設計",
+ "revenue_mix": [
+  {
+   "item": "智慧應用 IC",
+   "pct": 34,
+   "period": "2025",
+   "src": "年報 p.77"
+  },
+  {
+   "item": "電源管理與類比 IC",
+   "pct": 33,
+   "period": "2025",
+   "src": "年報 p.77"
+  },
+  {
+   "item": "電子元件代銷",
+   "pct": 33,
+   "period": "2025",
+   "src": "年報 p.77"
+  }
+ ],
+ "customers": [
+  {
+   "name": "甲客戶",
+   "pct": 11.63,
+   "period": "2025",
+   "src": "年報 p.85"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.77"
+  },
+  {
+   "tag": "電源管理 IC",
+   "basis": "原文",
+   "src": "年報 p.77"
+  },
+  {
+   "tag": "MCU",
+   "basis": "原文",
+   "src": "年報 p.77"
+  },
+  {
+   "tag": "快充",
+   "basis": "原文",
+   "src": "年報 p.77 USB Type-C PD"
+  }
+ ],
+ "watch": [
+  "銷售中國 73%"
+ ],
+ "gaps": [
+  "主要供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2436_20260529F04.pdf",
+  "conf": []
+ }
+}
