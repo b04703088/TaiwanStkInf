@@ -1,0 +1,59 @@
+{
+ "code": "6234",
+ "name": "高僑",
+ "updated": "2026-12-30",
+ "business": "PCB 微型鑽頭與自動化設備（面板物流、自動倉儲）",
+ "chain": "PCB 耗材／自動化設備",
+ "revenue_mix": [
+  {
+   "item": "微型鑽頭",
+   "pct": 59.7,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "自動化設備",
+   "pct": 40.3,
+   "period": "2025",
+   "src": "年報 p.56"
+  }
+ ],
+ "customers": [
+  {
+   "name": "丁客戶",
+   "pct": 18.56,
+   "period": "2025",
+   "src": "年報 p.75"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 廠商",
+   "pct": 51.96,
+   "period": "2025",
+   "note": "採成本法之被投資公司",
+   "src": "年報 p.74"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB 鑽針",
+   "basis": "原文",
+   "src": "年報 p.56"
+  },
+  {
+   "tag": "自動化設備",
+   "basis": "原文",
+   "src": "年報 p.56"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6234_20260626F04.pdf",
+  "conf": []
+ }
+}

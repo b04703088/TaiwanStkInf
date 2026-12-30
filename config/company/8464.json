@@ -1,0 +1,58 @@
+{
+ "code": "8464",
+ "name": "億豐",
+ "updated": "2026-12-30",
+ "business": "窗簾（百葉窗、百葉簾、軟質簾）",
+ "chain": "居家用品（窗簾）",
+ "revenue_mix": [
+  {
+   "item": "窗簾",
+   "pct": 96.9,
+   "period": "2025",
+   "src": "年報 p.79"
+  },
+  {
+   "item": "其他",
+   "pct": 3.1,
+   "period": "2025",
+   "src": "年報 p.79"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司",
+   "pct": 30.0,
+   "period": "2025",
+   "src": "年報 p.95"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.95"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "窗簾",
+   "basis": "原文",
+   "src": "年報 p.79"
+  },
+  {
+   "tag": "居家用品",
+   "basis": "推論",
+   "src": "年報 p.79 窗簾產品"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8464_20260617F04.pdf",
+  "conf": []
+ }
+}
