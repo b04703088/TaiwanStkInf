@@ -1,0 +1,77 @@
+{
+ "code": "7805",
+ "name": "威聯通",
+ "updated": "2026-12-30",
+ "business": "NAS 網路儲存設備（消費、中小企業、企業級）、AI 邊緣儲存伺服器、網通配件",
+ "chain": "儲存設備品牌",
+ "revenue_mix": [
+  {
+   "item": "SMB NAS",
+   "pct": 46.77,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "item": "Enterprise NAS",
+   "pct": 21.69,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "item": "Accessories",
+   "pct": 14.38,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "item": "Consumer NAS",
+   "pct": 9.04,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "item": "其他",
+   "pct": 8.12,
+   "period": "2025",
+   "src": "年報 p.72"
+  }
+ ],
+ "customers": [
+  {
+   "name": "SB 集團",
+   "pct": 10.49,
+   "period": "2025",
+   "src": "年報 p.91"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2025",
+   "note": "2024 芯發威達（關係人）12.63%",
+   "src": "年報 p.91"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "NAS 儲存",
+   "basis": "原文",
+   "src": "年報 p.72"
+  },
+  {
+   "tag": "AI 邊緣運算",
+   "basis": "原文",
+   "src": "年報 p.73"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_7805_20260527F04.pdf",
+  "conf": []
+ }
+}
