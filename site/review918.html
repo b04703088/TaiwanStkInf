@@ -137,7 +137,7 @@
   <nav class="ptabs"></nav>
   <section class="page-head">
     <div class="eyebrow">指數調整</div>
-    <h1>00918 定審預估：照 Leo 的計算表</h1>
+    <h1>00918 定審預估：照 Leo 的邏輯自己算</h1>
     <p class="desc" id="sub">載入中…</p>
     <div id="banner"></div>
     <div class="stats" id="stats"></div>
@@ -146,7 +146,7 @@
     <div class="block-head"><h2>預估新增・剔除</h2><span class="hint" id="c-hint"></span></div>
     <p class="why">「邊緣」＝股利率合格名額多或少 1～2 檔就會變。張數＝規模 ×（新權重−舊權重）÷ 股價，剔除＝目前全部持股；倍數＝張數 ÷ 近 5 日均量（扣當沖）。</p>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>股票</th><th>結果</th><th>把握</th><th class="n">填息成功率</th><th class="n">股利率</th><th class="n">股利率排名</th><th class="n">選股排名</th><th class="n">目前權重</th><th class="n">預估權重</th><th class="n">買賣張數</th><th class="n">均量倍數</th><th>持股進度</th></tr></thead>
+      <thead><tr><th>股票</th><th>結果</th><th>把握</th><th class="n">填息成功率</th><th class="n">填息次數</th><th class="n">股利率</th><th class="n">股利率排名</th><th class="n">選股排名</th><th class="n">目前權重</th><th class="n">預估權重</th><th class="n">買賣張數</th><th class="n">均量倍數</th><th>持股進度</th></tr></thead>
       <tbody id="c-body"></tbody>
     </table></div>
   </section>
@@ -161,14 +161,15 @@
   <section class="block">
     <div class="block-head"><h2>預測紀錄・對答案</h2><span class="hint">00918 會在官方公告前一個交易日開始換股，先用持股對；臺灣指數公司公告後再對官方名單</span></div>
     <div class="tbl-wrap"><table class="bt">
-      <thead><tr><th>審核資料日</th><th>依據</th><th class="n">預估新增</th><th class="n">預估剔除</th><th>持股對答案</th><th>官方對答案</th></tr></thead>
+      <thead><tr><th>審核資料日</th><th>版本</th><th class="n">預估新增</th><th class="n">預估剔除</th><th>持股對答案</th><th>官方對答案</th></tr></thead>
       <tbody id="log-body"></tbody>
     </table></div>
     <div class="note">
       <p><b>規則（Leo 的 00918 計算表）</b>：上市櫃普通股、FIF ≥ 10%、發行市值前 150 → 近 12 個月成交值前 20% 或 FIF 週轉率 &gt; 3% 的月份 ≥ 8 → 近四季營業利益 &gt; 0 → 股利率＝近四季 EPS × 近三年平均現金股利發放率（單年超過 100% 當 0）÷ 股價，取前 33% → 依填息成功率（近 15 次）、再依股利率排序取前 30 檔。權重＝股利率占比＋自由流通市值排名加分，上限 min(5 × 自由流通市值占比, 8%)。</p>
-      <p><b>跟 Leo 表的差別</b>：近四季 EPS 遇到審核前的配股要攤薄（2026/12：6669 緯穎 9/2 配股約 1 變 3，表的 EPS 168 沒攤薄，股利率 6.9% → 約 2.3%，掉出門檻）。</p>
-      <p><b>還沒解開的</b>：2025/12 Leo 表漏掉國巨、洋基工程（表上股利率排第 64、54，官方仍納入），官方股利率算法可能不同。填息成功率要追 15 次除息（年配股要 15 年），網站資料不夠，所以預測只能吃 Leo 每次上傳的計算表。</p>
-      <p>資料來源：Leo 的計算表（TEJ）；臺灣指數公司公告；證交所、櫃買中心除權除息；大華銀投信 00918 每日持股。</p>
+      <p><b>資料</b>：全部用潮汐自己抓的資料，Leo 的表只拿來核對算法。市值＝集保股數 × 收盤（內部人月報的發行股數含特別股，金控會多算）；FIF＝1−內部人持股÷集保股數（12 月審核用 5 月內部人月報）；近四季 EPS、營業利益用公開資訊觀測站季報，季底之後才配股的那幾季 EPS 按配股攤薄；發放率＝FinMind 股利所屬年度現金股利 ÷ 該年四季 EPS。</p>
+      <p><b>填息成功率（Leo 的規則）</b>：計算日（審核資料日，不含當天）前最近 15 次除息，只算 2002 年以後；每次觀察到下一次除權息前一交易日（最近一次到計算日），含權還原收盤 ≥ 除息前收盤就算填息，以收盤計；有效次數少於 3 次不算。除息資料和股價用 FinMind（fetch_fill918.py）。</p>
+      <p><b>還沒解開的</b>：2025/12 Leo 表漏掉國巨、洋基工程（表上股利率排第 64、54，官方仍納入），官方股利率算法可能不同。</p>
+      <p>資料來源：公開資訊觀測站季報、內部人持股；集保結算所股權分散表；證交所、櫃買中心行情與除權息；FinMind 股利政策、除權息結果、歷史股價；臺灣指數公司公告；大華銀投信 00918 每日持股。</p>
     </div>
   </section>
 </main>
@@ -184,10 +185,10 @@ const pct = (v, d = 2) => v == null ? "–" : fx(v, d) + "%";
 const sname = (c, n) => `<a href="stock.html#s=${esc(c)}" class="sname" style="text-decoration:none">${esc(n)}<span class="mono">${esc(c)}</span></a>`;
 const ST = {"新增": "add", "剔除": "del", "續留": "keep"};
 fetch("data/review918.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
-  const it = j && j.items && j.items[0];
+  const it = j && j.items && (j.items.find(x => x.version !== "leo") || j.items[0]);
   if (!it) { $("sub").textContent = "還沒有資料。"; return; }
   const H = it.hold, C = it.check;
-  $("sub").textContent = `審核資料日 ${it.base}，預計 ${it.announce} 公告、${it.eff} 生效。依據 Leo 計算表「${it.source}」（${it.saved} 匯入），00918 持股 ${it.hold_day}、規模約 ${fx(it.aum_yi)} 億。母體 ${it.n_univ} 檔，股利率前 33%＝${it.cut} 檔合格。`;
+  $("sub").textContent = `審核資料日 ${it.base}，預計 ${it.announce} 公告、${it.eff} 生效。${it.version === "leo" ? `依據 Leo 計算表「${it.source}」的資料（${it.saved} 匯入，已作廢）` : `全部用潮汐自己的資料（季報 ${(it.data || {}).q4 ? it.data.q4[0] + "～" + it.data.q4[3] : ""}、股利 ${(it.data || {}).fy ? it.data.fy.join("/") : ""} 年度、FIF ${(it.data || {}).fif_month || ""}、填息率 FinMind）${it.saved} 記錄${it.after_hold ? "（00918 已開始換股後才算的，事後算）" : ""}`}，00918 持股 ${it.hold_day}、規模約 ${fx(it.aum_yi)} 億。母體 ${it.n_univ} 檔，股利率前 33%＝${it.cut} 檔合格。`;
   $("banner").innerHTML = C ? "" : H ? `<div class="banner">00918 已開始換股（${H.day} 持股），下方「持股進度」是對審核前持股的變化。</div>`
     : `<div class="banner">官方還沒公告；00918 通常在公告前一個交易日開始換股，持股一出現新股票就會自動對答案。</div>`;
   const rows = Object.entries(it.rows).map(([c, v]) => ({code: c, ...v}));
@@ -212,18 +213,18 @@ fetch("data/review918.json").then(r => r.ok ? r.json() : null).catch(() => null)
   rows.sort((a, b) => order[a.kind] - order[b.kind] || Math.abs(b.lots || 0) - Math.abs(a.lots || 0));
   $("c-body").innerHTML = rows.map(r => `<tr><td>${sname(r.code, r.name)}${r.fix ? '<span class="flag">配股攤薄</span>' : ""}</td><td><span class="st ${ST[r.kind]}">${r.kind}</span></td>
     <td>${r.sure == null ? "" : r.sure ? "穩" : '<span class="flag">邊緣</span>'}</td>
-    ${td(r.fill, r.fill == null ? "–" : fx(r.fill * 100, 1) + "%")}${td(r.dy, pct(r.dy))}${td(r.dy_rank, r.dy_rank ?? "–", r.dy_rank > it.cut ? " faint" : "")}${td(r.sel_rank, r.sel_rank ?? "–")}
+    ${td(r.fill, r.fill == null ? "–" : fx(r.fill * 100, 1) + "%")}${td(r.fill_k, r.fill_n ? `${r.fill_k}/${r.fill_n}` : "–")}${td(r.dy, pct(r.dy))}${td(r.dy_rank, r.dy_rank ?? "–", r.dy_rank > it.cut ? " faint" : "")}${td(r.sel_rank, r.sel_rank ?? "–")}
     ${td(r.w_old, pct(r.w_old))}${td(r.w, pct(r.w))}${td(r.lots, sg(r.lots), " " + cls(r.lots))}${td(r.x5, r.x5 == null ? "–" : sg(r.x5, 1))}<td>${prog(r)}</td></tr>`).join("");
   $("c-hint").textContent = `買賣張數用 ${it.hold_day} 持股、規模 ${fx(it.aum_yi)} 億`;
   $("n-hint").textContent = `合格名額 ${it.cut}`;
   $("n-body").innerHTML = it.near.map(x => `<tr${x.dy_rank > it.cut ? ' class="faint"' : ""}><td>${sname(x.code, x.name)}</td>${td(x.dy_rank, x.dy_rank)}${td(x.dy, pct(x.dy))}${td(x.fill, fx(x.fill * 100, 1) + "%")}<td>${x.hold ? "是" : ""}</td></tr>`).join("");
-  const NM = {}; rows.forEach(r => NM[r.code] = r.name);
+  const NM = {}; j.items.forEach(x => Object.entries(x.rows).forEach(([c, v]) => NM[c] = v.name));
   const L = xs => xs.length ? xs.map(c => esc(NM[c] || c)).join("、") : "無";
   $("log-body").innerHTML = j.items.map(x => {
     const h = x.hold, c = x.check;
     const hs = h ? `${h.day}：新增已買 ${h.cmp.hit_add.length}/${x.add.length}（多買 ${L(h.cmp.miss_add)}）；剔除在賣 ${h.cmp.hit_del.length}/${x.del.length}（另減碼 ${L(h.cmp.miss_del)}）` : "–";
     const cs = c ? `新增中 ${c.hit_add.length}/${c.actual_add.length}（漏 ${L(c.miss_add)}；多 ${L(c.wrong_add)}）；剔除中 ${c.hit_del.length}/${c.actual_del.length}（漏 ${L(c.miss_del)}；多 ${L(c.wrong_del)}）` : "等公告";
-    return `<tr><td class="mono">${x.base}</td><td class="l">${esc(x.source)}</td>${td(x.add.length, x.add.length)}${td(x.del.length, x.del.length)}<td class="l">${hs}</td><td class="l">${cs}</td></tr>`;
+    return `<tr><td class="mono">${x.base}</td><td class="l">${x.version === "leo" ? "Leo 表資料版（作廢，只留紀錄）" : "自算版" + (x.after_hold ? "（事後算）" : "")}・${esc(x.saved)}</td>${td(x.add.length, x.add.length)}${td(x.del.length, x.del.length)}<td class="l">${hs}</td><td class="l">${cs}</td></tr>`;
   }).join("");
 });
 </script>

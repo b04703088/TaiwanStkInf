@@ -1,0 +1,41 @@
+name: 00918 填息資料（FinMind）
+on:
+  workflow_dispatch:
+    inputs:
+      top: {description: "市值前幾大", default: "3000"}
+  push:
+    branches: [claude/project-thread-cysqvb]
+    paths: [fetch_fill918.py, .github/workflows/fill918.yml]
+permissions:
+  contents: write
+concurrency: {group: fill918, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: 先抓市值前 230 大（00918 候選）
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python -u fetch_fill918.py --top 230
+      - name: Commit 候選
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/review918
+          git diff --cached --quiet && exit 0
+          git commit -m "00918 填息資料（FinMind，市值前 230）"
+          for i in 1 2 3 4; do git pull --rebase -q && git push && break; sleep 10; done
+      - name: 再抓其他上市櫃
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python -u fetch_fill918.py --top "${{ github.event.inputs.top || '3000' }}" --skip 230
+      - name: Commit 全部
+        run: |
+          git add data/review918
+          git diff --cached --quiet && exit 0
+          git commit -m "00918 填息資料（FinMind，全部上市櫃）"
+          for i in 1 2 3 4; do git pull --rebase -q && git push && break; sleep 10; done
