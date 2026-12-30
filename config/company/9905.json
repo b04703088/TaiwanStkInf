@@ -1,0 +1,94 @@
+{
+ "code": "9905",
+ "name": "大華",
+ "updated": "2026-12-30",
+ "business": "鋁易開罐、鋁鐵蓋底、塑膠膜、三片式鐵罐",
+ "chain": "金屬罐（包材）",
+ "revenue_mix": [
+  {
+   "item": "鋁罐",
+   "pct": 67,
+   "period": "2025",
+   "src": "年報 p.61"
+  },
+  {
+   "item": "鋁（鐵）蓋（底）",
+   "pct": 17,
+   "period": "2025",
+   "src": "年報 p.61"
+  },
+  {
+   "item": "其他",
+   "pct": 9,
+   "period": "2025",
+   "src": "年報 p.61"
+  },
+  {
+   "item": "塑膠膜",
+   "pct": 6,
+   "period": "2025",
+   "src": "年報 p.61"
+  },
+  {
+   "item": "三片式鐵罐",
+   "pct": 1,
+   "period": "2025",
+   "src": "年報 p.61"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.64"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "L",
+   "pct": 20,
+   "period": "2025",
+   "src": "年報 p.64"
+  },
+  {
+   "name": "K",
+   "pct": 15,
+   "period": "2025",
+   "src": "年報 p.64"
+  },
+  {
+   "name": "M",
+   "pct": 12,
+   "period": "2025",
+   "src": "年報 p.64"
+  },
+  {
+   "name": "O",
+   "pct": 10,
+   "period": "2025",
+   "src": "年報 p.64"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "金屬包材",
+   "basis": "推論",
+   "src": "年報 p.61 易開罐"
+  },
+  {
+   "tag": "鋁罐",
+   "basis": "原文",
+   "src": "年報 p.61"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_9905_20260616F04.pdf",
+  "conf": []
+ }
+}
