@@ -1,0 +1,20 @@
+name: Annual report excerpt
+# 手動觸發：抓指定個股的最新年報，把營業比重／客戶供應商等段落印到 log（給逐家整理 config/company 用，不存檔）
+on:
+  workflow_dispatch:
+    inputs:
+      codes:
+        description: "股票代號，空白分隔"
+        required: true
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y poppler-utils >/dev/null
+      - env:
+          CODES: ${{ inputs.codes }}
+        run: python -u scripts/annual_excerpt.py $(echo "$CODES" | tr -cd '0-9A-Za-z ')
