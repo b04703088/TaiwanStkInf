@@ -1,0 +1,52 @@
+{
+ "code": "8215",
+ "name": "明基材",
+ "updated": "2026-12-30",
+ "business": "偏光片關鍵材料（光學膜）",
+ "chain": "面板材料",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "甲（關係人）",
+   "pct": 27,
+   "period": "2025",
+   "src": "年報 p.41"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "甲",
+   "pct": 20,
+   "period": "2025",
+   "src": "年報 p.40"
+  },
+  {
+   "name": "乙",
+   "pct": 10,
+   "period": "2025",
+   "src": "年報 p.40"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "偏光片材料",
+   "basis": "原文",
+   "src": "年報 p.40"
+  },
+  {
+   "tag": "面板材料",
+   "basis": "推論",
+   "src": "年報 p.40"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8215_20260527F04.pdf",
+  "conf": []
+ }
+}

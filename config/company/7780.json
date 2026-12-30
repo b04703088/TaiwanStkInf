@@ -1,0 +1,42 @@
+{
+ "code": "7780",
+ "name": "大研生醫*",
+ "updated": "2026-12-30",
+ "business": "保健食品（魚油、Q10、納豆、薑黃等）",
+ "chain": "保健食品",
+ "revenue_mix": [
+  {
+   "item": "保健食品",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.77"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "A 公司",
+   "pct": 54.82,
+   "period": "2025",
+   "note": "代工廠或原料商，依金額自算",
+   "src": "年報 p.89"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "保健食品",
+   "basis": "原文",
+   "src": "年報 p.77"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_7780_20260604F04.pdf",
+  "conf": []
+ }
+}

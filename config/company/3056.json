@@ -1,0 +1,59 @@
+{
+ "code": "3056",
+ "name": "富華新",
+ "updated": "2026-12-30",
+ "business": "住宅與店舖開發銷售、營造工程",
+ "chain": "建設",
+ "revenue_mix": [
+  {
+   "item": "不動產銷售收入",
+   "pct": 79.16,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "item": "工程收入",
+   "pct": 17.92,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "item": "其他",
+   "pct": 2.92,
+   "period": "2025",
+   "src": "年報 p.76"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.83"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.83"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "建設",
+   "basis": "原文",
+   "src": "年報 p.76"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3056_20260623F04.pdf",
+  "conf": []
+ }
+}

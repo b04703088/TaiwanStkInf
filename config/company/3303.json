@@ -1,0 +1,39 @@
+{
+ "code": "3303",
+ "name": "岱稜",
+ "updated": "2026-12-30",
+ "business": "燙金箔（熱燙、冷燙）、精密塗佈與真空蒸鍍",
+ "chain": "特用材料（燙金箔）",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.71"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "燙金箔",
+   "basis": "原文",
+   "src": "年報 p.61"
+  },
+  {
+   "tag": "包裝材料",
+   "basis": "原文",
+   "src": "年報 p.69"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重數字未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3303_20260522F04.pdf",
+  "conf": []
+ }
+}

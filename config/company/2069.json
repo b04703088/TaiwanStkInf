@@ -1,0 +1,54 @@
+{
+ "code": "2069",
+ "name": "運錩",
+ "updated": "2026-12-30",
+ "business": "不銹鋼捲板買賣與裁切、分條、精密軋延加工",
+ "chain": "不銹鋼",
+ "revenue_mix": [
+  {
+   "item": "不銹鋼捲板",
+   "pct": 99.94,
+   "period": "2025",
+   "src": "年報 p.70"
+  },
+  {
+   "item": "其他",
+   "pct": 0.06,
+   "period": "2025",
+   "src": "年報 p.70"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.78"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 公司",
+   "pct": 33.96,
+   "period": "2024",
+   "note": "2025 比率被截斷",
+   "src": "年報 p.78"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "不銹鋼",
+   "basis": "原文",
+   "src": "年報 p.70"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2069_20260527F04.pdf",
+  "conf": []
+ }
+}
