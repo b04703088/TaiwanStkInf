@@ -1,0 +1,75 @@
+{
+ "code": "3591",
+ "name": "艾笛森",
+ "updated": "2026-12-30",
+ "business": "LED 照明產品與 ODM 整合製造、LED 車用產品、傳感器元件",
+ "chain": "LED 照明／車用",
+ "revenue_mix": [
+  {
+   "item": "LED 照明產品",
+   "pct": 47.94,
+   "period": "2025",
+   "src": "年報 p.102"
+  },
+  {
+   "item": "LED 車用產品",
+   "pct": 46.44,
+   "period": "2025",
+   "src": "年報 p.102"
+  },
+  {
+   "item": "傳感器元件",
+   "pct": 4.53,
+   "period": "2025",
+   "src": "年報 p.102"
+  },
+  {
+   "item": "其他",
+   "pct": 1.09,
+   "period": "2025",
+   "src": "年報 p.102"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A4003",
+   "pct": 19.94,
+   "period": "2025",
+   "src": "年報 p.118"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.117"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "LED",
+   "basis": "原文",
+   "src": "年報 p.102"
+  },
+  {
+   "tag": "車用照明",
+   "basis": "推論",
+   "src": "年報 p.102 LED 車用產品"
+  },
+  {
+   "tag": "感測器",
+   "basis": "原文",
+   "src": "年報 p.102 傳感器"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3591_20260528F04.pdf",
+  "conf": []
+ }
+}

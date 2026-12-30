@@ -1,0 +1,48 @@
+{
+ "code": "9906",
+ "name": "欣巴巴",
+ "updated": "2026-12-30",
+ "business": "台南集合住宅與店鋪大樓開發（欣府城等）",
+ "chain": "建設",
+ "revenue_mix": [
+  {
+   "item": "營建收入",
+   "pct": 100.0,
+   "period": "2025",
+   "src": "年報 p.74"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.81"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "巴森營造（實質關係人）",
+   "pct": 99.94,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.80"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "建設",
+   "basis": "原文",
+   "src": "年報 p.74"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_9906_20260630F04.pdf",
+  "conf": []
+ }
+}

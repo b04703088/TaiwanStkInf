@@ -1,0 +1,85 @@
+{
+ "code": "6485",
+ "name": "點序",
+ "updated": "2026-12-30",
+ "business": "NAND Flash 控制晶片（SD、USB、eMMC、SATA SSD）",
+ "chain": "IC 設計（記憶體控制）",
+ "revenue_mix": [
+  {
+   "item": "Flash Controller",
+   "pct": 96.65,
+   "period": "2025",
+   "src": "年報 p.57"
+  },
+  {
+   "item": "其它",
+   "pct": 3.0,
+   "period": "2025",
+   "src": "年報 p.57"
+  },
+  {
+   "item": "Packaged Controller",
+   "pct": 0.35,
+   "period": "2025",
+   "src": "年報 p.57"
+  }
+ ],
+ "customers": [
+  {
+   "name": "客戶 A",
+   "pct": 17.71,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.68"
+  },
+  {
+   "name": "客戶 D",
+   "pct": 12.38,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.68"
+  },
+  {
+   "name": "客戶 B",
+   "pct": 10.49,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.68"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "r 公司",
+   "pct": 96.9,
+   "period": "2025",
+   "note": "以其他 3.10% 反推",
+   "src": "年報 p.68"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "記憶體控制 IC",
+   "basis": "原文",
+   "src": "年報 p.57 Flash Controller"
+  },
+  {
+   "tag": "IC 設計",
+   "basis": "推論",
+   "src": "年報 p.57"
+  },
+  {
+   "tag": "NAND Flash",
+   "basis": "原文",
+   "src": "年報 p.57"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6485_20260616F04.pdf",
+  "conf": []
+ }
+}

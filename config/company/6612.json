@@ -1,0 +1,82 @@
+{
+ "code": "6612",
+ "name": "奈米醫材",
+ "updated": "2026-12-30",
+ "business": "人工水晶體與植入系統、醫材表面處理技術授權、射出成型代工",
+ "chain": "醫材（眼科）",
+ "revenue_mix": [
+  {
+   "item": "醫材及射出成型等銷售",
+   "pct": 61,
+   "period": "2025",
+   "src": "年報 p.47"
+  },
+  {
+   "item": "權利金收入",
+   "pct": 20,
+   "period": "2025",
+   "src": "年報 p.47"
+  },
+  {
+   "item": "技術服務收入",
+   "pct": 19,
+   "period": "2025",
+   "src": "年報 p.47"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 客戶",
+   "pct": 20.36,
+   "period": "2025",
+   "src": "年報 p.58"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "Medicel",
+   "pct": 12.14,
+   "period": "2025",
+   "src": "年報 p.57"
+  },
+  {
+   "name": "Lilly International",
+   "pct": 11.56,
+   "period": "2025",
+   "src": "年報 p.57"
+  },
+  {
+   "name": "永久",
+   "pct": 10.2,
+   "period": "2025",
+   "src": "年報 p.57"
+  },
+  {
+   "name": "協祐",
+   "pct": 11.78,
+   "period": "2024",
+   "src": "年報 p.57"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "醫材",
+   "basis": "原文",
+   "src": "年報 p.47"
+  },
+  {
+   "tag": "人工水晶體",
+   "basis": "原文",
+   "src": "年報 p.56"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6612_20260527F04.pdf",
+  "conf": []
+ }
+}
