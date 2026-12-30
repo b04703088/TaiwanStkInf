@@ -31,7 +31,7 @@ def in_auction(ts):
 
 
 def load_list(path):
-    """twap_list.txt：一行「代號 add/del ETF代號(選填) 備註」，# 開頭是註解"""
+    """twap_list.txt：一行「代號 add/del ETF代號(選填，多檔用 + 連) 標籤(選填)」，# 開頭是註解"""
     out = {}
     try:
         with open(path, encoding="utf-8") as f:
@@ -59,12 +59,27 @@ def load_list_etf(path):
     return out
 
 
+def load_list_label(path):
+    """twap_list.txt 第四欄起＝警示上的標籤（例：3264 add 00918 00918預測 → 警示寫「納入（00918預測）」）"""
+    out = {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            for ln in f:
+                ln = ln.split("#")[0].split()
+                if len(ln) > 3:
+                    out[ln[0]] = " ".join(ln[3:])
+    except FileNotFoundError:
+        pass
+    return out
+
+
 class TwapDetector:
     """同一檔可以同時有好幾組規律單（不同張數，或同張數不同節奏），每組各自追蹤、推估全天張數。"""
 
     def __init__(self, cfg, info, sides):
         self.cfg, self.info, self.sides = cfg, info, sides
-        self.etf = {}                               # code -> 對答案用的 ETF（twap_list.txt 第三欄）
+        self.etf = {}                               # code -> 對答案用的 ETF（twap_list.txt 第三欄，多檔用 + 連）
+        self.label = {}                             # code -> 警示標籤（第四欄起）
         self.prev = {}                              # code -> (ts, cumvol)
         # 同張數同方向累積（12/22 Leo「全部都怪 改吧」）：每檔整天「這一秒只有一筆成交」的 (張數, 內外盤) 次數
         # 12/16～12/21 對 00919 實際：連續規律單只抓到 31%，這個方法 46%，方向一樣對
@@ -294,7 +309,7 @@ class TwapDetector:
         k = len(self.pats[code])
         return {"code": code, "name": self.name(code), "price": price or "", "chg": None, "ts": ts,
                 "type": "TWAP規律單",
-                "detail": f"{SIDE_NAME[side]}{'第 %d 組 ' % k if k > 1 else ''}每 {gap:.0f} 秒 {size:,.0f} 張，{hms(start)} 起 {n} 筆，{d}{warn}；"
+                "detail": f"{SIDE_NAME[side]}{'（%s）' % self.label[code] if code in self.label else ''}{'第 %d 組 ' % k if k > 1 else ''}每 {gap:.0f} 秒 {size:,.0f} 張，{hms(start)} 起 {n} 筆，{d}{warn}；"
                           f"已成交 {pr['done']:,.0f} 張，做到 {self.cfg['twap_end']} 估全天 {pr['est']:,.0f} 張、還剩 {pr['left']:,.0f} 張"}
 
     # ---- 跨股：同步大單、投信開始 TWAP ----

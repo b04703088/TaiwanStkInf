@@ -2058,12 +2058,13 @@ def check_twap_vol(days):
             rows = list(csv.DictReader(f))
         codes = {r["代號"] for r in rows}
         etf = etf_changes(ds, codes)
-        have = {n[:5] for v in etf.values() for n, _ in v}
+        have = {n.split()[0] if n.split() else n for v in etf.values() for n, _ in v}
         for r in rows:
             e = r.get("對答案ETF") or "00919"
-            if e[:5] not in have:
-                continue
-            truth = sum(v for n, v in etf.get(r["代號"], []) if n.startswith(e))
+            es = [x for x in e.split("+") if x]
+            if not all(any(h.startswith(x) for h in have) for x in es):
+                continue                                 # 多檔 ETF 合計：每檔持股都出來才對
+            truth = sum(v for n, v in etf.get(r["代號"], []) for x in es if n.startswith(x))
             est = float(r["估全天"]) if r["估全天"] else None
             out.append([ds, r["時間"][:5], r["代號"], r["名單方向"], r["張數"], round(float(r["已做"])),
                         "" if est is None else round(est), round(truth), e,
@@ -2441,6 +2442,7 @@ def main():
     det = Detector(cfg, info, {g: v["codes"] for g, v in groups.items()}, watch)
     tw = twap.TwapDetector(cfg, info, tw_sides)
     tw.etf = list_etf
+    tw.label = twap.load_list_label(ensure_file("twap_list.txt", TWAP_DEFAULT))
     # 2026-12-17 Leo：估全天「直接全部都預設完全不停」→ 預設不打折（twap_discount=false）；晚上照樣算實現率、記在 twap_factor.json 供參考
     tw.left_factor = ({int(k): v for k, v in load_json(os.path.join(LOGS, "twap_factor.json")).items()}
                       if cfg["twap_discount"] else {})
