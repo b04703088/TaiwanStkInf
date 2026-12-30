@@ -1,0 +1,76 @@
+{
+ "code": "2380",
+ "name": "虹光",
+ "updated": "2026-12-30",
+ "business": "影像掃描器、多功能事務機、生產型掃描器",
+ "chain": "電腦週邊（掃描器）",
+ "revenue_mix": [
+  {
+   "item": "商品收入（掃描器、事務機）",
+   "pct": 97,
+   "period": "2025",
+   "src": "年報 p.55"
+  },
+  {
+   "item": "勞務收入",
+   "pct": 2,
+   "period": "2025",
+   "src": "年報 p.55"
+  },
+  {
+   "item": "其他收入",
+   "pct": 1,
+   "period": "2025",
+   "src": "年報 p.55"
+  }
+ ],
+ "customers": [
+  {
+   "name": "E",
+   "pct": 21,
+   "period": "2025",
+   "src": "年報 p.62"
+  },
+  {
+   "name": "D",
+   "pct": 15,
+   "period": "2025",
+   "src": "年報 p.62"
+  },
+  {
+   "name": "C",
+   "pct": 12,
+   "period": "2025",
+   "src": "年報 p.62"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2025",
+   "src": "年報 p.62"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "掃描器",
+   "basis": "原文",
+   "src": "年報 p.55"
+  },
+  {
+   "tag": "電腦週邊",
+   "basis": "原文",
+   "src": "年報 p.55"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2380_20260610F04.pdf",
+  "conf": []
+ }
+}

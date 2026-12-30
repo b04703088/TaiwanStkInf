@@ -1,0 +1,87 @@
+{
+ "code": "6642",
+ "name": "富致",
+ "updated": "2026-12-30",
+ "business": "高分子自復式保險絲（PPTC，DIP 與 SMD），車用與 EV",
+ "chain": "被動元件（保護元件）",
+ "revenue_mix": [
+  {
+   "item": "SMD 型 PPTC",
+   "pct": 53.72,
+   "period": "2025",
+   "src": "年報 p.46"
+  },
+  {
+   "item": "DIP 型 PPTC",
+   "pct": 32.87,
+   "period": "2025",
+   "src": "年報 p.46"
+  },
+  {
+   "item": "其他",
+   "pct": 13.4,
+   "period": "2025",
+   "src": "年報 p.46"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A",
+   "pct": 20.54,
+   "period": "2025",
+   "src": "年報 p.70"
+  },
+  {
+   "name": "B",
+   "pct": 18.22,
+   "period": "2025",
+   "src": "年報 p.70"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "L",
+   "pct": 34.75,
+   "period": "2025",
+   "src": "年報 p.70"
+  },
+  {
+   "name": "E",
+   "pct": 15.54,
+   "period": "2025",
+   "src": "年報 p.70"
+  },
+  {
+   "name": "I",
+   "pct": 11.95,
+   "period": "2025",
+   "src": "年報 p.70"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "保護元件",
+   "basis": "原文",
+   "src": "年報 p.46 自復式保險絲"
+  },
+  {
+   "tag": "被動元件",
+   "basis": "推論",
+   "src": "年報 p.46"
+  },
+  {
+   "tag": "車用",
+   "basis": "原文",
+   "src": "年報 p.46"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6642_20260526F04.pdf",
+  "conf": []
+ }
+}
