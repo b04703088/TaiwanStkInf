@@ -1,0 +1,64 @@
+{
+ "code": "6411",
+ "name": "晶焱",
+ "updated": "2026-12-30",
+ "business": "靜電／脈衝／過電壓防護（ESD/TVS）IC",
+ "chain": "IC 設計（保護元件）",
+ "revenue_mix": [
+  {
+   "item": "ESD",
+   "pct": 95.5,
+   "period": "2025",
+   "src": "年報 p.61"
+  },
+  {
+   "item": "ESD 設計開發",
+   "pct": 0.35,
+   "period": "2025",
+   "src": "年報 p.61"
+  },
+  {
+   "item": "其他",
+   "pct": 4.15,
+   "period": "2025",
+   "src": "年報 p.61"
+  }
+ ],
+ "customers": [
+  {
+   "name": "S002",
+   "pct": 41.1,
+   "period": "2025",
+   "src": "年報 p.71"
+  },
+  {
+   "name": "S111",
+   "pct": 10.31,
+   "period": "2025",
+   "src": "年報 p.71"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.61"
+  },
+  {
+   "tag": "ESD 保護元件",
+   "basis": "原文",
+   "src": "年報 p.61"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6411_20260609F04.pdf",
+  "conf": []
+ }
+}

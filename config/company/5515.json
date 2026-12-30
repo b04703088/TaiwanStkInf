@@ -1,0 +1,32 @@
+{
+ "code": "5515",
+ "name": "建國",
+ "updated": "2026-12-30",
+ "business": "建材原料、營造工程",
+ "chain": "營造",
+ "revenue_mix": [],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "營造",
+   "basis": "推論",
+   "src": "chain.csv 營造業節點"
+  },
+  {
+   "tag": "建材",
+   "basis": "推論",
+   "src": "chain.csv 建材原料節點"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "年報擷取內容空白，只依產業鏈節點寫最小檔",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_5515_20260529F04.pdf",
+  "conf": []
+ }
+}
