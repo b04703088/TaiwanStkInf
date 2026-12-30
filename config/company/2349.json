@@ -1,0 +1,66 @@
+{
+ "code": "2349",
+ "name": "錸德",
+ "updated": "2026-12-30",
+ "business": "電子儲存媒體（記憶卡、隨身碟、SSD）與藍光光碟",
+ "chain": "儲存媒體",
+ "revenue_mix": [
+  {
+   "item": "光學產品（含記憶卡、SSD、光碟）",
+   "pct": null,
+   "period": null,
+   "note": "84.42% 與 86.77% 兩年度，順序未判定",
+   "src": "年報 p.57"
+  },
+  {
+   "item": "其他",
+   "pct": null,
+   "period": null,
+   "note": "13–16%",
+   "src": "年報 p.57"
+  }
+ ],
+ "customers": [
+  {
+   "name": "B",
+   "pct": 19,
+   "period": "2025",
+   "src": "年報 p.67"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "G",
+   "pct": 21,
+   "period": "2025",
+   "src": "年報 p.67"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "儲存媒體",
+   "basis": "原文",
+   "src": "年報 p.57"
+  },
+  {
+   "tag": "光碟",
+   "basis": "原文",
+   "src": "年報 p.57"
+  },
+  {
+   "tag": "NAND Flash",
+   "basis": "原文",
+   "src": "年報 p.57 快閃記憶體產品"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重年度欄位不明",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2349_20260616F04.pdf",
+  "conf": []
+ }
+}
