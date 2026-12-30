@@ -1,0 +1,75 @@
+{
+ "code": "5284",
+ "name": "jpp-KY",
+ "updated": "2026-12-30",
+ "business": "通訊機櫃（4G/5G Cabinet）與電力配電盤、航太零件、電子與醫療金屬件",
+ "chain": "機構件（通訊機櫃／航太）",
+ "revenue_mix": [
+  {
+   "item": "通訊類產品",
+   "pct": 67.2,
+   "period": "2025",
+   "src": "年報 p.61"
+  },
+  {
+   "item": "航空類產品",
+   "pct": 23.79,
+   "period": "2025",
+   "src": "年報 p.61"
+  },
+  {
+   "item": "電子類產品",
+   "pct": 4.7,
+   "period": "2025",
+   "src": "年報 p.61"
+  },
+  {
+   "item": "其他",
+   "pct": 4.15,
+   "period": "2025",
+   "src": "年報 p.61"
+  }
+ ],
+ "customers": [
+  {
+   "name": "H 客戶",
+   "pct": 33.55,
+   "period": "2025",
+   "src": "年報 p.85"
+  },
+  {
+   "name": "T 客戶",
+   "pct": 20.48,
+   "period": "2025",
+   "src": "年報 p.85"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "通訊機櫃",
+   "basis": "原文",
+   "src": "年報 p.61"
+  },
+  {
+   "tag": "航太零組件",
+   "basis": "原文",
+   "src": "年報 p.61"
+  },
+  {
+   "tag": "資料中心配電",
+   "basis": "推論",
+   "src": "產品含 Power distribution control panel（年報 p.61）"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "主要供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_5284_20260618F04.pdf",
+  "conf": []
+ }
+}

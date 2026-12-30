@@ -1,0 +1,75 @@
+{
+ "code": "6719",
+ "name": "力智",
+ "updated": "2026-12-30",
+ "business": "電源管理 IC（CPU/GPU 多相控制器、降壓轉換器、電池保護）、功率 MOSFET",
+ "chain": "IC 設計（電源管理）",
+ "revenue_mix": [
+  {
+   "item": "電源管理 IC",
+   "pct": 76.13,
+   "period": "2025",
+   "src": "年報 p.71"
+  },
+  {
+   "item": "功率元件（MOSFET）",
+   "pct": 23.87,
+   "period": "2025",
+   "src": "年報 p.71"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司",
+   "pct": 33.82,
+   "period": "2025",
+   "src": "年報 p.88"
+  },
+  {
+   "name": "B 公司",
+   "pct": 18.06,
+   "period": "2025",
+   "src": "年報 p.88"
+  },
+  {
+   "name": "C 公司",
+   "pct": 11.07,
+   "period": "2025",
+   "src": "年報 p.88"
+  },
+  {
+   "name": "D 公司",
+   "pct": 10.13,
+   "period": "2025",
+   "src": "年報 p.88"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "電源管理 IC",
+   "basis": "原文",
+   "src": "年報 p.71"
+  },
+  {
+   "tag": "GPU／CPU 供電",
+   "basis": "原文",
+   "src": "年報 p.71"
+  },
+  {
+   "tag": "MOSFET",
+   "basis": "原文",
+   "src": "年報 p.71"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "主要供應商比重表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6719_20260520F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "code": "6197",
+ "name": "佳必琪",
+ "updated": "2026-12-30",
+ "business": "連接器與線纜：資料中心／網通／電信（DNT，AI 伺服器 scale-up/out 互連）、智能連結產業",
+ "chain": "連接器（資料中心）",
+ "revenue_mix": [
+  {
+   "item": "數據網路電信 DNT",
+   "pct": 57.98,
+   "period": "2025",
+   "src": "年報 p.63"
+  },
+  {
+   "item": "智能連結產業 SCI",
+   "pct": 36.98,
+   "period": "2025",
+   "src": "年報 p.63"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "note": "2026Q1 G 客戶 16.73%",
+   "src": "年報 p.78"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.78"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "連接器",
+   "basis": "原文",
+   "src": "年報 p.63"
+  },
+  {
+   "tag": "資料中心／AI 伺服器互連",
+   "basis": "原文",
+   "src": "年報 p.64"
+  },
+  {
+   "tag": "高速傳輸線",
+   "basis": "原文",
+   "src": "年報 p.64"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6197_20260526F04.pdf",
+  "conf": []
+ }
+}
