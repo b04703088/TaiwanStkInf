@@ -1,0 +1,76 @@
+{
+ "code": "4526",
+ "name": "東台",
+ "updated": "2026-12-30",
+ "business": "CNC 工具機：綜合加工中心機、CNC 車床、PCB 鑽孔機、專用機與維修",
+ "chain": "工具機",
+ "revenue_mix": [
+  {
+   "item": "綜合加工中心機",
+   "pct": 51.43,
+   "period": "2025",
+   "src": "年報 p.79"
+  },
+  {
+   "item": "CNC 車床",
+   "pct": 17.63,
+   "period": "2025",
+   "src": "年報 p.79"
+  },
+  {
+   "item": "維修及整修",
+   "pct": 14.59,
+   "period": "2025",
+   "src": "年報 p.79"
+  },
+  {
+   "item": "PCB 加工機",
+   "pct": 9.84,
+   "period": "2025",
+   "src": "年報 p.79"
+  },
+  {
+   "item": "其他",
+   "pct": 6.51,
+   "period": "2025",
+   "src": "年報 p.79"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.92"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.92"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "工具機",
+   "basis": "原文",
+   "src": "年報 p.79"
+  },
+  {
+   "tag": "PCB 設備（鑽孔機）",
+   "basis": "原文",
+   "src": "年報 p.79"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4526_20260617F04.pdf",
+  "conf": []
+ }
+}

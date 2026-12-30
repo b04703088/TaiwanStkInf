@@ -1,0 +1,52 @@
+{
+ "code": "8112",
+ "name": "至上",
+ "updated": "2026-12-30",
+ "business": "電子零組件通路：代理三星記憶體與被動元件，及聯發科、Skyworks、Bosch、聯詠等",
+ "chain": "IC 通路",
+ "revenue_mix": [
+  {
+   "item": "記憶體元件",
+   "pct": 72.24,
+   "period": "2025",
+   "src": "年報 p.58"
+  },
+  {
+   "item": "非記憶體元件",
+   "pct": 27.76,
+   "period": "2025",
+   "src": "年報 p.58"
+  }
+ ],
+ "customers": [
+  {
+   "name": "甲",
+   "pct": 24.06,
+   "period": "2025",
+   "src": "年報 p.65"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 通路",
+   "basis": "原文",
+   "src": "年報 p.58"
+  },
+  {
+   "tag": "記憶體通路（三星）",
+   "basis": "原文",
+   "src": "年報 p.58"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "主要供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8112_20260526F04.pdf",
+  "conf": []
+ }
+}

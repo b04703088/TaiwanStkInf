@@ -1,0 +1,69 @@
+{
+ "code": "4968",
+ "name": "立積",
+ "updated": "2026-12-30",
+ "business": "射頻前端 IC：Wi-Fi FEM、PA、LNA、開關、無線影音晶片、雷達感測",
+ "chain": "IC 設計（射頻）",
+ "revenue_mix": [
+  {
+   "item": "Wi-Fi 產品",
+   "pct": 83.59,
+   "period": "2025",
+   "src": "年報 p.82"
+  },
+  {
+   "item": "無線影音產品",
+   "pct": 6.47,
+   "period": "2025",
+   "src": "年報 p.82"
+  },
+  {
+   "item": "其他",
+   "pct": 9.94,
+   "period": "2025",
+   "src": "年報 p.82"
+  }
+ ],
+ "customers": [
+  {
+   "name": "客戶 A",
+   "pct": 65,
+   "period": "2025",
+   "note": "2024 為 52%",
+   "src": "年報 p.110"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.82"
+  },
+  {
+   "tag": "射頻前端（Wi-Fi FEM）",
+   "basis": "原文",
+   "src": "年報 p.82"
+  },
+  {
+   "tag": "Wi-Fi 7",
+   "basis": "原文",
+   "src": "年報 p.99"
+  },
+  {
+   "tag": "網通",
+   "basis": "原文",
+   "src": "年報 p.99 AP Router"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "主要供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4968_20260528F04.pdf",
+  "conf": []
+ }
+}
