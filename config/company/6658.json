@@ -1,0 +1,93 @@
+{
+ "code": "6658",
+ "name": "聯策",
+ "updated": "2026-12-30",
+ "business": "PCB／載板 AI 機器視覺檢測（AVI）、濕製程設備與藥水、智動化整合",
+ "chain": "PCB 設備",
+ "revenue_mix": [
+  {
+   "item": "AI 機器視覺設備",
+   "pct": 41.17,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "item": "濕製程智慧化方案",
+   "pct": 29.04,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "item": "其他",
+   "pct": 15.92,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "item": "印刷電路板表面處理",
+   "pct": 7.29,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "item": "生產智動化整合",
+   "pct": 6.58,
+   "period": "2025",
+   "src": "年報 p.76"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A",
+   "pct": 15.18,
+   "period": "2025",
+   "src": "年報 p.93"
+  },
+  {
+   "name": "G",
+   "pct": 12.58,
+   "period": "2025",
+   "src": "年報 p.93"
+  },
+  {
+   "name": "D",
+   "pct": 12.56,
+   "period": "2025",
+   "src": "年報 p.93"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "R",
+   "pct": 19.63,
+   "period": "2025",
+   "src": "年報 p.93"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB 設備",
+   "basis": "原文",
+   "src": "年報 p.76"
+  },
+  {
+   "tag": "AOI 檢測",
+   "basis": "原文",
+   "src": "年報 p.76 AVI"
+  },
+  {
+   "tag": "先進封裝設備",
+   "basis": "原文",
+   "src": "年報 p.76"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6658_20260514F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "code": "7749",
+ "name": "意騰-KY",
+ "updated": "2026-12-30",
+ "business": "AI 聲學與語音辨識 ASIC、AI 智財授權與技術服務",
+ "chain": "IC 設計（AI 聲學）",
+ "revenue_mix": [
+  {
+   "item": "ASIC 產品",
+   "pct": 58.65,
+   "period": "2025",
+   "src": "年報 p.52"
+  },
+  {
+   "item": "AI 智財授權暨技術服務",
+   "pct": 41.35,
+   "period": "2025",
+   "src": "年報 p.52"
+  }
+ ],
+ "customers": [
+  {
+   "name": "客戶 A",
+   "pct": 40.71,
+   "period": "2025",
+   "src": "年報 p.70"
+  },
+  {
+   "name": "客戶 C",
+   "pct": 17.25,
+   "period": "2025",
+   "note": "關係人",
+   "src": "年報 p.70"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.52"
+  },
+  {
+   "tag": "邊緣 AI",
+   "basis": "原文",
+   "src": "年報 p.52 類神經網路硬體加速器"
+  },
+  {
+   "tag": "矽智財",
+   "basis": "原文",
+   "src": "年報 p.52 AI 智財授權"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "主要供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_7749_20260608F04.pdf",
+  "conf": []
+ }
+}

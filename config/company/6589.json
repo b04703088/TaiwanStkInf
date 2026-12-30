@@ -1,0 +1,70 @@
+{
+ "code": "6589",
+ "name": "台康生技",
+ "updated": "2026-12-30",
+ "business": "生物藥 CDMO（細胞株開發、委託製造）與生物相似藥開發",
+ "chain": "生技 CDMO",
+ "revenue_mix": [
+  {
+   "item": "勞務收入",
+   "pct": 48.87,
+   "period": "2025",
+   "src": "年報 p.146"
+  },
+  {
+   "item": "銷貨收入",
+   "pct": 41.72,
+   "period": "2025",
+   "src": "年報 p.146"
+  },
+  {
+   "item": "授權合作開發收入",
+   "pct": 9.41,
+   "period": "2025",
+   "src": "年報 p.146"
+  }
+ ],
+ "customers": [
+  {
+   "name": "G 公司",
+   "pct": 43.69,
+   "period": "2025",
+   "src": "年報 p.194"
+  },
+  {
+   "name": "GN 公司",
+   "pct": 28.62,
+   "period": "2025",
+   "src": "年報 p.194"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "新加坡商思拓凡",
+   "pct": 20.25,
+   "period": "2025",
+   "src": "年報 p.192"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "CDMO",
+   "basis": "原文",
+   "src": "年報 p.146"
+  },
+  {
+   "tag": "生物相似藥",
+   "basis": "原文",
+   "src": "年報 p.192"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6589_20260529F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "code": "5498",
+ "name": "凱崴",
+ "updated": "2026-12-30",
+ "business": "PCB 鑽頭（含 ABF 載板微小鑽針）、銅箔基板代銷與鑽孔代工",
+ "chain": "PCB 耗材（鑽針）",
+ "revenue_mix": [
+  {
+   "item": "鑽頭",
+   "pct": 55,
+   "period": "2025",
+   "src": "年報 p.45"
+  },
+  {
+   "item": "銅箔基板及鑽孔代工",
+   "pct": 45,
+   "period": "2025",
+   "src": "年報 p.45"
+  }
+ ],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB 鑽針",
+   "basis": "原文",
+   "src": "年報 p.45"
+  },
+  {
+   "tag": "ABF 載板",
+   "basis": "原文",
+   "src": "年報 p.45"
+  },
+  {
+   "tag": "AI 伺服器",
+   "basis": "原文",
+   "src": "年報 p.45 高頻產品"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶、供應商表數字未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_5498_20260617F04.pdf",
+  "conf": []
+ }
+}
