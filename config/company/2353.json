@@ -1,0 +1,48 @@
+{
+ "code": "2353",
+ "name": "宏碁",
+ "updated": "2026-12-30",
+ "business": "PC 與顯示器品牌（AI PC、電競），及非 PC 事業（子公司：電動車輛、醫療、條碼辨識 OPTO 等）",
+ "chain": "品牌（下游）",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "無占銷貨 10% 以上客戶",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.43"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "廠商丁",
+   "pct": 17.05,
+   "period": "2025",
+   "note": "2024 為 16.34%",
+   "src": "年報 p.43"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PC 品牌",
+   "basis": "原文",
+   "src": "年報 p.42"
+  },
+  {
+   "tag": "電競 PC",
+   "basis": "原文",
+   "src": "年報 p.9"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重這次沒擷取到"
+ ],
+ "sources": {
+  "annual": "2025_2353_20260529F04.pdf",
+  "conf": [
+   "235320261110M001"
+  ]
+ }
+}

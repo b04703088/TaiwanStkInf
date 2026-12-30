@@ -1,0 +1,75 @@
+{
+ "code": "6409",
+ "name": "旭隼",
+ "updated": "2026-12-30",
+ "business": "UPS 不斷電系統（On-Line、Off-Line）、太陽能與儲能逆變器，ODM 不做品牌",
+ "chain": "電源設備 ODM",
+ "revenue_mix": [
+  {
+   "item": "On-Line UPS",
+   "pct": 36.96,
+   "period": "2025",
+   "src": "年報 p.116"
+  },
+  {
+   "item": "Inverter／PV Inverter",
+   "pct": 28.9,
+   "period": "2025",
+   "src": "年報 p.116"
+  },
+  {
+   "item": "Off-Line UPS",
+   "pct": 25.79,
+   "period": "2025",
+   "src": "年報 p.116"
+  },
+  {
+   "item": "其他",
+   "pct": 8.35,
+   "period": "2025",
+   "src": "年報 p.116"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶占 10% 以上",
+   "pct": null,
+   "period": "2025",
+   "src": "年報 p.129"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一廠商占 10% 以上",
+   "pct": null,
+   "period": "2025",
+   "src": "年報 p.129"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "UPS 不斷電系統",
+   "basis": "原文",
+   "src": "年報 p.116"
+  },
+  {
+   "tag": "儲能／太陽能逆變器",
+   "basis": "原文",
+   "src": "年報 p.116"
+  },
+  {
+   "tag": "資料中心電力",
+   "basis": "原文",
+   "src": "年報 p.117 AI 資料中心帶動大型 UPS"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6409_20260528F04.pdf",
+  "conf": []
+ }
+}

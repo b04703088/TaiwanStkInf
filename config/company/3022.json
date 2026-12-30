@@ -1,0 +1,78 @@
+{
+ "code": "3022",
+ "name": "威強電",
+ "updated": "2026-12-30",
+ "business": "工業電腦：AI 邊緣運算、網通資安設備、智慧醫療",
+ "chain": "工業電腦（IPC）",
+ "revenue_mix": [
+  {
+   "item": "產業電腦產品",
+   "pct": 70,
+   "period": "2025",
+   "src": "年報 p.53"
+  },
+  {
+   "item": "產業電腦週邊及組件",
+   "pct": 26,
+   "period": "2025",
+   "src": "年報 p.53"
+  },
+  {
+   "item": "其他",
+   "pct": 4,
+   "period": "2025",
+   "src": "年報 p.53"
+  }
+ ],
+ "customers": [
+  {
+   "name": "客戶 D",
+   "pct": 13,
+   "period": "2025",
+   "src": "年報 p.65"
+  },
+  {
+   "name": "客戶 C",
+   "pct": 13,
+   "period": "2025",
+   "src": "年報 p.65"
+  },
+  {
+   "name": "客戶 A（2024）",
+   "pct": 11,
+   "period": "2024",
+   "src": "年報 p.65"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "廠商 A",
+   "pct": 10,
+   "period": "2025",
+   "src": "年報 p.65"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "工業電腦",
+   "basis": "原文",
+   "src": "年報 p.53"
+  },
+  {
+   "tag": "邊緣 AI",
+   "basis": "原文",
+   "src": "年報 p.53"
+  },
+  {
+   "tag": "網通資安設備",
+   "basis": "原文",
+   "src": "年報 p.53"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_3022_20260525F04.pdf",
+  "conf": []
+ }
+}

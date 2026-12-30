@@ -1,0 +1,65 @@
+{
+ "code": "6533",
+ "name": "晶心科",
+ "updated": "2026-12-30",
+ "business": "CPU 矽智財授權、權利金、維護服務",
+ "chain": "矽智財（IP）",
+ "revenue_mix": [
+  {
+   "item": "矽智財授權",
+   "pct": 65,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "權利金",
+   "pct": 19,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "矽智財維護",
+   "pct": 16,
+   "period": "2025",
+   "src": "年報 p.56"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 客戶",
+   "pct": 14,
+   "period": "2025",
+   "note": "2024 為 19%",
+   "src": "年報 p.67"
+  },
+  {
+   "name": "B 客戶",
+   "pct": 11,
+   "period": "2025",
+   "note": "2024 為 16%",
+   "src": "年報 p.67"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "矽智財",
+   "basis": "原文",
+   "src": "年報 p.56"
+  },
+  {
+   "tag": "邊緣 AI",
+   "basis": "原文",
+   "src": "年報 p.56 AndesAIRE"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_6533_20260528F04.pdf",
+  "conf": [
+   "653320261113M001",
+   "653320261215M001"
+  ]
+ }
+}

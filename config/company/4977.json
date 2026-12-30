@@ -1,0 +1,59 @@
+{
+ "code": "4977",
+ "name": "眾達-KY",
+ "updated": "2026-12-30",
+ "business": "光收發模組（SFP、SFP+ 等），電信與資料通訊",
+ "chain": "光通訊模組",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "S-00A",
+   "pct": 89.48,
+   "period": "2025",
+   "note": "2024 為 91.06%",
+   "src": "年報 p.56"
+  },
+  {
+   "name": "S-00C",
+   "pct": 10.16,
+   "period": "2025",
+   "src": "年報 p.56"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "S-00D",
+   "pct": 26.8,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "name": "S-00A",
+   "pct": 19.6,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "name": "S-00E",
+   "pct": 12.61,
+   "period": "2025",
+   "src": "年報 p.56"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "光通訊（光收發模組）",
+   "basis": "原文",
+   "src": "年報 p.42"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重這次沒擷取到"
+ ],
+ "sources": {
+  "annual": "2025_4977_20260608F04.pdf",
+  "conf": []
+ }
+}
