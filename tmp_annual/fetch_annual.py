@@ -17,7 +17,7 @@ def listing(code):
         files += re.findall(r"readfile2\(\s*['\"]F['\"]\s*,\s*['\"]\w+['\"]\s*,\s*['\"]([^'\"]+\.pdf)['\"]", h, re.I)
         if not files:
             Path(OUT / f"{code}_list{yr}.html").write_text(h[:4000], encoding="utf-8")
-        time.sleep(2)
+        time.sleep(8)
     files = sorted(set(files), reverse=True)
     pick = [f for f in files if "F04" in f.upper()] or files
     return pick[0] if pick else None, files
@@ -68,4 +68,4 @@ for code in sys.argv[1:]:
         print(code, fn, pdf.stat().st_size, excerpt(code, fn, pdf), flush=True)
     except Exception as e:
         print(code, "ERR", repr(e), flush=True)
-    time.sleep(3)
+    time.sleep(10)
