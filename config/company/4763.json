@@ -1,0 +1,71 @@
+{
+ "code": "4763",
+ "name": "材料*-KY",
+ "updated": "2026-12-30",
+ "business": "二醋酸纖維絲束（菸用濾嘴）與二醋酸纖維素",
+ "chain": "特化材料（醋酸纖維）",
+ "revenue_mix": [
+  {
+   "item": "二醋酸纖維絲束",
+   "pct": 86.39,
+   "period": "2025",
+   "src": "年報 p.70"
+  },
+  {
+   "item": "二醋酸纖維素",
+   "pct": 13.61,
+   "period": "2025",
+   "src": "年報 p.70"
+  }
+ ],
+ "customers": [
+  {
+   "name": "PHILIP MORRIS",
+   "pct": 13.29,
+   "period": "2025",
+   "src": "年報 p.89"
+  },
+  {
+   "name": "PETRO",
+   "pct": 9.54,
+   "period": "2025",
+   "note": "2024 為 14.28%",
+   "src": "年報 p.89"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "DSC Cellulose",
+   "pct": 36.13,
+   "period": "2025",
+   "src": "年報 p.88"
+  },
+  {
+   "name": "Cerdia",
+   "pct": 31.85,
+   "period": "2025",
+   "src": "年報 p.88"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "特化（醋酸纖維）",
+   "basis": "原文",
+   "src": "年報 p.70"
+  },
+  {
+   "tag": "菸草供應鏈",
+   "basis": "原文",
+   "src": "年報 p.89 主要客戶 PHILIP MORRIS"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4763_20260626F04.pdf",
+  "conf": []
+ }
+}
