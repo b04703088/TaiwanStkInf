@@ -1,0 +1,70 @@
+{
+ "code": "3580",
+ "name": "友威科",
+ "updated": "2026-12-30",
+ "business": "真空濺鍍與蝕刻設備、鍍膜代工",
+ "chain": "真空鍍膜設備",
+ "revenue_mix": [
+  {
+   "item": "設備",
+   "pct": 74.67,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "item": "代工及其他",
+   "pct": 25.33,
+   "period": "2025",
+   "src": "年報 p.76"
+  }
+ ],
+ "customers": [
+  {
+   "name": "B 客戶",
+   "pct": 22.89,
+   "period": "2025",
+   "src": "年報 p.92"
+  },
+  {
+   "name": "A 客戶",
+   "pct": 15.88,
+   "period": "2025",
+   "src": "年報 p.92"
+  },
+  {
+   "name": "C 客戶",
+   "pct": 10.41,
+   "period": "2025",
+   "src": "年報 p.92"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "E 廠商（靶材）",
+   "pct": 21.51,
+   "period": "2025",
+   "src": "年報 p.92"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "真空濺鍍設備",
+   "basis": "原文",
+   "src": "年報 p.76"
+  },
+  {
+   "tag": "EMI 鍍膜",
+   "basis": "原文",
+   "src": "年報 p.90"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3580_20260527F04.pdf",
+  "conf": []
+ }
+}

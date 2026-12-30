@@ -1,0 +1,58 @@
+{
+ "code": "5474",
+ "name": "聰泰",
+ "updated": "2026-12-30",
+ "business": "影像擷取卡、影像轉換器、串流編解碼器與 AI 影音處理平台",
+ "chain": "影像擷取",
+ "revenue_mix": [
+  {
+   "item": "視訊產品",
+   "pct": 99.79,
+   "period": "2025",
+   "src": "年報 p.93"
+  },
+  {
+   "item": "其他",
+   "pct": 0.21,
+   "period": "2025",
+   "src": "年報 p.93"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "A",
+   "pct": 17.22,
+   "period": "2025",
+   "src": "年報 p.103"
+  },
+  {
+   "name": "B",
+   "pct": 15.39,
+   "period": "2025",
+   "src": "年報 p.103"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "影像擷取卡",
+   "basis": "原文",
+   "src": "年報 p.93"
+  },
+  {
+   "tag": "邊緣 AI",
+   "basis": "原文",
+   "src": "年報 p.98 AI 影音處理平台"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_5474_20260610F04.pdf",
+  "conf": []
+ }
+}
