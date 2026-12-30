@@ -1,0 +1,77 @@
+{
+ "code": "2072",
+ "name": "世紀能源",
+ "updated": "2026-12-30",
+ "business": "離岸風電水下基礎（套管式 Jacket、基樁式 Pinpile）",
+ "chain": "離岸風電",
+ "revenue_mix": [
+  {
+   "item": "套管式水下基礎",
+   "pct": 96.52,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "其他",
+   "pct": 2.29,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "基樁式水下基礎",
+   "pct": 1.19,
+   "period": "2025",
+   "src": "年報 p.59"
+  }
+ ],
+ "customers": [
+  {
+   "name": "J 公司",
+   "pct": 75.8,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "name": "H&I 公司",
+   "pct": 17.33,
+   "period": "2025",
+   "src": "年報 p.76"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "世紀鋼構",
+   "pct": 30.49,
+   "period": "2025",
+   "note": "母公司",
+   "src": "年報 p.76"
+  },
+  {
+   "name": "SK oceanplant",
+   "pct": 12.83,
+   "period": "2025",
+   "src": "年報 p.76"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "離岸風電",
+   "basis": "原文",
+   "src": "年報 p.59"
+  },
+  {
+   "tag": "綠能",
+   "basis": "推論",
+   "src": "年報 p.59 離岸風電"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2072_20260612F04.pdf",
+  "conf": []
+ }
+}

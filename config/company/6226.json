@@ -1,0 +1,52 @@
+{
+ "code": "6226",
+ "name": "光鼎",
+ "updated": "2026-12-30",
+ "business": "LED 元器件與模組（照明、感測光源）",
+ "chain": "LED",
+ "revenue_mix": [
+  {
+   "item": "LED 元器件及模組",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.47"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.59"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.59"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "LED",
+   "basis": "原文",
+   "src": "年報 p.47"
+  },
+  {
+   "tag": "光感測元件",
+   "basis": "原文",
+   "src": "年報 p.47"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6226_20260609F04.pdf",
+  "conf": []
+ }
+}
