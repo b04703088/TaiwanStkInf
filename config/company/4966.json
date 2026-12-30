@@ -1,0 +1,92 @@
+{
+ "code": "4966",
+ "name": "譜瑞-KY",
+ "updated": "2026-12-30",
+ "business": "高速傳輸介面晶片（USB/PCIe/DP retimer、redriver）、eDP/DP 時序控制晶片、Source Driver、觸控晶片",
+ "chain": "IC 設計（高速介面／顯示）",
+ "revenue_mix": [
+  {
+   "item": "高速傳輸介面晶片",
+   "pct": 48.75,
+   "period": "2025",
+   "src": "年報 p.68"
+  },
+  {
+   "item": "DisplayPort 時序控制晶片",
+   "pct": 38.1,
+   "period": "2025",
+   "src": "年報 p.68"
+  },
+  {
+   "item": "Source Drivers",
+   "pct": 8.19,
+   "period": "2025",
+   "src": "年報 p.68"
+  },
+  {
+   "item": "觸控晶片",
+   "pct": 4.96,
+   "period": "2025",
+   "src": "年報 p.68"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司",
+   "pct": 41,
+   "period": "2025",
+   "src": "年報 p.88"
+  },
+  {
+   "name": "K 公司",
+   "pct": 24,
+   "period": "2025",
+   "src": "年報 p.88"
+  },
+  {
+   "name": "D 公司",
+   "pct": 14,
+   "period": "2025",
+   "src": "年報 p.88"
+  },
+  {
+   "name": "B 公司",
+   "pct": 7,
+   "period": "2025",
+   "note": "2024 為 10%",
+   "src": "年報 p.88"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.68"
+  },
+  {
+   "tag": "高速傳輸介面（Retimer）",
+   "basis": "原文",
+   "src": "年報 p.68"
+  },
+  {
+   "tag": "面板驅動／TCON",
+   "basis": "原文",
+   "src": "年報 p.68"
+  },
+  {
+   "tag": "筆電供應鏈",
+   "basis": "原文",
+   "src": "年報 p.103 客戶為廣達、仁寶、緯創等代工廠"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4966_20260617F04.pdf",
+  "conf": []
+ }
+}
