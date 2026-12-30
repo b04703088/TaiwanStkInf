@@ -1,0 +1,58 @@
+{
+ "code": "7760",
+ "name": "享溫馨",
+ "updated": "2026-12-30",
+ "business": "KTV 視聽歌唱與囍宴餐飲",
+ "chain": "休閒娛樂",
+ "revenue_mix": [
+  {
+   "item": "視聽歌唱",
+   "pct": 74.65,
+   "period": "2025",
+   "src": "年報 p.50"
+  },
+  {
+   "item": "囍宴餐飲",
+   "pct": 25.35,
+   "period": "2025",
+   "src": "年報 p.50"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "P4 公司",
+   "pct": 12.39,
+   "period": "2025",
+   "src": "年報 p.65"
+  },
+  {
+   "name": "P1 公司",
+   "pct": 12.02,
+   "period": "2025",
+   "src": "年報 p.65"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "KTV",
+   "basis": "原文",
+   "src": "年報 p.50"
+  },
+  {
+   "tag": "餐飲",
+   "basis": "原文",
+   "src": "年報 p.50"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶為一般消費者，表未擷取",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_7760_20260526F04.pdf",
+  "conf": []
+ }
+}

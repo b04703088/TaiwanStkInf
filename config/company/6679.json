@@ -1,0 +1,94 @@
+{
+ "code": "6679",
+ "name": "鈺太",
+ "updated": "2026-12-30",
+ "business": "MEMS 麥克風晶片（ASIC）、電源管理晶片、音訊放大器",
+ "chain": "IC 設計（MEMS 麥克風）",
+ "revenue_mix": [
+  {
+   "item": "微機電麥克風晶片",
+   "pct": 88.41,
+   "period": "2025",
+   "src": "年報 p.61"
+  },
+  {
+   "item": "其他",
+   "pct": 10.17,
+   "period": "2025",
+   "src": "年報 p.61"
+  },
+  {
+   "item": "電源管理晶片",
+   "pct": 1.42,
+   "period": "2025",
+   "src": "年報 p.61"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司",
+   "pct": 56.0,
+   "period": "2025",
+   "src": "年報 p.77"
+  },
+  {
+   "name": "B 公司",
+   "pct": 16.43,
+   "period": "2025",
+   "src": "年報 p.77"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "甲公司",
+   "pct": 21.94,
+   "period": "2025",
+   "src": "年報 p.77"
+  },
+  {
+   "name": "乙公司",
+   "pct": 14.63,
+   "period": "2025",
+   "src": "年報 p.77"
+  },
+  {
+   "name": "丙公司",
+   "pct": 13.75,
+   "period": "2025",
+   "src": "年報 p.77"
+  },
+  {
+   "name": "丁公司",
+   "pct": 11.6,
+   "period": "2025",
+   "src": "年報 p.77"
+  },
+  {
+   "name": "戊公司",
+   "pct": 10.28,
+   "period": "2025",
+   "src": "年報 p.77"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.61"
+  },
+  {
+   "tag": "MEMS 麥克風",
+   "basis": "原文",
+   "src": "年報 p.61"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6679_20260527F04.pdf",
+  "conf": []
+ }
+}
