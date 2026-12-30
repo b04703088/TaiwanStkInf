@@ -1,0 +1,81 @@
+{
+ "code": "3265",
+ "name": "台星科",
+ "updated": "2026-12-30",
+ "business": "晶圓級封裝（WLCSP、Bumping、銅柱覆晶）與晶圓測試",
+ "chain": "半導體封測",
+ "revenue_mix": [
+  {
+   "item": "晶圓級封裝服務",
+   "pct": 60.06,
+   "period": "2025",
+   "src": "年報 p.61"
+  },
+  {
+   "item": "測試服務",
+   "pct": 38.98,
+   "period": "2025",
+   "src": "年報 p.61"
+  },
+  {
+   "item": "其他",
+   "pct": 0.96,
+   "period": "2025",
+   "src": "年報 p.61"
+  }
+ ],
+ "customers": [
+  {
+   "name": "B 公司",
+   "pct": 24.82,
+   "period": "2025",
+   "src": "年報 p.70"
+  },
+  {
+   "name": "E 公司",
+   "pct": 17.72,
+   "period": "2025",
+   "src": "年報 p.70"
+  },
+  {
+   "name": "G 公司",
+   "pct": 13.51,
+   "period": "2025",
+   "src": "年報 p.70"
+  },
+  {
+   "name": "H 公司",
+   "pct": 10.15,
+   "period": "2025",
+   "src": "年報 p.70"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 封測",
+   "basis": "原文",
+   "src": "年報 p.61"
+  },
+  {
+   "tag": "晶圓級封裝（Bumping）",
+   "basis": "原文",
+   "src": "年報 p.61"
+  },
+  {
+   "tag": "先進製程晶圓測試",
+   "basis": "原文",
+   "src": "年報 p.61"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "主要供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3265_20260528F04.pdf",
+  "conf": []
+ }
+}

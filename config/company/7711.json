@@ -1,0 +1,75 @@
+{
+ "code": "7711",
+ "name": "永擎",
+ "updated": "2026-12-30",
+ "business": "伺服器主機板與整機系統（Intel Xeon、AMD EPYC、ARM，OCP 規格；華擎集團）",
+ "chain": "伺服器",
+ "revenue_mix": [
+  {
+   "item": "伺服器周邊產品",
+   "pct": 93.57,
+   "period": "2025",
+   "src": "年報 p.60"
+  },
+  {
+   "item": "其他",
+   "pct": 6.43,
+   "period": "2025",
+   "src": "年報 p.60"
+  }
+ ],
+ "customers": [
+  {
+   "name": "客戶 B",
+   "pct": 22.12,
+   "period": "2025",
+   "src": "年報 p.71"
+  },
+  {
+   "name": "客戶 C",
+   "pct": 16.97,
+   "period": "2025",
+   "src": "年報 p.71"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "公司 B",
+   "pct": 63.95,
+   "period": "2025",
+   "src": "年報 p.70"
+  },
+  {
+   "name": "公司 A",
+   "pct": 14.63,
+   "period": "2025",
+   "src": "年報 p.70"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "伺服器",
+   "basis": "原文",
+   "src": "年報 p.60"
+  },
+  {
+   "tag": "伺服器主機板",
+   "basis": "原文",
+   "src": "年報 p.60"
+  },
+  {
+   "tag": "華擎集團",
+   "basis": "原文",
+   "src": "年報 p.70 2024 供應商 ASIAROCK TECHNOLOGY 為關係人"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_7711_20260522F04.pdf",
+  "conf": []
+ }
+}

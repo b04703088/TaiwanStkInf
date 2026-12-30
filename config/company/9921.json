@@ -1,0 +1,70 @@
+{
+ "code": "9921",
+ "name": "巨大",
+ "updated": "2026-12-30",
+ "business": "自行車（Giant、Liv）與電動自行車、鎂合金材料（鼎鎂）",
+ "chain": "自行車",
+ "revenue_mix": [
+  {
+   "item": "自行車",
+   "pct": 87.29,
+   "period": "2025",
+   "src": "年報 p.60"
+  },
+  {
+   "item": "材料",
+   "pct": 6.95,
+   "period": "2025",
+   "src": "年報 p.60"
+  },
+  {
+   "item": "其他",
+   "pct": 5.76,
+   "period": "2025",
+   "src": "年報 p.60"
+  }
+ ],
+ "customers": [
+  {
+   "name": "G3002",
+   "pct": 15.51,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "name": "G3001",
+   "pct": 11.78,
+   "period": "2025",
+   "src": "年報 p.72"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "G2955",
+   "pct": 15.21,
+   "period": "2025",
+   "src": "年報 p.72"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "自行車",
+   "basis": "原文",
+   "src": "年報 p.60"
+  },
+  {
+   "tag": "電動自行車",
+   "basis": "原文",
+   "src": "年報 p.60"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_9921_20260618F04.pdf",
+  "conf": []
+ }
+}
