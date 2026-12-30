@@ -1,0 +1,53 @@
+{
+ "code": "2106",
+ "name": "建大",
+ "updated": "2026-12-30",
+ "business": "自行車、機車、工業用車內外胎與汽車輪胎",
+ "chain": "輪胎",
+ "revenue_mix": [
+  {
+   "item": "橡塑膠製品之製造加工及批發零售",
+   "pct": 82.69,
+   "period": "2025",
+   "src": "年報 p.78"
+  },
+  {
+   "item": "進出口貿易",
+   "pct": 17.31,
+   "period": "2025",
+   "src": "年報 p.78"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.84"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.84"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "輪胎",
+   "basis": "原文",
+   "src": "年報 p.78"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2106_20260603F04.pdf",
+  "conf": []
+ }
+}
