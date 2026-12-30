@@ -1,0 +1,76 @@
+{
+ "code": "3535",
+ "name": "晶彩科",
+ "updated": "2026-12-30",
+ "business": "面板用自動光學檢測機（AOI）與維修",
+ "chain": "檢測設備（AOI）",
+ "revenue_mix": [
+  {
+   "item": "自動光學檢測機及維修收入",
+   "pct": 93.09,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "其他",
+   "pct": 6.91,
+   "period": "2025",
+   "src": "年報 p.56"
+  }
+ ],
+ "customers": [
+  {
+   "name": "客戶五",
+   "pct": 32.95,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "name": "客戶六",
+   "pct": 16.89,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "name": "客戶四",
+   "pct": 11.16,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "name": "客戶三",
+   "pct": 10.69,
+   "period": "2025",
+   "src": "年報 p.76"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "乙廠商",
+   "pct": 11.39,
+   "period": "2025",
+   "src": "年報 p.76"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "AOI 檢測",
+   "basis": "原文",
+   "src": "年報 p.56"
+  },
+  {
+   "tag": "面板設備",
+   "basis": "推論",
+   "src": "年報 p.56 TFT Array 檢測"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3535_20260529F04.pdf",
+  "conf": []
+ }
+}

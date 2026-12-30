@@ -1,0 +1,70 @@
+{
+ "code": "6138",
+ "name": "茂達",
+ "updated": "2026-12-30",
+ "business": "電源管理 IC、放大與驅動 IC（風扇馬達）、離散式功率元件（MOSFET）",
+ "chain": "IC 設計（類比／電源）",
+ "revenue_mix": [
+  {
+   "item": "離散式功率元件",
+   "pct": 44.91,
+   "period": "2025",
+   "src": "年報 p.78"
+  },
+  {
+   "item": "放大及驅動 IC",
+   "pct": 29.05,
+   "period": "2025",
+   "src": "年報 p.78"
+  },
+  {
+   "item": "電源轉換及管理 IC",
+   "pct": 26.04,
+   "period": "2025",
+   "src": "年報 p.78"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "C",
+   "pct": 37.61,
+   "period": "2025",
+   "src": "年報 p.96"
+  },
+  {
+   "name": "B",
+   "pct": null,
+   "period": "2024",
+   "note": "2024 為 33.19%",
+   "src": "年報 p.96"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.78"
+  },
+  {
+   "tag": "電源管理 IC",
+   "basis": "原文",
+   "src": "年報 p.78"
+  },
+  {
+   "tag": "MOSFET",
+   "basis": "推論",
+   "src": "年報 p.78 離散式功率元件"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6138_20260626F04.pdf",
+  "conf": []
+ }
+}
