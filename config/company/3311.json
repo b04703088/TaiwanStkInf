@@ -1,0 +1,64 @@
+{
+ "code": "3311",
+ "name": "閎暉",
+ "updated": "2026-12-30",
+ "business": "汽車、行動裝置、網通外觀光學機構件與輸入裝置",
+ "chain": "機構件",
+ "revenue_mix": [
+  {
+   "item": "外觀光學機構零組件與模組",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.77"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 客戶",
+   "pct": 46,
+   "period": "2025",
+   "src": "年報 p.86"
+  },
+  {
+   "name": "B 客戶",
+   "pct": 21,
+   "period": "2025",
+   "src": "年報 p.86"
+  },
+  {
+   "name": "C 客戶",
+   "pct": 11,
+   "period": "2025",
+   "src": "年報 p.86"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.86"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "機構件",
+   "basis": "原文",
+   "src": "年報 p.77"
+  },
+  {
+   "tag": "車用電子（外觀件）",
+   "basis": "原文",
+   "src": "年報 p.77"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3311_20260529F04.pdf",
+  "conf": []
+ }
+}

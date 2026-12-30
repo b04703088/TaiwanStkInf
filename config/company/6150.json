@@ -1,0 +1,69 @@
+{
+ "code": "6150",
+ "name": "撼訊",
+ "updated": "2026-12-30",
+ "business": "AMD Radeon 顯示卡品牌（PowerColor）、AI 多 GPU 系統、FPGA 與 Thunderbolt 方案",
+ "chain": "顯示卡",
+ "revenue_mix": [
+  {
+   "item": "顯示卡",
+   "pct": 99.81,
+   "period": "2025",
+   "src": "年報 p.49"
+  }
+ ],
+ "customers": [
+  {
+   "name": "乙客戶",
+   "pct": 12.11,
+   "period": "2025",
+   "src": "年報 p.54"
+  },
+  {
+   "name": "甲客戶",
+   "pct": 8.78,
+   "period": "2025",
+   "note": "2024 為 11.77%",
+   "src": "年報 p.54"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 廠商",
+   "pct": 67.2,
+   "period": "2025",
+   "src": "年報 p.54"
+  },
+  {
+   "name": "B 廠商",
+   "pct": 14.69,
+   "period": "2025",
+   "src": "年報 p.54"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "顯示卡",
+   "basis": "原文",
+   "src": "年報 p.49"
+  },
+  {
+   "tag": "AMD 供應鏈",
+   "basis": "原文",
+   "src": "年報 p.49 AMD Radeon 系列"
+  },
+  {
+   "tag": "AI 工作站／多 GPU 系統",
+   "basis": "原文",
+   "src": "年報 p.49"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_6150_20260615F04.pdf",
+  "conf": [
+   "615020261216M001"
+  ]
+ }
+}

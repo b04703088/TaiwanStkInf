@@ -1,0 +1,53 @@
+{
+ "code": "2323",
+ "name": "中環",
+ "updated": "2026-12-30",
+ "business": "光碟儲存媒體製造、Verbatim 品牌儲存與周邊、影視與商場",
+ "chain": "光儲存媒體",
+ "revenue_mix": [
+  {
+   "item": "光電及週邊產品",
+   "pct": null,
+   "period": "近兩年",
+   "note": "兩年度為 92.69%、92.39%，年度欄未擷取到",
+   "src": "年報 p.59"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A",
+   "pct": 12,
+   "period": "2025",
+   "src": "年報 p.74"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.74"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "光碟儲存",
+   "basis": "原文",
+   "src": "年報 p.59"
+  },
+  {
+   "tag": "AI 冷資料儲存（開發中）",
+   "basis": "原文",
+   "src": "年報 p.59"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2323_20260611F04.pdf",
+  "conf": []
+ }
+}
