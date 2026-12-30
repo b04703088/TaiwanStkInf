@@ -1,0 +1,108 @@
+{
+ "code": "8299",
+ "name": "群聯",
+ "updated": "2026-12-30",
+ "business": "NAND 快閃記憶體控制晶片（SSD、eMMC／UFS、隨身碟、記憶卡）與模組，另有 Redriver／Retimer IC",
+ "chain": "上游 IC 設計＋模組，NAND 向鎧俠、美光、SK 海力士採購",
+ "revenue_mix": [
+  {
+   "item": "快閃記憶體模組產品",
+   "pct": 72.41,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "item": "控制晶片",
+   "pct": 19.26,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "item": "積體電路",
+   "pct": 4.66,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "item": "其他",
+   "pct": 3.67,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "item": "AI 生態系產品（eSSD、aiDAPTIV 等）",
+   "pct": 57,
+   "period": "2026Q3",
+   "src": "法說 2026-11-06"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶占銷貨 10% 以上",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.87"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "快閃記憶體：鎧俠、美光、台灣愛思開海力士",
+   "pct": null,
+   "period": "",
+   "src": "年報 p.86"
+  },
+  {
+   "name": "控制晶片晶圓：聯電集團、台積電",
+   "pct": null,
+   "period": "",
+   "src": "年報 p.86"
+  },
+  {
+   "name": "PCB：志超、健鼎",
+   "pct": null,
+   "period": "",
+   "src": "年報 p.86"
+  }
+ ],
+ "products": [
+  "SSD 控制晶片與模組（含企業級 eSSD）",
+  "eMMC／UFS",
+  "車用儲存",
+  "Redriver／Retimer",
+  "aiDAPTIV"
+ ],
+ "tags": [
+  {
+   "tag": "HBM／記憶體（NAND 控制）",
+   "basis": "原文",
+   "src": "年報 p.72"
+  },
+  {
+   "tag": "IC設計",
+   "basis": "原文",
+   "src": "年報 p.72"
+  },
+  {
+   "tag": "AI 伺服器（企業級 SSD）",
+   "basis": "原文",
+   "src": "法說 2026-11-06 AI 生態系占 57%"
+  },
+  {
+   "tag": "車用電子",
+   "basis": "原文",
+   "src": "年報 p.72 車規控制晶片"
+  },
+  {
+   "tag": "高速傳輸（Retimer）",
+   "basis": "原文",
+   "src": "年報 p.72"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_8299_20260527F04.pdf",
+  "conf": [
+   "829920261106M001"
+  ]
+ }
+}
