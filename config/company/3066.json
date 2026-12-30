@@ -1,0 +1,77 @@
+{
+ "code": "3066",
+ "name": "李洲",
+ "updated": "2026-12-30",
+ "business": "LED 指示燈、顯示屏、LED 晶片（光電）與半導體產品",
+ "chain": "LED",
+ "revenue_mix": [
+  {
+   "item": "光電產品",
+   "pct": 80.32,
+   "period": "2025",
+   "src": "年報 p.28"
+  },
+  {
+   "item": "半導體產品",
+   "pct": 15.97,
+   "period": "2025",
+   "src": "年報 p.28"
+  },
+  {
+   "item": "磊晶產品",
+   "pct": 3.7,
+   "period": "2025",
+   "src": "年報 p.28"
+  },
+  {
+   "item": "其他",
+   "pct": 0.01,
+   "period": "2025",
+   "src": "年報 p.28"
+  }
+ ],
+ "customers": [
+  {
+   "name": "ADH006",
+   "pct": 15.15,
+   "period": "2025",
+   "src": "年報 p.39"
+  },
+  {
+   "name": "BTD002",
+   "pct": 10.89,
+   "period": "2025",
+   "src": "年報 p.39"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "BBQ002",
+   "pct": 16.4,
+   "period": "2025",
+   "src": "年報 p.39"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "LED",
+   "basis": "原文",
+   "src": "年報 p.28"
+  },
+  {
+   "tag": "化合物半導體",
+   "basis": "原文",
+   "src": "年報 p.28 GaAs"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營收僅約 2.4 億",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3066_20260617F04.pdf",
+  "conf": []
+ }
+}

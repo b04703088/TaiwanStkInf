@@ -1,0 +1,88 @@
+{
+ "code": "4924",
+ "name": "欣厚-KY",
+ "updated": "2026-12-30",
+ "business": "生質燃料、電腦週邊零組件（事務機）、鍵盤剪刀腳關鍵零組件",
+ "chain": "生質燃料／零組件",
+ "revenue_mix": [
+  {
+   "item": "生質燃料",
+   "pct": 64.41,
+   "period": "2025",
+   "src": "年報 p.34"
+  },
+  {
+   "item": "電腦週邊產品",
+   "pct": 21.72,
+   "period": "2025",
+   "src": "年報 p.34"
+  },
+  {
+   "item": "關鍵零組件",
+   "pct": 9.76,
+   "period": "2025",
+   "src": "年報 p.34"
+  },
+  {
+   "item": "其他收入",
+   "pct": 3.77,
+   "period": "2025",
+   "src": "年報 p.34"
+  },
+  {
+   "item": "家庭影音產品",
+   "pct": 0.34,
+   "period": "2025",
+   "src": "年報 p.34"
+  }
+ ],
+ "customers": [
+  {
+   "name": "HANWA",
+   "pct": 51.96,
+   "period": "2025",
+   "src": "年報 p.39"
+  },
+  {
+   "name": "夏普",
+   "pct": 18.26,
+   "period": "2025",
+   "src": "年報 p.39"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "Tag Energy",
+   "pct": 27.42,
+   "period": "2025",
+   "src": "年報 p.39"
+  },
+  {
+   "name": "Bio Green",
+   "pct": 16.79,
+   "period": "2025",
+   "src": "年報 p.39"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "生質能源",
+   "basis": "原文",
+   "src": "年報 p.34 生質燃料"
+  },
+  {
+   "tag": "鍵盤零件",
+   "basis": "原文",
+   "src": "年報 p.34"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4924_20260630F04.pdf",
+  "conf": []
+ }
+}
