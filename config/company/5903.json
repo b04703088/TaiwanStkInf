@@ -1,0 +1,46 @@
+{
+ "code": "5903",
+ "name": "全家",
+ "updated": "2026-12-30",
+ "business": "便利商店",
+ "chain": "零售（便利商店）",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.70"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 供應商",
+   "pct": 15,
+   "period": "2025",
+   "src": "年報 p.70"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "便利商店",
+   "basis": "原文",
+   "src": "年報 p.66"
+  },
+  {
+   "tag": "零售通路",
+   "basis": "原文",
+   "src": "年報 p.66"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重表未擷取到（只列營業項目）",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_5903_20260529F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "code": "6241",
+ "name": "鑫永洋",
+ "updated": "2026-12-30",
+ "business": "無線路由器、AP／CPE 基地台、USB dongle、4G/5G 路由器",
+ "chain": "網通設備",
+ "revenue_mix": [
+  {
+   "item": "多功能路由器",
+   "pct": 61.92,
+   "period": "2025",
+   "src": "年報 p.65"
+  },
+  {
+   "item": "無線橋接／基地台",
+   "pct": 24.66,
+   "period": "2025",
+   "src": "年報 p.65"
+  },
+  {
+   "item": "USB dongle",
+   "pct": 6.56,
+   "period": "2025",
+   "src": "年報 p.65"
+  },
+  {
+   "item": "其他收入",
+   "pct": 2.91,
+   "period": "2025",
+   "src": "年報 p.65"
+  },
+  {
+   "item": "嵌牆式無線基地台",
+   "pct": 2.15,
+   "period": "2025",
+   "src": "年報 p.65"
+  },
+  {
+   "item": "無線延伸器",
+   "pct": 1.8,
+   "period": "2025",
+   "src": "年報 p.65"
+  }
+ ],
+ "customers": [
+  {
+   "name": "友訊科技",
+   "pct": 76.31,
+   "period": "2025",
+   "note": "關係人；2024 為 95.65%",
+   "src": "年報 p.73"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "EGMI1",
+   "pct": 15.9,
+   "period": "2025",
+   "src": "年報 p.73"
+  },
+  {
+   "name": "EKCM1",
+   "pct": 11.56,
+   "period": "2025",
+   "src": "年報 p.73"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "網通",
+   "basis": "原文",
+   "src": "年報 p.65"
+  },
+  {
+   "tag": "Wi-Fi",
+   "basis": "原文",
+   "src": "年報 p.65"
+  },
+  {
+   "tag": "5G",
+   "basis": "原文",
+   "src": "年報 p.65 5G 無線路由器"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6241_20260430F04.pdf",
+  "conf": []
+ }
+}
