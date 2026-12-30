@@ -1,0 +1,64 @@
+{
+ "code": "4952",
+ "name": "凌通",
+ "updated": "2026-12-30",
+ "business": "語音、音訊解碼、LCD 控制、影像處理 IC（教育學習、智能玩具、家電）",
+ "chain": "IC 設計（消費性）",
+ "revenue_mix": [
+  {
+   "item": "IC 產品收入",
+   "pct": 98.9,
+   "period": "2025",
+   "src": "年報 p.105"
+  },
+  {
+   "item": "其他",
+   "pct": 1.1,
+   "period": "2025",
+   "src": "年報 p.105"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司",
+   "pct": 36.74,
+   "period": "2025",
+   "src": "年報 p.121"
+  },
+  {
+   "name": "B 公司",
+   "pct": 11.34,
+   "period": "2025",
+   "src": "年報 p.121"
+  },
+  {
+   "name": "C 公司",
+   "pct": 11.58,
+   "period": "2024",
+   "src": "年報 p.121"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.105"
+  },
+  {
+   "tag": "語音 IC",
+   "basis": "原文",
+   "src": "年報 p.105"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4952_20260527F04.pdf",
+  "conf": []
+ }
+}

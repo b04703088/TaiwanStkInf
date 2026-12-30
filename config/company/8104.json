@@ -1,0 +1,72 @@
+{
+ "code": "8104",
+ "name": "錸寶",
+ "updated": "2026-12-30",
+ "business": "電池模組、PMOLED 模組與玻璃",
+ "chain": "PMOLED／電池模組",
+ "revenue_mix": [
+  {
+   "item": "電池模組",
+   "pct": 81.06,
+   "period": "2025",
+   "src": "年報 p.46"
+  },
+  {
+   "item": "PMOLED 模組",
+   "pct": 14.43,
+   "period": "2025",
+   "src": "年報 p.46"
+  },
+  {
+   "item": "PMOLED 玻璃",
+   "pct": 0.86,
+   "period": "2025",
+   "src": "年報 p.46"
+  },
+  {
+   "item": "其他",
+   "pct": 3.65,
+   "period": "2025",
+   "src": "年報 p.46"
+  }
+ ],
+ "customers": [
+  {
+   "name": "D 客戶",
+   "pct": 39.96,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.76"
+  },
+  {
+   "name": "A 客戶",
+   "pct": 12.0,
+   "period": "2025",
+   "note": "比率被截斷",
+   "src": "年報 p.76"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "OLED",
+   "basis": "原文",
+   "src": "年報 p.46 PMOLED"
+  },
+  {
+   "tag": "電池模組",
+   "basis": "原文",
+   "src": "年報 p.46"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8104_20260625F04.pdf",
+  "conf": []
+ }
+}

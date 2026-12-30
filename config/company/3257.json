@@ -1,0 +1,79 @@
+{
+ "code": "3257",
+ "name": "虹冠電",
+ "updated": "2026-12-30",
+ "business": "AC/DC 電源用功率 IC（PFC+PWM）、功率元件",
+ "chain": "IC 設計（電源管理）",
+ "revenue_mix": [
+  {
+   "item": "功率 IC",
+   "pct": 65.35,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "功率元件",
+   "pct": 34.65,
+   "period": "2025",
+   "src": "年報 p.56"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 客戶",
+   "pct": 45.47,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.66"
+  },
+  {
+   "name": "B 客戶",
+   "pct": 35.53,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.66"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "B 供應商",
+   "pct": 64.55,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.66"
+  },
+  {
+   "name": "D 供應商",
+   "pct": 14.66,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.66"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.56"
+  },
+  {
+   "tag": "電源管理 IC",
+   "basis": "原文",
+   "src": "年報 p.56"
+  },
+  {
+   "tag": "功率半導體",
+   "basis": "原文",
+   "src": "年報 p.56 功率元件"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3257_20260522F04.pdf",
+  "conf": []
+ }
+}
