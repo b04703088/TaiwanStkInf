@@ -1,0 +1,52 @@
+{
+ "code": "4953",
+ "name": "緯致",
+ "updated": "2026-12-30",
+ "business": "IT 服務、軟體整合與 AI 導入顧問、專業人員長期進駐",
+ "chain": "IT 服務",
+ "revenue_mix": [
+  {
+   "item": "技術服務收入",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.62"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司",
+   "pct": 21.3,
+   "period": "2025",
+   "src": "年報 p.81"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "甲公司",
+   "pct": 16.16,
+   "period": "2025",
+   "src": "年報 p.81"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IT 服務",
+   "basis": "原文",
+   "src": "年報 p.62"
+  },
+  {
+   "tag": "AI 導入服務",
+   "basis": "原文",
+   "src": "年報 p.62"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4953_20260527F04.pdf",
+  "conf": []
+ }
+}
