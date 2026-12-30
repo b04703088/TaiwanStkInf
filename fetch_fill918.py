@@ -104,7 +104,7 @@ def bulk(fm, dataset, since):
             rows = fm.get(dataset=dataset, start_date=f"{y}-01-01", end_date=f"{y}-12-31")
             out += rows
         log(f"{dataset} 全市場：{len(out)} 筆")
-        return out
+        return out if len(out) > 5000 else None  # 不帶 data_id 回空的 → 逐檔
     except Exception as e:  # noqa: BLE001
         log(f"{dataset} 全市場抓不行 {e!r}，改逐檔")
         return None
