@@ -1,0 +1,78 @@
+{
+ "code": "7768",
+ "name": "聯合聚晶",
+ "updated": "2026-12-30",
+ "business": "CMP 半導體研磨墊與耗材、醫療與運動用 PU 產品、環保黏著劑",
+ "chain": "半導體耗材（研磨墊）",
+ "revenue_mix": [
+  {
+   "item": "半導體研磨墊與耗材",
+   "pct": 61.74,
+   "period": "2025",
+   "src": "年報 p.53"
+  },
+  {
+   "item": "醫療與運動產品",
+   "pct": 30.52,
+   "period": "2025",
+   "src": "年報 p.53"
+  },
+  {
+   "item": "綠色環保黏著劑、PU 彈性體等材料",
+   "pct": 7.74,
+   "period": "2025",
+   "src": "年報 p.53"
+  }
+ ],
+ "customers": [
+  {
+   "name": "SCHOLL'S WELLNESS",
+   "pct": 29.59,
+   "period": "2025",
+   "src": "年報 p.73"
+  },
+  {
+   "name": "A 客戶",
+   "pct": 12.95,
+   "period": "2025",
+   "src": "年報 p.73"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "上鼎",
+   "pct": 10.97,
+   "period": "2025",
+   "src": "年報 p.73"
+  },
+  {
+   "name": "WIN TAI WOO",
+   "pct": 6.49,
+   "period": "2025",
+   "note": "2024 為 10.40%",
+   "src": "年報 p.73"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "CMP 研磨墊",
+   "basis": "原文",
+   "src": "年報 p.53"
+  },
+  {
+   "tag": "半導體耗材",
+   "basis": "原文",
+   "src": "年報 p.53"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "公司名稱沿用代號對照，未另行查證",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_7768_20260626F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "code": "1563",
+ "name": "巧新",
+ "updated": "2026-12-30",
+ "business": "鍛造鋁合金輪圈、汽車懸吊鍛造件、再生鋁棒",
+ "chain": "汽車零組件（鋁圈）",
+ "revenue_mix": [
+  {
+   "item": "鍛造鋁圈",
+   "pct": 90.88,
+   "period": "2025",
+   "src": "年報 p.62"
+  },
+  {
+   "item": "鋁材",
+   "pct": 4.52,
+   "period": "2025",
+   "src": "年報 p.62"
+  },
+  {
+   "item": "其他",
+   "pct": 4.6,
+   "period": "2025",
+   "src": "年報 p.62"
+  }
+ ],
+ "customers": [
+  {
+   "name": "台灣豐田",
+   "pct": 25.82,
+   "period": "2025",
+   "src": "年報 p.73"
+  },
+  {
+   "name": "Porsche",
+   "pct": 17.74,
+   "period": "2025",
+   "src": "年報 p.73"
+  },
+  {
+   "name": "JLR",
+   "pct": 13.51,
+   "period": "2025",
+   "src": "年報 p.73"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "EGA（新加坡）",
+   "pct": 66,
+   "period": "2025",
+   "src": "年報 p.72"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "汽車零組件",
+   "basis": "原文",
+   "src": "年報 p.62"
+  },
+  {
+   "tag": "鋁圈",
+   "basis": "原文",
+   "src": "年報 p.62"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_1563_20260520F04.pdf",
+  "conf": []
+ }
+}
