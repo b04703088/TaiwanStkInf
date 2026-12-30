@@ -1,0 +1,73 @@
+{
+ "code": "3556",
+ "name": "禾瑞亞",
+ "updated": "2026-12-30",
+ "business": "觸控面板控制晶片、USB 影音控制晶片",
+ "chain": "IC 設計（觸控）",
+ "revenue_mix": [
+  {
+   "item": "觸控面板控制器／控制晶片",
+   "pct": 96,
+   "period": "2025",
+   "note": "100% 減 USB 4%",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "USB 影音控制晶片/模組",
+   "pct": 4,
+   "period": "2025",
+   "src": "年報 p.59"
+  }
+ ],
+ "customers": [
+  {
+   "name": "禾伸堂（董事長同一人）",
+   "pct": 31.7,
+   "period": "2025",
+   "note": "依金額自算，金額末位被截斷",
+   "src": "年報 p.75"
+  },
+  {
+   "name": "A",
+   "pct": 10,
+   "period": "2024",
+   "note": "2025 9%",
+   "src": "年報 p.75"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A",
+   "pct": 42,
+   "period": "2025",
+   "src": "年報 p.75"
+  },
+  {
+   "name": "B",
+   "pct": 27,
+   "period": "2025",
+   "src": "年報 p.75"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.59"
+  },
+  {
+   "tag": "觸控 IC",
+   "basis": "原文",
+   "src": "年報 p.59"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3556_20260528F04.pdf",
+  "conf": []
+ }
+}

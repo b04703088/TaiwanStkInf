@@ -1,0 +1,71 @@
+{
+ "code": "8105",
+ "name": "凌巨",
+ "updated": "2026-12-30",
+ "business": "TFT-LCD 液晶顯示模組（工控、車用、醫療、充電樁）",
+ "chain": "面板模組",
+ "revenue_mix": [
+  {
+   "item": "液晶顯示模組",
+   "pct": 87.71,
+   "period": "2025",
+   "src": "年報 p.52"
+  },
+  {
+   "item": "大對組合品",
+   "pct": 5.89,
+   "period": "2025",
+   "src": "年報 p.52"
+  },
+  {
+   "item": "液晶顯示面板",
+   "pct": 4.6,
+   "period": "2025",
+   "src": "年報 p.52"
+  },
+  {
+   "item": "其他",
+   "pct": 1.8,
+   "period": "2025",
+   "src": "年報 p.52"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 客戶",
+   "pct": 14.56,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.59"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.59"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "面板",
+   "basis": "原文",
+   "src": "年報 p.52"
+  },
+  {
+   "tag": "車用顯示",
+   "basis": "原文",
+   "src": "年報 p.58"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8105_20260625F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "code": "3031",
+ "name": "佰鴻",
+ "updated": "2026-12-30",
+ "business": "LED（可見光、紅外線、感測器）與照明專案工程",
+ "chain": "LED",
+ "revenue_mix": [
+  {
+   "item": "LED 相關產品銷售",
+   "pct": 89,
+   "period": "2025",
+   "src": "年報 p.46"
+  },
+  {
+   "item": "照明專案工程",
+   "pct": 9,
+   "period": "2025",
+   "src": "年報 p.46"
+  },
+  {
+   "item": "其他",
+   "pct": 2,
+   "period": "2025",
+   "src": "年報 p.46"
+  }
+ ],
+ "customers": [
+  {
+   "name": "AB（關聯企業）",
+   "pct": 17,
+   "period": "2025",
+   "src": "年報 p.51"
+  },
+  {
+   "name": "K 公司",
+   "pct": 12,
+   "period": "2025",
+   "src": "年報 p.51"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "AB（關聯企業）",
+   "pct": 15,
+   "period": "2025",
+   "src": "年報 p.51"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "LED",
+   "basis": "原文",
+   "src": "年報 p.46"
+  },
+  {
+   "tag": "紅外線元件",
+   "basis": "原文",
+   "src": "年報 p.46 不可見光產品"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3031_20260608F04.pdf",
+  "conf": []
+ }
+}

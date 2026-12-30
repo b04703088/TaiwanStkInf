@@ -1,0 +1,67 @@
+{
+ "code": "2511",
+ "name": "太子",
+ "updated": "2026-12-30",
+ "business": "住宅商辦營建、旅宿（飯店）",
+ "chain": "營建／旅宿",
+ "revenue_mix": [
+  {
+   "item": "營建部門",
+   "pct": 58,
+   "period": "2025",
+   "src": "年報 p.51"
+  },
+  {
+   "item": "旅宿部門",
+   "pct": 38,
+   "period": "2025",
+   "src": "年報 p.51"
+  },
+  {
+   "item": "其他",
+   "pct": 4,
+   "period": "2025",
+   "src": "年報 p.51"
+  }
+ ],
+ "customers": [
+  {
+   "name": "統流開發",
+   "pct": 29.64,
+   "period": null,
+   "note": "年度欄位不明",
+   "src": "年報 p.58"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "帆宣系統科技",
+   "pct": 13.15,
+   "period": null,
+   "note": "年度欄位不明",
+   "src": "年報 p.57"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "營建",
+   "basis": "原文",
+   "src": "年報 p.51"
+  },
+  {
+   "tag": "飯店",
+   "basis": "原文",
+   "src": "年報 p.51 旅宿部門"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶、供應商表年度不明",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2511_20260617F04.pdf",
+  "conf": []
+ }
+}
