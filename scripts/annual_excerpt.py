@@ -25,10 +25,20 @@ KEYS = [  # (名稱, 標題 regex（比對去空白的行）, 往下印幾行, �
 ]
 
 
+def _open(req, timeout):
+    for i in range(4):  # runner DNS 偶爾失敗
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except OSError:
+            if i == 3:
+                raise
+            time.sleep(20 * (i + 1))
+
+
 def post(data):
     req = urllib.request.Request(BASE, data=urllib.parse.urlencode(data).encode(), headers=H)
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read().decode("big5", "ignore")
+    return _open(req, 60).decode("big5", "ignore")
 
 
 def latest(code):
@@ -52,9 +62,8 @@ def download(code, fn):
     if not m:
         return None
     req = urllib.request.Request("https://doc.twse.com.tw" + m.group(1), headers=H)
-    with urllib.request.urlopen(req, timeout=180) as r:
-        p = Path("/tmp") / fn
-        p.write_bytes(r.read())
+    p = Path("/tmp") / fn
+    p.write_bytes(_open(req, 180))
     return p
 
 
