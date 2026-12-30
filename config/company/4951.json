@@ -1,0 +1,63 @@
+{
+ "code": "4951",
+ "name": "精拓科",
+ "updated": "2026-12-30",
+ "business": "工業電腦用混合式 IC（I/O、橋接控制）、電源及充電管理 IC",
+ "chain": "IC 設計（工控）",
+ "revenue_mix": [
+  {
+   "item": "混合式 IC",
+   "pct": 65.15,
+   "period": "2025",
+   "src": "年報 p.76"
+  },
+  {
+   "item": "電源及充電管理 IC",
+   "pct": 34.85,
+   "period": "2025",
+   "src": "年報 p.76"
+  }
+ ],
+ "customers": [
+  {
+   "name": "客戶甲",
+   "pct": 79.24,
+   "period": "2025",
+   "src": "年報 p.90"
+  },
+  {
+   "name": "客戶乙",
+   "pct": 12.97,
+   "period": "2025",
+   "src": "年報 p.90"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.76"
+  },
+  {
+   "tag": "工業電腦",
+   "basis": "原文",
+   "src": "年報 p.76"
+  },
+  {
+   "tag": "電源管理 IC",
+   "basis": "原文",
+   "src": "年報 p.76"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4951_20260520F04.pdf",
+  "conf": []
+ }
+}

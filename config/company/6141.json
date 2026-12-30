@@ -1,0 +1,46 @@
+{
+ "code": "6141",
+ "name": "柏承",
+ "updated": "2026-12-30",
+ "business": "印刷電路板（手機、穿戴）與半導體測試板（Probe Card、Load Board）",
+ "chain": "PCB",
+ "revenue_mix": [
+  {
+   "item": "印刷電路板",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.35"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "06878",
+   "pct": 14.78,
+   "period": "2025",
+   "src": "年報 p.43"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB",
+   "basis": "原文",
+   "src": "年報 p.35"
+  },
+  {
+   "tag": "半導體測試板",
+   "basis": "原文",
+   "src": "年報 p.42"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6141_20260624F04.pdf",
+  "conf": []
+ }
+}

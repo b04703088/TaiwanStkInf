@@ -1,0 +1,73 @@
+{
+ "code": "3339",
+ "name": "泰谷",
+ "updated": "2026-12-30",
+ "business": "GaN/GaAs LED 晶粒（藍、綠、紫外、紅外光）",
+ "chain": "LED 晶粒",
+ "revenue_mix": [
+  {
+   "item": "GaN/GaAs 晶粒",
+   "pct": 99.92,
+   "period": "2024",
+   "src": "年報 p.60"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 客戶（關係人）",
+   "pct": 42.47,
+   "period": "2024",
+   "note": "依金額自算",
+   "src": "年報 p.73"
+  },
+  {
+   "name": "B 客戶（關係人）",
+   "pct": 40.82,
+   "period": "2024",
+   "note": "依金額自算",
+   "src": "年報 p.73"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "FX",
+   "pct": 32.92,
+   "period": "2024",
+   "src": "年報 p.73"
+  },
+  {
+   "name": "HX",
+   "pct": 18.91,
+   "period": "2024",
+   "src": "年報 p.73"
+  },
+  {
+   "name": "AX",
+   "pct": 14.78,
+   "period": "2024",
+   "src": "年報 p.73"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "LED",
+   "basis": "原文",
+   "src": "年報 p.60"
+  },
+  {
+   "tag": "化合物半導體",
+   "basis": "推論",
+   "src": "年報 p.60 GaN/GaAs"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "只有 2024 年報",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2024_3339_20250618F04.pdf",
+  "conf": []
+ }
+}

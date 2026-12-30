@@ -1,0 +1,58 @@
+{
+ "code": "2247",
+ "name": "汎德永業",
+ "updated": "2026-12-30",
+ "business": "BMW 汽車銷售與保養維修",
+ "chain": "汽車經銷",
+ "revenue_mix": [
+  {
+   "item": "汽車銷售",
+   "pct": 90.05,
+   "period": "2025",
+   "src": "年報 p.70"
+  },
+  {
+   "item": "保養維修",
+   "pct": 9.95,
+   "period": "2025",
+   "src": "年報 p.70"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.83"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "汎德（主要股東）",
+   "pct": 53.39,
+   "period": "2025",
+   "src": "年報 p.83"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "汽車經銷",
+   "basis": "原文",
+   "src": "年報 p.70"
+  },
+  {
+   "tag": "BMW",
+   "basis": "原文",
+   "src": "年報 p.70"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2247_20260612F04.pdf",
+  "conf": []
+ }
+}
