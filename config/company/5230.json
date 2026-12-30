@@ -1,0 +1,63 @@
+{
+ "code": "5230",
+ "name": "雷笛克光學",
+ "updated": "2026-12-30",
+ "business": "LED 照明二次光學透鏡（商用、建築、車燈）、精密塑膠件",
+ "chain": "光學透鏡",
+ "revenue_mix": [
+  {
+   "item": "透鏡",
+   "pct": 64,
+   "period": "2025",
+   "src": "年報 p.61"
+  },
+  {
+   "item": "其他",
+   "pct": 22,
+   "period": "2025",
+   "src": "年報 p.61"
+  },
+  {
+   "item": "精密塑膠件",
+   "pct": 14,
+   "period": "2025",
+   "src": "年報 p.61"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "F 公司",
+   "pct": 10.64,
+   "period": "2025",
+   "src": "年報 p.73"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "LED 照明",
+   "basis": "原文",
+   "src": "年報 p.61"
+  },
+  {
+   "tag": "光學透鏡",
+   "basis": "原文",
+   "src": "年報 p.61"
+  },
+  {
+   "tag": "車燈",
+   "basis": "原文",
+   "src": "年報 p.61"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_5230_20260526F04.pdf",
+  "conf": []
+ }
+}

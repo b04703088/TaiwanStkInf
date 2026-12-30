@@ -1,0 +1,64 @@
+{
+ "code": "8096",
+ "name": "擎亞",
+ "updated": "2026-12-30",
+ "business": "三星（Samsung）行動通訊零組件代理（CPU、記憶體、AMOLED、CIS）",
+ "chain": "IC 通路",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "客戶丁",
+   "pct": 23.02,
+   "period": "2025",
+   "src": "年報 p.102"
+  },
+  {
+   "name": "客戶戊",
+   "pct": 11.36,
+   "period": "2025",
+   "src": "年報 p.102"
+  },
+  {
+   "name": "客戶甲",
+   "pct": 10.93,
+   "period": "2025",
+   "src": "年報 p.102"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "Samsung",
+   "pct": null,
+   "period": "2025",
+   "note": "代理合約，主要供應商；比率未擷取到",
+   "src": "年報 p.101"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 通路",
+   "basis": "原文",
+   "src": "年報 p.101"
+  },
+  {
+   "tag": "記憶體",
+   "basis": "原文",
+   "src": "年報 p.101"
+  },
+  {
+   "tag": "三星供應鏈",
+   "basis": "原文",
+   "src": "年報 p.101 三星代理"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重表數字未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8096_20260626F04.pdf",
+  "conf": []
+ }
+}
