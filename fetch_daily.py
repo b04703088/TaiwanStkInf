@@ -195,6 +195,13 @@ def fetch_day(d, force=False, holidays=frozenset()):
         w.writeheader()
         w.writerows(twse + tpex)
     print(f"{d}: 上市 {len(twse)} 筆、上櫃 {len(tpex)} 筆 -> {out}")
+    try:  # 上櫃除權息日漲跌欄是文字 → 用除權息參考價補（fill_change.py）
+        import fill_change
+        n = fill_change.fill(dates=[d.isoformat()])
+        if n:
+            print(f"{d}: 補除權息日漲跌 {n} 筆")
+    except Exception as e:  # 補不了不影響股價檔本身
+        print(f"{d}: 補除權息日漲跌失敗 {e}")
     return FETCHED
 
 
