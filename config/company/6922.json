@@ -1,0 +1,26 @@
+{
+ "code": "6922",
+ "name": "宸曜",
+ "updated": "2026-12-30",
+ "business": "強固型工業電腦與邊緣 AI 運算平台",
+ "chain": "工業電腦（IPC）",
+ "revenue_mix": [],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "工業電腦",
+   "basis": "推論",
+   "src": "年報這次沒擷取到內容；依公司名稱與產業分類"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "年報段落這次沒擷取到"
+ ],
+ "sources": {
+  "annual": "2025_6922_20260624F04.pdf",
+  "conf": []
+ }
+}

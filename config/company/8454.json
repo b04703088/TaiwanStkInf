@@ -1,0 +1,50 @@
+{
+ "code": "8454",
+ "name": "富邦媒",
+ "updated": "2026-12-30",
+ "business": "電商 momo 購物網、電視購物",
+ "chain": "電商零售",
+ "revenue_mix": [
+  {
+   "item": "電商事業群",
+   "pct": 97.21,
+   "period": "2025",
+   "src": "年報 p.91"
+  },
+  {
+   "item": "影音事業群",
+   "pct": 2.72,
+   "period": "2025",
+   "src": "年報 p.91"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無特定銷貨對象",
+   "pct": null,
+   "period": "2025",
+   "src": "年報 p.104"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "單一廠商皆在 10% 以下",
+   "pct": null,
+   "period": "2025",
+   "src": "年報 p.120"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "電商",
+   "basis": "原文",
+   "src": "年報 p.91"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_8454_20260527F04.pdf",
+  "conf": []
+ }
+}

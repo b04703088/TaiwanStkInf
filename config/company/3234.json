@@ -1,0 +1,89 @@
+{
+ "code": "3234",
+ "name": "光環",
+ "updated": "2026-12-30",
+ "business": "光通訊晶粒（VCSEL、DFB、PIN／APD）與光電轉換組件、光學次模組",
+ "chain": "光通訊元件（上游晶粒）",
+ "revenue_mix": [
+  {
+   "item": "晶粒及其零組件",
+   "pct": 63,
+   "period": "2025",
+   "src": "年報 p.65"
+  },
+  {
+   "item": "光電轉換組件",
+   "pct": 28,
+   "period": "2025",
+   "src": "年報 p.65"
+  },
+  {
+   "item": "其他",
+   "pct": 9,
+   "period": "2025",
+   "src": "年報 p.65"
+  }
+ ],
+ "customers": [
+  {
+   "name": "T0436",
+   "pct": 12,
+   "period": "2025",
+   "src": "年報 p.77"
+  },
+  {
+   "name": "E0113",
+   "pct": 12,
+   "period": "2025",
+   "note": "2024 為 18%",
+   "src": "年報 p.77"
+  },
+  {
+   "name": "T0124",
+   "pct": 10,
+   "period": "2025",
+   "src": "年報 p.77"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "KS005",
+   "pct": 16,
+   "period": "2025",
+   "src": "年報 p.77"
+  },
+  {
+   "name": "SM002",
+   "pct": 15,
+   "period": "2025",
+   "src": "年報 p.77"
+  },
+  {
+   "name": "BT003",
+   "pct": 13,
+   "period": "2025",
+   "src": "年報 p.77"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "光通訊（雷射與檢光晶粒）",
+   "basis": "原文",
+   "src": "年報 p.75"
+  },
+  {
+   "tag": "CPO／矽光子",
+   "basis": "原文",
+   "src": "年報 p.65 列矽光子為新應用"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3234_20260529F04.pdf",
+  "conf": []
+ }
+}

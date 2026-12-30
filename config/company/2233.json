@@ -1,0 +1,57 @@
+{
+ "code": "2233",
+ "name": "宇隆",
+ "updated": "2026-12-30",
+ "business": "精密金屬零件加工（汽車引擎、傳動、煞車、燃料電池、自行車、醫療、航太）",
+ "chain": "汽車零組件（精密加工）",
+ "revenue_mix": [
+  {
+   "item": "精密金屬零件",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.84"
+  }
+ ],
+ "customers": [
+  {
+   "name": "Bosch San. ve Tic. A.S.",
+   "pct": 11.58,
+   "period": "2025",
+   "src": "年報 p.98"
+  },
+  {
+   "name": "博世汽車",
+   "pct": 10.41,
+   "period": "2025",
+   "src": "年報 p.98"
+  },
+  {
+   "name": "瑞士商弗克司（2024）",
+   "pct": 10.83,
+   "period": "2024",
+   "src": "年報 p.98"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "汽車零組件（精密加工）",
+   "basis": "原文",
+   "src": "年報 p.84"
+  },
+  {
+   "tag": "Bosch 供應鏈",
+   "basis": "原文",
+   "src": "年報 p.98"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2233_20260526F04.pdf",
+  "conf": []
+ }
+}
