@@ -1,0 +1,58 @@
+{
+ "code": "1304",
+ "name": "台聚",
+ "updated": "2026-12-30",
+ "business": "塑膠原料（LDPE、EVA、HDPE、LLDPE）與電子材料（鐵氧磁粉）",
+ "chain": "石化（塑膠原料）",
+ "revenue_mix": [
+  {
+   "item": "塑膠原料",
+   "pct": 91,
+   "period": "2025",
+   "src": "年報 p.142"
+  },
+  {
+   "item": "電子材料",
+   "pct": 6,
+   "period": "2025",
+   "src": "年報 p.142"
+  },
+  {
+   "item": "其他",
+   "pct": 3,
+   "period": "2025",
+   "src": "年報 p.142"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.175"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "石化",
+   "basis": "原文",
+   "src": "年報 p.142"
+  },
+  {
+   "tag": "EVA",
+   "basis": "原文",
+   "src": "年報 p.142"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_1304_20260529F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "code": "6741",
+ "name": "91APP*-KY",
+ "updated": "2026-12-30",
+ "business": "零售業 OMO 電商 SaaS（Commerce、Marketing 解決方案）",
+ "chain": "軟體（SaaS）",
+ "revenue_mix": [
+  {
+   "item": "經常性收入",
+   "pct": 92.23,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.79"
+  },
+  {
+   "item": "非經常性收入",
+   "pct": 7.77,
+   "period": "2025",
+   "src": "年報 p.79"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "甲公司",
+   "pct": 35.58,
+   "period": "2025",
+   "src": "年報 p.109"
+  },
+  {
+   "name": "乙公司",
+   "pct": 33.29,
+   "period": "2025",
+   "src": "年報 p.109"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "SaaS",
+   "basis": "原文",
+   "src": "年報 p.79"
+  },
+  {
+   "tag": "電商",
+   "basis": "原文",
+   "src": "年報 p.80 OMO"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "經常性收入比重依金額自算",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6741_20260529F04.pdf",
+  "conf": []
+ }
+}

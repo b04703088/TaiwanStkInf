@@ -1,0 +1,82 @@
+{
+ "code": "4167",
+ "name": "松瑞藥",
+ "updated": "2026-12-30",
+ "business": "培南類廣效抗生素原料藥（Meropenem、Ertapenem）",
+ "chain": "原料藥（抗生素）",
+ "revenue_mix": [
+  {
+   "item": "抗生素",
+   "pct": 94.55,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "其他",
+   "pct": 5.45,
+   "period": "2025",
+   "src": "年報 p.59"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A02C001",
+   "pct": 34.36,
+   "period": "2025",
+   "src": "年報 p.71"
+  },
+  {
+   "name": "C01C004",
+   "pct": 10.78,
+   "period": "2025",
+   "src": "年報 p.71"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "1002104",
+   "pct": 22.54,
+   "period": "2025",
+   "src": "年報 p.71"
+  },
+  {
+   "name": "1002090",
+   "pct": 16.76,
+   "period": "2025",
+   "src": "年報 p.71"
+  },
+  {
+   "name": "1002085",
+   "pct": 12.96,
+   "period": "2025",
+   "src": "年報 p.71"
+  },
+  {
+   "name": "1002116",
+   "pct": 12.81,
+   "period": "2025",
+   "src": "年報 p.71"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "原料藥",
+   "basis": "推論",
+   "src": "年報 p.59 抗生素"
+  },
+  {
+   "tag": "抗生素",
+   "basis": "原文",
+   "src": "年報 p.59"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4167_20260617F04.pdf",
+  "conf": []
+ }
+}
