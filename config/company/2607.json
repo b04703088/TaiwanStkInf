@@ -1,0 +1,81 @@
+{
+ "code": "2607",
+ "name": "榮運",
+ "updated": "2026-12-30",
+ "business": "貨物承攬、國際海運、內陸運輸、貨櫃場（長榮集團）",
+ "chain": "航運物流",
+ "revenue_mix": [
+  {
+   "item": "貨物承攬業",
+   "pct": 67.89,
+   "period": "2025",
+   "src": "年報 p.69"
+  },
+  {
+   "item": "國際海運",
+   "pct": 13.81,
+   "period": "2025",
+   "src": "年報 p.69"
+  },
+  {
+   "item": "內陸運輸",
+   "pct": 10.59,
+   "period": "2025",
+   "src": "年報 p.69"
+  },
+  {
+   "item": "貨櫃場",
+   "pct": 5.14,
+   "period": "2025",
+   "src": "年報 p.69"
+  },
+  {
+   "item": "加油站",
+   "pct": 2.28,
+   "period": "2025",
+   "src": "年報 p.69"
+  }
+ ],
+ "customers": [
+  {
+   "name": "Evergreen Marine (Asia)（主要法人股東之子公司）",
+   "pct": 10.17,
+   "period": "2025",
+   "src": "年報 p.78"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "Evergreen Marine (Asia)（主要法人股東之子公司）",
+   "pct": 22.85,
+   "period": "2025",
+   "src": "年報 p.78"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "航運物流",
+   "basis": "原文",
+   "src": "年報 p.69"
+  },
+  {
+   "tag": "貨櫃場",
+   "basis": "原文",
+   "src": "年報 p.69"
+  },
+  {
+   "tag": "長榮集團",
+   "basis": "原文",
+   "src": "年報 p.78 Evergreen Marine 為主要法人股東之子公司"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2607_20260526F04.pdf",
+  "conf": []
+ }
+}

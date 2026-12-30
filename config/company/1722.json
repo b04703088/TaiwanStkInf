@@ -1,0 +1,27 @@
+{
+ "code": "1722",
+ "name": "台肥",
+ "updated": "2026-12-30",
+ "business": "化學肥料（硫酸銨、尿素、複合肥）與化工品",
+ "chain": "肥料／化工",
+ "revenue_mix": [],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "肥料",
+   "basis": "原文",
+   "src": "年報 p.80"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重、客戶、供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_1722_20260527F04.pdf",
+  "conf": []
+ }
+}

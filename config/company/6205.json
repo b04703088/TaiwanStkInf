@@ -1,0 +1,70 @@
+{
+ "code": "6205",
+ "name": "詮欣",
+ "updated": "2026-12-30",
+ "business": "連接器與線材（ADAS、資料中心、Edge AI、AIoT/IPC）",
+ "chain": "連接器",
+ "revenue_mix": [
+  {
+   "item": "電子接頭",
+   "pct": 53,
+   "period": "2025",
+   "src": "年報 p.68"
+  },
+  {
+   "item": "線材",
+   "pct": 44,
+   "period": "2025",
+   "src": "年報 p.68"
+  },
+  {
+   "item": "其他",
+   "pct": 3,
+   "period": "2025",
+   "src": "年報 p.68"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A",
+   "pct": 16.87,
+   "period": "2025",
+   "note": "2024 為 34.40%",
+   "src": "年報 p.82"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.82"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "連接器",
+   "basis": "原文",
+   "src": "年報 p.68"
+  },
+  {
+   "tag": "車用 ADAS",
+   "basis": "原文",
+   "src": "年報 p.68"
+  },
+  {
+   "tag": "資料中心",
+   "basis": "原文",
+   "src": "年報 p.68"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6205_20260528F04.pdf",
+  "conf": []
+ }
+}

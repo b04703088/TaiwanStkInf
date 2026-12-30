@@ -1,0 +1,76 @@
+{
+ "code": "8064",
+ "name": "東捷",
+ "updated": "2026-12-30",
+ "business": "LED 與面板製程設備、RDL 線路檢查修補與光學檢測、真空鍍膜設備",
+ "chain": "面板／半導體設備",
+ "revenue_mix": [
+  {
+   "item": "LED 產業",
+   "pct": 42.14,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "LCD 產業",
+   "pct": 29.38,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "其他",
+   "pct": 28.48,
+   "period": "2025",
+   "src": "年報 p.59"
+  }
+ ],
+ "customers": [
+  {
+   "name": "甲客戶",
+   "pct": 14.6,
+   "period": "2025",
+   "src": "年報 p.78"
+  },
+  {
+   "name": "乙客戶",
+   "pct": 10.57,
+   "period": "2025",
+   "note": "2024 為 36.38%",
+   "src": "年報 p.78"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "甲廠商",
+   "pct": 13.67,
+   "period": "2025",
+   "src": "年報 p.77"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "面板設備",
+   "basis": "原文",
+   "src": "年報 p.59"
+  },
+  {
+   "tag": "先進封裝檢測（RDL）",
+   "basis": "原文",
+   "src": "年報 p.59"
+  },
+  {
+   "tag": "LED 設備",
+   "basis": "原文",
+   "src": "年報 p.59"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8064_20260528F04.pdf",
+  "conf": []
+ }
+}
