@@ -1,0 +1,76 @@
+{
+ "code": "3051",
+ "name": "力特",
+ "updated": "2026-12-30",
+ "business": "偏光板（LCD／OLED），太陽眼鏡鏡片與觸控材料",
+ "chain": "面板材料（上游）",
+ "revenue_mix": [
+  {
+   "item": "偏光板",
+   "pct": 97,
+   "period": "2025",
+   "src": "年報 p.59"
+  },
+  {
+   "item": "太陽眼鏡及觸控材料",
+   "pct": 3,
+   "period": "2025",
+   "src": "年報 p.59"
+  }
+ ],
+ "customers": [
+  {
+   "name": "客戶 A",
+   "pct": 19.63,
+   "period": "2025",
+   "src": "年報 p.69"
+  },
+  {
+   "name": "客戶 B",
+   "pct": 14.21,
+   "period": "2025",
+   "src": "年報 p.69"
+  },
+  {
+   "name": "客戶 D",
+   "pct": 12.42,
+   "period": "2025",
+   "src": "年報 p.69"
+  },
+  {
+   "name": "客戶 C",
+   "pct": 10.28,
+   "period": "2025",
+   "src": "年報 p.69"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "MITSUI",
+   "pct": 10.35,
+   "period": "2025",
+   "src": "年報 p.68"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "偏光板",
+   "basis": "原文",
+   "src": "年報 p.59"
+  },
+  {
+   "tag": "面板材料",
+   "basis": "原文",
+   "src": "年報 p.59"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3051_20260624F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "code": "6727",
+ "name": "亞泰金屬",
+ "updated": "2026-12-30",
+ "business": "PCB 基材製程設備（銅箔基板含浸機）、薄膜製程設備",
+ "chain": "設備（CCL／PCB 製程）",
+ "revenue_mix": [
+  {
+   "item": "印刷電路板基材製程設備",
+   "pct": 92.78,
+   "period": "2025",
+   "src": "年報 p.62"
+  },
+  {
+   "item": "薄膜製程設備",
+   "pct": 3.25,
+   "period": "2025",
+   "src": "年報 p.62"
+  },
+  {
+   "item": "其他",
+   "pct": 3.97,
+   "period": "2025",
+   "src": "年報 p.62"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司",
+   "pct": 35.79,
+   "period": "2025",
+   "note": "2026Q1 為 92.11%",
+   "src": "年報 p.77"
+  },
+  {
+   "name": "D 公司",
+   "pct": 23.76,
+   "period": "2025",
+   "src": "年報 p.77"
+  },
+  {
+   "name": "E 公司",
+   "pct": 17.11,
+   "period": "2025",
+   "src": "年報 p.77"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "甲公司",
+   "pct": 10.29,
+   "period": "2025",
+   "src": "年報 p.76"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB 設備（CCL 含浸機）",
+   "basis": "原文",
+   "src": "年報 p.73"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6727_20260624F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "code": "3014",
+ "name": "聯陽",
+ "updated": "2026-12-30",
+ "business": "PC 輸出入控制 IC（Super IO）、筆電嵌入式控制器 EC、高速影音介面晶片、SoC",
+ "chain": "IC 設計（PC 周邊控制）；聯電集團",
+ "revenue_mix": [
+  {
+   "item": "IC",
+   "pct": 99.92,
+   "period": "2025",
+   "src": "年報 p.56"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 客戶",
+   "pct": 42.09,
+   "period": "2025",
+   "note": "2024 為 38.87%",
+   "src": "年報 p.64"
+  },
+  {
+   "name": "B 客戶",
+   "pct": 26.14,
+   "period": "2025",
+   "src": "年報 p.64"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "晶圓：聯華電子、和艦、華邦電；封測：矽品、日月光、京元等",
+   "pct": null,
+   "period": "",
+   "src": "年報 p.64"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC設計",
+   "basis": "原文",
+   "src": "年報 p.56"
+  },
+  {
+   "tag": "PC 晶片（Super IO、EC）",
+   "basis": "原文",
+   "src": "年報 p.56"
+  },
+  {
+   "tag": "車用 SoC",
+   "basis": "原文",
+   "src": "年報 p.56 開發車規 SoC"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_3014_20260528F04.pdf",
+  "conf": []
+ }
+}

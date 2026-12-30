@@ -1,0 +1,50 @@
+{
+ "code": "8272",
+ "name": "全景軟體",
+ "updated": "2026-12-30",
+ "business": "資安與數位信任：身分認證、PKI、電子簽章、數位交易安全、IoT 設備安全",
+ "chain": "軟體（資安）",
+ "revenue_mix": [
+  {
+   "item": "勞務收入",
+   "pct": 74.04,
+   "period": "2025",
+   "src": "年報 p.70"
+  },
+  {
+   "item": "銷貨收入",
+   "pct": 25.85,
+   "period": "2025",
+   "src": "年報 p.70"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶銷貨集中",
+   "pct": null,
+   "period": "2025",
+   "src": "年報 p.109"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 廠商",
+   "pct": 50.8,
+   "period": "2025",
+   "src": "年報 p.99"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "資安（身分認證、PKI）",
+   "basis": "原文",
+   "src": "年報 p.70"
+  }
+ ],
+ "watch": [],
+ "sources": {
+  "annual": "2025_8272_20260526F04.pdf",
+  "conf": []
+ }
+}
