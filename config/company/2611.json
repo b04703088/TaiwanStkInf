@@ -1,0 +1,58 @@
+{
+ "code": "2611",
+ "name": "志信",
+ "updated": "2026-12-30",
+ "business": "貨櫃拖運汽車貨運、餐旅事業",
+ "chain": "物流／餐旅",
+ "revenue_mix": [
+  {
+   "item": "餐旅收入",
+   "pct": 53.21,
+   "period": "2025",
+   "src": "年報 p.50"
+  },
+  {
+   "item": "運輸收入",
+   "pct": 46.79,
+   "period": "2025",
+   "src": "年報 p.50"
+  }
+ ],
+ "customers": [
+  {
+   "name": "T 客戶（子公司實質關係人）",
+   "pct": 21,
+   "period": "2025",
+   "src": "年報 p.60"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "T 供應商",
+   "pct": 12,
+   "period": "2025",
+   "src": "年報 p.59"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "貨櫃運輸",
+   "basis": "原文",
+   "src": "年報 p.50 貨櫃拖運"
+  },
+  {
+   "tag": "餐旅",
+   "basis": "原文",
+   "src": "年報 p.50"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2611_20260604F04.pdf",
+  "conf": []
+ }
+}
