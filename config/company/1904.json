@@ -1,0 +1,46 @@
+{
+ "code": "1904",
+ "name": "正隆",
+ "updated": "2026-12-30",
+ "business": "工業用紙（裱面紙板、瓦楞芯紙）與紙器（瓦楞紙箱）",
+ "chain": "造紙／紙器",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.68"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.68"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "造紙",
+   "basis": "原文",
+   "src": "年報 p.68"
+  },
+  {
+   "tag": "紙器包裝",
+   "basis": "原文",
+   "src": "年報 p.68"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_1904_20260529F04.pdf",
+  "conf": []
+ }
+}

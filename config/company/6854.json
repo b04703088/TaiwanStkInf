@@ -1,0 +1,74 @@
+{
+ "code": "6854",
+ "name": "錼創科技-KY創",
+ "updated": "2026-12-30",
+ "business": "MicroLED 晶片（6 吋 RGB COC）與技術服務",
+ "chain": "MicroLED",
+ "revenue_mix": [
+  {
+   "item": "COC",
+   "pct": 36.74,
+   "period": "2025",
+   "src": "年報 p.69"
+  },
+  {
+   "item": "其他",
+   "pct": 63.26,
+   "period": "2025",
+   "note": "年報列 73.26%，依金額自算為 63.26%",
+   "src": "年報 p.69"
+  }
+ ],
+ "customers": [
+  {
+   "name": "C 公司",
+   "pct": 43.98,
+   "period": "2025",
+   "src": "年報 p.84"
+  },
+  {
+   "name": "A 公司",
+   "pct": 35.57,
+   "period": "2025",
+   "note": "關係人",
+   "src": "年報 p.84"
+  },
+  {
+   "name": "B 公司",
+   "pct": 9.23,
+   "period": "2025",
+   "note": "關係人；2024 為 14.83%",
+   "src": "年報 p.84"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "戊公司",
+   "pct": 16.61,
+   "period": "2025",
+   "src": "年報 p.84"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "MicroLED",
+   "basis": "原文",
+   "src": "年報 p.69"
+  },
+  {
+   "tag": "LED",
+   "basis": "原文",
+   "src": "年報 p.69"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "年報營業比重合計超過 100%，其他項依金額重算",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6854_20260618F04.pdf",
+  "conf": []
+ }
+}

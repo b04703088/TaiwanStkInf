@@ -1,0 +1,64 @@
+{
+ "code": "6224",
+ "name": "聚鼎",
+ "updated": "2026-12-30",
+ "business": "電路保護元件（PPTC、TVS、壓敏電阻）與散熱基板",
+ "chain": "被動元件（保護元件）",
+ "revenue_mix": [
+  {
+   "item": "保護元件",
+   "pct": 64.45,
+   "period": "2025",
+   "src": "年報 p.58"
+  },
+  {
+   "item": "散熱基板",
+   "pct": 35.55,
+   "period": "2025",
+   "src": "年報 p.58"
+  }
+ ],
+ "customers": [
+  {
+   "name": "Littelfuse, Inc. 及其子公司",
+   "pct": 13.64,
+   "period": "2025",
+   "note": "其他關係人",
+   "src": "年報 p.68"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "J 公司",
+   "pct": 11.59,
+   "period": "2025",
+   "src": "年報 p.68"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "被動元件",
+   "basis": "推論",
+   "src": "年報 p.58 保護元件"
+  },
+  {
+   "tag": "散熱",
+   "basis": "原文",
+   "src": "年報 p.58 散熱基板"
+  },
+  {
+   "tag": "車用",
+   "basis": "原文",
+   "src": "年報 p.59"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6224_20260616F04.pdf",
+  "conf": []
+ }
+}

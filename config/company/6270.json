@@ -1,0 +1,59 @@
+{
+ "code": "6270",
+ "name": "倍微",
+ "updated": "2026-12-30",
+ "business": "半導體零組件代理（Microchip MCU、Sonix、GigaDevice 等）與 BIOS 韌體服務",
+ "chain": "IC 通路",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "乙客戶",
+   "pct": 16,
+   "period": "2025",
+   "src": "年報 p.99"
+  },
+  {
+   "name": "丙客戶",
+   "pct": 11,
+   "period": "2025",
+   "src": "年報 p.99"
+  },
+  {
+   "name": "甲客戶",
+   "pct": 8,
+   "period": "2025",
+   "note": "2024 為 10%",
+   "src": "年報 p.99"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "Sonix",
+   "pct": 15,
+   "period": "2025",
+   "src": "年報 p.98"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 通路",
+   "basis": "原文",
+   "src": "年報 p.88"
+  },
+  {
+   "tag": "MCU",
+   "basis": "原文",
+   "src": "年報 p.88 Microchip MCU"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重只有文字（約 95% 為電子產品）",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6270_20260526F04.pdf",
+  "conf": []
+ }
+}
