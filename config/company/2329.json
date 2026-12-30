@@ -1,0 +1,88 @@
+{
+ "code": "2329",
+ "name": "華泰",
+ "updated": "2026-12-30",
+ "business": "IC 封裝測試與電子製造服務（PCBA、成品組裝）",
+ "chain": "封測／EMS",
+ "revenue_mix": [
+  {
+   "item": "封裝及測試",
+   "pct": 58.66,
+   "period": "2025",
+   "src": "年報 p.89"
+  },
+  {
+   "item": "電子產品製造",
+   "pct": 40.53,
+   "period": "2025",
+   "src": "年報 p.89"
+  },
+  {
+   "item": "其他",
+   "pct": 0.81,
+   "period": "2025",
+   "src": "年報 p.89"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司",
+   "pct": 28.2,
+   "period": "2025",
+   "src": "年報 p.96"
+  },
+  {
+   "name": "B 公司",
+   "pct": 14.26,
+   "period": "2025",
+   "src": "年報 p.96"
+  },
+  {
+   "name": "C 公司",
+   "pct": 12.95,
+   "period": "2025",
+   "src": "年報 p.96"
+  },
+  {
+   "name": "D 公司",
+   "pct": 12.39,
+   "period": "2025",
+   "src": "年報 p.96"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "ａ公司",
+   "pct": 19.17,
+   "period": "2025",
+   "src": "年報 p.96"
+  },
+  {
+   "name": "ｂ公司",
+   "pct": 10.74,
+   "period": "2025",
+   "src": "年報 p.96"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "封測",
+   "basis": "原文",
+   "src": "年報 p.89"
+  },
+  {
+   "tag": "EMS",
+   "basis": "原文",
+   "src": "年報 p.89"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2329_20260529F04.pdf",
+  "conf": []
+ }
+}
