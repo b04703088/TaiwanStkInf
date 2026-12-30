@@ -1,0 +1,65 @@
+{
+ "code": "6217",
+ "name": "中探針",
+ "updated": "2026-12-30",
+ "business": "POGO PIN 連接器、IC 測試探針、金屬成形加工",
+ "chain": "半導體測試介面／連接器",
+ "revenue_mix": [
+  {
+   "item": "探針",
+   "pct": 69.76,
+   "period": "2025",
+   "src": "年報 p.62"
+  },
+  {
+   "item": "其他（治具、針盤）",
+   "pct": 20.69,
+   "period": "2025",
+   "src": "年報 p.62"
+  },
+  {
+   "item": "金屬成形加工",
+   "pct": 9.55,
+   "period": "2025",
+   "src": "年報 p.62"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2025",
+   "note": "2024 A 公司 11.99%",
+   "src": "年報 p.85"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "丙廠商",
+   "pct": 11.45,
+   "period": "2025",
+   "src": "年報 p.85"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "測試探針",
+   "basis": "原文",
+   "src": "年報 p.62"
+  },
+  {
+   "tag": "POGO PIN 連接器",
+   "basis": "原文",
+   "src": "年報 p.62"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6217_20260622F04.pdf",
+  "conf": []
+ }
+}

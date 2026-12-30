@@ -1,0 +1,50 @@
+{
+ "code": "6209",
+ "name": "今國光",
+ "updated": "2026-12-30",
+ "business": "光學鏡頭與鏡片：車用 ADAS、安防、機器視覺、LiDAR、AR 智慧眼鏡、矽光子 CPO 光學件",
+ "chain": "光學鏡頭",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "R公司",
+   "pct": 16,
+   "period": "2025",
+   "src": "年報 p.77"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "光學鏡頭",
+   "basis": "原文",
+   "src": "年報 p.64"
+  },
+  {
+   "tag": "車用鏡頭（ADAS）",
+   "basis": "原文",
+   "src": "年報 p.64"
+  },
+  {
+   "tag": "AR 光學",
+   "basis": "原文",
+   "src": "年報 p.64"
+  },
+  {
+   "tag": "CPO 光學件",
+   "basis": "原文",
+   "src": "年報 p.64"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重數字未擷取到",
+  "主要供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6209_20260617F04.pdf",
+  "conf": []
+ }
+}

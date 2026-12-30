@@ -1,0 +1,65 @@
+{
+ "code": "2637",
+ "name": "慧洋-KY",
+ "updated": "2026-12-30",
+ "business": "散裝船舶租賃（輕便型至巴拿馬型、多功能船、LPG）",
+ "chain": "航運（散裝）",
+ "revenue_mix": [
+  {
+   "item": "租金收入",
+   "pct": 98.59,
+   "period": "2025",
+   "src": "年報 p.48"
+  }
+ ],
+ "customers": [
+  {
+   "name": "Cargill Ocean Transportation",
+   "pct": 20.95,
+   "period": "2025",
+   "note": "欄位依 2025 在前判讀",
+   "src": "年報 p.52"
+  },
+  {
+   "name": "Bunge（2025 收購 Viterra）",
+   "pct": 16.66,
+   "period": "2025",
+   "src": "年報 p.52"
+  },
+  {
+   "name": "SwissMarine",
+   "pct": 12.33,
+   "period": "2025",
+   "src": "年報 p.52"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.51"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "散裝航運",
+   "basis": "原文",
+   "src": "年報 p.48"
+  },
+  {
+   "tag": "船舶租賃",
+   "basis": "原文",
+   "src": "年報 p.48"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2637_20260522F04.pdf",
+  "conf": []
+ }
+}

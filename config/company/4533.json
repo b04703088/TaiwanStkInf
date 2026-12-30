@@ -1,0 +1,27 @@
+{
+ "code": "4533",
+ "name": "協易機",
+ "updated": "2026-12-30",
+ "business": "金屬加工用機械",
+ "chain": "工具機（金屬加工機械）",
+ "revenue_mix": [],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "金屬加工機械",
+   "basis": "原文",
+   "src": "data/industry/chain.csv 產業鏈節點 金屬加工用機械"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "年報 2025 F04 段落未擷取到內容（營業比重、客戶、供應商皆缺）",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4533_20260611F04.pdf",
+  "conf": []
+ }
+}
