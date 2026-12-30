@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """00918 定審自算要的 FinMind 資料（上市櫃普通股、市值前 N 大）→ data/review918/
 
-  fill_events.csv  每次除權息：code, date, kind（息/權/權息）, before（除權息前收盤）, after（參考價）, cash, stock,
-                   next_ex（下一次除權息日）, fill_close（之後第一個收盤 ≥ before 的日期）, fill_high（盤中最高 ≥ before）,
-                   last_close（最新收盤）, last_day
-                   FinMind TaiwanStockDividendResult＋TaiwanStockPrice；只存算好的日期，不存原始股價
+  fill_events.csv  每次除息（有現金股利的除息、除權息）：code, date, kind, p0（除息前收盤）, ref（參考價）, cash,
+                   adj（1＋配股率）, next_ex（下一次除權息日）, fill_date（第一個填息日，見 events_for）, max_ratio,
+                   win_end（區間內最後一個有股價的日子）, jump
+                   FinMind TaiwanStockDividendResult＋TaiwanStockPrice＋TaiwanStockDividend；只存算好的結果，不存原始股價
   div_fy.csv       code, year（股利所屬期間原文）, cash, stock, cash_ex, announce
                    FinMind TaiwanStockDividend；算近三年現金股利發放率用（觀測站季報 EPS 當分母）
 
@@ -96,30 +96,44 @@ def f(v):
         return 0.0
 
 
-def events_for(fm, c, since):
+def events_for(fm, c, since, cash_by_day):
+    """每次除息（含權息）算 Leo 的填息規則需要的東西：
+    觀察區間＝除息日～下一次除權息前一交易日；含權息還原後收盤 close×(1+配股率) ≥ 除息前收盤 P0 就算填息
+    （＝Leo 程式：累積含息報酬最高值 − (1/(1−D/P0)−1) > −0.0001，以收盤計）。
+    fill_date＝第一個達標日；max_ratio＝區間最高還原收盤÷P0；jump＝區間內單日漲跌超過 11%（可能有減資／分割沒還原）"""
     ev = fm.get(dataset="TaiwanStockDividendResult", data_id=c, start_date=since)
     if not ev:
         return []
     px = fm.get(dataset="TaiwanStockPrice", data_id=c, start_date=min(e["date"] for e in ev))
-    px = sorted((p["date"], f(p["close"]), f(p["max"])) for p in px if f(p["close"]) > 0)
+    px = sorted((p["date"], f(p["close"])) for p in px if f(p["close"]) > 0)
     ev = sorted(ev, key=lambda e: e["date"])
     out = []
     for i, e in enumerate(ev):
         d = e["date"]
-        before = f(e.get("before_price"))
-        nxt = ev[i + 1]["date"] if i + 1 < len(ev) else ""
-        fc = fh = ""
-        for pd, cl, hi in px:
-            if pd < d:
-                continue
-            if not fh and hi >= before > 0:
-                fh = pd
-            if cl >= before > 0:
-                fc = pd
-                break
+        p0, ref = f(e.get("before_price")), f(e.get("after_price"))
         kind = e.get("stock_or_cache_dividend") or ""
-        out.append([c, d, kind, before, f(e.get("after_price")), f(e.get("stock_and_cache_dividend")), "",
-                    nxt, fc, fh, px[-1][1] if px else "", px[-1][0] if px else ""])
+        nxt = ev[i + 1]["date"] if i + 1 < len(ev) else ""
+        if p0 <= 0 or ref <= 0:
+            continue
+        if kind == "息":
+            dd = p0 - ref
+        else:
+            dd = cash_by_day.get(d, 0.0)
+        if dd <= 0.0001:
+            continue  # 沒配現金（純配股）不算一次除息
+        a = (p0 - dd) / ref  # 1＋配股率
+        win = [(pd, cl) for pd, cl in px if pd >= d and (not nxt or pd < nxt)]
+        fd, mx, jump, prev = "", 0.0, "", None
+        for pd, cl in win:
+            v = cl * a
+            mx = max(mx, v)
+            if not fd and v - p0 > -0.0001 * (p0 - dd):
+                fd = pd
+            if prev and abs(cl / prev - 1) > 0.11 and not jump:
+                jump = pd
+            prev = cl
+        out.append([c, d, kind, p0, ref, round(dd, 6), round(a, 6), nxt, fd, round(mx / p0, 6) if win else "",
+                    win[-1][0] if win else "", jump])
     return out
 
 
@@ -151,7 +165,7 @@ def write(path, header, rows, codes):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--top", type=int, default=260)
-    ap.add_argument("--since", default="2005-01-01")
+    ap.add_argument("--since", default="2002-01-01")
     ap.add_argument("--codes")
     a = ap.parse_args()
     tok = os.environ.get("FINMIND_TOKEN")
@@ -165,15 +179,20 @@ def main():
     ev, dv, ok = [], [], set()
     for i, c in enumerate(codes):
         try:
-            ev += events_for(fm, c, a.since)
-            dv += div_for(fm, c, "2018-01-01")
+            dvc = div_for(fm, c, "2000-01-01")
+            cash_by_day = {}
+            for r in dvc:
+                if r[4] and r[2]:
+                    cash_by_day[r[4]] = cash_by_day.get(r[4], 0.0) + r[2]
+            ev += events_for(fm, c, a.since, cash_by_day)
+            dv += [r for r in dvc if (r[5] or "") >= "2018"]
             ok.add(c)
         except Exception as e:  # noqa: BLE001
             log(f"  {c} 失敗 {e!r}")
         if i % 25 == 0:
             log(f"  {i}/{len(codes)}，除權息 {len(ev)} 筆、股利 {len(dv)} 筆、呼叫 {fm.n} 次")
-    write(OUT / "fill_events.csv", ["code", "date", "kind", "before", "after", "div", "stock", "next_ex",
-                                    "fill_close", "fill_high", "last_close", "last_day"], ev, ok)
+    write(OUT / "fill_events.csv", ["code", "date", "kind", "p0", "ref", "cash", "adj", "next_ex", "fill_date",
+                                    "max_ratio", "win_end", "jump"], ev, ok)
     write(OUT / "div_fy.csv", ["code", "year", "cash", "stock", "cash_ex", "announce"], dv, ok)
     log(f"完成：{len(ok)} 檔，FinMind 呼叫 {fm.n} 次")
 
