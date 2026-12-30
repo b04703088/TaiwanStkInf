@@ -1,0 +1,71 @@
+{
+ "code": "3570",
+ "name": "大塚",
+ "updated": "2026-12-30",
+ "business": "3D 設計軟體代理（Autodesk、西門子 NX 等）與技術服務",
+ "chain": "軟體代理（CAD/CAE）",
+ "revenue_mix": [
+  {
+   "item": "軟體",
+   "pct": 92.72,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "勞務服務",
+   "pct": 5.56,
+   "period": "2025",
+   "src": "年報 p.56"
+  },
+  {
+   "item": "其他",
+   "pct": 1.72,
+   "period": "2025",
+   "src": "年報 p.56"
+  }
+ ],
+ "customers": [
+  {
+   "name": "無單一客戶逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "note": "最大為台達電子 3.56%",
+   "src": "年報 p.70"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "聯強國際",
+   "pct": 54.25,
+   "period": "2025",
+   "src": "年報 p.70"
+  },
+  {
+   "name": "西門子",
+   "pct": 15.71,
+   "period": "2025",
+   "src": "年報 p.70"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "軟體代理",
+   "basis": "原文",
+   "src": "年報 p.70"
+  },
+  {
+   "tag": "CAD",
+   "basis": "原文",
+   "src": "年報 p.56"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3570_20260522F04.pdf",
+  "conf": []
+ }
+}

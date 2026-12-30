@@ -1,0 +1,58 @@
+{
+ "code": "3033",
+ "name": "威健",
+ "updated": "2026-12-30",
+ "business": "半導體零組件代理（AMD、Infineon、Lattice、Microchip 等），應用含 O-RAN、AIoT、車用、記憶體、BBU",
+ "chain": "IC 通路",
+ "revenue_mix": [
+  {
+   "item": "電子零組件與周邊設備代理",
+   "pct": 100,
+   "period": "2025",
+   "note": "約 100%",
+   "src": "年報 p.124"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "TV002",
+   "pct": 38.21,
+   "period": "2025",
+   "src": "年報 p.139"
+  },
+  {
+   "name": "TV007",
+   "pct": 18.74,
+   "period": "2025",
+   "src": "年報 p.139"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 通路",
+   "basis": "原文",
+   "src": "年報 p.124"
+  },
+  {
+   "tag": "車用電子",
+   "basis": "原文",
+   "src": "年報 p.124"
+  },
+  {
+   "tag": "BBU",
+   "basis": "原文",
+   "src": "年報 p.124"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_3033_20260618F04.pdf",
+  "conf": []
+ }
+}
