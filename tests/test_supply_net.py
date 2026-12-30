@@ -27,3 +27,18 @@ def test_config_ids_unique():
     cfg, nodes = supply_net.load_cfg(ROOT)
     ids = [n for n, _ in nodes]
     assert len(ids) == len(set(ids))
+
+
+def test_year_links_tags_mix_and_named_customers():
+    _, nodes = supply_net.load_cfg(ROOT)
+    d = {"tags": [{"tag": "散熱", "basis": "原文", "src": "年報 p.5"}, {"tag": "AI 伺服器", "basis": "推論", "src": "x"}],
+         "revenue_mix": [{"item": "散熱模組", "pct": 60, "period": "2025"}, {"item": "散熱模組", "pct": 55, "period": "2024"}],
+         "customers": [{"name": "客戶 A", "pct": 40, "src": "p.9"}, {"name": "NVIDIA", "pct": 12, "src": "p.9"},
+                       {"name": "台積電", "pct": None, "src": "p.9"}],
+         "suppliers": []}
+    L = supply_net.year_links(nodes, d, [("台積電", "2330")], "9999")
+    by = {l[1]: l for l in L}
+    assert by["cooling"][2] == 2 and by["cooling"][5] == 60  # 只取最新一期，不重複加總
+    assert by["ai_server"][2] == 1 and by["ai_server"][4] == "yi:"
+    assert "c:NVIDIA" in by and "s:2330" in by
+    assert not any("客戶 A" in l[3] for l in L)  # 代號客戶不連線
