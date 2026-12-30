@@ -1,0 +1,32 @@
+{
+ "code": "8155",
+ "name": "博智",
+ "updated": "2026-12-30",
+ "business": "印刷電路板（雙層與多層），用於伺服器、機器人控制與嵌入式工業主機",
+ "chain": "PCB（中游）",
+ "revenue_mix": [],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "PCB",
+   "basis": "原文",
+   "src": "年報 p.73"
+  },
+  {
+   "tag": "機器人",
+   "basis": "原文",
+   "src": "年報 p.73 機器人控制系統"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重、客戶、供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8155_20260525F04.pdf",
+  "conf": []
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "code": "2903",
+ "name": "遠百",
+ "updated": "2026-12-30",
+ "business": "百貨公司經營",
+ "chain": "百貨零售",
+ "revenue_mix": [],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "無單一供應商逾 10%",
+   "pct": null,
+   "period": "2024–2025",
+   "src": "年報 p.72"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "百貨",
+   "basis": "原文",
+   "src": "年報 p.72"
+  },
+  {
+   "tag": "零售通路",
+   "basis": "原文",
+   "src": "年報 p.72"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重、客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2903_20260527F04.pdf",
+  "conf": []
+ }
+}
