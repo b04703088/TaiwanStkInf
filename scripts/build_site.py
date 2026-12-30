@@ -50,6 +50,8 @@
   data/settle.json                   結算日套利：股期十大特法 ÷ 近 5 日量、價差、自營商週期累積（見 scripts/settle_site.py）
   data/digest/index.json, points/<日期>.md, notes/  盤後摘要：重點、新聞與現象（見 scripts/digest_site.py）
   data/newhigh.json                  創新高：近 60 日創 52 週／2022 年以來新高的個股與族群（見 scripts/newhigh_site.py）
+  data/supply_net.json               產業神經圖：每家最新法說 memo／簡報 × config/supply_net.json 主題與客戶關鍵字（見 scripts/supply_net.py）
+  data/supply.json                   供應鏈圖：config/supply/*.json＋股價、法說 memo 自動擷取、外資報告（見 scripts/supply_site.py）
   data/us.json                       美股連動：大廠台灣供應鏈、美股大漲大跌後台股隔日反應、連動排名（見 scripts/us_site.py）
   data/commod.json                   原物料：能源、金屬、農產品、化工、運價、記憶體報價走勢與對應台股族群（見 scripts/commod_site.py）
   data/signal.json                   策略名單：弱勢股異常上漲每天收盤後的隔日放空候選與過去 20 日結果（見 scripts/signal_site.py）
@@ -147,6 +149,8 @@ import closegap_site  # noqa: E402
 import rebaltrack_site  # noqa: E402
 import signal_site  # noqa: E402
 import us_site  # noqa: E402
+import supply_net  # noqa: E402
+import supply_site  # noqa: E402
 import commod_site  # noqa: E402
 import cost_site  # noqa: E402
 import heavy_site  # noqa: E402
@@ -262,6 +266,9 @@ def build(out: Path, days: int) -> list[str]:
     signal_site.write_signal(ROOT / "data", out / "data" / "signal.json")  # 策略名單（弱勢股異常上漲）
     us_site.write_us(ROOT / "data", ROOT, out / "data" / "us.json", prices=prices,
                      today=datetime.now(TPE).date().isoformat())
+    supply_site.write_supply(ROOT / "data", ROOT, out / "data" / "supply.json", prices=prices,
+                             today=datetime.now(TPE).date())  # 產業供應鏈圖（config/supply/*.json）
+    supply_net.write_net(ROOT / "data", ROOT, out / "data" / "supply_net.json", prices=prices)  # 法說 → 產業神經圖
     commod_site.write_commod(ROOT / "data", ROOT, out / "data" / "commod.json", prices=prices)
     chips = chips_site.write_chips(ROOT / "data", out / "data" / "chips")
     trust_site.write_trust(ROOT / "data", out / "data" / "trust")

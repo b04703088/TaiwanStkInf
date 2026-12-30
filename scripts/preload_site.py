@@ -25,6 +25,8 @@ PAGES = {
     "chipdiff.html": ["data/chipdiff.json", "data/broker/conc.json"],
     "chips.html": ["data/chips/chips.json"],
     "commod.html": ["data/commod.json"],
+    "supply.html": ["data/supply.json"],
+    "net.html": ["data/supply_net.json"],
     "conc.html": ["data/broker/conc.json"],
     "cost.html": ["data/cost.json"],
     "daytrade.html": ["data/daytrade.json"],
