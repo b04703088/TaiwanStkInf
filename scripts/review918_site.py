@@ -8,7 +8,7 @@
             （內部人月報的發行股數含特別股，金控會多算，所以分母用集保股數）
   流動性    近 12 個月（到上個月底）成交值在 150 檔裡前 20%，或「月成交量÷股數÷FIF ≥ 2.9%」（Leo 表的門檻）的月份 ≥ 8
   獲利      近四季營業利益合計 > 0（金融業沒有營業利益 → 用稅前淨利）
-  股利率    近四季 EPS × 近三年（三個會計年度）平均現金股利發放率 ÷ 收盤；單年發放率 > 100% 當 0、EPS ≤ 0 那年不算；
+  股利率    近四季 EPS × 近三年（三個會計年度）平均現金股利發放率 ÷ 收盤；單年發放率 > 100% 或虧損當 0、沒有該年季報不算；
             取前 33%（無條件捨去）。季底之後才配股（> 2%）的那幾季 EPS 按配股倍數攤薄
   填息      Leo 的規則（fetch_fill918.py 抓 FinMind）：計算日前最近 15 次除息（2002 年起），觀察區間到下一次除權息前一交易日，
             含權還原收盤 ≥ 除息前收盤就算填息；有效次數 < 3 的不算
@@ -131,12 +131,10 @@ def fy_payout(root, quarters):
         if len(vs) < 4:
             continue
         e = sum(vs)
-        if e <= 0:
+        if e <= 0:  # 虧損年＝0（Leo 表的 CMoney 發放率也是 0，有算進平均）
+            out.setdefault(c, {})[y] = 0.0
             continue
-        pr = cash.get((c, y))
-        if pr is None:
-            continue
-        pr = pr / e
+        pr = cash.get((c, y), 0.0) / e  # 沒配息＝0
         out.setdefault(c, {})[y] = 0.0 if pr > 1 else max(pr, 0.0)
     return out, {c for c, _ in cash}
 
@@ -161,7 +159,7 @@ def fill_rates(root, T, n=15):
         for r in es:
             end = r["next_ex"] if r["next_ex"] and r["next_ex"] <= Ts else Ts
             ok = bool(r["fill_date"]) and r["fill_date"] < end
-            gap = (_f(r["max_ret"]) or 0) - (_f(r["need"]) or 0)
+            gap = (_f(r.get("max_ret")) or 0) - (_f(r.get("need")) or 0)
             det.append((r["date"], ok, round(gap, 4), r.get("src")))
         k = sum(1 for x in det if x[1])
         out[c] = (k / len(det) if len(det) >= 3 else None, len(det), k, det)
