@@ -1,0 +1,69 @@
+{
+ "code": "6599",
+ "name": "普達系統",
+ "updated": "2026-12-30",
+ "business": "POS 系統、工業電腦顯示器、自動識別系統（條碼）",
+ "chain": "POS／自動識別",
+ "revenue_mix": [
+  {
+   "item": "POS 系統",
+   "pct": 57.44,
+   "period": "2025",
+   "src": "年報 p.52"
+  },
+  {
+   "item": "自動識別系統",
+   "pct": 15.37,
+   "period": "2025",
+   "src": "年報 p.52"
+  },
+  {
+   "item": "工業電腦顯示器",
+   "pct": 8.06,
+   "period": "2025",
+   "src": "年報 p.52"
+  },
+  {
+   "item": "週邊及其他",
+   "pct": 19.13,
+   "period": "2025",
+   "src": "年報 p.52"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "Zebra",
+   "pct": 19.9,
+   "period": "2025",
+   "src": "年報 p.67"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "POS",
+   "basis": "原文",
+   "src": "年報 p.52"
+  },
+  {
+   "tag": "工業電腦",
+   "basis": "原文",
+   "src": "年報 p.52"
+  },
+  {
+   "tag": "條碼",
+   "basis": "推論",
+   "src": "年報 p.52 自動識別系統"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "客戶表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6599_20260609F04.pdf",
+  "conf": []
+ }
+}

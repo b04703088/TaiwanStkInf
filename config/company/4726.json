@@ -1,0 +1,58 @@
+{
+ "code": "4726",
+ "name": "永昕",
+ "updated": "2026-12-30",
+ "business": "生物藥 CDMO（細胞株、培養、純化、充填）",
+ "chain": "生技 CDMO",
+ "revenue_mix": [],
+ "customers": [
+  {
+   "name": "Y 公司",
+   "pct": 22.15,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "name": "JCR（持股約 20% 之股東）",
+   "pct": 12.59,
+   "period": "2025",
+   "src": "年報 p.72"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "思拓凡",
+   "pct": 26.49,
+   "period": "2025",
+   "src": "年報 p.72"
+  },
+  {
+   "name": "默克",
+   "pct": 14.11,
+   "period": "2025",
+   "src": "年報 p.72"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "CDMO",
+   "basis": "原文",
+   "src": "年報 p.80"
+  },
+  {
+   "tag": "生物藥",
+   "basis": "原文",
+   "src": "年報 p.80"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "營業比重表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_4726_20260525F04.pdf",
+  "conf": []
+ }
+}

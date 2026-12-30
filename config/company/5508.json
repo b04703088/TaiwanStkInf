@@ -1,0 +1,45 @@
+{
+ "code": "5508",
+ "name": "永信建",
+ "updated": "2026-12-30",
+ "business": "高雄大樓住宅、店舖與別墅開發銷售",
+ "chain": "建設",
+ "revenue_mix": [
+  {
+   "item": "出售業務",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.53"
+  }
+ ],
+ "customers": [],
+ "suppliers": [
+  {
+   "name": "Y 營造公司",
+   "pct": 13.72,
+   "period": "2024",
+   "src": "年報 p.60"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "建設",
+   "basis": "原文",
+   "src": "年報 p.53"
+  },
+  {
+   "tag": "高雄",
+   "basis": "原文",
+   "src": "年報 p.53 鼓山、楠梓、仁武個案"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_5508_20260527F04.pdf",
+  "conf": []
+ }
+}
