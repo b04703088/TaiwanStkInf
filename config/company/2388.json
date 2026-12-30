@@ -1,0 +1,66 @@
+{
+ "code": "2388",
+ "name": "威盛",
+ "updated": "2026-12-30",
+ "business": "CPU 與智慧車載、邊緣 AI；子公司威鋒 USB 高速傳輸晶片、威宏 IC 設計服務",
+ "chain": "IC 設計",
+ "revenue_mix": [
+  {
+   "item": "威盛（CPU、車載、邊緣 AI 等）",
+   "pct": 56,
+   "period": "2025",
+   "src": "年報 p.57"
+  },
+  {
+   "item": "威宏（IC 設計與生產服務）",
+   "pct": 28,
+   "period": "2025",
+   "src": "年報 p.57"
+  },
+  {
+   "item": "威鋒（USB 高速傳輸晶片）",
+   "pct": 16,
+   "period": "2025",
+   "src": "年報 p.57"
+  }
+ ],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.57"
+  },
+  {
+   "tag": "ADAS／車載 AI",
+   "basis": "原文",
+   "src": "年報 p.71"
+  },
+  {
+   "tag": "邊緣 AI",
+   "basis": "原文",
+   "src": "年報 p.57"
+  },
+  {
+   "tag": "高速傳輸介面（USB）",
+   "basis": "原文",
+   "src": "年報 p.57"
+  },
+  {
+   "tag": "IC 設計服務",
+   "basis": "原文",
+   "src": "年報 p.57"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "主要客戶、供應商表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2388_20260618F04.pdf",
+  "conf": []
+ }
+}

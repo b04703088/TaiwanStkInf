@@ -1,0 +1,70 @@
+{
+ "code": "6116",
+ "name": "彩晶",
+ "updated": "2026-12-30",
+ "business": "中小尺寸 TFT-LCD 面板與觸控面板（車載儀表與中控、機車儀表、工控）",
+ "chain": "面板",
+ "revenue_mix": [
+  {
+   "item": "TFT-LCD",
+   "pct": 99,
+   "period": "2025",
+   "src": "年報 p.83"
+  },
+  {
+   "item": "其他",
+   "pct": 1,
+   "period": "2025",
+   "src": "年報 p.83"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司",
+   "pct": 24,
+   "period": "2025",
+   "src": "年報 p.94"
+  },
+  {
+   "name": "B 公司",
+   "pct": 12,
+   "period": "2025",
+   "src": "年報 p.94"
+  },
+  {
+   "name": "C 公司",
+   "pct": 11,
+   "period": "2025",
+   "src": "年報 p.94"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 公司",
+   "pct": 19,
+   "period": "2025",
+   "src": "年報 p.94"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "面板（中小尺寸）",
+   "basis": "原文",
+   "src": "年報 p.83"
+  },
+  {
+   "tag": "車載顯示",
+   "basis": "原文",
+   "src": "年報 p.83"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6116_20260520F04.pdf",
+  "conf": []
+ }
+}

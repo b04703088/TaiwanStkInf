@@ -1,0 +1,70 @@
+{
+ "code": "6470",
+ "name": "宇智",
+ "updated": "2026-12-30",
+ "business": "4G/5G 電信用戶端設備、車載網路裝置、M2M、Wi-Fi 路由器、數位串流閘道器",
+ "chain": "網通",
+ "revenue_mix": [
+  {
+   "item": "無線寬頻網路應用設備",
+   "pct": 98.2,
+   "period": "2025",
+   "src": "年報 p.52"
+  },
+  {
+   "item": "其他",
+   "pct": 1.8,
+   "period": "2025",
+   "src": "年報 p.52"
+  }
+ ],
+ "customers": [
+  {
+   "name": "甲公司",
+   "pct": 99.2,
+   "period": "2025",
+   "src": "年報 p.62"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "A 公司",
+   "pct": 23.0,
+   "period": "2025",
+   "src": "年報 p.63"
+  },
+  {
+   "name": "B 公司",
+   "pct": 17.3,
+   "period": "2025",
+   "src": "年報 p.63"
+  },
+  {
+   "name": "C 公司",
+   "pct": 12.7,
+   "period": "2025",
+   "src": "年報 p.63"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "網通",
+   "basis": "原文",
+   "src": "年報 p.52"
+  },
+  {
+   "tag": "5G 終端（FWA）",
+   "basis": "原文",
+   "src": "年報 p.52"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6470_20260626F04.pdf",
+  "conf": []
+ }
+}
