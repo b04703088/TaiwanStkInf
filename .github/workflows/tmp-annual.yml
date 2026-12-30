@@ -1,0 +1,21 @@
+name: tmp annual report excerpt
+on:
+  push:
+    branches: [claude/project-thread-dxfsfj]
+    paths: [tmp_annual/codes.txt]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y poppler-utils >/dev/null
+      - run: python -u tmp_annual/fetch_annual.py $(cat tmp_annual/codes.txt)
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tmp_annual/out
+          git commit -m "tmp: annual excerpts" || exit 0
+          git push origin HEAD:claude/project-thread-dxfsfj
