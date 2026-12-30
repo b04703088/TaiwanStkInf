@@ -1,0 +1,77 @@
+{
+ "code": "2236",
+ "name": "百達-KY",
+ "updated": "2026-12-30",
+ "business": "硬碟夾取臂（HDD）、汽機車金屬零組件、沖壓設備與機器人",
+ "chain": "HDD 零組件／車用金屬件",
+ "revenue_mix": [
+  {
+   "item": "HDD 夾取臂",
+   "pct": 80.2,
+   "period": "2025",
+   "src": "年報 p.50"
+  },
+  {
+   "item": "汽機車用金屬零組件",
+   "pct": 17.19,
+   "period": "2025",
+   "note": "依金額自算",
+   "src": "年報 p.50"
+  },
+  {
+   "item": "機器設備及維修服務",
+   "pct": 1.89,
+   "period": "2025",
+   "src": "年報 p.50"
+  },
+  {
+   "item": "機器人租賃及銷售",
+   "pct": 0.72,
+   "period": "2025",
+   "src": "年報 p.50"
+  }
+ ],
+ "customers": [
+  {
+   "name": "Seagate",
+   "pct": 75.07,
+   "period": "2025",
+   "src": "年報 p.69"
+  },
+  {
+   "name": "Faurecia",
+   "pct": 27.38,
+   "period": "2024",
+   "note": "2025 4.79%",
+   "src": "年報 p.69"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "硬碟",
+   "basis": "原文",
+   "src": "年報 p.50"
+  },
+  {
+   "tag": "車用",
+   "basis": "原文",
+   "src": "年報 p.50"
+  },
+  {
+   "tag": "Seagate 供應鏈",
+   "basis": "原文",
+   "src": "年報 p.69"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "供應商比率表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_2236_20260629F04.pdf",
+  "conf": []
+ }
+}

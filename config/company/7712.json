@@ -1,0 +1,52 @@
+{
+ "code": "7712",
+ "name": "博盛半導體",
+ "updated": "2026-12-30",
+ "business": "功率 MOSFET（主機板、筆電、顯卡、電池模組用）",
+ "chain": "功率半導體",
+ "revenue_mix": [
+  {
+   "item": "MOSFET",
+   "pct": 100,
+   "period": "2025",
+   "src": "年報 p.53"
+  }
+ ],
+ "customers": [
+  {
+   "name": "A 公司",
+   "pct": 13.04,
+   "period": "2025",
+   "src": "年報 p.89"
+  },
+  {
+   "name": "B 公司",
+   "pct": 10.34,
+   "period": "2025",
+   "src": "年報 p.89"
+  }
+ ],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "功率半導體",
+   "basis": "原文",
+   "src": "年報 p.53"
+  },
+  {
+   "tag": "MOSFET",
+   "basis": "原文",
+   "src": "年報 p.53"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "供應商比率表未擷取到",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_7712_20260616F04.pdf",
+  "conf": []
+ }
+}

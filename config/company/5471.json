@@ -1,0 +1,75 @@
+{
+ "code": "5471",
+ "name": "松翰",
+ "updated": "2026-12-30",
+ "business": "消費性語音 IC、多媒體影像控制 IC、光學辨識",
+ "chain": "IC 設計（消費性）",
+ "revenue_mix": [
+  {
+   "item": "消費性 IC",
+   "pct": 52,
+   "period": "2025",
+   "src": "年報 p.53"
+  },
+  {
+   "item": "多媒體 IC",
+   "pct": 48,
+   "period": "2025",
+   "src": "年報 p.53"
+  }
+ ],
+ "customers": [
+  {
+   "name": "D",
+   "pct": 12.8,
+   "period": "2025",
+   "src": "年報 p.62"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "I",
+   "pct": 23.68,
+   "period": "2025",
+   "src": "年報 p.62"
+  },
+  {
+   "name": "F",
+   "pct": 23.3,
+   "period": "2025",
+   "src": "年報 p.62"
+  },
+  {
+   "name": "D",
+   "pct": 12.0,
+   "period": "2025",
+   "src": "年報 p.62"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "IC 設計",
+   "basis": "原文",
+   "src": "年報 p.53"
+  },
+  {
+   "tag": "語音 IC",
+   "basis": "原文",
+   "src": "年報 p.60"
+  },
+  {
+   "tag": "網路攝影機",
+   "basis": "原文",
+   "src": "年報 p.53 AI 網路攝影機晶片"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_5471_20260617F04.pdf",
+  "conf": []
+ }
+}
