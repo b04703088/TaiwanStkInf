@@ -11,6 +11,7 @@
   data/etf/active.json               主動式＋現金申贖被動式 ETF 每次持股變化（台股，含扣除申贖的增減、成交量與當沖量）
   data/calendar.json                 指數調整行事曆：審核日、預估審核、ETF 換股期間（見 scripts/calendar_site.py）
   data/review713.json                00713 定審預估：照 Leo 計算表邏輯自算新增／剔除（見 scripts/review713_site.py）
+  data/review918.json                00918 定審預估：Leo 計算表匯入的預測＋持股／官方對答案（見 scripts/review918_site.py）
   data/review929.json                00929 定審預估：照 Leo 計算表邏輯自算新增／剔除、權重（見 scripts/review929_site.py）
   data/review919/weights_*.json      00919 換股權重估計（套 0.5% 下限，Leo 計算表＋規則書；快照）
   data/review.json                   00919 定審預估：照臺灣指數公司編製規則自算新增／剔除、預估股利率排名（見 scripts/review_site.py）
@@ -123,6 +124,7 @@ import rebalance_site  # noqa: E402
 import review_site  # noqa: E402
 import review713_site  # noqa: E402
 import review929_site  # noqa: E402
+import review918_site  # noqa: E402
 import calendar_site  # noqa: E402
 import events_site  # noqa: E402
 import analyst_site  # noqa: E402
@@ -236,6 +238,7 @@ def build(out: Path, days: int) -> list[str]:
             shutil.copy(f, out / "data" / "review919" / f.name)
     review713_site.write(ROOT, out / "data" / "review713.json")  # 00713 定審自算
     review929_site.write(ROOT, out / "data" / "review929.json")  # 00929 定審自算
+    review918_site.write(ROOT, out / "data" / "review918.json")  # 00918 定審預估（Leo 計算表）
     calendar_site.write_calendar(ROOT / "data", ROOT, out / "data" / "calendar.json")
     events_site.write_events(ROOT / "data", ROOT, out / "data" / "events.json")
     analyst_site.write_analyst(ROOT / "data", out / "data" / "analyst" / "analyst.json")

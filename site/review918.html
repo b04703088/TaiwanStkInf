@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101419">
+<title>00918定審預估｜Leo's Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#101419; --panel:#171C22; --panel-2:#1E242B;
+    --line:rgba(232,237,242,0.09); --line-strong:rgba(232,237,242,0.16);
+    --text:#E8EDF2; --text-muted:#A9B2BC; --text-faint:#8B95A0;
+    --brass:#C6A15B; --brass-soft:rgba(198,161,91,0.14); --rise:#E1594F; --fall:#3FAE72;
+    --radius-s:3px; --radius-m:6px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--ink); color:var(--text);
+    font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased;}
+  h1,h2{font-family:'Noto Sans TC',sans-serif; margin:0; font-weight:700;}
+  h2{font-size:20px;}
+  .mono{font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums;}
+  a{color:inherit;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 28px;}
+  header.site{position:sticky; top:0; z-index:40; background:#101419; border-bottom:1px solid var(--line);}
+  .nav-row{display:flex; align-items:center; justify-content:space-between; padding:16px 28px;}
+  .brand{display:flex; align-items:baseline; gap:10px; text-decoration:none;}
+  .brand-mark{font-family:'Noto Sans TC',sans-serif; font-size:22px; font-weight:700;}
+  .brand-sub{font-size:12px; color:var(--text-faint);}
+  .page-head{padding:56px 0 8px;}
+  .eyebrow{font-size:13px; color:var(--brass); margin-bottom:10px;}
+  h1{font-size:32px;}
+  .desc{color:var(--text-muted); font-size:14.5px; margin:12px 0 0; max-width:52em;}
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius-m); overflow:hidden; margin-top:28px;}
+  .stat{background:var(--panel); padding:16px 20px;}
+  .stat .k{font-size:12.5px; color:var(--text-muted);}
+  .stat .v{font-size:26px; margin-top:2px;}
+  .stat .s{font-size:12px; color:var(--text-faint);}
+  section.block{margin-top:48px;}
+  .block-head{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:14px; flex-wrap:wrap;}
+  .hint{font-size:12.5px; color:var(--text-faint);}
+  .up{color:var(--rise);} .down{color:var(--fall);} .flat{color:var(--text-muted);}
+  .faint{color:var(--text-faint);}
+  .muted{color:var(--text-muted);}
+
+  /* 查個股 */
+  .search{position:relative; max-width:460px;}
+  .search input{width:100%; background:var(--panel); border:1px solid var(--line-strong); color:var(--text); padding:11px 14px; border-radius:var(--radius-m); font:inherit; font-size:15px;}
+  .search input:focus{outline:none; border-color:var(--text-faint);}
+  .sugg{position:absolute; left:0; right:0; top:calc(100% + 4px); background:var(--panel-2); border:1px solid var(--line-strong); border-radius:var(--radius-m); z-index:10; overflow:hidden;}
+  .sugg div{padding:8px 14px; cursor:pointer; font-size:14px;}
+  .sugg div:hover, .sugg div.on{background:var(--brass-soft);}
+  .stock{margin-top:16px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-m); padding:18px 20px;}
+  .stock .top{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap;}
+  .stock .nm{font-size:20px; font-weight:700;}
+  .stock .nm .mono{font-size:14px; color:var(--text-muted); margin-left:8px; font-weight:500;}
+  .stock .px{font-size:15px;}
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:16px; padding-top:14px; border-top:1px solid var(--line);}
+  .kpi .k{font-size:12px; color:var(--text-muted);}
+  .kpi .v{font-size:20px; margin-top:2px;}
+  .kpi .s{font-size:12px; color:var(--text-faint); margin-top:2px;}
+  .views{display:flex; height:8px; border-radius:2px; overflow:hidden; margin-top:8px; background:var(--line);}
+  .views i{display:block; height:100%;}
+  .views .b{background:var(--rise);} .views .n{background:var(--text-faint);} .views .r{background:var(--fall);}
+
+  /* 表格 */
+  .tbl-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius-m);}
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  th, td{padding:9px 12px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap;}
+  th{font-size:12px; color:var(--text-muted); font-weight:500; background:var(--panel); position:sticky; top:0;}
+  td.n, th.n{text-align:right;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr.click{cursor:pointer;}
+  tbody tr.click:hover td{background:var(--panel);}
+  td.wrap-cell{white-space:normal; min-width:18em;}
+  .sname{font-weight:500;}
+  .sname .mono{font-size:11.5px; color:var(--text-faint); margin-left:6px; font-weight:500;}
+  .toolbar{display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:12px;}
+  .chips{display:flex; flex-wrap:wrap; gap:6px;}
+  .chips button{background:none; border:1px solid var(--line-strong); color:var(--text-muted); padding:5px 11px; border-radius:var(--radius-s); cursor:pointer; font:inherit; font-size:13px;}
+  .chips button[aria-pressed="true"]{border-color:var(--text-faint); color:var(--text);}
+  .more{display:block; margin:14px auto 0; background:none; border:1px solid var(--line-strong); color:var(--text-muted); padding:7px 18px; border-radius:var(--radius-s); cursor:pointer; font:inherit; font-size:13px;}
+  .more:hover{color:var(--text); border-color:var(--text-faint);}
+  .empty{padding:20px 0; color:var(--text-faint); font-size:13.5px;}
+  .note{font-size:12.5px; color:var(--text-faint); margin-top:18px; line-height:1.8;}
+  footer.site{padding:48px 0; margin-top:64px; border-top:1px solid var(--line);}
+  @media (max-width:860px){
+    .nav-row{padding:14px 16px; flex-wrap:wrap; row-gap:10px;}
+    .wrap{padding:0 16px;}
+    .stats, .kpis{grid-template-columns:repeat(2,1fr);} h1{font-size:26px;}
+    .hide-s{display:none;}
+    td.wrap-cell{min-width:14em;}
+  }
+  .chart{border:1px solid var(--line); border-radius:var(--radius-m); background:var(--panel); padding:10px 8px 4px; position:relative;}
+  .chart svg{display:block; width:100%; height:auto; overflow:visible;}
+  .chart text{fill:var(--text-faint); font-size:11px; font-family:'IBM Plex Mono',monospace;}
+  .legend{display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--text-muted); margin:0 0 8px 8px;}
+  .legend i{display:inline-block; width:14px; height:3px; vertical-align:middle; margin-right:6px; border-radius:1px;}
+  .tip{position:absolute; pointer-events:none; background:var(--ink); border:1px solid var(--line-strong); border-radius:var(--radius-s); padding:7px 10px; font-size:12px; line-height:1.7; white-space:nowrap; display:none; z-index:5;}
+  .why{font-size:13px; color:var(--text-muted); margin:-4px 0 14px; max-width:60em;}
+  .gauge{position:relative; height:10px; border-radius:5px; overflow:hidden; display:flex; margin-top:10px;}
+  .gauge i{flex:1; display:block;}
+  .gauge-wrap{position:relative; margin-top:6px;}
+  .gauge-pin{position:absolute; top:-4px; width:3px; height:18px; background:var(--text); border-radius:1px; transform:translateX(-1px);}
+  .gauge-lab{display:flex; justify-content:space-between; font-size:11px; color:var(--text-faint); margin-top:4px;}
+  .pbar{display:inline-block; width:64px; height:6px; border-radius:2px; background:var(--line); vertical-align:middle; margin-right:6px; overflow:hidden;}
+  .pbar i{display:block; height:100%;}
+  .split{display:flex; height:22px; border-radius:var(--radius-s); overflow:hidden; margin:6px 0 4px; font-size:11.5px;}
+  .split div{display:flex; align-items:center; justify-content:center; color:#fff; white-space:nowrap; overflow:hidden;}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+  .two h3{font-size:14px; margin:0 0 8px; font-weight:500; color:var(--text-muted);}
+  @media (max-width:860px){ .two{grid-template-columns:1fr;} }
+  .wrap{max-width:1360px;}
+  .stg{display:inline-block; font-size:11.5px; padding:1px 7px; border-radius:var(--radius-s); border:1px solid var(--line-strong); color:var(--text-muted);}
+  .stg.board{border-color:#7FA8D6; color:#7FA8D6;} .stg.record{border-color:var(--brass); color:var(--brass);} .stg.priced{border-color:var(--rise); color:var(--rise);}
+  .kind{font-size:11px; color:var(--text-faint); margin-left:6px;}
+  .st{display:inline-block; font-size:11.5px; padding:1px 7px; border-radius:var(--radius-s); border:1px solid var(--line-strong); color:var(--text-muted);}
+  .st.add{border-color:var(--rise); color:var(--rise);} .st.del{border-color:var(--fall); color:var(--fall);} .st.keep{border-color:var(--brass); color:var(--brass);}
+  .flag{font-size:11px; color:var(--brass); margin-left:4px;}
+  .banner{margin-top:18px; padding:10px 14px; border:1px solid var(--brass); border-radius:var(--radius-m); color:var(--brass); font-size:13.5px;}
+  .tag{font-size:11px; color:var(--text-faint); margin-left:6px;}
+  .ok{color:var(--fall);} .ng{color:var(--rise);}
+  .bt td.l{white-space:normal; min-width:16em; font-size:12px; color:var(--text-muted);}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="nav-row">
+    <a href="index.html" class="brand"><span class="brand-mark">Leo's Desk</span><span class="brand-sub">交易桌</span></a>
+    <nav class="gnav"></nav>
+  </div>
+</header>
+<script src="nav.js"></script>
+<main class="wrap">
+  <nav class="ptabs"></nav>
+  <section class="page-head">
+    <div class="eyebrow">指數調整</div>
+    <h1>00918 定審預估：照 Leo 的計算表</h1>
+    <p class="desc" id="sub">載入中…</p>
+    <div id="banner"></div>
+    <div class="stats" id="stats"></div>
+  </section>
+  <section class="block">
+    <div class="block-head"><h2>預估新增・剔除</h2><span class="hint" id="c-hint"></span></div>
+    <p class="why">「邊緣」＝股利率合格名額多或少 1～2 檔就會變。張數＝規模 ×（新權重−舊權重）÷ 股價，剔除＝目前全部持股；倍數＝張數 ÷ 近 5 日均量（扣當沖）。</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>股票</th><th>結果</th><th>把握</th><th class="n">填息成功率</th><th class="n">股利率</th><th class="n">股利率排名</th><th class="n">選股排名</th><th class="n">目前權重</th><th class="n">預估權重</th><th class="n">買賣張數</th><th class="n">均量倍數</th><th>持股進度</th></tr></thead>
+      <tbody id="c-body"></tbody>
+    </table></div>
+  </section>
+  <section class="block">
+    <div class="block-head"><h2>股利率門檻附近</h2><span class="hint" id="n-hint"></span></div>
+    <p class="why">股利率排名在合格名額內，才依填息成功率排序取前 30；填息成功率高的股票卡在門檻外最危險。</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>股票</th><th class="n">股利率排名</th><th class="n">股利率</th><th class="n">填息成功率</th><th>既有成分股</th></tr></thead>
+      <tbody id="n-body"></tbody>
+    </table></div>
+  </section>
+  <section class="block">
+    <div class="block-head"><h2>預測紀錄・對答案</h2><span class="hint">00918 會在官方公告前一個交易日開始換股，先用持股對；臺灣指數公司公告後再對官方名單</span></div>
+    <div class="tbl-wrap"><table class="bt">
+      <thead><tr><th>審核資料日</th><th>依據</th><th class="n">預估新增</th><th class="n">預估剔除</th><th>持股對答案</th><th>官方對答案</th></tr></thead>
+      <tbody id="log-body"></tbody>
+    </table></div>
+    <div class="note">
+      <p><b>規則（Leo 的 00918 計算表）</b>：上市櫃普通股、FIF ≥ 10%、發行市值前 150 → 近 12 個月成交值前 20% 或 FIF 週轉率 &gt; 3% 的月份 ≥ 8 → 近四季營業利益 &gt; 0 → 股利率＝近四季 EPS × 近三年平均現金股利發放率（單年超過 100% 當 0）÷ 股價，取前 33% → 依填息成功率（近 15 次）、再依股利率排序取前 30 檔。權重＝股利率占比＋自由流通市值排名加分，上限 min(5 × 自由流通市值占比, 8%)。</p>
+      <p><b>跟 Leo 表的差別</b>：近四季 EPS 遇到審核前的配股要攤薄（2026/12：6669 緯穎 9/2 配股約 1 變 3，表的 EPS 168 沒攤薄，股利率 6.9% → 約 2.3%，掉出門檻）。</p>
+      <p><b>還沒解開的</b>：2025/12 Leo 表漏掉國巨、洋基工程（表上股利率排第 64、54，官方仍納入），官方股利率算法可能不同。填息成功率要追 15 次除息（年配股要 15 年），網站資料不夠，所以預測只能吃 Leo 每次上傳的計算表。</p>
+      <p>資料來源：Leo 的計算表（TEJ）；臺灣指數公司公告；證交所、櫃買中心除權除息；大華銀投信 00918 每日持股。</p>
+    </div>
+  </section>
+</main>
+<footer class="site"><div class="wrap"><p class="note" style="margin:0">資料僅供參考，不構成投資建議。</p></div></footer>
+<script type="module">
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fx = (v, d = 0) => v == null || !isFinite(v) ? "–" : (+v).toLocaleString("zh-TW", {minimumFractionDigits: d, maximumFractionDigits: d});
+const cls = v => v == null ? "faint" : v > 0 ? "up" : v < 0 ? "down" : "flat";
+const sg = (v, d = 0) => v == null ? "–" : (v > 0 ? "+" : "") + fx(v, d);
+const td = (v, html, x = "") => `<td class="n mono${x}" data-v="${v ?? ""}">${html}</td>`;
+const pct = (v, d = 2) => v == null ? "–" : fx(v, d) + "%";
+const sname = (c, n) => `<a href="stock.html#s=${esc(c)}" class="sname" style="text-decoration:none">${esc(n)}<span class="mono">${esc(c)}</span></a>`;
+const ST = {"新增": "add", "剔除": "del", "續留": "keep"};
+fetch("data/review918.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+  const it = j && j.items && j.items[0];
+  if (!it) { $("sub").textContent = "還沒有資料。"; return; }
+  const H = it.hold, C = it.check;
+  $("sub").textContent = `審核資料日 ${it.base}，預計 ${it.announce} 公告、${it.eff} 生效。依據 Leo 計算表「${it.source}」（${it.saved} 匯入），00918 持股 ${it.hold_day}、規模約 ${fx(it.aum_yi)} 億。母體 ${it.n_univ} 檔，股利率前 33%＝${it.cut} 檔合格。`;
+  $("banner").innerHTML = C ? "" : H ? `<div class="banner">00918 已開始換股（${H.day} 持股），下方「持股進度」是對審核前持股的變化。</div>`
+    : `<div class="banner">官方還沒公告；00918 通常在公告前一個交易日開始換股，持股一出現新股票就會自動對答案。</div>`;
+  const rows = Object.entries(it.rows).map(([c, v]) => ({code: c, ...v}));
+  const ad = rows.filter(r => r.kind === "新增"), de = rows.filter(r => r.kind === "剔除");
+  const sure = xs => xs.filter(r => r.sure).length;
+  const s = [["預估新增", `${ad.length}<small>檔</small>`, `邊緣 ${ad.length - sure(ad)} 檔`], ["預估剔除", `${de.length}<small>檔</small>`, `邊緣 ${de.length - sure(de)} 檔`],
+    ["股利率合格", `${it.cut}<small>檔</small>`, `母體 ${it.n_univ} 檔 × 33%`],
+    ["對答案", C ? `${C.hit_add.length + C.hit_del.length}<small>/${C.actual_add.length + C.actual_del.length}</small>` : H ? `${H.cmp.hit_add.length}<small>/${ad.length}</small>` : "–",
+      C ? "官方名單" : H ? `持股已買進的預測新增（${H.day}）` : "等公告"]];
+  $("stats").innerHTML = s.map(([k, v, x]) => `<div class="stat"><div class="k">${k}</div><div class="v mono">${v}</div><div class="s">${x}</div></div>`).join("");
+  const prog = r => {
+    if (C) { const ok = r.kind === "新增" ? C.actual_add.includes(r.code) : r.kind === "剔除" ? C.actual_del.includes(r.code) : !C.actual_add.includes(r.code) && !C.actual_del.includes(r.code);
+      return ok ? `<span class="ok">官方相同</span>` : `<span class="ng">官方不同</span>`; }
+    if (!H) return `<span class="faint">–</span>`;
+    const ch = H.chg[r.code];
+    if (H.new.includes(r.code)) return `<span class="up">已買進 ${fx(ch)} 張</span>`;
+    if (H.gone.includes(r.code)) return `<span class="down">已賣光</span>`;
+    if (H.selling.includes(r.code)) return `<span class="down">減碼 ${fx(ch)} 張</span>`;
+    return `<span class="faint">未動</span>`;
+  };
+  const order = {"新增": 0, "剔除": 1, "續留": 2};
+  rows.sort((a, b) => order[a.kind] - order[b.kind] || Math.abs(b.lots || 0) - Math.abs(a.lots || 0));
+  $("c-body").innerHTML = rows.map(r => `<tr><td>${sname(r.code, r.name)}${r.fix ? '<span class="flag">配股攤薄</span>' : ""}</td><td><span class="st ${ST[r.kind]}">${r.kind}</span></td>
+    <td>${r.sure == null ? "" : r.sure ? "穩" : '<span class="flag">邊緣</span>'}</td>
+    ${td(r.fill, r.fill == null ? "–" : fx(r.fill * 100, 1) + "%")}${td(r.dy, pct(r.dy))}${td(r.dy_rank, r.dy_rank ?? "–", r.dy_rank > it.cut ? " faint" : "")}${td(r.sel_rank, r.sel_rank ?? "–")}
+    ${td(r.w_old, pct(r.w_old))}${td(r.w, pct(r.w))}${td(r.lots, sg(r.lots), " " + cls(r.lots))}${td(r.x5, r.x5 == null ? "–" : sg(r.x5, 1))}<td>${prog(r)}</td></tr>`).join("");
+  $("c-hint").textContent = `買賣張數用 ${it.hold_day} 持股、規模 ${fx(it.aum_yi)} 億`;
+  $("n-hint").textContent = `合格名額 ${it.cut}`;
+  $("n-body").innerHTML = it.near.map(x => `<tr${x.dy_rank > it.cut ? ' class="faint"' : ""}><td>${sname(x.code, x.name)}</td>${td(x.dy_rank, x.dy_rank)}${td(x.dy, pct(x.dy))}${td(x.fill, fx(x.fill * 100, 1) + "%")}<td>${x.hold ? "是" : ""}</td></tr>`).join("");
+  const NM = {}; rows.forEach(r => NM[r.code] = r.name);
+  const L = xs => xs.length ? xs.map(c => esc(NM[c] || c)).join("、") : "無";
+  $("log-body").innerHTML = j.items.map(x => {
+    const h = x.hold, c = x.check;
+    const hs = h ? `${h.day}：新增已買 ${h.cmp.hit_add.length}/${x.add.length}（多買 ${L(h.cmp.miss_add)}）；剔除在賣 ${h.cmp.hit_del.length}/${x.del.length}（另減碼 ${L(h.cmp.miss_del)}）` : "–";
+    const cs = c ? `新增中 ${c.hit_add.length}/${c.actual_add.length}（漏 ${L(c.miss_add)}；多 ${L(c.wrong_add)}）；剔除中 ${c.hit_del.length}/${c.actual_del.length}（漏 ${L(c.miss_del)}；多 ${L(c.wrong_del)}）` : "等公告";
+    return `<tr><td class="mono">${x.base}</td><td class="l">${esc(x.source)}</td>${td(x.add.length, x.add.length)}${td(x.del.length, x.del.length)}<td class="l">${hs}</td><td class="l">${cs}</td></tr>`;
+  }).join("");
+});
+</script>
+</body>
+</html>
