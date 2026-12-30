@@ -1,0 +1,70 @@
+{
+ "code": "6788",
+ "name": "華景電",
+ "updated": "2026-12-30",
+ "business": "晶圓製程 AMC 微污染防治設備（FOUP 環境控制）與 RFID 派工系統",
+ "chain": "半導體設備（廠務）",
+ "revenue_mix": [
+  {
+   "item": "晶圓製程 AMC 微污染防治設備",
+   "pct": 90.63,
+   "period": "2025",
+   "src": "年報 p.48"
+  },
+  {
+   "item": "RFID 整合派工系統",
+   "pct": 7.83,
+   "period": "2025",
+   "src": "年報 p.48"
+  },
+  {
+   "item": "其他",
+   "pct": 1.54,
+   "period": "2025",
+   "src": "年報 p.48"
+  }
+ ],
+ "customers": [
+  {
+   "name": "AA 公司",
+   "pct": 48.88,
+   "period": "2025",
+   "src": "年報 p.63"
+  },
+  {
+   "name": "BB 公司",
+   "pct": 15.16,
+   "period": "2025",
+   "src": "年報 p.63"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "汎達企業有限公司",
+   "pct": 12.24,
+   "period": "2025",
+   "src": "年報 p.62"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "半導體設備",
+   "basis": "原文",
+   "src": "年報 p.48"
+  },
+  {
+   "tag": "微污染防治",
+   "basis": "原文",
+   "src": "年報 p.48"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_6788_20260526F04.pdf",
+  "conf": []
+ }
+}

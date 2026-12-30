@@ -1,0 +1,65 @@
+{
+ "code": "8043",
+ "name": "蜜望實",
+ "updated": "2026-12-30",
+ "business": "MLCC 與電感代理銷售，客戶為主機板、筆電、手機廠",
+ "chain": "電子零組件通路",
+ "revenue_mix": [
+  {
+   "item": "電子零組件",
+   "pct": 100.0,
+   "period": "2025",
+   "src": "年報 p.43"
+  }
+ ],
+ "customers": [
+  {
+   "name": "GHI",
+   "pct": 7.18,
+   "period": "2025",
+   "note": "2024 為 27.21%",
+   "src": "年報 p.49"
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "ABC",
+   "pct": 56.87,
+   "period": "2025",
+   "src": "年報 p.49"
+  },
+  {
+   "name": "CHI",
+   "pct": 12.42,
+   "period": "2025",
+   "src": "年報 p.49"
+  },
+  {
+   "name": "DEF",
+   "pct": 11.02,
+   "period": "2025",
+   "src": "年報 p.49"
+  }
+ ],
+ "products": [],
+ "tags": [
+  {
+   "tag": "電子通路",
+   "basis": "原文",
+   "src": "年報 p.43"
+  },
+  {
+   "tag": "被動元件代理",
+   "basis": "原文",
+   "src": "年報 p.43 MLCC、電感"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_8043_20260611F04.pdf",
+  "conf": []
+ }
+}

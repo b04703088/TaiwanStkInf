@@ -1,0 +1,27 @@
+{
+ "code": "9105",
+ "name": "泰金寶-DR",
+ "updated": "2026-12-30",
+ "business": "泰國泰金寶在台存託憑證",
+ "chain": "存託憑證",
+ "revenue_mix": [],
+ "customers": [],
+ "suppliers": [],
+ "products": [],
+ "tags": [
+  {
+   "tag": "存託憑證",
+   "basis": "原文",
+   "src": "證交所產業分類"
+  }
+ ],
+ "watch": [],
+ "gaps": [
+  "年報段落這次沒擷取到（存託憑證可能沒有一般年報格式）",
+  "沒有法說 memo"
+ ],
+ "sources": {
+  "annual": "2025_9105_20260429F04.pdf",
+  "conf": []
+ }
+}
