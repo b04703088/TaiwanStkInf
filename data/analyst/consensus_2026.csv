@@ -1,4 +1,6 @@
 date,time,news_id,code,name,kind,year,analysts,prev,value,chg_pct,high,low,target,bull,neutral,bear,close,url
+2026-12-31,20:11,6710675,4938,和碩,eps,2026,9,5.79,5.75,-0.69,6.13,5.38,99,,,,,https://news.cnyes.com/news/id/6710675
+2026-12-31,18:10,6710516,6147,頎邦,tp,,7,300,270,-10,365,225,270,6,2,0,132.5,https://news.cnyes.com/news/id/6710516
 2026-12-30,22:10,6709576,4749,新應材,tp,,6,950,918,-3.37,1680,800,918,5,1,0,595,https://news.cnyes.com/news/id/6709576
 2026-12-30,16:10,6709183,2449,京元電子,eps,2026,16,8.04,8.09,0.62,9.06,7.83,300,,,,,https://news.cnyes.com/news/id/6709183
 2026-12-30,12:10,6708929,3443,創意,eps,2026,15,62.41,62.05,-0.58,64.32,48.01,9000,,,,,https://news.cnyes.com/news/id/6708929
