@@ -142,15 +142,15 @@
 
 
   <section class="block" id="w-sec" hidden>
-    <div class="block-head"><h2>這次換股權重估計</h2><span class="hint" id="w-hint"></span></div>
+    <div class="block-head"><h2>這次換股權重估計與對答案</h2><span class="hint" id="w-hint"></span></div>
     <p class="why" id="w-why"></p>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>股票</th><th>結果</th><th class="n">估計權重</th><th>權重卡在</th><th class="n">換股前持股（張）</th><th class="n">目前持股（張）</th><th class="n">估計目標（張）</th><th class="n">還要買賣（張）</th><th class="n">剩餘每天（張）</th><th class="n">占近2日量</th><th>可靠度</th><th class="hide-s">小權重註記・說明</th></tr></thead>
+      <thead><tr><th>股票</th><th>結果</th><th class="n">估計權重<br><small>套 0.5% 下限</small></th><th class="n">估計權重<br><small>不套下限</small></th><th class="n">實際最終權重</th><th class="n">實際−估計</th><th>權重卡在</th><th class="n">換股前持股（張）</th><th class="n">最終持股（張）</th><th class="n">估計目標（張）</th><th class="hide-s">事前小權重註記・說明</th></tr></thead>
       <tbody id="w-body"></tbody>
     </table></div>
-    <div class="block-head" style="margin-top:22px"><h2 style="font-size:16px">剔除 8 檔賣出進度</h2></div>
+    <div class="block-head" style="margin-top:22px"><h2 style="font-size:16px">剔除 8 檔</h2></div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>股票</th><th class="n">換股前持股（張）</th><th class="n">目前持股（張）</th><th class="n">還要賣（張）</th><th class="n">剩餘每天（張）</th></tr></thead>
+      <thead><tr><th>股票</th><th class="n">換股前持股（張）</th><th class="n">最終持股（張）</th></tr></thead>
       <tbody id="w-out"></tbody>
     </table></div>
     <div class="note" id="w-note"></div>
@@ -217,11 +217,12 @@ fetch("data/review919/weights_202612.json").then(r => r.ok ? r.json() : null).ca
   if (!w) return;
   $("w-sec").hidden = false;
   const md2 = d => d.slice(5).replace("-", "/");
-  $("w-hint").textContent = `持股到 ${md2(w.hold_day)}・換股 ${w.days} 天已做 ${w.days_done} 天（${md2(w.eff)}～${md2(w.end)}）`;
-  $("w-why").textContent = `照編製規則算、套 0.5% 權重下限：預擬規模照規則是 00919 規模 × 1.2 進位到 250 億（7,000 億），但這樣 40 檔上限加起來不到 100%，所以改用可滿足上限的最大規模約 ${fx(w.aum_pre)} 億；結果幾乎每檔都卡在「發行市值 6%」上限，等於市值加權。上限低於 0.5% 的檔拉到 0.5%。目標張數＝權重 × 股票部位 ${fx(w.V)} 億 ÷ 11/30 收盤價。可靠度是拿前 ${w.days_done} 天實際買賣推算的目標來比（±10% 內＝高，±25% 內＝中）。`;
-  $("w-body").innerHTML = w.rows.map(r => `<tr><td>${sname(r)}</td><td><span class="st ${r.kind === "新增" ? "add" : "keep"}">${r.kind}</span></td>${td(r.w, fx(r.w, 2) + "%")}<td class="muted" style="font-size:12px">${esc(r.src)}</td>${td(r.h15, fx(r.h15))}${td(r.h21, fx(r.h21))}${td(r.T, fx(r.T))}${td(r.remain, `<span class="${cls(r.remain)}">${sg(r.remain, 0)}</span>`)}${td(r.per, `<span class="${cls(r.per)}">${sg(r.per, 0)}</span>`)}${td(r.pct, r.pct == null ? "–" : fx(r.pct, 0) + "%")}<td><span class="st ${REL[r.rel] || ""}">${esc(r.rel)}</span></td><td class="hide-s wrap-cell muted" style="font-size:12px">${r.small ? `<b style="color:var(--brass)">${esc(r.small)}</b><br>` : ""}${r.lim.length ? `漲跌停：${esc(r.lim.join("、"))}。` : ""}${esc(r.note)}</td></tr>`).join("");
-  $("w-out").innerHTML = w.outs.map(r => `<tr><td>${sname(r)}</td>${td(r.h15, fx(r.h15))}${td(r.h21, fx(r.h21))}${td(r.h21, `<span class="down">−${fx(r.h21)}</span>`)}${td(r.per, `<span class="down">−${fx(r.per)}</span>`)}</tr>`).join("");
-  $("w-note").innerHTML = `<p>小權重的檔（約 0.6% 以下）要特別小心：要降權的可能不降（國產、遠雄換股前 4 天一張都沒賣），被下限拉到 0.5% 的可能買不到 0.5%（中再保、台汽電照目前速度只會到約 0.33%）。漲停鎖住時投信買不到、跌停賣不掉，會往後補（例：創見 12/16–17 收漲停幾乎沒買到）。換股結束後會拿最終持股對答案。</p>`;
+  $("w-hint").textContent = `最終持股 ${md2(w.hold_day)}・換股 ${md2(w.eff)} 起`;
+  $("w-why").textContent = `照編製規則算：預擬規模照規則是 7,000 億，但 40 檔上限加起來不到 100%，所以改用可滿足上限的最大規模（套下限約 ${fx(w.aum_pre)} 億、不套約 ${fx(w.aum_pre_nf)} 億），幾乎每檔都卡在「發行市值 6%」上限，等於市值加權。實際權重＝最終持股 × 11/30 收盤價。對答案：平均每檔差 ${fx(w.mae, 2)} 個百分點；40 檔總誤差 套下限 ${fx(w.L1, 2)}、不套下限 ${fx(w.L1_nf, 2)}，不套下限比較準。資料：${w.data_source}`;
+  const dd = r => { const d = Math.round((r.act - r.w) * 100) / 100; return `<span class="${cls(d)}">${sg(d, 2)}</span>`; };
+  $("w-body").innerHTML = w.rows.map(r => `<tr><td>${sname(r)}</td><td><span class="st ${r.kind === "新增" ? "add" : "keep"}">${r.kind}</span></td>${td(r.w, fx(r.w, 2) + "%")}${td(r.w_nf, fx(r.w_nf, 2) + "%")}${td(r.act, "<b>" + fx(r.act, 2) + "%</b>")}${td(r.act - r.w, dd(r))}<td class="muted" style="font-size:12px">${esc(r.src)}</td>${td(r.h15, fx(r.h15))}${td(r.fin, fx(r.fin))}${td(r.T, fx(r.T))}<td class="hide-s wrap-cell muted" style="font-size:12px">${r.small ? `<b style="color:var(--brass)">${esc(r.small)}</b><br>` : ""}${r.lim.length ? `漲跌停：${esc(r.lim.join("、"))}。` : ""}${esc(r.note)}</td></tr>`).join("");
+  $("w-out").innerHTML = w.outs.map(r => `<tr><td>${sname(r)}</td>${td(r.h15, fx(r.h15))}${td(r.fin, fx(r.fin))}</tr>`).join("");
+  $("w-note").innerHTML = `<p><b>結論：</b>0.5% 下限不會蓋過上限。被下限拉到 0.5% 的檔實際只到 0.33～0.41%（中再保、台汽電、義隆、東陽、大成、裕融），只有華固 0.51% 例外。國產、遠雄整段換股一張都沒動，最後 0.66%、0.84%，比估計高。下次以不套下限的版本為主，既有小權重股預設持股不動。剔除股 12/28 後還有中信金、長榮航、瑞昱的零頭在慢慢賣。</p>`;
 });
 document.getElementById("f").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
   document.querySelectorAll("#f button").forEach(x => x.setAttribute("aria-pressed", x === b)); F = b.dataset.v; N = 120; list(); });
