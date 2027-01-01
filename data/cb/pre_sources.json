@@ -4,11 +4,11 @@
   "left_days": 0,
   "events": 810,
   "details": {
-   "fetched": 1,
+   "fetched": 0,
    "left": 0
   }
  },
- "generated": "2026-12-31 18:37",
+ "generated": "2027-01-01 08:31",
  "errors": [
   "證期局申報案件：https://www.sfb.gov.tw/ch/home.jsp?id=1016&parentpath=0,6,52: <HTTPError 403: 'Forbidden'>"
  ]
